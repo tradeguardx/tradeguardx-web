@@ -6,6 +6,7 @@ import { detectCountry, guessCountrySync } from './geo';
  *
  *   'in'      offered to traders in India only (an Indian exchange)
  *   'global'  offered to traders outside India only
+ *   (MetaTrader is offered everywhere, India in US dollars — owner, 28 Nov 2026)
  *   absent    offered everywhere
  *
  * Read by the homepage (data-venue markup, see regionMarkup), /exchanges,
@@ -19,7 +20,6 @@ export const VENUE_REGIONS = {
   shark: 'in',
   bybit: 'global',
   blofin: 'global',
-  mt: 'global',
 };
 
 /** 'in' for India, 'global' for any other known country, null when unknown. */
