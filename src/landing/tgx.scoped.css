@@ -2601,7 +2601,9 @@
 
 /* MetaTrader page: one account on every screen (owner, 28 Nov 2026). */
 .tgx-home .mtd { margin-top: 44px; }
-.tgx-home .mtd-video { max-width: 960px; margin: 0 auto; border-radius: 16px; overflow: hidden; border: 1px solid var(--border); background: var(--bg-2, #0d1117); box-shadow: 0 30px 80px rgba(0,0,0,.35); }
+/* No frame: the video blends into the page, its edges fading out so it reads
+   as part of the section, not an embedded player (owner, 28 Nov 2026). */
+.tgx-home .mtd-video { max-width: 1100px; margin: 0 auto; -webkit-mask-image: radial-gradient(ellipse 72% 70% at 50% 50%, #000 55%, transparent 100%); mask-image: radial-gradient(ellipse 72% 70% at 50% 50%, #000 55%, transparent 100%); }
 .tgx-home .mtd-video video { display: block; width: 100%; height: auto; }
 .tgx-home .mtd-platforms { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 30px 0 0; padding: 0; list-style: none; }
 .tgx-home .mtd-platforms li { padding: 7px 14px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: 13px; font-weight: 600; }
