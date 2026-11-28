@@ -50,13 +50,8 @@ function savePending(accountId, v) {
   }
 }
 
-const STAGES = [
-  { key: 'awaiting_password', label: 'Enter your login on the secure page' },
-  { key: 'starting', label: 'Logging in to your broker' },
-  { key: 'connected', label: 'Connected — protection is on' },
-];
 
-export default function MtConnectFlow({ accountId, accessToken, onConnected, disabled = false }) {
+export default function MtConnectFlow({ accountId, accessToken, onConnected, disabled = false, note = null }) {
   const pending0 = loadPending(accountId);
   const [platform, setPlatform] = useState(MT4_ENABLED ? (pending0?.platform ?? 'mt5') : 'mt5');
   const [server, setServer] = useState(pending0?.server ?? '');
@@ -234,14 +229,42 @@ export default function MtConnectFlow({ accountId, accessToken, onConnected, dis
     );
   }
 
-  const waiting = phase === 'awaiting_password' || phase === 'starting' || phase === 'detecting';
+  /* The same step cards as every other venue's connect step (ConnectKeyFlow):
+     one card per step, the current one outlined, finished ones ticked. */
+  const atStep = !pending && phase !== 'detecting' ? 1 : phase === 'starting' ? 3 : 2;
+  const stepCard = (n, title, body) => {
+    const open = atStep === n;
+    const done = atStep > n;
+    return (
+      <div key={n} style={sx(
+        'border-radius:15px;overflow:hidden',
+        open
+          ? { border: '1.5px solid var(--ink)', background: 'var(--surface)', boxShadow: 'var(--shadow-card)' }
+          : done
+            ? { border: '1px solid var(--mint-line)', background: 'var(--surface)' }
+            : { border: '1px solid var(--line)', background: 'var(--surface-2)' },
+      )}>
+        <div className="cx-head" aria-current={open ? 'step' : undefined}>
+          <span className="cx-step__n" style={sx("flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:600 12.5px/1 'Space Grotesk',sans-serif", {
+            background: done ? 'var(--mint-solid)' : open ? 'var(--ink)' : 'var(--surface-3)',
+            color: done ? 'var(--on-mint)' : open ? 'var(--surface)' : 'var(--ink-3)',
+            boxShadow: open && !done ? '0 0 0 4px var(--mint-tint)' : 'none',
+          })}>{done ? '✓' : n}</span>
+          <span style={sx('flex:1;min-width:0;font-size:14.5px;font-weight:600;letter-spacing:-.005em', done ? { color: 'var(--ink-3)' } : {})}>{title}</span>
+          {done && <span style={sx('flex:none;font-size:11.5px;font-weight:700;color:var(--mint)')}>Done</span>}
+        </div>
+        {open && <div className="cx-body">{body}</div>}
+      </div>
+    );
+  };
 
   return (
-    <div style={sx('display:flex;flex-direction:column;gap:12px')}>
-      {!waiting && phase !== 'broker_login_failed' && (
-        <div style={card}>
+    <div style={sx('display:flex;flex-direction:column;gap:9px')}>
+      {stepCard(1, 'Choose your platform and broker server', (
+        <>
+          {note}
           {MT4_ENABLED && (<>
-          <span style={label}>Platform</span>
+          <span style={sx(label, 'margin-top:12px')}>Platform</span>
           <div style={sx('display:flex;gap:8px;margin-bottom:14px')}>
             {['mt5', 'mt4'].map((p) => (
               <button key={p} type="button" onClick={() => setPlatform(p)} disabled={disabled}
@@ -269,36 +292,23 @@ export default function MtConnectFlow({ accountId, accessToken, onConnected, dis
           <p style={sx('margin:7px 0 0;font-size:12px;line-height:1.55;color:var(--ink-3)')}>
             Pick it from the list as you type, or copy it exactly as MetaTrader shows it on the login screen.
           </p>
-          <p style={sx('margin:12px 0 0;font-size:12px;line-height:1.55;color:var(--ink-2)')}>
-            Next you enter your account number and <strong>trading password</strong> on our connection partner&rsquo;s secure page (MetaApi). <strong>TradeGuardX never sees your password.</strong> Use the trading (master) password, not the investor one — that can only read, so we could not close a trade.
-          </p>
           <div style={sx('margin-top:14px')}>
             <button type="button" onClick={onConnect} disabled={busy || disabled || !server.trim()} style={primary(!busy && !disabled && !!server.trim())}>
-              {busy ? 'Starting…' : 'Enter password securely →'}
+              {busy ? 'Starting…' : 'Connect with MetaTrader →'}
             </button>
           </div>
-        </div>
-      )}
+        </>
+      ))}
 
-      {(waiting || phase === 'broker_login_failed' || phase === 'failed') && pending && (
-        <div style={card}>
-          <div style={sx('font-size:13.5px;font-weight:700;margin-bottom:10px')}>
-            {platform.toUpperCase()} · <span style={sx("font:500 13px 'JetBrains Mono',monospace")}>{pending.server}</span>
-          </div>
-          <ol style={sx('margin:0;padding:0;list-style:none;display:grid;gap:8px')}>
-            {STAGES.map((st, i) => {
-              const at = STAGES.findIndex((x) => x.key === (phase === 'detecting' ? 'awaiting_password' : phase));
-              const done = at > i;
-              const now = at === i && waiting;
-              return (
-                <li key={st.key} style={sx('display:flex;align-items:center;gap:10px;font-size:13px', done ? { color: 'var(--mint)' } : now ? { color: 'var(--ink)', fontWeight: 700 } : { color: 'var(--ink-3)' })}>
-                  <span aria-hidden style={sx('width:18px;text-align:center')}>{done ? '✓' : now ? '•' : '○'}</span>
-                  {st.label}{now && i < 2 ? '…' : ''}
-                </li>
-              );
-            })}
-          </ol>
-          {phase === 'awaiting_password' && embedOpen && pending.link && (
+      {stepCard(2, 'Log in on MetaApi’s secure page', (
+        <>
+          <p style={sx('margin:0;font-size:12.5px;line-height:1.6;color:var(--ink-2);max-width:74ch')}>
+            Enter your account number and <strong>trading password</strong> on MetaApi&rsquo;s secure page, our connection partner. <strong>TradeGuardX never sees your password.</strong> Use the trading (master) password, not the investor one — that can only read, so we could not close a trade.
+          </p>
+          {phase === 'detecting' && (
+            <p style={sx('margin:12px 0 0;font-size:12.5px;color:var(--ink-2)')}>Reading your broker&rsquo;s settings…</p>
+          )}
+          {phase === 'awaiting_password' && embedOpen && pending?.link && (
             <div style={sx('margin-top:14px;border:1px solid var(--line-strong);border-radius:12px;overflow:hidden;background:#fff')}>
               <div style={sx('display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line);background:var(--surface-2);font-size:11.5px;color:var(--ink-2)')}>
                 <span><span aria-hidden>🔒</span> Secure page by MetaApi · <span style={sx("font:500 11.5px 'JetBrains Mono',monospace")}>app.metaapi.cloud</span></span>
@@ -308,18 +318,7 @@ export default function MtConnectFlow({ accountId, accessToken, onConnected, dis
             </div>
           )}
           {phase === 'awaiting_password' && (
-            <p style={sx('margin:12px 0 0;font-size:12px;line-height:1.55;color:var(--ink-3)')}>Enter your account number and trading password above. This page moves on by itself once it is saved — you don&rsquo;t need to come back from anywhere.</p>
-          )}
-          {phase === 'starting' && pending.resumed && (
-            <p style={sx('margin:12px 0 0;font-size:12px;line-height:1.55;color:var(--ink-2)')}>
-              Reconnecting with your saved login — usually about a minute. Changed your password, or want a different account?{' '}
-              <button type="button" onClick={onReenter} disabled={busy} style={sx('padding:0;border:0;background:none;color:var(--ink);font-weight:700;text-decoration:underline;cursor:pointer')}>Enter a login</button>
-            </p>
-          )}
-          {phase === 'starting' && !pending.resumed && (
-            <p style={sx('margin:12px 0 0;font-size:12px;line-height:1.55;color:var(--ink-2)')}>
-              Your login is saved. MetaApi is starting a secure MetaTrader terminal for you and logging in to your broker. <strong>The first time can take up to 10 minutes.</strong> You can leave this page — protection switches on by itself the moment it connects.
-            </p>
+            <p style={sx('margin:12px 0 0;font-size:12px;line-height:1.55;color:var(--ink-3)')}>Enter your login on the secure page above. This moves on by itself once it is saved.</p>
           )}
           <div style={sx('display:flex;flex-wrap:wrap;gap:8px;margin-top:12px')}>
             {phase === 'awaiting_password' && !embedOpen && (
@@ -328,10 +327,26 @@ export default function MtConnectFlow({ accountId, accessToken, onConnected, dis
             {phase === 'broker_login_failed' && (
               <button type="button" onClick={onReenter} disabled={busy} style={primary(!busy)}>{busy ? 'Opening…' : 'Enter login again'}</button>
             )}
-            <button type="button" onClick={reset} style={ghost}>Start over</button>
+            {pending && <button type="button" onClick={reset} style={ghost}>Start over</button>}
           </div>
-        </div>
-      )}
+        </>
+      ))}
+
+      {stepCard(3, 'Connecting to your broker', (
+        <>
+          {pending?.resumed ? (
+            <p style={sx('margin:0;font-size:12.5px;line-height:1.6;color:var(--ink-2)')}>
+              Reconnecting with your saved login — usually about a minute. Changed your password, or want a different account?{' '}
+              <button type="button" onClick={onReenter} disabled={busy} style={sx('padding:0;border:0;background:none;color:var(--ink);font-weight:700;text-decoration:underline;cursor:pointer')}>Enter a login</button>
+            </p>
+          ) : (
+            <p style={sx('margin:0;font-size:12.5px;line-height:1.6;color:var(--ink-2)')}>
+              Your login is saved. MetaApi is starting a secure MetaTrader terminal for you and logging in to your broker. <strong>The first time can take up to 10 minutes.</strong> You can leave this page — protection switches on by itself the moment it connects.
+            </p>
+          )}
+          <div style={sx('margin-top:12px')}><button type="button" onClick={reset} style={ghost}>Start over</button></div>
+        </>
+      ))}
 
       {error?.code === 'MT_SEAT_REQUIRED' && (
         /* Pay first: the plan step of setup comes before this one. */

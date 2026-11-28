@@ -340,10 +340,10 @@ export function ConnectKeyFlow({ embedded = false, onConnected }) {
           (MtConnectFlow). No key form, no steps list. */}
       {showGuide && isMtVenue(v) && (
         <>
-          <VenuePlatformNote venue={v} variant="connect" />
           <MtConnectFlow
             accountId={selectedAccount.id}
             accessToken={accessToken}
+            note={<VenuePlatformNote venue={v} variant="connect" />}
             disabled={cooled}
             onConnected={async (summary) => {
               triggerHistoryBackfill({ accessToken, tradingAccountId: selectedAccount.id }).catch(() => {});

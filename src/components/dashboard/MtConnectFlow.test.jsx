@@ -38,14 +38,14 @@ describe('MtConnectFlow', () => {
     const onConnected = vi.fn();
     render(<MtConnectFlow accountId="ta-1" accessToken="t" onConnected={onConnected} />);
 
-    expect(screen.getByText(/TradeGuardX never sees your password/)).toBeTruthy();
+    expect(screen.getByText('Choose your platform and broker server')).toBeTruthy();
     fireEvent.change(screen.getByLabelText('Broker server'), { target: { value: 'ICMarketsSC-MT5' } });
-    fireEvent.click(screen.getByRole('button', { name: /Enter password securely/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Connect with MetaTrader/ }));
     await flush();
     expect(window.open).not.toHaveBeenCalled(); // never leaves our page
     expect(api.startMtConnect).toHaveBeenCalledWith(expect.objectContaining({ platform: 'mt5', server: 'ICMarketsSC-MT5' }));
     expect(screen.getByTitle('MetaApi secure login').getAttribute('src')).toBe(LINK);
-    expect(screen.getByText(/Enter your login on the secure page/)).toBeTruthy();
+    expect(screen.getByText(/TradeGuardX never sees your password/)).toBeTruthy();
 
     await flush(4000);
     await flush(4000);
@@ -66,7 +66,7 @@ describe('MtConnectFlow', () => {
     api.startMtConnect.mockRejectedValue(err);
     render(<MtConnectFlow accountId="ta-1" accessToken="t" />);
     fireEvent.change(screen.getByLabelText('Broker server'), { target: { value: 'ICMarkets' } });
-    fireEvent.click(screen.getByRole('button', { name: /Enter password securely/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Connect with MetaTrader/ }));
     await flush();
     fireEvent.click(screen.getByRole('button', { name: 'ICMarketsSC-Demo' }));
     expect(screen.getByLabelText('Broker server').value).toBe('ICMarketsSC-Demo');
@@ -78,7 +78,7 @@ describe('MtConnectFlow', () => {
     api.relinkMt.mockResolvedValue({ configurationLink: `${LINK}2` });
     render(<MtConnectFlow accountId="ta-1" accessToken="t" />);
     fireEvent.change(screen.getByLabelText('Broker server'), { target: { value: 'Exness-MT5Real8' } });
-    fireEvent.click(screen.getByRole('button', { name: /Enter password securely/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Connect with MetaTrader/ }));
     await flush();
     await flush(4000);
     expect(screen.getByText(/did not accept the login/)).toBeTruthy();
@@ -94,7 +94,7 @@ describe('MtConnectFlow', () => {
     const onConnected = vi.fn();
     render(<MtConnectFlow accountId="ta-1" accessToken="t" onConnected={onConnected} />);
     fireEvent.change(screen.getByLabelText('Broker server'), { target: { value: 'Exness-MT5Trial7' } });
-    fireEvent.click(screen.getByRole('button', { name: /Enter password securely/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Connect with MetaTrader/ }));
     await flush();
     expect(screen.queryByTitle('MetaApi secure login')).toBeNull();
     expect(screen.getByText(/Reconnecting with your saved login/)).toBeTruthy();
@@ -112,6 +112,6 @@ describe('MtConnectFlow', () => {
     await flush();
     expect(api.getMtConnectStatus).toHaveBeenCalledWith(expect.objectContaining({ metaApiAccountId: 'acc-9' }));
     expect(api.startMtConnect).not.toHaveBeenCalled();
-    expect(screen.getByText(/Logging in to your broker/)).toBeTruthy();
+    expect(screen.getByText(/logging in to your broker/)).toBeTruthy();
   });
 });

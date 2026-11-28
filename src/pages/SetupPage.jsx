@@ -323,7 +323,10 @@ export default function SetupPage() {
     try { window.localStorage?.removeItem('tgx_setup_dismissed'); } catch { /* blocked storage */ }
   }, [done]);
 
-  const venue = slug ? venueFor(slug) : null;
+  /* The exchange being set up: the one picked here, or the account's own when
+     resuming (it came back from checkout, or another tab). */
+  const venueSlug = slug || (!fresh && selectedAccount?.propFirmSlug) || '';
+  const venue = venueSlug ? venueFor(venueSlug) : null;
 
   /* Everything already done — they followed a stale link or finished in
      another tab. There is nothing to set up, so do not pretend otherwise. */
@@ -351,7 +354,7 @@ export default function SetupPage() {
           stepsDone={mtFlow ? at : undefined}
           confirming={seatPending}
         />
-        <div style={sx('max-width:1220px;margin:-48px auto 40px')}><SetupVideoHelp venue={venue ? { slug, name: venue.name } : null} /><FounderHelp step="Switch guard on" top={12} /></div>
+        <div style={sx('max-width:1220px;margin:-48px auto 40px')}><SetupVideoHelp venue={venue ? { slug: venueSlug, name: venue.name } : null} /><FounderHelp step="Switch guard on" top={12} /></div>
       </>
     );
   }
@@ -365,7 +368,7 @@ export default function SetupPage() {
         </p>
         {venue && (
           <div style={sx('display:flex;align-items:center;gap:10px;margin-top:16px')}>
-            <VenueMark slug={slug} name={venue.name} size={30} radius={9} />
+            <VenueMark slug={venueSlug} name={venue.name} size={30} radius={9} />
             <span style={sx('font-size:15px;font-weight:600;letter-spacing:-.01em')}>{venue.longName ?? venue.name}</span>
           </div>
         )}
@@ -499,7 +502,7 @@ export default function SetupPage() {
         </footer>
       )}
 
-      <SetupVideoHelp venue={venue ? { slug, name: venue.name } : null} />
+      <SetupVideoHelp venue={venue ? { slug: venueSlug, name: venue.name } : null} />
       <FounderHelp step={step?.label} top={12} />
     </div>
   );
