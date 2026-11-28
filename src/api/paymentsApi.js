@@ -87,7 +87,7 @@ export async function updateSubscriptionPaymentMethod({ accessToken }, options =
  * (see `lib/referralCode.js`). The backend validates it against `influencer_profiles`
  * and silently drops it if it doesn't match — checkout always proceeds either way.
  */
-export async function createCheckoutSession({ accessToken, planSlug, couponCode, interval = 'monthly', skipOffer = false, skipReferral = false }, options = {}) {
+export async function createCheckoutSession({ accessToken, planSlug, couponCode, interval = 'monthly', skipOffer = false, skipReferral = false, tradingAccountId }, options = {}) {
   if (!accessToken) {
     throw new Error('Missing access token for checkout');
   }
@@ -99,7 +99,8 @@ export async function createCheckoutSession({ accessToken, planSlug, couponCode,
    * returned to tradeguardx.com after paying.
    */
   const returnOrigin = typeof window !== 'undefined' ? window.location.origin : undefined;
-  const body = { planSlug, interval, ...(couponCode ? { couponCode } : {}), ...(skipOffer ? { skipOffer: true } : {}), ...(skipReferral ? { skipReferral: true } : {}), ...(returnOrigin ? { returnOrigin } : {}), ...(await geoFields()) };
+  // tradingAccountId: MT seats only, the seat is for this MT account.
+  const body = { planSlug, interval, ...(tradingAccountId ? { tradingAccountId } : {}), ...(couponCode ? { couponCode } : {}), ...(skipOffer ? { skipOffer: true } : {}), ...(skipReferral ? { skipReferral: true } : {}), ...(returnOrigin ? { returnOrigin } : {}), ...(await geoFields()) };
   return unwrap(await apiPost(
     '/checkout/session',
     body,
