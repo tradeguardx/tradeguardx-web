@@ -60,6 +60,8 @@ export const PUBLIC_ROUTES = [
   { path: '/exchanges/delta/api-key', priority: '0.7', changefreq: 'monthly', og: 'https://pniimryjmmqykjmumpbe.supabase.co/storage/v1/object/public/media/og-guide-delta.png' },
   { path: '/exchanges/exness', priority: '0.9', changefreq: 'weekly', og: null },
   { path: '/exchanges/exness/api-key', priority: '0.7', changefreq: 'monthly', og: null },
+  { path: '/exchanges/metatrader', priority: '0.9', changefreq: 'weekly', og: null },
+  { path: '/exchanges/metatrader/connect', priority: '0.7', changefreq: 'monthly', og: null },
   { path: '/exchanges/coindcx', priority: '0.9', changefreq: 'weekly', og: 'https://pniimryjmmqykjmumpbe.supabase.co/storage/v1/object/public/media/killswitch-for-coindcx.png' },
   { path: '/exchanges/coindcx/api-key', priority: '0.7', changefreq: 'monthly', og: 'https://pniimryjmmqykjmumpbe.supabase.co/storage/v1/object/public/media/og-guide-coindcx.png' },
   { path: '/exchanges/coindcx/margin', priority: '0.6', changefreq: 'monthly', og: null },
@@ -76,6 +78,7 @@ export const PUBLIC_ROUTES = [
   // Head-term landing pages. Both are indexed under these exact paths — they
   // are NOT moved into /exchanges/, whatever the tidier structure would be.
   { path: '/crypto-kill-switch', priority: '0.9', changefreq: 'monthly', og: 'crypto-kill-switch.png' },
+  { path: '/metatrader-kill-switch', priority: '0.9', changefreq: 'monthly', og: null },
   { path: '/crypto-tax-india', priority: '0.8', changefreq: 'monthly', og: 'https://pniimryjmmqykjmumpbe.supabase.co/storage/v1/object/public/media/og-tax.png' },
   { path: '/revenge-report', priority: '0.9', changefreq: 'monthly', og: 'revenge-report.png' },
   // Every video in one place, with VideoObject schema per video (24 Nov 2026).

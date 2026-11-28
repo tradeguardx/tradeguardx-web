@@ -62,9 +62,9 @@ describe('connect an Exness key', () => {
     expect(screen.queryByText(/^How to connect/)).toBeNull();
   });
 
-  it('says MT4/MT5 is not supported before anyone makes a key', () => {
+  it('sends MT4/MT5 traders to the MetaTrader connection before anyone makes a key', () => {
     renderFlow();
-    expect(screen.getByText(/MT4 and MT5 accounts are not supported/)).toBeInTheDocument();
+    expect(screen.getByText(/Add a MetaTrader account instead/)).toBeInTheDocument();
   });
 
   it('asks for API Key, Secret Key and account ID; all are sent', async () => {

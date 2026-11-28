@@ -48,6 +48,7 @@ import AccountsPage from './pages/AccountsPage';
 import ForgotPasswordPage from './pages/ForgotPasswordPage';
 import VerifyEmailPage from './pages/VerifyEmailPage';
 import CryptoKillSwitchPage from './pages/CryptoKillSwitchPage';
+import MetaTraderKillSwitchPage from './pages/MetaTraderKillSwitchPage';
 import ExchangeIndexPage from './pages/exchanges/ExchangeIndexPage';
 import ExchangeHubPage from './pages/exchanges/ExchangeHubPage';
 import ExchangeGuidePage from './pages/exchanges/ExchangeGuidePage';
@@ -128,6 +129,7 @@ function App() {
                   <Route path="exchanges/:venue" element={<ExchangeHubPage />} />
                   <Route path="exchanges/:venue/:guide" element={<ExchangeGuidePage />} />
                   <Route path="crypto-kill-switch" element={<CryptoKillSwitchPage />} />
+                  <Route path="metatrader-kill-switch" element={<MetaTraderKillSwitchPage />} />
                   <Route path="crypto-tax-india" element={<CryptoTaxIndiaPage />} />
                   {/* The free revenge report, for someone not signed in. */}
                   <Route path="revenge-report" element={<RevengeLandingPage />} />

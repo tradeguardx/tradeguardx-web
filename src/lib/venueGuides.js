@@ -320,6 +320,41 @@ const BYBIT_STEPS = [
  * path segment — /exchanges/coindcx/api-key — and nesting stops there.
  */
 export const VENUE_GUIDES = {
+  metatrader: {
+    connect: {
+      slug: 'connect',
+      navLabel: 'Connect MetaTrader',
+      title: 'How to connect MetaTrader 4 or 5 to TradeGuardX',
+      seoTitle: 'Connect MT4 or MT5 for a Kill Switch — TradeGuardX',
+      description:
+        'Step by step: choose a plan, pick MT4 or MT5 and your broker server, and log in on the secure page. No Expert Advisor, nothing to install, a few minutes.',
+      intro:
+        'Connect your MT4 or MT5 account in a few minutes. There is no API key and nothing to install: you pick your broker\'s server and log in once on our connection partner\'s secure page.',
+      imagesFrom: null,
+      sections: [
+        {
+          heading: 'Before you start',
+          body: 'Three things to have ready.',
+          list: [
+            { bold: 'Your account number and trading password:', text: 'the ones you use to log in to MetaTrader. Use the trading (master) password; the investor password can only read, so we could not close a trade.' },
+            { bold: 'Your broker\'s server name:', text: 'shown on the MetaTrader login screen. You can also just type your broker\'s name and pick the server from the list.' },
+            { bold: 'A personal brokerage account:', text: 'MT4 or MT5, live or demo, at any broker.' },
+          ],
+        },
+        {
+          heading: 'Connect MetaTrader — step by step',
+          body: 'Everything happens inside TradeGuardX.',
+          steps: [
+            { title: 'Create your TradeGuardX account', body: 'Sign up at tradeguardx.com/signup with email or Google.' },
+            { title: 'Add a MetaTrader account and choose a plan', body: 'In setup, choose MetaTrader and name the account. Then pick a plan for it: monthly, quarterly, yearly, or a one-time 3-day pass that starts when the account connects.' },
+            { title: 'Pick MT4 or MT5 and your server', body: 'Choose the platform, start typing your broker\'s name and pick your server from the list.' },
+            { title: 'Log in on the secure page', body: 'Our connection partner\'s secure page opens inside TradeGuardX. Enter your account number and trading password there; TradeGuardX never sees the password.', note: 'The first connection can take a few minutes while a MetaTrader terminal starts in the cloud and logs in to your broker. The page moves on by itself when it is done.' },
+            { title: 'Set your guardrails', body: 'Open Rules and set the protections you want: daily loss limit, max trades per day, loss-streak pause and more. Limits are in your account\'s own currency.' },
+          ],
+        },
+      ],
+    },
+  },
   exness: {
     'api-key': {
       slug: 'api-key',

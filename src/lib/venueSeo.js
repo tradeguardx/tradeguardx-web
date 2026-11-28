@@ -148,7 +148,7 @@ const VENUE_PAGES = {
         h: 'Which Exness accounts work: Exness platform, not MT4 or MT5',
         p: [
           'TradeGuardX works with accounts on the Exness platform itself, the Exness Terminal and web terminal. Exness only issues API keys for those accounts; on the key form, MT4 and MT5 accounts show greyed out, and a key cannot be made for them.',
-          'So if you trade on MT5 today, the kill switch cannot see those trades. The way in is an Exness-platform account: open one in your Personal Area, trade it from the Exness Terminal or the Exness app, and connect that.',
+          'So an Exness API key cannot see MT4 or MT5 trades. If that is where you trade, connect the account as MetaTrader instead: it works with MT4 and MT5 accounts at any broker, Exness included, and has its own page.',
           'Exness is also still opening its API country by country, and it asks for a fully verified account. If you do not see API management in your Personal Area, it is not available to you yet, and there is no workaround on our side.',
         ],
       },
@@ -187,7 +187,7 @@ const VENUE_PAGES = {
       },
       {
         q: 'Does TradeGuardX work with Exness MT4 or MT5?',
-        a: 'No. Exness only issues API keys for accounts on the Exness platform (Exness Terminal and web terminal); MT4 and MT5 accounts cannot have a key, so we cannot see or close their trades. If you want the kill switch, trade from an Exness-platform account and connect that.',
+        a: 'Yes, through our MetaTrader connection rather than an Exness API key. Exness only issues API keys for Exness-platform accounts, so an MT4 or MT5 account is connected as MetaTrader instead: you log in once on our connection partner\'s secure page, and it has its own plan for each MetaTrader account.',
       },
       {
         q: 'Can TradeGuardX close Exness index trades like US Tech or S&P 500?',
@@ -211,6 +211,103 @@ const VENUE_PAGES = {
       },
       {
         q: 'Can I lock my own Exness account before a bad session starts?',
+        a: 'Yes. Pick three, six or twelve hours and confirm, and the account is locked for that long. There is no cancel button. Anything you open during the lock is closed as soon as it appears.',
+      },
+    ],
+  },
+
+
+  // ── MetaTrader 4 and 5, at any broker, through MetaApi (owner, 28 Nov 2026).
+  // Global only: never linked from an India page. One plan per MT account.
+  // Facts here are the verified ones (MT_SPEC.md and the 28 Nov demo test).
+  metatrader: {
+    slug: 'metatrader',
+    name: 'MetaTrader',
+    longName: 'MetaTrader 4 & 5',
+    status: 'live',
+    beta: false,
+    title: 'MetaTrader Kill Switch & Daily Loss Limit | TradeGuardX',
+    description:
+      'A daily loss limit and kill switch for MT4 and MT5 at any broker. TradeGuardX closes your positions and locks the account from our servers, on every device.',
+    h1: 'Daily loss limit and kill switch for MetaTrader 4 and 5',
+    lede:
+      'MetaTrader gives you a stop-loss for each trade, but nothing that ends the trading day. Connect your MT4 or MT5 account once, set your daily loss limit, and our engine enforces it at your broker: positions closed, account locked until your next daily reset, whether you trade from the desktop terminal, your phone or the web.',
+    sections: [
+      {
+        h: 'What happens when you breach your limit on MetaTrader',
+        p: [
+          'Every open position on the account is closed, then checked, and retried if the broker says otherwise, because assuming an instruction landed is how a guard quietly fails. Then the account is locked for a cooldown.',
+          'The lock is written to the database before any closing starts, so a crash mid-close cannot leave you unlocked, and it is lifted by the clock alone. Anything you open during the lock, from any terminal, is closed as soon as it appears and does not count as a trade.',
+          'We cannot stop an order from reaching your broker. No broker hands an outside tool a switch that turns trading off on your account, and anyone who says otherwise is selling something. What we do is close the position immediately after it opens and then confirm you are flat.',
+        ],
+      },
+      {
+        h: 'Which MetaTrader accounts work',
+        p: [
+          'MT4 and MT5, at any broker that runs MetaTrader: your personal brokerage account, live or demo. You choose your broker\'s server from a list as you type, so there is nothing to look up.',
+          'You connect with the trading password, sometimes called the master password. The investor password can only read, so a kill switch on it could never close anything; we detect it and refuse it.',
+          'Each MetaTrader account has its own plan, separate from any crypto plan, because each one runs its own secure terminal in the cloud.',
+        ],
+      },
+      {
+        h: 'What is different about MetaTrader',
+        p: [
+          'The connection runs a MetaTrader terminal for you in the cloud, logged in to your account, and we watch that. It sees the account at the broker, not one app, so a trade placed from the desktop terminal, the phone app or the web terminal is seen the same way.',
+          'The first connection can take a few minutes while that terminal starts and logs in to your broker. After that it stays connected; reconnecting later is quicker.',
+          'Forex and CFD markets close. If a rule fires while an instrument\'s market is shut, that close is held and retried the moment the market reopens, and the account stays locked in the meantime.',
+          'Your limits are in your account\'s own currency and count trading profit and loss. Commissions and swaps are shown in your journal but never counted toward a limit.',
+        ],
+      },
+      {
+        h: 'Which MetaTrader rules can TradeGuardX enforce?',
+        rulesTable: true,
+        p: [
+          'All seven, with the same behaviour as on every other venue. It is one engine behind all of them, so a daily loss limit means the same thing on MT5 as it does anywhere else.',
+        ],
+      },
+      {
+        h: 'How do I connect my MetaTrader account?',
+        p: [
+          'Choose a plan, pick MT4 or MT5 and your broker\'s server, then enter your account number and trading password on our connection partner\'s secure page, shown right inside TradeGuardX. We never see the password. A few minutes later the account is connected and your rules are live.',
+        ],
+        guideLink: 'connect',
+      },
+      {
+        h: 'Can TradeGuardX withdraw my funds?',
+        p: [
+          'No. Your money stays with your broker, and we never hold it.',
+          'A MetaTrader trading password can open and close trades, and nothing else: withdrawals and transfers happen in your broker\'s own client area, behind a different login we never ask for.',
+          'You type the password on our connection partner\'s secure page, not ours, so it never passes through TradeGuardX. And you can always cut the connection by changing your trading password in MetaTrader.',
+        ],
+      },
+    ],
+    faq: [
+      {
+        q: 'Does MetaTrader have a daily loss limit?',
+        a: 'Not one that stops the day. MT4 and MT5 give you a stop-loss and take-profit on each position, and those protect one trade at a time. Nothing stops you opening the next trade after a bad run. TradeGuardX adds that: a daily loss limit across the whole account that closes positions and locks trading when it is hit.',
+      },
+      {
+        q: 'Which brokers does it work with?',
+        a: 'Any broker that offers MetaTrader 4 or MetaTrader 5, for a personal brokerage account. You pick your broker\'s server from a list when you connect.',
+      },
+      {
+        q: 'Do I need to install an Expert Advisor or keep MetaTrader open?',
+        a: 'No. Nothing is installed on your computer and your terminal can be closed. The connection runs its own MetaTrader terminal in the cloud, logged in to your account, and our engine watches that.',
+      },
+      {
+        q: 'Does the kill switch work if I trade from the MT5 phone app?',
+        a: 'Yes. We watch the account at your broker, not a single app, so a trade from the phone app, the desktop terminal or the web terminal is seen the same way and closed if it breaks a rule or opens during a lock.',
+      },
+      {
+        q: 'Why do you need my trading password and not the investor password?',
+        a: 'The investor password is read-only. With it we could see your trades but never close one, so the kill switch would do nothing. We detect an investor login and refuse it rather than let you think you are protected.',
+      },
+      {
+        q: 'How much does it cost?',
+        a: 'Each MetaTrader account has its own plan: from $29 a month, or less on a quarterly or yearly plan, and the price at checkout depends on your country. There is also a one-time $7 pass for 3 days, which starts when your account connects.',
+      },
+      {
+        q: 'Can I lock my own MetaTrader account before a bad session starts?',
         a: 'Yes. Pick three, six or twelve hours and confirm, and the account is locked for that long. There is no cancel button. Anything you open during the lock is closed as soon as it appears.',
       },
     ],
@@ -585,7 +682,7 @@ const VENUE_PAGES = {
  *
  * Re-adding one is a revert of this commit plus its route in publicRoutes.js.
  */
-export const VENUE_ORDER = ['delta', 'exness', 'coindcx', 'shark', 'bybit'];
+export const VENUE_ORDER = ['delta', 'exness', 'coindcx', 'shark', 'bybit', 'metatrader'];
 
 export const VENUE_PAGE_LIST = VENUE_ORDER.map((slug) => VENUE_PAGES[slug]);
 

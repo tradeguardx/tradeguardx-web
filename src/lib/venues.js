@@ -563,7 +563,7 @@ const VENUES = {
     platformNoteLead: 'Not for MT4, MT5 or indices.',
     /** Shown on the connect forms, before anyone makes a key. Indices: Exness
      *  answers every index close with 4000 MARKET_INSTRUMENT_NOT_FOUND (9 Nov 2026). */
-    platformNote: 'Exness platform accounts only (Exness Terminal / web terminal). MT4 and MT5 accounts are not supported — their keys cannot see those trades. Indices (US Tech, S&P 500, Dow, DAX and the rest) are not supported either: Exness refuses to close them through its API, so a lock or kill switch cannot stop an index trade. Forex, metals and crypto work.',
+    platformNote: 'Exness platform accounts only (Exness Terminal / web terminal). Trading Exness on MT4 or MT5? Add a MetaTrader account instead — an Exness API key cannot see those trades. Indices (US Tech, S&P 500, Dow, DAX and the rest) are not supported either: Exness refuses to close them through its API, so a lock or kill switch cannot stop an index trade. Forex, metals and crypto work.',
     /* Exness's own name for it on the Key Management screen (checked 24 Oct 2026):
        "API Key" and "Secret Key", each with a copy button. One line, masked. */
     secretLabel: 'Secret Key',
@@ -631,7 +631,7 @@ const VENUES = {
     keysUrl: () => 'https://www.metatrader5.com/en/trading-platform',
     pickerNote: 'MT4 & MT5 · any broker · personal accounts',
     platformNoteLead: 'Personal brokerage accounts only.',
-    platformNote: 'Works with MT4 and MT5 at any broker. Connect a personal account with its trading (master) password — the investor password can only read, so we could not close a trade. Funded or evaluation accounts are not supported: a third-party login can break their rules.',
+    platformNote: 'Works with MT4 and MT5 at any broker. Connect a personal brokerage account with its trading (master) password — the investor password can only read, so we could not close a trade.',
     desktopOnly: false,
     mobilePath: null,
     createSteps: [],

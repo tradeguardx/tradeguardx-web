@@ -179,7 +179,7 @@ const FIRES = {
   'alert only': { label: 'Alert only', color: '#94a3b8', bg: 'rgba(148,163,184,0.1)', border: 'rgba(148,163,184,0.25)' },
 };
 
-function RulesTable() {
+export function RulesTable() {
   return (
     <div className="mt-6 overflow-hidden rounded-2xl border" style={{ borderColor: 'rgba(255,255,255,0.08)' }}>
       {ENFORCED_RULES.map((r, i) => {

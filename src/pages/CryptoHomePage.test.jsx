@@ -84,7 +84,7 @@ describe('homepage variants', () => {
   it('lists only the live venues in the hero, untagged', () => {
     const { container } = renderPage();
     const chips = [...container.querySelector('.xbanner-lockup').children].map((c) => c.textContent.trim());
-    expect(chips).toEqual(['Delta', 'CoinDCX', 'Shark', 'Exness', 'Bybit']);
+    expect(chips).toEqual(['Delta', 'CoinDCX', 'Shark', 'Exness', 'Bybit', 'MetaTrader 4 & 5']);
     expect(container.querySelector('.xbanner-lockup').textContent).not.toMatch(/Bitget|BloFin|Soon|Live/i);
     expect(container.querySelector('.xbanner-marquee')).toBeNull();
   });
@@ -94,5 +94,6 @@ describe('homepage variants', () => {
     const chips = [...container.querySelector('.xbanner-lockup').children].map((c) => c.textContent.trim());
     expect(chips).toEqual(['Delta', 'CoinDCX', 'Shark', 'Exness']);
     expect(container.innerHTML).not.toMatch(/blofin|bybit/i);
+    expect(container.innerHTML).not.toMatch(/metatrader/i);
   });
 });

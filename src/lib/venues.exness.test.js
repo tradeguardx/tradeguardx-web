@@ -36,8 +36,9 @@ describe('Exness venue', () => {
     expect(exness.navPath).toContain('API management');
   });
 
-  it('says plainly that MT4 and MT5 are not supported', () => {
-    expect(exness.platformNote).toMatch(/MT4 and MT5 accounts are not supported/);
+  it('says plainly that MT4 and MT5 need the MetaTrader connection, not a key', () => {
+    // MT4/MT5 go through the MetaTrader connection instead (28 Nov 2026).
+    expect(exness.platformNote).toMatch(/MT4 or MT5\? Add a MetaTrader account instead/);
     expect(exness.pickerNote).toMatch(/not MT4\/MT5/);
     expect(exness.createSteps[0].body).toMatch(/MT4 and MT5/);
   });
