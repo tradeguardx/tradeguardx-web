@@ -96,8 +96,8 @@ export default function CryptoHomePage({ variant = 'global' }) {
 }
 
 const SEO_BY_VARIANT = {
-  global: { title: "Crypto Trading Kill Switch You Can't Bypass", url: 'https://tradeguardx.com', venues: 'Delta, Bybit and Exness.' },
-  india: { title: "India's First Crypto Trading Kill Switch", url: 'https://tradeguardx.com/india', venues: 'Delta, Exness, CoinDCX and Shark.' },
+  global: { title: "Crypto Trading Kill Switch You Can't Bypass", url: 'https://tradeguardx.com', venues: 'Delta, Bybit, Exness and MetaTrader.' },
+  india: { title: "India's First Crypto Trading Kill Switch", url: 'https://tradeguardx.com/india', venues: 'Delta, Exness, CoinDCX, Shark and MetaTrader.' },
 };
 
 function CryptoHomeBody({ variant }) {
