@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import HeroLiveDemo from '../components/landing/HeroLiveDemo';
 import { useSEO } from '../hooks/useSEO';
 import { ENFORCED_RULES } from '../lib/venueSeo';
 import { bandSync, detectBand } from '../lib/priceBands';
@@ -27,6 +29,14 @@ const FAQ_LD = {
   '@context': 'https://schema.org',
   '@type': 'FAQPage',
   mainEntity: MT_FAQ.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+};
+
+/* The hero demo's money: US dollars, the crypto demo's rupee figures scaled to
+   an MT account (25,000 -> $500 daily loss limit). */
+const USD_DEMO = {
+  symbol: '$',
+  exampleValue: (n) => Math.round(n / 50),
+  format: (n) => `$${Math.round(n).toLocaleString('en-US')}`,
 };
 
 const esc = (s) => String(s)
@@ -77,6 +87,21 @@ export default function MetaTraderHomePage() {
   useSEO({ title: TITLE, rawTitle: true, description: DESCRIPTION, url: URL, jsonLd: FAQ_LD });
   useLandingAnimations([headRef, tailRef]);
 
+  // Portal the live demo into the hero placeholder (as CryptoHomePage does).
+  const [heroDemoNode, setHeroDemoNode] = useState(null);
+  useEffect(() => {
+    const root = headRef.current;
+    if (!root) return undefined;
+    const acquire = () => {
+      const next = root.querySelector('#tgx-hero-demo') ?? null;
+      setHeroDemoNode((prev) => (prev && prev.isConnected && prev === next ? prev : next));
+    };
+    acquire();
+    const mo = new MutationObserver(acquire);
+    mo.observe(root, { childList: true, subtree: true });
+    return () => mo.disconnect();
+  }, []);
+
   // The markup holds band A (list price); rewrite it for the visitor's band.
   useEffect(() => {
     const roots = [headRef.current, tailRef.current].filter(Boolean);
@@ -98,6 +123,10 @@ export default function MetaTraderHomePage() {
   return (
     <>
       <div className="landing-bg" aria-hidden />
+      {heroDemoNode && createPortal(
+        <HeroLiveDemo instrument="EURUSD · MT5" instrumentShort="EURUSD" logo="/brokers/metatrader.png" enforceLine="Positions closed · new trades closed as they open." money={USD_DEMO} />,
+        heroDemoNode,
+      )}
       <RawHtml className="tgx-home" innerRef={headRef} html={BODY_HEAD} region="global" variant="metatrader" />
       <LandingDivider />
       <RawHtml className="tgx-home" innerRef={tailRef} html={BODY_TAIL} region="global" variant="metatrader" />

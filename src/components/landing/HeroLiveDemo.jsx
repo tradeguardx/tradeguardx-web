@@ -69,7 +69,17 @@ function useTypedNumber(target, active, stepMs = 280) {
   return text;
 }
 
-export default function HeroLiveDemo() {
+/*
+ * Defaults are the crypto homepage's. /metatrader passes its own instrument,
+ * logo, enforcement line and money (USD, not the landing's local currency).
+ */
+export default function HeroLiveDemo({
+  instrument = 'BTCUSD · Perp',
+  instrumentShort = 'BTCUSD',
+  logo = '/brokers/delta-exchange.svg',
+  enforceLine = 'Orders cancelled · positions closed · new entries blocked.',
+  money = null,
+} = {}) {
   const reduce = useReducedMotion();
   // Reduced motion gets the end state — the outcome is the point, and a still
   // frame tells that story without moving.
@@ -96,7 +106,8 @@ export default function HeroLiveDemo() {
     return () => clearInterval(id);
   }, [isLocked]);
 
-  const m = useLandingMoney();
+  const landingMoney = useLandingMoney();
+  const m = money ?? landingMoney;
   const LOSS = m.exampleValue(LOSS_LIMIT);
   const TGT = m.exampleValue(TARGET);
   const cur = (n) => m.format(Math.abs(n));
@@ -174,9 +185,9 @@ export default function HeroLiveDemo() {
       {/* Header */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
         <span style={{ display: 'inline-flex', alignItems: 'center', gap: 9 }}>
-          <img src="/brokers/delta-exchange.svg" alt="" style={{ height: 16, width: 'auto' }} />
+          <img src={logo} alt="" style={{ height: 16, width: 'auto' }} />
           <span style={{ fontSize: 14, fontWeight: 700, color: '#e6edf3' }}>
-            {phase.screen === 'setup' ? 'Your rules' : 'BTCUSD · Perp'}
+            {phase.screen === 'setup' ? 'Your rules' : instrument}
           </span>
         </span>
         <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 11, letterSpacing: '0.12em', textTransform: 'uppercase', color: MUTED }}>
@@ -332,11 +343,11 @@ export default function HeroLiveDemo() {
               </div>
             ) : (
               <p style={{ margin: '6px 0 0', fontSize: 13, lineHeight: 1.55, color: '#c8d3dc' }}>
-                {phase.key === 'open' && 'Long BTCUSD running. Nothing to do while you’re inside your limits.'}
+                {phase.key === 'open' && `Long ${instrumentShort} running. Nothing to do while you’re inside your limits.`}
                 {phase.key === 'turn' && 'Trade reversed. Still inside the daily loss cap.'}
                 {phase.key === 'warn' && '76% of your daily cap is gone. This is where discipline usually fails.'}
                 {phase.key === 'breach' && `You hit −${cur(LOSS)}. The rule you set this morning takes over now.`}
-                {phase.key === 'enforce' && 'Orders cancelled · positions closed · new entries blocked.'}
+                {phase.key === 'enforce' && enforceLine}
               </p>
             )}
           </motion.div>

@@ -61,35 +61,11 @@
         </ul>
       </div>
 
-      <!-- A still of the lock, not a live feed: the account, the limit it hit,
-           and what we did about it. Figures are an example. -->
+      <!-- The same live demo as the homepage, in USD on EURUSD: rules set,
+           a trade turns, the limit is hit, positions close, the lock counts
+           down (MetaTraderHomePage portals HeroLiveDemo in here). -->
       <div class="hero-visual">
-        <div class="device" role="img" aria-label="Example: an MT5 account hits its $500 daily loss limit; two positions are closed and the account is locked until the daily reset">
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px;">
-            <span style="display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:14px;color:var(--text);">
-              <img src="/brokers/metatrader.png" alt="" width="18" height="18"> MT5 &middot; Main account
-            </span>
-            <span style="font-family:var(--mono);font-size:10.5px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:var(--danger);padding:4px 9px;border-radius:999px;border:1px solid rgba(239,68,68,0.35);background:var(--danger-glow);">Locked</span>
-          </div>
-          <div style="border:1px solid var(--border);border-radius:12px;padding:14px 16px;background:var(--bg-2);">
-            <div style="display:flex;justify-content:space-between;font-size:13px;color:var(--text-3);margin-bottom:8px;">
-              <span>Today&rsquo;s trading P&amp;L</span>
-              <span style="font-family:var(--mono);color:var(--text);">&minus;$500 / $500</span>
-            </div>
-            <div style="height:6px;border-radius:999px;background:rgba(var(--veil),0.08);overflow:hidden;">
-              <div style="width:100%;height:100%;background:var(--danger);"></div>
-            </div>
-          </div>
-          <div style="display:grid;gap:8px;margin-top:12px;font-family:var(--mono);font-size:12.5px;">
-            <div style="display:flex;justify-content:space-between;gap:10px;padding:10px 14px;border:1px solid var(--border);border-radius:10px;">
-              <span style="color:var(--text-2);">EURUSD &middot; 1.00 lot</span><span style="color:var(--danger);">&times; Closed</span>
-            </div>
-            <div style="display:flex;justify-content:space-between;gap:10px;padding:10px 14px;border:1px solid var(--border);border-radius:10px;">
-              <span style="color:var(--text-2);">XAUUSD &middot; 0.20 lot</span><span style="color:var(--danger);">&times; Closed</span>
-            </div>
-          </div>
-          <p style="margin-top:14px;font-size:13px;line-height:1.55;color:var(--text-2);">Daily loss limit reached. New trades are closed as they open until your daily reset.</p>
-        </div>
+        <div id="tgx-hero-demo"></div>
       </div>
     </div>
   </div>
