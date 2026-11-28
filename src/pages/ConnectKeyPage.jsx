@@ -10,6 +10,7 @@ import { triggerHistoryBackfill } from '../api/syncApi';
 import { trySplitPastedCredentials } from '../components/dashboard/deltaConnectShared';
 import { ENGINE_EGRESS_IP, extraFieldsReady, isMtVenue, secretFieldFor, splitsPastedPair, venueFor } from '../lib/venues';
 import MtConnectFlow from '../components/dashboard/MtConnectFlow';
+import { mtCovered } from '../lib/lifecycle';
 import { brokerLabel } from '../lib/labels';
 import { sx } from '../components/dashboard/shell/sx';
 import AppGuide from '../components/dashboard/AppGuide';
@@ -90,6 +91,8 @@ export function ConnectKeyFlow({ embedded = false, onConnected }) {
   const cooled = g.guard === 'locked' && !g.readOnly && g.connection?.status !== 'failed';
   const exchangeSlug = selectedAccount ? exchangeFromBrokerSlug(selectedAccount.propFirmSlug) : null;
   const v = venueFor(exchangeSlug) ?? venueFor('delta_india');
+  /* An MT account with a known seat that does not cover it: plan first. */
+  const mtUnpaid = isMtVenue(v) && !!selectedAccount?.mtSeat && !mtCovered(selectedAccount.mtSeat);
   const ready = !cooled && keyVal.trim().length > 4 && secretVal.trim().length > 4 && !!exchangeSlug && (!v.hasPassphrase || passVal.trim().length > 0) && extraFieldsReady(v, extraVals);
   const secretField = secretFieldFor(v);
   // This account's exchange setup video, if it has one (Exness, Shark).
@@ -264,10 +267,12 @@ export function ConnectKeyFlow({ embedded = false, onConnected }) {
     <div style={sx(embedded ? '' : 'max-width:900px')}>
       {!embedded && (
       <div style={sx('margin-bottom:16px;max-width:76ch')}>
-        <h1 style={sx("margin:0;font:600 29px/1.08 'Space Grotesk',sans-serif;letter-spacing:-.035em")}>Connect your API key</h1>
+        <h1 style={sx("margin:0;font:600 29px/1.08 'Space Grotesk',sans-serif;letter-spacing:-.035em")}>{isMtVenue(v) ? 'Connect MetaTrader' : 'Connect your API key'}</h1>
         <p style={sx('margin:6px 0 0;font-size:13.5px;color:var(--ink-3)')}>{connected && !replacing
           ? `${venue} is connected and we can close positions on this account. Your rules decide when we do.`
-          : `This is the step that turns your rules from a note into something that acts. ${steps.length === 3 ? 'Three' : 'Four'} short moves${inApp ? '' : ', two tabs'}, about three minutes.`}</p>
+          : isMtVenue(v)
+            ? 'This is the step that turns your rules from a note into something that acts. Pick your platform and broker server, then log in on a secure page. No key to create.'
+            : `This is the step that turns your rules from a note into something that acts. ${steps.length === 3 ? 'Three' : 'Four'} short moves${inApp ? '' : ', two tabs'}, about three minutes.`}</p>
       </div>
       )}
 
@@ -282,7 +287,7 @@ export function ConnectKeyFlow({ embedded = false, onConnected }) {
           connection method. It still anchors the section on the standalone
           page; inside the wizard the stage rail already says "Connect key",
           so it is a control that does nothing next to a label that repeats. */}
-      {!embedded && (
+      {!embedded && !isMtVenue(v) && (
       <div style={sx('display:inline-flex;gap:3px;margin-bottom:20px;padding:4px;border:1px solid var(--line);border-radius:999px;background:var(--surface-2);box-shadow:inset 0 1px 2px rgba(0,0,0,.35)')}>
         <button type="button" style={sx('padding:8px 16px;border:0;border-radius:999px;font-size:12.5px;font-weight:600;letter-spacing:-.005em;background:var(--ink);color:var(--bg-deep)')}>Exchange API key</button>
       </div>
@@ -338,7 +343,23 @@ export function ConnectKeyFlow({ embedded = false, onConnected }) {
           "where was I". */}
       {/* MetaTrader: platform + server here, password on MetaApi's own page
           (MtConnectFlow). No key form, no steps list. */}
-      {showGuide && isMtVenue(v) && (
+      {/* MetaTrader is pay first, then connect (owner, 28 Nov 2026). With no
+          plan on this account the connect form is not offered at all; the
+          server refuses it anyway (MT_SEAT_REQUIRED). An unknown seat (still
+          loading) shows the form: never a "not paid" verdict from no data. */}
+      {showGuide && isMtVenue(v) && mtUnpaid && (
+        <section data-mt-plan-first style={sx('border:1px solid var(--line);border-radius:16px;background:var(--surface);padding:22px 24px;display:flex;flex-wrap:wrap;align-items:center;gap:16px')}>
+          <div style={sx('flex:1;min-width:240px')}>
+            <p style={sx("margin:0;font:600 11px 'JetBrains Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3)")}>Step 1 of 2 · Choose a plan</p>
+            <h3 style={sx("margin:8px 0 0;font:600 18px/1.3 'Space Grotesk',sans-serif;color:var(--ink)")}>Choose a plan first, then connect MetaTrader here.</h3>
+            <p style={sx('margin:6px 0 0;font-size:13.5px;line-height:1.6;color:var(--ink-3)')}>Each MetaTrader account has its own plan. Once it is paid, this page asks for your platform and broker server, and the connection takes about a minute.</p>
+          </div>
+          <button type="button" onClick={() => navigate('/dashboard/setup')} style={sx('padding:11px 18px;border:0;border-radius:11px;background:var(--mint-solid,#00d4aa);color:#04110d;font-size:14px;font-weight:700;cursor:pointer')}>
+            Choose a plan →
+          </button>
+        </section>
+      )}
+      {showGuide && isMtVenue(v) && !mtUnpaid && (
         <>
           <MtConnectFlow
             accountId={selectedAccount.id}
