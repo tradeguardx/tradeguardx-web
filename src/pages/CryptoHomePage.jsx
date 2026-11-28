@@ -157,6 +157,40 @@ function CryptoHomeBody({ variant }) {
     swap(bTailRef.current?.querySelector('a.btn-primary'));
   }, [user]);
 
+  /*
+   * Exchange chips on a phone (owner, 28 Nov 2026): two rows scrolling in
+   * opposite directions, instead of the chips stacking three rows deep.
+   * Built from copies of the real chips (aria-hidden; the original row stays
+   * for screen readers and wider screens), so any chip change or region tag
+   * lands here too. Chips alternate between the rows, so hiding a region's
+   * venues still leaves both rows filled. CSS shows this only on phones and
+   * keeps the plain row for reduced motion.
+   */
+  useEffect(() => {
+    const lockup = aRef.current?.querySelector('.xbanner-lockup');
+    if (!lockup || lockup.nextElementSibling?.classList.contains('xb-marquee')) return;
+    const chips = [...lockup.children];
+    const rows = [chips.filter((_, i) => i % 2 === 0), chips.filter((_, i) => i % 2 === 1)];
+    const marquee = document.createElement('div');
+    marquee.className = 'xb-marquee';
+    marquee.setAttribute('aria-hidden', 'true');
+    rows.forEach((row, r) => {
+      const track = document.createElement('div');
+      track.className = r === 1 ? 'xb-track xb-track-rev' : 'xb-track';
+      // Four copies: two halves of two, so translateX(-50%) loops seamlessly
+      // even when a row holds only two short chips.
+      for (let n = 0; n < 4; n += 1) {
+        const group = document.createElement('div');
+        group.className = 'xb-group';
+        row.forEach((chip) => group.appendChild(chip.cloneNode(true)));
+        track.appendChild(group);
+      }
+      marquee.appendChild(track);
+    });
+    marquee.querySelectorAll('a, button').forEach((el) => el.setAttribute('tabindex', '-1'));
+    lockup.after(marquee);
+  }, [variant]);
+
   useLandingAnimations([aRef, a2Ref, a3Ref, bRef, bTailRef]);
 
   // The raw HTML is written in rupees; rewrite it for the visitor's band.
