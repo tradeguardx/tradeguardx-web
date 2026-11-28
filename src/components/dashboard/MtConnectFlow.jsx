@@ -32,6 +32,21 @@ const POLL_GIVE_UP_MS = 20 * 60_000;
 /* How long MetaApi gets to set up the terminal before "Start over" is offered
    (owner, 28 Nov 2026). Polling carries on past it: it may still connect. */
 const SETUP_WAIT_MS = 10 * 60_000;
+/*
+ * Each status check is one indexed row read in our database plus one MetaApi
+ * call (owner, 28 Nov 2026: keep database load down). Every 4 s while the
+ * password page is open or the terminal has just started, so the screen still
+ * moves the moment it connects; every 10 s once MetaApi has been setting up
+ * for 2 minutes; every 30 s while the tab is in the background.
+ */
+const SLOW_AFTER_MS = 2 * 60_000;
+const SLOW_POLL_MS = 10_000;
+const HIDDEN_POLL_MS = 30_000;
+function pollDelay(p) {
+  try { if (typeof document !== 'undefined' && document.hidden) return HIDDEN_POLL_MS; } catch { /* ignore */ }
+  if (p?.startingAt && nowMs() - p.startingAt > SLOW_AFTER_MS) return SLOW_POLL_MS;
+  return POLL_MS;
+}
 const storeKey = (accountId) => `tgx.mt.pending.${accountId}`;
 /* Event-time clock, kept outside the component (never read during render). */
 const nowMs = () => Date.now();
@@ -140,9 +155,22 @@ export default function MtConnectFlow({ accountId, accessToken, onConnected, dis
       }
       /* transient: keep polling */
     }
-    timer.current = setTimeout(() => pollRef.current?.(p), POLL_MS);
+    timer.current = setTimeout(() => pollRef.current?.(p), pollDelay(p));
   }, [accessToken, accountId, onConnected]);
   useEffect(() => { pollRef.current = poll; }, [poll]);
+
+  // Back to the tab: check at once rather than waiting out the background delay.
+  const pendingRef = useRef(pending);
+  useEffect(() => { pendingRef.current = pending; }, [pending]);
+  useEffect(() => {
+    const onVisible = () => {
+      if (document.hidden || !pendingRef.current || !timer.current) return;
+      clearTimeout(timer.current);
+      timer.current = setTimeout(() => pollRef.current?.(pendingRef.current), 0);
+    };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => document.removeEventListener('visibilitychange', onVisible);
+  }, []);
 
   // Resume a connection started before a reload.
   useEffect(() => {
