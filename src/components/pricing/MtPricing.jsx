@@ -62,10 +62,37 @@ export function MtPricingCards({ band, signedIn }) {
           );
         })}
       </div>
-      <p className="mt-6 text-center text-[13px] leading-relaxed" style={{ color: '#94a3b8' }}>
-        Not sure yet? A <span className="font-semibold text-white">{usd(MT_PASS_PRICE)} one-time pass</span> gets you 3 days. It starts when your account connects, and nothing renews.{' '}
-        <Link to={cta} className="font-semibold" style={{ color: '#00d4aa' }}>Get the pass →</Link>
-      </p>
     </div>
+  );
+}
+
+/** The MetaTrader 3-day pass, in the crypto Trial Plan strip's look, plus the refund line. */
+export function MtTrialStrip({ signedIn }) {
+  const cta = signedIn ? '/dashboard/setup?new=1&venue=mt' : '/signup';
+  return (
+    <>
+      <div data-mt-trial-strip className="max-w-5xl mx-auto mt-8 rounded-2xl px-5 py-5 md:px-7 flex flex-col md:flex-row md:items-center gap-4" style={{ border: '1px solid rgba(0,212,170,0.22)', backgroundColor: 'rgba(0,212,170,0.05)' }}>
+        <div className="flex-1 min-w-0">
+          <p className="text-[11px] font-bold tracking-[0.18em] uppercase" style={{ color: '#00d4aa' }}>Trial Plan</p>
+          <p className="mt-1.5 font-display text-xl font-bold text-white tracking-tight">
+            {usd(MT_PASS_PRICE)} for 3 days of everything
+          </p>
+          <p className="mt-1 text-[13px] leading-relaxed" style={{ color: '#94a3b8' }}>
+            One payment, nothing renews. The 3 days start when your MetaTrader account connects. When it ends, choose a plan — your rules carry over.
+          </p>
+        </div>
+        <Link
+          to={cta}
+          className="shrink-0 rounded-xl px-6 py-3 text-center text-sm font-bold"
+          style={{ backgroundColor: 'rgba(255,255,255,0.06)', color: '#e2e8f0', border: '1px solid rgba(255,255,255,0.12)' }}
+        >
+          Try 3 days · {usd(MT_PASS_PRICE)}
+        </Link>
+      </div>
+      <p className="mx-auto mb-12 mt-8 max-w-xl text-center text-[12.5px] leading-relaxed" style={{ color: '#64748b' }}>
+        Payments are non-refundable, so try 3 days with a Trial Plan first if you are unsure.{' '}
+        <Link to="/refund" className="underline underline-offset-2 hover:text-slate-300">Refund policy</Link>
+      </p>
+    </>
   );
 }

@@ -15,7 +15,7 @@ import { useActiveOffer } from '../hooks/useActiveOffer';
 import { offerCoversInterval, offerLabel, offerPrice, firstPeriodLabel, discountWording } from '../lib/siteOffer';
 import { bandSync, currencyForBand, formatMoney, testerPriceFor, TESTER_DAYS } from '../lib/priceBands';
 import { paidCheckoutEligibility, isPaidPlan } from '../lib/planLimits';
-import { MtPricingCards } from '../components/pricing/MtPricing';
+import { MtPricingCards, MtTrialStrip } from '../components/pricing/MtPricing';
 import { MT_INCLUDED } from '../lib/mtPricingContent';
 import { MT_PASS_PRICE } from '../lib/mtPricing';
 
@@ -658,9 +658,12 @@ export default function PricingPage() {
         {/* ── Billing interval ─────────────────────────────────────────────── */}
         {isMt && <MtPricingCards band={isInr ? 'in' : plans[0]?.band ?? bandSync()} signedIn={Boolean(session?.access_token)} />}
         {isMt && (
-          <div className="max-w-5xl mx-auto mt-6 mb-12">
-            <IncludedPanel checkColor="#00d4aa" groups={MT_INCLUDED} />
-          </div>
+          <>
+            <div className="max-w-5xl mx-auto mt-6">
+              <IncludedPanel checkColor="#00d4aa" groups={MT_INCLUDED} />
+            </div>
+            <MtTrialStrip signedIn={Boolean(session?.access_token)} />
+          </>
         )}
 
         {!isMt && plans.some((p) => p.intervals.length > 1) && (
