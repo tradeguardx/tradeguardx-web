@@ -112,7 +112,6 @@ export default function MtConnectFlow({ accountId, accessToken, onConnected, dis
   const [phase, setPhase] = useState(pending0 ? 'awaiting_password' : 'form');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null); // { message, suggestions? , code? }
-  const [blockedLink, setBlockedLink] = useState(null);
   const timer = useRef(null);
   const alive = useRef(true);
   /* Server-name suggestions from MetaApi's broker catalogue, as the trader types. */
@@ -138,18 +137,17 @@ export default function MtConnectFlow({ accountId, accessToken, onConnected, dis
     return () => { alive.current = false; clearTimeout(timer.current); };
   }, []);
 
-  const openLink = (win, link) => {
-    if (win && !win.closed) {
-      try {
-        win.location.href = link;
-        win.opener = null;
-        setBlockedLink(null);
-        return;
-      } catch {
-        /* fall through to the button */
-      }
-    }
-    setBlockedLink(link);
+  /*
+   * MetaApi's secure page sits INSIDE this page (owner, 28 Nov 2026). In a
+   * new tab it ended on "configured successfully" with no way back — MetaApi
+   * has no return URL — so people were stranded there. Framed, the trader
+   * never leaves us: the frame closes by itself once the status check sees
+   * the password saved. The password still goes to MetaApi, not to us. A
+   * new-tab link stays as the fallback.
+   */
+  const [embedOpen, setEmbedOpen] = useState(Boolean(pending0));
+  const openLink = () => {
+    setEmbedOpen(true);
   };
 
   const poll = useCallback(async (p) => {
@@ -199,7 +197,7 @@ export default function MtConnectFlow({ accountId, accessToken, onConnected, dis
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const start = async (transactionId, win) => {
+  const start = async (transactionId) => {
     setBusy(true);
     setError(null);
     try {
@@ -207,18 +205,17 @@ export default function MtConnectFlow({ accountId, accessToken, onConnected, dis
       if (r.state === 'detecting') {
         // MetaApi is still reading the broker's settings: same request again shortly.
         setPhase('detecting');
-        timer.current = setTimeout(() => start(r.transactionId, win), Math.min(Math.max(r.retryAfterSec, 3), 60) * 1000);
+        timer.current = setTimeout(() => start(r.transactionId), Math.min(Math.max(r.retryAfterSec, 3), 60) * 1000);
         return;
       }
       const p = { metaApiAccountId: r.metaApiAccountId, link: r.configurationLink, platform, server: server.trim(), startedAt: nowMs() };
       savePending(accountId, p);
       setPending(p);
       setPhase('awaiting_password');
-      openLink(win, r.configurationLink);
+      openLink();
       clearTimeout(timer.current);
       timer.current = setTimeout(() => poll(p), POLL_MS);
     } catch (e) {
-      if (win && !win.closed) win.close();
       setPhase('form');
       setError({ message: e?.message || 'Could not start the connection. Try again.', code: e?.details?.error?.code, suggestions: e?.details?.error?.suggestions });
     } finally {
@@ -228,14 +225,11 @@ export default function MtConnectFlow({ accountId, accessToken, onConnected, dis
 
   const onConnect = () => {
     if (busy || disabled || !server.trim()) return;
-    // Open the tab inside the tap, or phones block it; point it at MetaApi once we have the link.
-    const win = window.open('', '_blank');
-    start(undefined, win);
+    start(undefined);
   };
 
   const onReenter = async () => {
     if (!pending) return;
-    const win = window.open('', '_blank');
     setBusy(true);
     setError(null);
     try {
@@ -244,11 +238,10 @@ export default function MtConnectFlow({ accountId, accessToken, onConnected, dis
       savePending(accountId, p);
       setPending(p);
       setPhase('awaiting_password');
-      openLink(win, r.configurationLink);
+      openLink();
       clearTimeout(timer.current);
       timer.current = setTimeout(() => poll(p), POLL_MS);
     } catch (e) {
-      if (win && !win.closed) win.close();
       setError({ message: e?.message || 'Could not open the secure page. Try again.' });
     } finally {
       setBusy(false);
@@ -261,7 +254,6 @@ export default function MtConnectFlow({ accountId, accessToken, onConnected, dis
     setPending(null);
     setPhase('form');
     setError(null);
-    setBlockedLink(null);
   };
 
   const card = sx('border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:16px 18px');
@@ -351,12 +343,26 @@ export default function MtConnectFlow({ accountId, accessToken, onConnected, dis
               );
             })}
           </ol>
+          {phase === 'awaiting_password' && embedOpen && pending.link && (
+            <div style={sx('margin-top:14px;border:1px solid var(--line-strong);border-radius:12px;overflow:hidden;background:#fff')}>
+              <div style={sx('display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line);background:var(--surface-2);font-size:11.5px;color:var(--ink-2)')}>
+                <span><span aria-hidden>🔒</span> Secure page by MetaApi · <span style={sx("font:500 11.5px 'JetBrains Mono',monospace")}>app.metaapi.cloud</span></span>
+                <a href={pending.link} target="_blank" rel="noreferrer noopener" style={sx('color:var(--ink-2);font-weight:700')}>Open in a new tab</a>
+              </div>
+              <iframe title="MetaApi secure login" src={pending.link} referrerPolicy="no-referrer" style={sx('display:block;width:100%;height:560px;border:0')} />
+            </div>
+          )}
           {phase === 'awaiting_password' && (
-            <p style={sx('margin:12px 0 0;font-size:12px;color:var(--ink-3)')}>Finish on the secure page, then come back here — this page moves on by itself.</p>
+            <p style={sx('margin:12px 0 0;font-size:12px;line-height:1.55;color:var(--ink-3)')}>Enter your account number and trading password above. This page moves on by itself once it is saved — you don&rsquo;t need to come back from anywhere.</p>
+          )}
+          {phase === 'starting' && (
+            <p style={sx('margin:12px 0 0;font-size:12px;line-height:1.55;color:var(--ink-2)')}>
+              Your login is saved. MetaApi is starting a secure MetaTrader terminal for you and logging in to your broker. <strong>The first time can take up to 10 minutes.</strong> You can leave this page — protection switches on by itself the moment it connects.
+            </p>
           )}
           <div style={sx('display:flex;flex-wrap:wrap;gap:8px;margin-top:12px')}>
-            {(blockedLink || phase === 'awaiting_password') && (
-              <a href={blockedLink ?? pending.link} target="_blank" rel="noreferrer noopener" style={sx(ghost, 'text-decoration:none')}>Open secure page</a>
+            {phase === 'awaiting_password' && !embedOpen && (
+              <button type="button" onClick={() => setEmbedOpen(true)} style={ghost}>Show secure page</button>
             )}
             {phase === 'broker_login_failed' && (
               <button type="button" onClick={onReenter} disabled={busy} style={primary(!busy)}>{busy ? 'Opening…' : 'Enter login again'}</button>

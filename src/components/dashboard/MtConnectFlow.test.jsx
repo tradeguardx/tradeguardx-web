@@ -29,7 +29,7 @@ afterEach(() => {
 const flush = async (ms = 0) => { await act(async () => { await vi.advanceTimersByTimeAsync(ms); }); };
 
 describe('MtConnectFlow', () => {
-  it('server → secure page opened inside the tap → polls until connected', async () => {
+  it('server → MetaApi secure page shown inside our page → closes itself → polls until connected', async () => {
     api.startMtConnect.mockResolvedValue({ state: 'awaiting_password', metaApiAccountId: 'acc-1', configurationLink: LINK });
     api.getMtConnectStatus
       .mockResolvedValueOnce({ state: 'awaiting_password' })
@@ -41,14 +41,17 @@ describe('MtConnectFlow', () => {
     expect(screen.getByText(/TradeGuardX never sees your password/)).toBeTruthy();
     fireEvent.change(screen.getByLabelText('Broker server'), { target: { value: 'ICMarketsSC-MT5' } });
     fireEvent.click(screen.getByRole('button', { name: /Enter password securely/ }));
-    expect(window.open).toHaveBeenCalledTimes(1); // synchronously, inside the tap
     await flush();
+    expect(window.open).not.toHaveBeenCalled(); // never leaves our page
     expect(api.startMtConnect).toHaveBeenCalledWith(expect.objectContaining({ platform: 'mt5', server: 'ICMarketsSC-MT5' }));
-    expect(win.location.href).toBe(LINK);
+    expect(screen.getByTitle('MetaApi secure login').getAttribute('src')).toBe(LINK);
     expect(screen.getByText(/Enter your login on the secure page/)).toBeTruthy();
 
     await flush(4000);
     await flush(4000);
+    // Password saved: the frame closes and the wait is explained.
+    expect(screen.queryByTitle('MetaApi secure login')).toBeNull();
+    expect(screen.getByText(/first time can take up to 10 minutes/)).toBeTruthy();
     await flush(4000);
     expect(onConnected).toHaveBeenCalledWith({ id: 'c1', protected: true });
     expect(screen.getByText(/Connected — protection is on/)).toBeTruthy();
@@ -65,7 +68,6 @@ describe('MtConnectFlow', () => {
     fireEvent.change(screen.getByLabelText('Broker server'), { target: { value: 'ICMarkets' } });
     fireEvent.click(screen.getByRole('button', { name: /Enter password securely/ }));
     await flush();
-    expect(win.close).toHaveBeenCalled();
     fireEvent.click(screen.getByRole('button', { name: 'ICMarketsSC-Demo' }));
     expect(screen.getByLabelText('Broker server').value).toBe('ICMarketsSC-Demo');
   });
@@ -83,7 +85,7 @@ describe('MtConnectFlow', () => {
     fireEvent.click(screen.getByRole('button', { name: /Enter login again/ }));
     await flush();
     expect(api.relinkMt).toHaveBeenCalledWith(expect.objectContaining({ metaApiAccountId: 'acc-1' }));
-    expect(win.location.href).toBe(`${LINK}2`);
+    expect(screen.getByTitle('MetaApi secure login').getAttribute('src')).toBe(`${LINK}2`);
   });
 
   it('a reload resumes the pending connection instead of starting a new one', async () => {
