@@ -51,7 +51,7 @@ describe('MtConnectFlow', () => {
     await flush(4000);
     // Password saved: the frame closes and the wait is explained.
     expect(screen.queryByTitle('MetaApi secure login')).toBeNull();
-    expect(screen.getByText(/first time can take up to 10 minutes/)).toBeTruthy();
+    expect(screen.getByText('MetaApi is setting things up for you. Please wait.')).toBeTruthy();
     await flush(4000);
     expect(onConnected).toHaveBeenCalledWith({ id: 'c1', protected: true });
     expect(screen.getByText(/Connected — protection is on/)).toBeTruthy();
@@ -88,7 +88,7 @@ describe('MtConnectFlow', () => {
     expect(screen.getByTitle('MetaApi secure login').getAttribute('src')).toBe(`${LINK}2`);
   });
 
-  it('a reconnect restarts the paused terminal: no secure page, "Enter a login" to change it', async () => {
+  it('a reconnect restarts the paused terminal: no secure page, the same wait', async () => {
     api.startMtConnect.mockResolvedValue({ state: 'resuming', metaApiAccountId: 'acc-7' });
     api.getMtConnectStatus.mockResolvedValueOnce({ state: 'starting' }).mockResolvedValueOnce({ state: 'connected', connection: { id: 'c7' } });
     const onConnected = vi.fn();
@@ -98,11 +98,24 @@ describe('MtConnectFlow', () => {
     await flush();
     expect(screen.queryByTitle('MetaApi secure login')).toBeNull();
     expect(screen.getByText(/Reconnecting with your saved login/)).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Enter a login' })).toBeTruthy();
     await flush(4000);
     await flush(4000);
     expect(api.getMtConnectStatus).toHaveBeenCalledWith(expect.objectContaining({ metaApiAccountId: 'acc-7' }));
     expect(onConnected).toHaveBeenCalledWith({ id: 'c7' });
+  });
+
+  it('while MetaApi sets up: a 10-minute countdown, no Start over; after it, Start over', async () => {
+    sessionStorage.setItem('tgx.mt.pending.ta-1', JSON.stringify({ metaApiAccountId: 'acc-9', link: LINK, platform: 'mt5', server: 'XM-Real', startedAt: Date.now() }));
+    api.getMtConnectStatus.mockResolvedValue({ state: 'starting' });
+    render(<MtConnectFlow accountId="ta-1" accessToken="t" />);
+    await flush();
+    await flush(1000);
+    expect(screen.getByText('MetaApi is setting things up for you. Please wait.')).toBeTruthy();
+    expect(screen.getByText(/^9:5\d$|^10:00$/)).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Start over' })).toBeNull();
+    await flush(10 * 60_000);
+    expect(screen.getByText('This is taking longer than it should.')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Start over' })).toBeTruthy();
   });
 
   it('a reload resumes the pending connection instead of starting a new one', async () => {

@@ -29,6 +29,9 @@ export const MT4_ENABLED = true;
 
 const POLL_MS = 4000;
 const POLL_GIVE_UP_MS = 20 * 60_000;
+/* How long MetaApi gets to set up the terminal before "Start over" is offered
+   (owner, 28 Nov 2026). Polling carries on past it: it may still connect. */
+const SETUP_WAIT_MS = 10 * 60_000;
 const storeKey = (accountId) => `tgx.mt.pending.${accountId}`;
 /* Event-time clock, kept outside the component (never read during render). */
 const nowMs = () => Date.now();
@@ -121,6 +124,11 @@ export default function MtConnectFlow({ accountId, accessToken, onConnected, dis
         setError({ message: s.message });
         return;
       }
+      if (s.state === 'starting' && !p.startingAt) {
+        p.startingAt = nowMs();
+        savePending(accountId, p);
+        setPending({ ...p });
+      }
       setPhase(s.state);
     } catch (e) {
       if (!alive.current) return;
@@ -152,7 +160,7 @@ export default function MtConnectFlow({ accountId, accessToken, onConnected, dis
       if (r.state === 'resuming') {
         // A reconnect: MetaApi still holds the login, so its paused terminal
         // restarts. No password page, no new-account cost (user-service).
-        const p = { metaApiAccountId: r.metaApiAccountId, link: null, resumed: true, platform, server: server.trim(), startedAt: nowMs() };
+        const p = { metaApiAccountId: r.metaApiAccountId, link: null, resumed: true, platform, server: server.trim(), startedAt: nowMs(), startingAt: nowMs() };
         savePending(accountId, p);
         setPending(p);
         setPhase('starting');
@@ -192,7 +200,7 @@ export default function MtConnectFlow({ accountId, accessToken, onConnected, dis
     setError(null);
     try {
       const r = await relinkMt({ accessToken, accountId, metaApiAccountId: pending.metaApiAccountId });
-      const p = { ...pending, link: r.configurationLink, resumed: false, startedAt: nowMs() };
+      const p = { ...pending, link: r.configurationLink, resumed: false, startedAt: nowMs(), startingAt: null };
       savePending(accountId, p);
       setPending(p);
       setPhase('awaiting_password');
@@ -205,6 +213,18 @@ export default function MtConnectFlow({ accountId, accessToken, onConnected, dis
       setBusy(false);
     }
   };
+
+  const [clock, setClock] = useState(0);
+  useEffect(() => {
+    if (phase !== 'starting') return undefined;
+    const tick = () => setClock(nowMs());
+    const first = setTimeout(tick, 0);
+    const t = setInterval(tick, 1000);
+    return () => { clearTimeout(first); clearInterval(t); };
+  }, [phase]);
+  const left = pending?.startingAt && clock ? Math.max(0, SETUP_WAIT_MS - (clock - pending.startingAt)) : SETUP_WAIT_MS;
+  const overdue = left === 0;
+  const mmss = `${Math.floor(left / 60000)}:${String(Math.floor((left % 60000) / 1000)).padStart(2, '0')}`;
 
   const reset = () => {
     clearTimeout(timer.current);
@@ -334,17 +354,31 @@ export default function MtConnectFlow({ accountId, accessToken, onConnected, dis
 
       {stepCard(3, 'Connecting to your broker', (
         <>
-          {pending?.resumed ? (
-            <p style={sx('margin:0;font-size:12.5px;line-height:1.6;color:var(--ink-2)')}>
-              Reconnecting with your saved login — usually about a minute. Changed your password, or want a different account?{' '}
-              <button type="button" onClick={onReenter} disabled={busy} style={sx('padding:0;border:0;background:none;color:var(--ink);font-weight:700;text-decoration:underline;cursor:pointer')}>Enter a login</button>
-            </p>
+          {!overdue ? (
+            <div role="status" aria-live="polite">
+              <div style={sx('display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap')}>
+                <span style={sx('font-size:13.5px;font-weight:700;color:var(--ink)')}>MetaApi is setting things up for you. Please wait.</span>
+                <span style={sx("font:700 20px/1 'JetBrains Mono',monospace;color:var(--ink);font-variant-numeric:tabular-nums")} aria-label={`${mmss} left`}>{mmss}</span>
+              </div>
+              <div aria-hidden style={sx('margin-top:10px;height:6px;border-radius:999px;background:var(--surface-3);overflow:hidden')}>
+                <div style={sx('height:100%;border-radius:999px;background:var(--mint-solid);transition:width 1s linear', { width: `${Math.round(((SETUP_WAIT_MS - left) / SETUP_WAIT_MS) * 100)}%` })} />
+              </div>
+              <p style={sx('margin:10px 0 0;font-size:12.5px;line-height:1.6;color:var(--ink-2)')}>
+                {pending?.resumed ? 'Reconnecting with your saved login.' : 'Your login is saved.'} MetaApi is starting a secure MetaTrader terminal and logging in to your broker — this can take up to 10 minutes. This page moves on by itself the moment it connects.
+              </p>
+            </div>
           ) : (
-            <p style={sx('margin:0;font-size:12.5px;line-height:1.6;color:var(--ink-2)')}>
-              Your login is saved. MetaApi is starting a secure MetaTrader terminal for you and logging in to your broker. <strong>The first time can take up to 10 minutes.</strong> You can leave this page — protection switches on by itself the moment it connects.
-            </p>
+            <div role="alert">
+              <p style={sx('margin:0;font-size:13.5px;font-weight:700;color:var(--ink)')}>This is taking longer than it should.</p>
+              <p style={sx('margin:6px 0 0;font-size:12.5px;line-height:1.6;color:var(--ink-2)')}>
+                Your broker has not answered MetaApi yet. Check the server name and your trading password, then start over. We are still trying in the background — if it connects, this page moves on by itself.
+              </p>
+              <div style={sx('display:flex;flex-wrap:wrap;gap:8px;margin-top:12px')}>
+                <button type="button" onClick={reset} style={primary(true)}>Start over</button>
+                <button type="button" onClick={onReenter} disabled={busy} style={ghost}>Enter login again</button>
+              </div>
+            </div>
           )}
-          <div style={sx('margin-top:12px')}><button type="button" onClick={reset} style={ghost}>Start over</button></div>
         </>
       ))}
 
