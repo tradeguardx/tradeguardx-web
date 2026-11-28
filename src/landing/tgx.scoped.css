@@ -2668,3 +2668,14 @@
   .tgx-home .xbanner-lockup { display: flex; }
   .tgx-home .xb-marquee { display: none; }
 }
+
+/* Homepage polish (owner review, 28 Nov 2026). Section headings break into
+   balanced lines (no lone "pay." on a phone); on desktop the six "Available
+   on" cards fit one row instead of leaving MetaTrader alone on a second. */
+.tgx-home .section-head .display { text-wrap: balance; }
+@media (min-width: 721px) {
+  .tgx-home:not([data-variant="metatrader"]) #available-on .exchange-lockup { gap: 9px; }
+  .tgx-home:not([data-variant="metatrader"]) #available-on .ex-lockup-card { padding: 13px 13px; gap: 8px; }
+  .tgx-home:not([data-variant="metatrader"]) #available-on .ex-lockup-name,
+  .tgx-home:not([data-variant="metatrader"]) #available-on .ex-lockup-word { font-size: 16px; }
+}
