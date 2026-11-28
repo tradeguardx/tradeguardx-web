@@ -199,7 +199,21 @@
 <!-- WORKS WITH -->
 <section class="block" id="available-on" style="padding-bottom:8px;">
   <div class="wrap">
-    <div class="section-head" style="margin-bottom:0;">
+    <!-- One account, every screen (owner, 28 Nov 2026). A trade placed during
+         a lock is closed whichever app it came from: we watch the account at
+         the broker, not one terminal. Measured on an MT5 account: closed in
+         about a second. Owner's video, muted autoplay loop. -->
+    <div class="mtd">
+      <div class="mtd-video">
+        <video src="https://tradeguardx.com/media/2026/11/tgx-works-on-every-device-f5704f52.mp4" poster="https://tradeguardx.com/media/2026/11/tgx-works-on-every-device-c44ae60e.png" width="1920" height="1080" autoplay muted loop playsinline preload="metadata" aria-label="One MetaTrader account on a laptop and a phone: a trade opened on either during a lock is closed by TradeGuardX"></video>
+      </div>
+      <ul class="mtd-platforms">
+        <li>Windows</li><li>macOS</li><li>Web</li><li>Android</li><li>iOS</li>
+      </ul>
+      <p class="mtd-note">Lock the account once and it holds everywhere you can trade it. Open a position from any of them during a lock and it is closed in about a second.</p>
+    </div>
+
+    <div class="section-head" style="margin:64px auto 0;">
       <span class="eyebrow">Works with</span>
       <h2 class="display h2" style="font-size:clamp(26px,3.4vw,40px);">Your broker, covered.</h2>
       <p>Any broker that offers MetaTrader 4 or MetaTrader 5. Personal brokerage accounts, live or demo. You pick your broker&rsquo;s server from a list when you connect, so there is nothing to look up.</p>
@@ -215,20 +229,6 @@
         <span class="ex-lockup-name">MetaTrader 4</span>
         <span class="ex-lockup-badge live">Live now</span>
       </div>
-    </div>
-
-    <!-- One account, every screen (owner, 28 Nov 2026). A trade placed during
-         a lock is closed whichever app it came from: we watch the account at
-         the broker, not one terminal. Measured on an MT5 account: closed in
-         about a second. Owner's video, muted autoplay loop. -->
-    <div class="mtd">
-      <div class="mtd-video">
-        <video src="https://tradeguardx.com/media/2026/11/tgx-works-on-every-device-f5704f52.mp4" poster="https://tradeguardx.com/media/2026/11/tgx-works-on-every-device-c44ae60e.png" width="1920" height="1080" autoplay muted loop playsinline preload="metadata" aria-label="One MetaTrader account on a laptop and a phone: a trade opened on either during a lock is closed by TradeGuardX"></video>
-      </div>
-      <ul class="mtd-platforms">
-        <li>Windows</li><li>macOS</li><li>Web</li><li>Android</li><li>iOS</li>
-      </ul>
-      <p class="mtd-note">Lock the account once and it holds everywhere you can trade it. Open a position from any of them during a lock and it is closed in about a second.</p>
     </div>
   </div>
 </section>

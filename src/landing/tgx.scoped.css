@@ -2600,7 +2600,7 @@
 }
 
 /* MetaTrader page: one account on every screen (owner, 28 Nov 2026). */
-.tgx-home .mtd { margin-top: 44px; }
+.tgx-home .mtd { margin-top: 0; }
 /* No frame: the video blends into the page, its edges fading out so it reads
    as part of the section, not an embedded player (owner, 28 Nov 2026). */
 .tgx-home .mtd-video { max-width: 1100px; margin: 0 auto; -webkit-mask-image: radial-gradient(ellipse 72% 70% at 50% 50%, #000 55%, transparent 100%); mask-image: radial-gradient(ellipse 72% 70% at 50% 50%, #000 55%, transparent 100%); }
