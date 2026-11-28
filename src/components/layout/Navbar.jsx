@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import BrandMark from '../common/BrandMark';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth } from '../../context/AuthContext';
 import { founderWhatsAppUrl, FOUNDER_WHATSAPP_CONFIGURED } from '../../lib/founderContact';
@@ -59,18 +59,21 @@ export default function Navbar() {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
+  /* MetaTrader is marketed outside India only (owner, 28 Nov 2026), as in the footer. */
+  const onIndiaPage = /india/i.test(useLocation().pathname);
   const navLinks = [
     { label: 'How it Works', to: { pathname: '/', hash: 'scenarios' } },
+    // The MetaTrader homepage (owner, 28 Nov 2026).
+    { label: 'MetaTrader', to: '/metatrader', globalOnly: true },
     // The free revenge report: the no-commitment way in, so it gets a badge.
     { label: 'Revenge report', to: '/revenge-report', badge: 'Free' },
     // Which venues we support is the second question every visitor has, and it
     // used to be answerable only from inside the docs sidebar.
     { label: 'Exchanges', to: '/exchanges' },
     { label: 'Pricing', to: '/pricing' },
-    // Prop-firm page hidden for now — Delta Exchange (crypto) is the launch focus.
-    { label: 'Guides', to: '/help' },
+    // Guides moved to the footer only (owner, 28 Nov 2026).
     { label: 'Blog', to: '/blog' },
-  ];
+  ].filter((link) => !(link.globalOnly && onIndiaPage));
 
   return (
     <motion.header
