@@ -49,11 +49,32 @@ const FIRES = {
   'alert only': { label: 'Alert only', color: '#94a3b8', bg: 'rgba(148,163,184,0.1)', border: 'rgba(148,163,184,0.25)' },
 };
 
-const RULES_HTML = `<div class="rules-simple">${ENFORCED_RULES.map((r) => {
+/*
+ * What each rule looks like when it trips, for the looping breach animation
+ * (owner, 28 Nov 2026). Example figures, in an MT account's dollars. The
+ * outcome matches the honest label: only "closes & locks" rules say kill switch.
+ */
+const BREACH = {
+  'Daily Loss Protection': '−$500 hit → positions closed · locked until reset',
+  'Max Trades Per Day': 'Trade 5 of 5 → locked for the rest of the day',
+  'Daily Profit Target': '+$800 booked → day locked, the win kept',
+  'Close After N Losses': '3rd loss in a row → locked for 3 hours',
+  'Risk Per Trade': 'XAUUSD risking 3% vs your 1% → that trade closed',
+  'Stop-Loss Protection': 'EURUSD open with no stop → alert sent',
+  'Max Drawdown Lock': 'Down 10% from start → alert sent',
+};
+const KIND = { full: 'kill', 'one position': 'one', 'alert only': 'alert' };
+const BADGE = { kill: 'Kill switch', one: 'Trade closed', alert: 'Alert' };
+
+const RULES_HTML = `<div class="rules-simple" data-breach-grid>${ENFORCED_RULES.map((r) => {
   const f = FIRES[r.fires];
-  return `<div class="rs-item"><b>${esc(r.name)}</b>`
+  const kind = KIND[r.fires] ?? 'alert';
+  const breach = BREACH[r.name];
+  return `<div class="rs-item" data-kind="${kind}"><b>${esc(r.name)}</b>`
     + `<span style="align-self:flex-start;margin:2px 0 4px;padding:3px 8px;border-radius:6px;border:1px solid ${f.border};background:${f.bg};color:${f.color};font-family:var(--mono);font-size:10.5px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;">${esc(f.label)}</span>`
-    + `<span>${esc(r.does)}</span></div>`;
+    + `<span>${esc(r.does)}</span>`
+    + (breach ? `<div class="rs-fire" aria-hidden="true"><i>${esc(BADGE[kind])}</i><em>${esc(breach)}</em></div>` : '')
+    + '</div>';
 }).join('')}</div>`;
 
 const FAQ_HTML = `<div class="faq-list">${MT_FAQ.map((f) => (
@@ -100,6 +121,32 @@ export default function MetaTraderHomePage() {
     const mo = new MutationObserver(acquire);
     mo.observe(root, { childList: true, subtree: true });
     return () => mo.disconnect();
+  }, []);
+
+  // Rules grid: one rule trips every few seconds while the grid is on screen.
+  useEffect(() => {
+    const roots = [headRef.current, tailRef.current].filter(Boolean);
+    const grid = roots.map((r) => r.querySelector('[data-breach-grid]')).find(Boolean);
+    if (!grid) return undefined;
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return undefined;
+    const cards = Array.from(grid.querySelectorAll('.rs-item')).filter((c) => c.querySelector('.rs-fire'));
+    if (!cards.length) return undefined;
+    let i = 0;
+    let timer = null;
+    const step = () => {
+      cards.forEach((c) => c.classList.remove('is-firing'));
+      cards[i % cards.length].classList.add('is-firing');
+      i += 1;
+    };
+    const start = () => { if (!timer) { step(); timer = setInterval(step, 3000); } };
+    const stop = () => {
+      clearInterval(timer);
+      timer = null;
+      cards.forEach((c) => c.classList.remove('is-firing'));
+    };
+    const io = new IntersectionObserver(([e]) => (e.isIntersecting ? start() : stop()), { threshold: 0.25 });
+    io.observe(grid);
+    return () => { io.disconnect(); stop(); };
   }, []);
 
   // The markup holds band A (list price); rewrite it for the visitor's band.
