@@ -314,7 +314,7 @@ export default function MtConnectFlow({ accountId, accessToken, onConnected, dis
                 <span><span aria-hidden>🔒</span> Secure page by MetaApi · <span style={sx("font:500 11.5px 'JetBrains Mono',monospace")}>app.metaapi.cloud</span></span>
                 <a href={pending.link} target="_blank" rel="noreferrer noopener" style={sx('color:var(--ink-2);font-weight:700')}>Open in a new tab</a>
               </div>
-              <iframe title="MetaApi secure login" src={pending.link} referrerPolicy="no-referrer" style={sx('display:block;width:100%;height:560px;border:0')} />
+              <iframe title="MetaApi secure login" src={pending.link} referrerPolicy="no-referrer" style={sx('display:block;width:100%;height:680px;border:0')} />
             </div>
           )}
           {phase === 'awaiting_password' && (
