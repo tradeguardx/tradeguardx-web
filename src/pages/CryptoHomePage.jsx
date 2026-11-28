@@ -70,7 +70,7 @@ const faqLd = (variant) => ({
     ['Can I get around a lock by deleting my API key?', 'On TradeGuardX, no: while a lock is running you can’t disconnect or replace the key here. On the exchange, yes. It’s your account, and you can revoke or delete the API key there at any time. Once you do, we can no longer close anything on that account, and we’ll tell you the key stopped working. None of the exchanges we support has an account lock of its own today, so every lock we set runs through your key. If an exchange adds one and we use it, that lock is held by the exchange itself: deleting the key won’t lift it, and it ends only when its time runs out. We’ll say so on that exchange’s page before we use it.'],
     ['Which exchanges can I connect?', variant === 'india'
       ? 'Delta Exchange (India and Global), Exness, CoinDCX futures and Shark Exchange are live. One subscription covers every one — connect any or all.'
-      : 'Delta Exchange (India and Global), Exness, CoinDCX futures, Bybit and Shark Exchange are live. One subscription covers every one — connect any or all.'],
+      : 'Delta Exchange (India and Global), Exness, CoinDCX futures, Bybit and Shark Exchange are live. One subscription covers every one — connect any or all. MetaTrader 4 and 5 accounts, at any broker, are live too, with their own plan for each MetaTrader account.'],
     ['Is TradeGuardX the same as TradeGuard?', 'No. TradeGuardX, with an X, is a separate company: a server-side kill switch for crypto and forex trading accounts. It is not connected to Nasdaq TradeGuard, TradeGuard (tradeguard.co) or TradeGuardHQ, which are different products.'],
   ].map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })),
 });

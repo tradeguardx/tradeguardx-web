@@ -2592,12 +2592,20 @@
    enlarged above the devices and the video's own chip row dropped (ours follow). */
 .tgx-home .mtv-video video { aspect-ratio: 16 / 9; background: url("https://tradeguardx.com/media/2026/11/tgx-works-on-every-device-c44ae60e.png") center / cover no-repeat; }
 /* Seven-rules video: wide cut on desktop, tall cut on phones. */
+/* MetaTrader page polish (owner review, 28 Nov 2026): headings break into
+   balanced lines instead of leaving one word alone, and the rules video sits
+   closer to its heading and note (its frame has empty space top and bottom). */
+.tgx-home[data-variant="metatrader"] .mt-h1-line { display: block; text-wrap: balance; }
+.tgx-home[data-variant="metatrader"] .display, .tgx-home[data-variant="metatrader"] h4 { text-wrap: balance; }
+.tgx-home[data-variant="metatrader"] .mtr-video { margin-top: -56px; margin-bottom: -8px; }
 .tgx-home .mtr-video video { aspect-ratio: 16 / 9; background: url("https://tradeguardx.com/media/2026/11/tgx-seven-rules-poster-start-899cf246.jpg") center / cover no-repeat; }
 @media (max-width: 720px) {
   /* Edge to edge on phones: every pixel of width goes to the picture. */
   .tgx-home .mtd-video { max-width: none; margin-left: calc(50% - 50vw); margin-right: calc(50% - 50vw); -webkit-mask-image: none; mask-image: none; }
   .tgx-home .mtr-video video { aspect-ratio: 960 / 1776; background-image: url("/landing/mt-seven-rules-mobile-poster.jpg"); }
   .tgx-home .mtv-video video { aspect-ratio: 960 / 546; background-image: url("/landing/mt-every-device-mobile-poster.jpg"); }
+  /* The phone cut has no empty band at top or bottom: undo the desktop pull-in. */
+  .tgx-home[data-variant="metatrader"] .mtr-video { margin-top: 0; margin-bottom: 0; }
   /* MetaTrader page on phones: tighter rhythm between sections and around the videos. */
   .tgx-home[data-variant="metatrader"] section.block { padding: 56px 0; }
   .tgx-home[data-variant="metatrader"] .section-head { margin-bottom: 28px; }

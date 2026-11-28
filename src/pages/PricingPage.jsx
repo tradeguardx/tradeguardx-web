@@ -617,7 +617,7 @@ export default function PricingPage() {
             </div>
           </div>
 
-          <h1 className="font-display text-4xl md:text-5xl font-bold tracking-tight text-white mb-4 leading-[1.1]">
+          <h1 className="font-display text-4xl md:text-5xl font-bold tracking-tight text-white mb-4 leading-[1.1]" style={isMt ? { textWrap: 'balance' } : undefined}>
             {isMt ? 'One plan per account.' : 'One plan.'}{' '}
             <span className="text-transparent bg-clip-text" style={{ backgroundImage: 'linear-gradient(135deg, #00d4aa 0%, #10b981 100%)' }}>
               Pick how you pay.
