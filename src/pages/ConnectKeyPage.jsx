@@ -10,6 +10,8 @@ import { triggerHistoryBackfill } from '../api/syncApi';
 import { trySplitPastedCredentials } from '../components/dashboard/deltaConnectShared';
 import { ENGINE_EGRESS_IP, extraFieldsReady, isMtVenue, secretFieldFor, splitsPastedPair, venueFor } from '../lib/venues';
 import MtConnectFlow from '../components/dashboard/MtConnectFlow';
+import BillingStep from '../components/dashboard/billing/BillingStep';
+import { isMtAccount, mtCovered } from '../lib/lifecycle';
 import { brokerLabel } from '../lib/labels';
 import { sx } from '../components/dashboard/shell/sx';
 import AppGuide from '../components/dashboard/AppGuide';
@@ -528,5 +530,9 @@ export function ConnectKeyFlow({ embedded = false, onConnected }) {
 }
 
 export default function ConnectKeyPage() {
+  const { selectedAccount } = useTradingAccounts();
+  // MetaTrader: pay first, then connect (owner, 28 Nov 2026). No plan → the billing page.
+  const seat = selectedAccount?.mtSeat;
+  if (isMtAccount(selectedAccount) && seat && !mtCovered(seat)) return <BillingStep mt={{ accountId: selectedAccount.id }} />;
   return <ConnectKeyFlow />;
 }

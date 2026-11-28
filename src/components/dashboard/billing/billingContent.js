@@ -97,3 +97,62 @@ export const COUPON_REFUSAL = {
   NOT_NEW: 'Referral codes are for traders new to Pro, so this one can’t be used on your account.',
   LOOKUP: 'Couldn’t check that code just now. It will still be applied at checkout.',
 };
+
+/*
+ * The same list for a MetaTrader account (owner, 28 Nov 2026: MT gets the
+ * crypto billing page). Only what is true for MT: no tax centre, and one plan
+ * per MetaTrader account rather than every exchange on one plan. Close times
+ * are the measured ones (Exness MT5 demo, 28 Nov 2026: 0.8–1.0 s).
+ */
+export const MT_PROTECTIONS = [
+  {
+    id: 'kill',
+    pain: 'You hit your daily limit, then take “one more” to win it back. One red trade becomes five.',
+    detail: 'No broker lets an outside tool switch trading off on your account, so we do the next best thing: every position is closed the moment it opens, then we check you are actually flat.',
+    title: 'Rule-based kill switch',
+    body: 'At your limit we close your positions and lock the day — within about a second, with MetaTrader closed.',
+    gradient: 'linear-gradient(145deg,#ff8a80,#d63a2f)',
+    color: '#fff',
+    glyph: 'shield',
+  },
+  {
+    id: 'manual',
+    pain: "You know you're tilted, but you can't stop clicking.",
+    detail: 'Rules cannot be loosened while it runs, either. Raising the limit that locked you would be a way straight out of it, so the clock is the only way out.',
+    title: 'Manual kill switch',
+    body: 'Lock yourself out for 3, 6 or 12 hours. There is no cancel button, only the clock.',
+    gradient: 'linear-gradient(145deg,#ffd666,#e0a400)',
+    color: '#2a1a00',
+    glyph: 'power',
+  },
+  {
+    id: 'everywhere',
+    pain: 'You lock the desktop terminal, then open the trade on your phone.',
+    detail: 'We watch the account at your broker, not one app. A trade opened from MT4 or MT5 on desktop, phone or web during a lock is closed in under a second.',
+    title: 'Every device, every terminal',
+    body: 'Desktop, phone and web terminal are all covered — the lock follows the account, not the app.',
+    gradient: 'linear-gradient(145deg,#7cb0fd,#2563eb)',
+    color: '#fff',
+    glyph: 'windows',
+  },
+  {
+    id: 'login',
+    pain: 'Handing your trading password to a website you met today.',
+    detail: 'You type it on MetaApi’s secure page, our connection partner. TradeGuardX never sees or stores it.',
+    title: 'We never see your password',
+    body: 'Your login goes to MetaApi’s secure page, not to us. Personal brokerage accounts only.',
+    gradient: 'linear-gradient(145deg,color-mix(in srgb, var(--mint-solid) 60%, white),var(--mint-solid))',
+    color: 'var(--on-mint)',
+    glyph: 'shield',
+  },
+  {
+    id: 'journal',
+    pain: 'You repeat the same mistake because you never wrote it down.',
+    detail: 'It reads your closed trades, not your notes — so a habit you never admitted to still shows up, with a number against it.',
+    title: 'Journal + AI trade analyser',
+    body: 'A two-minute journal after each session. The AI puts a cost on each habit and suggests a rule to stop it.',
+    gradient: 'linear-gradient(145deg,#b191fb,#7c3aed)',
+    color: '#fff',
+    glyph: 'sparkle',
+  },
+];

@@ -100,6 +100,8 @@ export default function BillingPage() {
   const { session } = useAuth();
   const { life } = useGuard();
   if (isMtAccount(selectedAccount)) {
+    // No plan yet: the billing page in MT mode, full width.
+    if (life?.id === 'ms' || life?.id === 'me') return <MtPlanPanel account={selectedAccount} accessToken={session?.access_token} />;
     return (
       <MtPage title="Plan &amp; billing">
         <p style={{ margin: 0, fontSize: 13, color: 'var(--ink-2)' }}>Each MetaTrader account has its own plan, separate from any crypto plan.</p>

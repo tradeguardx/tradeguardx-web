@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { openBillingPortal } from '../../api/paymentsApi';
-import { MtPlanPicker } from './MtConnectFlow';
+import BillingStep from './billing/BillingStep';
 import { getUserZone } from '../../lib/userZone';
 import { sx } from './shell/sx';
 
@@ -28,18 +28,9 @@ export default function MtPlanPanel({ account, accessToken, connected = false })
   const card = sx('border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:16px 18px');
   const name = account?.name || 'this account';
 
+  // No plan (or it ended): the same billing page as crypto, in MT mode.
   if (!seat || seat.state === 'none' || seat.state === 'ended') {
-    const ended = seat?.state === 'ended';
-    return (
-      <div style={card}>
-        {ended && (
-          <p role="status" style={sx('margin:0 0 12px;font-size:12.5px;color:var(--red)')}>
-            The plan for {name} ended{day(seat.periodEnd) ? ` on ${day(seat.periodEnd)}` : ''}. Nothing is protecting it. Your rules are saved.
-          </p>
-        )}
-        <MtPlanPicker accountId={account?.id} accessToken={accessToken} />
-      </div>
-    );
+    return <BillingStep mt={{ accountId: account?.id }} />;
   }
 
   const until = day(seat.periodEnd);

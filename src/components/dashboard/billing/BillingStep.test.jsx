@@ -55,6 +55,9 @@ vi.mock('../../../context/AuthContext', () => ({ useAuth: () => auth }));
 const navigate = vi.fn();
 vi.mock('react-router-dom', async (orig) => ({ ...(await orig()), useNavigate: () => navigate }));
 
+/* MT mode prices by band; pinned so the test does not depend on the machine's locale. */
+vi.mock('../../../lib/priceBands', async (orig) => ({ ...(await orig()), detectBand: async () => 'b' }));
+
 const { default: BillingStep } = await import('./BillingStep');
 
 beforeEach(() => {
@@ -748,5 +751,32 @@ describe('billing step — a friend\'s referral, shown', () => {
     expect(screen.queryByText(/Referral from/)).toBeNull();
     expect(checkout.mock.calls[0][0].couponCode).toBeUndefined();
     expect(checkout.mock.calls[0][0].skipReferral).toBeFalsy();
+  });
+});
+
+
+describe('MetaTrader mode (same page, MT seat)', () => {
+  it('USD seat prices and the $7 pass, MT protections, no coupons, checkout per MT account', async () => {
+    render(<BillingStep mt={{ accountId: 'ta-mt' }} />);
+    await waitFor(() => expect(screen.getAllByText('$29').length).toBeGreaterThan(0));
+    expect(screen.getByText('$75')).toBeTruthy();
+    expect(screen.getByText('$249')).toBeTruthy();
+    expect(screen.getAllByText('$7').length).toBeGreaterThan(0);
+    expect(screen.getByText('Every device, every terminal')).toBeTruthy();
+    expect(screen.queryByText('Tax management')).toBeNull();
+    expect(screen.queryByLabelText(/Coupon code/)).toBeNull();
+    expect(screen.queryByText('Choose exchange')).toBeNull();
+
+    fireEvent.click(screen.getByRole('button', { name: /Subscribe · Monthly/ }));
+    await waitFor(() => expect(checkout).toHaveBeenCalled());
+    expect(checkout).toHaveBeenCalledWith(expect.objectContaining({ planSlug: 'mt', interval: 'monthly', tradingAccountId: 'ta-mt' }));
+    expect(validate).not.toHaveBeenCalled();
+  });
+
+  it('the Trial Plan row buys the MT pass', async () => {
+    render(<BillingStep mt={{ accountId: 'ta-mt' }} />);
+    fireEvent.click(screen.getByRole('radio', { name: /Trial Plan/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Buy Trial Plan/ }));
+    await waitFor(() => expect(checkout).toHaveBeenCalledWith(expect.objectContaining({ planSlug: 'mt_pass', tradingAccountId: 'ta-mt' })));
   });
 });

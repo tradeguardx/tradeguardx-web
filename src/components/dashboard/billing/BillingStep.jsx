@@ -4,14 +4,15 @@ import { useAuth } from '../../../context/AuthContext';
 import { createCheckoutSession, validateCoupon, fetchTrialEligibility } from '../../../api/paymentsApi';
 import { getPricingPlans } from '../../../api/pricingApi';
 import { getInvitedBy } from '../../../api/referralApi';
-import { bandOfPlan, bandSync, formatMoney, planForBand, testerPriceFor, TESTER_DAYS } from '../../../lib/priceBands';
+import { bandOfPlan, bandSync, detectBand, formatMoney, planForBand, testerPriceFor, TESTER_DAYS } from '../../../lib/priceBands';
+import { MT_PASS_PRICE, mtPricesFor } from '../../../lib/mtPricing';
 import { trackBilling } from '../../../lib/analytics';
 import { useActiveOffer } from '../../../hooks/useActiveOffer';
 import { offerCoversInterval, offerLabel, discountWording, offerPrice } from '../../../lib/siteOffer';
 
 /* Months each payment covers, to spread a flat amount off into a per-month figure. */
 const MONTHS = { monthly: 1, quarterly: 3, yearly: 12 };
-import { PROTECTIONS, GLYPH, COUPON_REFUSAL } from './billingContent';
+import { MT_PROTECTIONS, PROTECTIONS, GLYPH, COUPON_REFUSAL } from './billingContent';
 import NoticeCard from '../shell/NoticeCard';
 import ConfettiBurst from './ConfettiBurst';
 import StepsBar from '../shell/StepsBar';
@@ -89,10 +90,23 @@ const fmtDay = (d) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'sh
  * score itself: the reason for the trial, one tap from the button that
  * starts it. Without it (skipped, too few trades), a plain back link.
  */
-export default function BillingStep({ onStarted, setupCta, stepsDone = LAST, onBack, revenge, passUntil = null }) {
+/*
+ * `mt` = { accountId }: the same page for a MetaTrader account (owner,
+ * 28 Nov 2026). USD seat prices for the visitor's band (India → band B), the
+ * $7 MT pass in the Trial Plan row, the MT protections, no setup steps, no
+ * coupons or offers (MT checkout takes none), checkout per MT account.
+ */
+export default function BillingStep({ onStarted, setupCta, stepsDone = LAST, onBack, revenge, passUntil = null, mt = null }) {
   const navigate = useNavigate();
   const { user, session } = useAuth();
   const [plans, setPlans] = useState([]);
+  const [mtBand, setMtBand] = useState(() => bandSync());
+  useEffect(() => {
+    if (!mt) return undefined;
+    let on = true;
+    detectBand().then((b) => on && setMtBand(b)).catch(() => {});
+    return () => { on = false; };
+  }, [mt]);
   /*
    * Monthly, not yearly.
    *
@@ -139,21 +153,32 @@ export default function BillingStep({ onStarted, setupCta, stepsDone = LAST, onB
   const [trialDays, setTrialDays] = useState(null);
   useEffect(() => {
     const token = session?.access_token;
-    if (!token) return undefined;
+    if (!token || mt) return undefined;
     let alive = true;
     fetchTrialEligibility({ accessToken: token })
       .then((r) => { if (alive && typeof r?.trialDays === 'number') setTrialDays(r.trialDays); })
       .catch(() => { /* Stays null; the screen says "free trial" without a count. */ });
     return () => { alive = false; };
-  }, [session?.access_token]);
-  useEffect(() => { trackBilling('billing_step_viewed'); }, []);
+  }, [session?.access_token, mt]);
+  useEffect(() => { trackBilling('billing_step_viewed', mt ? { venue: 'mt' } : undefined); }, [mt]);
 
   /* Rupees in India, US dollars elsewhere: the plan says which (pricingApi
      re-prices it for the visitor's band); checkout charges the same band. */
   const proPlan = useMemo(() => {
+    if (mt) {
+      const p = mtPricesFor(mtBand);
+      const monthly = p.monthly;
+      return {
+        currency: 'USD',
+        intervals: ['monthly', 'quarterly', 'yearly'].map((interval) => {
+          const perMonth = p[interval] / MONTHS[interval];
+          return { interval, price: p[interval], perMonth, savingsPct: interval === 'monthly' ? 0 : (1 - perMonth / monthly) * 100 };
+        }),
+      };
+    }
     const live = plans.find((p) => String(p.slug || '').toLowerCase() === 'pro');
     return live?.intervals?.length ? live : planForBand(PLAN_FALLBACK, bandSync());
-  }, [plans]);
+  }, [plans, mt, mtBand]);
   const currency = proPlan.currency ?? 'INR';
   const isInr = currency === 'INR';
   const money = (n) => formatMoney(n, currency);
@@ -189,7 +214,7 @@ export default function BillingStep({ onStarted, setupCta, stepsDone = LAST, onB
   /* The Trial Plan (9 Nov 2026): one payment, 3 days, nothing renews. Kept
      out of `options` so coupons, offers and savings stay about Pro alone. */
   const isPass = plan === 'tester';
-  const testerPrice = testerPriceFor(bandOfPlan(proPlan)).price;
+  const testerPrice = mt ? MT_PASS_PRICE : testerPriceFor(bandOfPlan(proPlan)).price;
 
   /*
    * A code they typed beats the one we carry for them.
@@ -215,7 +240,7 @@ export default function BillingStep({ onStarted, setupCta, stepsDone = LAST, onB
    */
   const { offer } = useActiveOffer();
   const offerCode =
-    !typed && offer && options.some((o) => offerCoversInterval(offer, o.id)) ? offer.code : null;
+    !mt && !typed && offer && options.some((o) => offerCoversInterval(offer, o.id)) ? offer.code : null;
   const [offerCheck, setOfferCheck] = useState(null);
   const intervalKey = options.map((o) => o.id).join(',');
   const token = session?.access_token;
@@ -378,7 +403,7 @@ export default function BillingStep({ onStarted, setupCta, stepsDone = LAST, onB
   const invitedTried = useRef(false);
   useEffect(() => {
     const t = session?.access_token;
-    if (!t || invitedTried.current || options.length === 0) return;
+    if (!t || mt || invitedTried.current || options.length === 0) return;
     invitedTried.current = true;
     getInvitedBy({ accessToken: t })
       .then((inv) => {
@@ -410,7 +435,7 @@ export default function BillingStep({ onStarted, setupCta, stepsDone = LAST, onB
   const today = new Date();
   /* The free window this user actually gets. Unknown until the server
      answers; zero for a trial that has already run out. */
-  const freeDays = trialDays;
+  const freeDays = mt ? 0 : trialDays;
   const charged = isPass || freeDays === 0;
   const chargeOn = new Date(today.getTime() + (freeDays ?? TRIAL_DAYS) * 86400000);
 
@@ -437,7 +462,9 @@ export default function BillingStep({ onStarted, setupCta, stepsDone = LAST, onB
     const chosen = isPass ? 'tester' : cur.id;
     trackBilling('billing_trial_start_clicked', { plan: chosen, coupon: isPass ? null : effectiveCoupon ?? null });
     try {
-      const res = await createCheckoutSession(isPass
+      const res = await createCheckoutSession(mt
+        ? { accessToken: session?.access_token, planSlug: isPass ? 'mt_pass' : 'mt', interval: isPass ? 'monthly' : cur.id, tradingAccountId: mt.accountId }
+        : isPass
         ? { accessToken: session?.access_token, planSlug: 'tester' }
         : {
           accessToken: session?.access_token,
@@ -462,7 +489,7 @@ export default function BillingStep({ onStarted, setupCta, stepsDone = LAST, onB
 
   // Only once access is KNOWN (null until /me answers — AuthContext): an
   // unanswered or failed /me is not "guard off".
-  const guardOff = user?.access != null && !(user?.isTrial || user?.access === 'active');
+  const guardOff = !mt && user?.access != null && !(user?.isTrial || user?.access === 'active');
 
   return (
     <div style={{ color: 'var(--ink)', fontSize: 14 }}>
@@ -490,8 +517,8 @@ export default function BillingStep({ onStarted, setupCta, stepsDone = LAST, onB
       )}
 
       <div style={{ maxWidth: 1220, margin: '0 auto', padding: '26px 0 80px' }}>
-        <StepsBar names={STEP_NAMES} at={Math.min(stepsDone, LAST)} done={STEP_NAMES.map((_, i) => i < Math.min(stepsDone, LAST))} style={{ margin: 0 }} />
-        <ol className="steps-lg" style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', margin: 0, padding: 0, listStyle: 'none' }}>
+        {!mt && <StepsBar names={STEP_NAMES} at={Math.min(stepsDone, LAST)} done={STEP_NAMES.map((_, i) => i < Math.min(stepsDone, LAST))} style={{ margin: 0 }} />}
+        {!mt && <ol className="steps-lg" style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', margin: 0, padding: 0, listStyle: 'none' }}>
           {STEP_NAMES.map((name, i) => {
             const done = i < Math.min(stepsDone, LAST);
             const current = i === Math.min(stepsDone, LAST);
@@ -508,7 +535,7 @@ export default function BillingStep({ onStarted, setupCta, stepsDone = LAST, onB
               </li>
             );
           })}
-        </ol>
+        </ol>}
 
 
         {/* The hero lives in the left column so the panel starts at the top
@@ -532,7 +559,7 @@ export default function BillingStep({ onStarted, setupCta, stepsDone = LAST, onB
               </button>
             ))}
             <div className="steps-lg" style={{ font: "600 10.5px/1 'JetBrains Mono',monospace", letterSpacing: '.18em', textTransform: 'uppercase', color: 'var(--mint)' }}>
-              {stepsDone >= LAST ? `Step ${LAST + 1} of ${LAST + 1} · Last step` : `Step ${LAST + 1} of ${LAST + 1}`}
+              {mt ? 'MetaTrader 4 & 5' : stepsDone >= LAST ? `Step ${LAST + 1} of ${LAST + 1} · Last step` : `Step ${LAST + 1} of ${LAST + 1}`}
             </div>
             <h1 style={{ margin: '10px 0 0', font: "600 clamp(24px,2.4vw,28px)/1.14 'Space Grotesk',sans-serif", letterSpacing: '-.03em', textWrap: 'pretty' }}>
               {charged
@@ -556,7 +583,7 @@ export default function BillingStep({ onStarted, setupCta, stepsDone = LAST, onB
               {charged ? (
                 <>
                   Try everything for {TESTER_DAYS} days with a{' '}
-                  <b style={{ color: 'var(--ink)' }}>{money(testerPrice)} Trial Plan</b>, or start Pro. Nothing renews unless you choose a plan.
+                  <b style={{ color: 'var(--ink)' }}>{money(testerPrice)} Trial Plan</b>, or {mt ? 'choose a plan. Each plan covers one MetaTrader account; you connect it right after paying.' : 'start Pro. Nothing renews unless you choose a plan.'}
                 </>
               ) : (
                 <>
@@ -601,7 +628,7 @@ export default function BillingStep({ onStarted, setupCta, stepsDone = LAST, onB
                 * needs no explanation.
                 */}
               <ul style={{ margin: 0, padding: 0, listStyle: 'none', display: 'grid', gap: 0 }}>
-                {PROTECTIONS.map((p, i) => {
+                {(mt ? MT_PROTECTIONS : PROTECTIONS).map((p, i) => {
                   const open = openRows.includes(p.id);
                   return (
                     <li key={p.id} style={{ borderTop: i === 0 ? 0 : '1px solid var(--line)' }}>
@@ -647,7 +674,7 @@ export default function BillingStep({ onStarted, setupCta, stepsDone = LAST, onB
               </ul>
 
               <p style={{ margin: '12px 2px 0', fontSize: 12, lineHeight: 1.55, color: 'var(--ink-3)' }}>
-                All five come with every plan. Plans only change how often you pay.
+                {mt ? 'All five come with every plan, for this MetaTrader account. Plans only change how often you pay.' : 'All five come with every plan. Plans only change how often you pay.'}
               </p>
             </div>
           </div>
@@ -822,7 +849,7 @@ export default function BillingStep({ onStarted, setupCta, stepsDone = LAST, onB
                 {/* Codes are offered on every option but only ever reach a paid
                     plan: a discount on the Trial Plan would be the free trial
                     again by another name (payments refuses them too). */}
-                <div style={{ marginTop: 14 }}>
+                {!mt && <div style={{ marginTop: 14 }}>
                   {isPass && (
                     <p data-pass-coupon-note style={{ margin: '0 0 8px', fontSize: 11.5, lineHeight: 1.45, color: 'var(--ink-faint)' }}>
                       Codes apply to Monthly, Quarterly and Yearly — not the Trial Plan.
@@ -894,7 +921,7 @@ export default function BillingStep({ onStarted, setupCta, stepsDone = LAST, onB
                         </p>
                       )}
                     </div>
-                </div>
+                </div>}
 
                 <div style={{ marginTop: 18, display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 10 }}>
                   <span style={{ fontSize: 13, color: 'var(--ink-2)' }}>Due today</span>
@@ -934,7 +961,7 @@ export default function BillingStep({ onStarted, setupCta, stepsDone = LAST, onB
                 ) : isPass ? (
                   <p data-pass-note="1" style={{ margin: '12px 0 0', fontSize: 11.5, lineHeight: 1.55, color: 'var(--ink-2)', textAlign: 'left' }}>
                     One payment{isInr ? '' : ' in US dollars'}. No AutoPay and nothing renews. When the {TESTER_DAYS} days end, choose a plan to keep your guard on — your rules carry over.
-                    {stepsDone < 3 ? ` The ${TESTER_DAYS} days start when you pay, so connect your key first to get all of them.` : ''}
+                    {mt ? ` The ${TESTER_DAYS} days start when your MetaTrader account connects. One pass per person.` : stepsDone < 3 ? ` The ${TESTER_DAYS} days start when you pay, so connect your key first to get all of them.` : ''}
                   </p>
                 ) : (
                   /*
