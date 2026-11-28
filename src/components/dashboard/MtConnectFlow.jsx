@@ -20,11 +20,11 @@ import { sx } from './shell/sx';
  */
 
 /*
- * MT5 first (owner, 28 Nov 2026): MT4 works end to end in the code and the
- * backend, but is not offered to users yet. Flip to true (and set
- * MT_ALLOW_MT4=true on user-service) to show the MT4 choice.
+ * Both platforms offered (owner, 28 Nov 2026 — reversed an MT5-first plan the
+ * same day). The switch stays so MT4 can be hidden again without code
+ * changes; user-service has the matching MT_ALLOW_MT4.
  */
-export const MT4_ENABLED = false;
+export const MT4_ENABLED = true;
 
 const POLL_MS = 4000;
 const POLL_GIVE_UP_MS = 20 * 60_000;
