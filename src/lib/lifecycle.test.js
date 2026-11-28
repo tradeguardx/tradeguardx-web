@@ -306,9 +306,10 @@ describe('MetaTrader seat states (pay first, then connect)', () => {
   it('protected when paid and connected; no-plan points at prices, paid points at connect', () => {
     expect(lifecycleView('mp').protected).toBe(true);
     expect(lifecycleView('mc').protected).toBe(true);
-    expect(lifecycleView('ms').band.to).toBe('/dashboard/account/billing');
-    expect(lifecycleView('mk').band.to).toBe('/dashboard/connect');
-    expect(lifecycleView('mk').setup).toBe(false);
-    expect(lifecycleView('ms').setup).toBe(false);
+    // Not paid / not connected is setup, like crypto's s2: the same flow, plan first.
+    expect(lifecycleView('ms').band.to).toBe('/dashboard/setup');
+    expect(lifecycleView('mk').band.to).toBe('/dashboard/setup');
+    expect(lifecycleView('mk').setup).toBe(true);
+    expect(lifecycleView('ms').setup).toBe(true);
   });
 });

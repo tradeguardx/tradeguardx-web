@@ -1,8 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { getMtConnectStatus, relinkMt, searchMtServers, startMtConnect } from '../../api/exchangeCredentialsApi';
-import { createCheckoutSession } from '../../api/paymentsApi';
-import { detectBand } from '../../lib/priceBands';
-import { MT_PASS_PRICE, mtPricesFor, perMonth } from '../../lib/mtPricing';
+import { Link } from 'react-router-dom';
 import { sx } from './shell/sx';
 
 /**
@@ -58,53 +56,7 @@ const STAGES = [
   { key: 'connected', label: 'Connected — protection is on' },
 ];
 
-/**
- * No MT seat for this account yet (server answered MT_SEAT_REQUIRED): the MT
- * plans for the visitor's band, straight to Dodo checkout. Each MT account is
- * its own seat; checkout returns to /dashboard/connect to finish connecting.
- */
-export function MtPlanPicker({ accountId, accessToken }) {
-  const [band, setBand] = useState(null);
-  const [busy, setBusy] = useState(null);
-  const [err, setErr] = useState(null);
-  useEffect(() => {
-    let on = true;
-    detectBand().then((b) => on && setBand(b)).catch(() => on && setBand('a'));
-    return () => { on = false; };
-  }, []);
-  const prices = mtPricesFor(band);
-  const buy = async (planSlug, interval) => {
-    setBusy(`${planSlug}:${interval ?? ''}`);
-    setErr(null);
-    try {
-      const r = await createCheckoutSession({ accessToken, planSlug, interval: interval ?? 'monthly', tradingAccountId: accountId });
-      if (r?.checkoutUrl) window.location.assign(r.checkoutUrl);
-    } catch (e) {
-      setErr(e?.message || 'Could not open checkout. Try again.');
-      setBusy(null);
-    }
-  };
-  const row = (label, sub, slug, interval) => (
-    <button key={`${slug}${interval}`} type="button" disabled={!band || !!busy} onClick={() => buy(slug, interval)}
-      style={sx('display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;padding:12px 14px;border:1px solid var(--line-strong);border-radius:11px;background:var(--surface);color:var(--ink);cursor:pointer;text-align:left')}>
-      <span><span style={sx('display:block;font-size:13.5px;font-weight:700')}>{label}</span><span style={sx('display:block;font-size:11.5px;color:var(--ink-3)')}>{sub}</span></span>
-      <span style={sx('font-size:12px;font-weight:700;color:var(--ink-2)')}>{busy === `${slug}:${interval ?? ''}` ? 'Opening…' : 'Choose →'}</span>
-    </button>
-  );
-  return (
-    <div style={sx('display:grid;gap:8px')}>
-      <div style={sx('font-size:13.5px;font-weight:700')}>Choose a plan for this MetaTrader account</div>
-      <p style={sx('margin:0 0 4px;font-size:12px;color:var(--ink-3)')}>Each MetaTrader account has its own plan. Protection starts the moment it connects.</p>
-      {row(`$${prices.monthly} a month`, 'Monthly · cancel any time', 'mt', 'monthly')}
-      {row(`$${prices.quarterly} every 3 months`, `≈ ${perMonth(prices.quarterly, 3)} a month`, 'mt', 'quarterly')}
-      {row(`$${prices.yearly} a year`, `≈ ${perMonth(prices.yearly, 12)} a month`, 'mt', 'yearly')}
-      {row(`$${MT_PASS_PRICE} for 3 days`, 'One-time trial pass · the 3 days start when your account connects', 'mt_pass', null)}
-      {err && <p role="alert" style={sx('margin:4px 0 0;font-size:12px;color:var(--red)')}>{err}</p>}
-    </div>
-  );
-}
-
-export default function MtConnectFlow({ accountId, accessToken, onConnected, disabled = false, seat }) {
+export default function MtConnectFlow({ accountId, accessToken, onConnected, disabled = false }) {
   const pending0 = loadPending(accountId);
   const [platform, setPlatform] = useState(MT4_ENABLED ? (pending0?.platform ?? 'mt5') : 'mt5');
   const [server, setServer] = useState(pending0?.server ?? '');
@@ -284,14 +236,6 @@ export default function MtConnectFlow({ accountId, accessToken, onConnected, dis
 
   const waiting = phase === 'awaiting_password' || phase === 'starting' || phase === 'detecting';
 
-  /* Pay first, then connect (owner, 28 Nov 2026): with no seat covering this
-     account, the prices come before the form. Unknown seat (older API) shows
-     the form; the server still answers MT_SEAT_REQUIRED. */
-  const needsPlan = seat != null && !['active', 'ending', 'pass'].includes(seat.state);
-  if (needsPlan && !pending) {
-    return <div style={card}><MtPlanPicker accountId={accountId} accessToken={accessToken} /></div>;
-  }
-
   return (
     <div style={sx('display:flex;flex-direction:column;gap:12px')}>
       {!waiting && phase !== 'broker_login_failed' && (
@@ -390,7 +334,10 @@ export default function MtConnectFlow({ accountId, accessToken, onConnected, dis
       )}
 
       {error?.code === 'MT_SEAT_REQUIRED' && (
-        <div style={card}><MtPlanPicker accountId={accountId} accessToken={accessToken} /></div>
+        /* Pay first: the plan step of setup comes before this one. */
+        <div role="alert" style={sx('padding:12px 14px;border:1px solid var(--line-strong);border-radius:10px;background:var(--surface-2);font-size:12.5px;line-height:1.55;color:var(--ink-2)')}>
+          This MetaTrader account needs a plan before it can connect. <Link to="/dashboard/setup" style={sx('color:var(--ink);font-weight:700')}>Choose a plan</Link>
+        </div>
       )}
 
       {error && error.code !== 'MT_SEAT_REQUIRED' && (

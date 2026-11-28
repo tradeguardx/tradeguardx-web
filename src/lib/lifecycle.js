@@ -30,10 +30,9 @@ export const PROTECTED_STATES = ['t1', 't6', 'tc', 'tx', 'p', 'pc', 'ac', 'nr', 
 /** A key exists and nothing is enforced: the red, non-dismissible states. */
 export const UNPROTECTED_STATES = ['pf', 'te', 'pe', 'pg', 'lf', 'xe', 'me'];
 
-export const SETUP_STATES = ['s0', 's2', 's3'];
+export const SETUP_STATES = ['s0', 's2', 's3', 'ms', 'mk'];
 
 const BILLING = '/dashboard/account/billing';
-const CONNECT = '/dashboard/connect';
 const ONBOARDING = '/dashboard/setup';
 
 /** Route ids the spec locks, to the dashboard paths they cover. */
@@ -92,8 +91,8 @@ export function lifecycleIdOf({ planState, accountsCount, keyState }) {
  * these never touch a crypto account. user-service sends `mtSeat` on each MT
  * account: active | ending | pass | ended | none.
  *
- *   ms  no seat yet            → pricing (Plan & billing)
- *   mk  paid, not connected    → connect MetaTrader
+ *   ms  no seat yet            → setup, plan step (setup: pay, connect, rules)
+ *   mk  paid, not connected    → setup, connect step
  *   mp  paid and connected     → protected
  *   mc  connected, cancelled   → protected until the period end
  *   me  seat ended             → renew
@@ -492,9 +491,9 @@ export function lifecycleView(id, ctx = {}) {
         pill: 'Not protected · choose a plan',
         tone: 'red',
         plan: 'MetaTrader · choose a plan',
-        band: { tone: 'red', title: `Choose a plan to protect ${acct}.`, body: 'Pay first, then connect MetaTrader in about a minute.', cta: 'See prices', to: BILLING },
+        band: { tone: 'red', title: `Choose a plan to protect ${acct}.`, body: 'Pay first, then connect MetaTrader in about a minute.', cta: 'Choose a plan', to: ONBOARDING },
         locks: ['live', 'journal', 'trades', 'tax'],
-        lock: { title: 'Starts with your MetaTrader plan', body: 'Choose a plan, connect MetaTrader, and this fills in from your account.', cta: 'See prices', to: BILLING },
+        lock: { title: 'Starts with your MetaTrader plan', body: 'Choose a plan, connect MetaTrader, and this fills in from your account.', cta: 'Choose a plan', to: ONBOARDING },
         ks: { enabled: false, tip: 'Works once MetaTrader is connected' },
         rulesBadge: 'DRAFT',
         facts: [['Rules', 'Draft', 'Nothing enforced yet'], ['Plan', 'None yet', 'One plan per MetaTrader account'], ['Guard', 'Off', 'Switches on when MetaTrader connects']],
@@ -508,9 +507,9 @@ export function lifecycleView(id, ctx = {}) {
         pill: 'Paid · connect MetaTrader',
         tone: 'amber',
         plan: until ? `MetaTrader · paid to ${until}` : 'MetaTrader · paid',
-        band: { tone: 'amber', title: `Paid. Now connect ${acct}.`, body: 'Your login goes to MetaApi’s secure page, never to us. Protection starts the moment it connects.', cta: 'Connect MetaTrader', to: CONNECT },
+        band: { tone: 'amber', title: `Paid. Now connect ${acct}.`, body: 'Your login goes to MetaApi’s secure page, never to us. Protection starts the moment it connects.', cta: 'Connect MetaTrader', to: ONBOARDING },
         locks: ['live', 'journal', 'trades', 'tax'],
-        lock: { title: 'Connect MetaTrader to see this', body: 'Your plan is paid. This fills in once MetaTrader is connected.', cta: 'Connect MetaTrader', to: CONNECT },
+        lock: { title: 'Connect MetaTrader to see this', body: 'Your plan is paid. This fills in once MetaTrader is connected.', cta: 'Connect MetaTrader', to: ONBOARDING },
         ks: { enabled: false, tip: 'Works once MetaTrader is connected' },
         badges: { connect: '!' },
         facts: [['Rules', 'Saved', 'Enforced once connected'], ['Plan', 'Paid', until ? `Until ${until}` : 'Active'], ['Guard', 'Off', 'Switches on when MetaTrader connects']],

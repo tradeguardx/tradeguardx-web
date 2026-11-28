@@ -96,7 +96,12 @@ const fmtDay = (d) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'sh
  * $7 MT pass in the Trial Plan row, the MT protections, no setup steps, no
  * coupons or offers (MT checkout takes none), checkout per MT account.
  */
-export default function BillingStep({ onStarted, setupCta, stepsDone = LAST, onBack, revenge, passUntil = null, mt = null }) {
+export default function BillingStep({ onStarted, setupCta, stepsDone: stepsDoneIn, onBack, revenge, passUntil = null, mt = null, stepNames = STEP_NAMES, confirming = false }) {
+  /* Setup passes its own step names and position (MetaTrader pays at step 3). */
+  const names = stepNames;
+  const last = names.length - 1;
+  const stepsDone = stepsDoneIn ?? LAST;
+  const planSlug = mt ? 'mt' : 'pro';
   const navigate = useNavigate();
   const { user, session } = useAuth();
   const [plans, setPlans] = useState([]);
@@ -240,7 +245,7 @@ export default function BillingStep({ onStarted, setupCta, stepsDone = LAST, onB
    */
   const { offer } = useActiveOffer();
   const offerCode =
-    !mt && !typed && offer && options.some((o) => offerCoversInterval(offer, o.id)) ? offer.code : null;
+    !typed && offer && options.some((o) => offerCoversInterval(offer, o.id)) ? offer.code : null;
   const [offerCheck, setOfferCheck] = useState(null);
   const intervalKey = options.map((o) => o.id).join(',');
   const token = session?.access_token;
@@ -249,7 +254,7 @@ export default function BillingStep({ onStarted, setupCta, stepsDone = LAST, onB
     let alive = true;
     Promise.all(
       intervalKey.split(',').map((iv) =>
-        validateCoupon({ accessToken: token, code: offerCode, planSlug: 'pro', interval: iv })
+        validateCoupon({ accessToken: token, code: offerCode, planSlug, interval: iv })
           .then((res) => [iv, res])
           .catch(() => [iv, { valid: false, reason: 'LOOKUP' }]),
       ),
@@ -260,7 +265,7 @@ export default function BillingStep({ onStarted, setupCta, stepsDone = LAST, onB
       trackBilling('billing_offer_checked', { code: offerCode, valid: Object.values(byInterval).some((r) => r?.valid) });
     });
     return () => { alive = false; };
-  }, [offerCode, intervalKey, token]);
+  }, [offerCode, intervalKey, token, planSlug]);
   const offerVerified = offerCode && offerCheck?.code === offerCode ? offerCheck.byInterval : null;
   /* Good for at least one plan: worth showing. Good for the selected plan:
      what the card describes. */
@@ -374,7 +379,7 @@ export default function BillingStep({ onStarted, setupCta, stepsDone = LAST, onB
     try {
       const results = await Promise.all(
         options.map((o) =>
-          validateCoupon({ accessToken: session?.access_token, code, planSlug: 'pro', interval: o.id })
+          validateCoupon({ accessToken: session?.access_token, code, planSlug, interval: o.id })
             .then((res) => [o.id, res])
             /* One interval failing must not throw away the other two. */
             .catch(() => [o.id, { valid: false, reason: 'LOOKUP' }]),
@@ -463,7 +468,7 @@ export default function BillingStep({ onStarted, setupCta, stepsDone = LAST, onB
     trackBilling('billing_trial_start_clicked', { plan: chosen, coupon: isPass ? null : effectiveCoupon ?? null });
     try {
       const res = await createCheckoutSession(mt
-        ? { accessToken: session?.access_token, planSlug: isPass ? 'mt_pass' : 'mt', interval: isPass ? 'monthly' : cur.id, tradingAccountId: mt.accountId }
+        ? { accessToken: session?.access_token, planSlug: isPass ? 'mt_pass' : 'mt', interval: isPass ? 'monthly' : cur.id, tradingAccountId: mt.accountId, couponCode: isPass ? undefined : effectiveCoupon }
         : isPass
         ? { accessToken: session?.access_token, planSlug: 'tester' }
         : {
@@ -503,6 +508,11 @@ export default function BillingStep({ onStarted, setupCta, stepsDone = LAST, onB
           />
         </div>
       )}
+      {confirming && (
+        <div style={{ maxWidth: 1220, margin: '0 auto', paddingTop: 22 }}>
+          <NoticeCard title="Confirming your payment…" body="This takes a few seconds. The next step opens by itself." />
+        </div>
+      )}
       {guardOff && (
         <div style={{ maxWidth: 1220, margin: '0 auto', paddingTop: 22 }}>
           <NoticeCard
@@ -517,11 +527,11 @@ export default function BillingStep({ onStarted, setupCta, stepsDone = LAST, onB
       )}
 
       <div style={{ maxWidth: 1220, margin: '0 auto', padding: '26px 0 80px' }}>
-        {!mt && <StepsBar names={STEP_NAMES} at={Math.min(stepsDone, LAST)} done={STEP_NAMES.map((_, i) => i < Math.min(stepsDone, LAST))} style={{ margin: 0 }} />}
-        {!mt && <ol className="steps-lg" style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', margin: 0, padding: 0, listStyle: 'none' }}>
-          {STEP_NAMES.map((name, i) => {
-            const done = i < Math.min(stepsDone, LAST);
-            const current = i === Math.min(stepsDone, LAST);
+        <StepsBar names={names} at={Math.min(stepsDone, last)} done={names.map((_, i) => i < Math.min(stepsDone, last))} style={{ margin: 0 }} />
+        <ol className="steps-lg" style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', margin: 0, padding: 0, listStyle: 'none' }}>
+          {names.map((name, i) => {
+            const done = i < Math.min(stepsDone, last);
+            const current = i === Math.min(stepsDone, last);
             return (
               <li key={name} className="bs-step" data-done={done ? '1' : '0'} style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                 <span
@@ -531,11 +541,11 @@ export default function BillingStep({ onStarted, setupCta, stepsDone = LAST, onB
                   {done ? '✓' : i + 1}
                 </span>
                 <span className="bs-step__label" style={{ fontSize: 13, fontWeight: 600, color: current ? 'var(--ink)' : done ? 'var(--ink-2)' : 'var(--ink-3)' }}>{name}</span>
-                {i < LAST && <span aria-hidden className="bs-step__bar" style={{ width: 26, height: 1, background: 'var(--line-strong)' }} />}
+                {i < last && <span aria-hidden className="bs-step__bar" style={{ width: 26, height: 1, background: 'var(--line-strong)' }} />}
               </li>
             );
           })}
-        </ol>}
+        </ol>
 
 
         {/* The hero lives in the left column so the panel starts at the top
@@ -559,7 +569,7 @@ export default function BillingStep({ onStarted, setupCta, stepsDone = LAST, onB
               </button>
             ))}
             <div className="steps-lg" style={{ font: "600 10.5px/1 'JetBrains Mono',monospace", letterSpacing: '.18em', textTransform: 'uppercase', color: 'var(--mint)' }}>
-              {mt ? 'MetaTrader 4 & 5' : stepsDone >= LAST ? `Step ${LAST + 1} of ${LAST + 1} · Last step` : `Step ${LAST + 1} of ${LAST + 1}`}
+              {mt ? `Step ${stepsDone + 1} of ${last + 1} · MetaTrader` : stepsDone >= LAST ? `Step ${LAST + 1} of ${LAST + 1} · Last step` : `Step ${LAST + 1} of ${LAST + 1}`}
             </div>
             <h1 style={{ margin: '10px 0 0', font: "600 clamp(24px,2.4vw,28px)/1.14 'Space Grotesk',sans-serif", letterSpacing: '-.03em', textWrap: 'pretty' }}>
               {charged
@@ -849,7 +859,7 @@ export default function BillingStep({ onStarted, setupCta, stepsDone = LAST, onB
                 {/* Codes are offered on every option but only ever reach a paid
                     plan: a discount on the Trial Plan would be the free trial
                     again by another name (payments refuses them too). */}
-                {!mt && <div style={{ marginTop: 14 }}>
+                <div style={{ marginTop: 14 }}>
                   {isPass && (
                     <p data-pass-coupon-note style={{ margin: '0 0 8px', fontSize: 11.5, lineHeight: 1.45, color: 'var(--ink-faint)' }}>
                       Codes apply to Monthly, Quarterly and Yearly — not the Trial Plan.
@@ -921,7 +931,7 @@ export default function BillingStep({ onStarted, setupCta, stepsDone = LAST, onB
                         </p>
                       )}
                     </div>
-                </div>}
+                </div>
 
                 <div style={{ marginTop: 18, display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 10 }}>
                   <span style={{ fontSize: 13, color: 'var(--ink-2)' }}>Due today</span>

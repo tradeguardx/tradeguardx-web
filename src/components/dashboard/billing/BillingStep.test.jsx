@@ -756,21 +756,31 @@ describe('billing step — a friend\'s referral, shown', () => {
 
 
 describe('MetaTrader mode (same page, MT seat)', () => {
-  it('USD seat prices and the $7 pass, MT protections, no coupons, checkout per MT account', async () => {
-    render(<BillingStep mt={{ accountId: 'ta-mt' }} />);
+  it('USD seat prices and the $7 pass, MT protections, coupon box, setup rail, checkout per MT account', async () => {
+    render(<BillingStep mt={{ accountId: 'ta-mt' }} stepNames={['Choose exchange', 'Name account', 'Choose plan', 'Connect MetaTrader', 'Set your rules']} stepsDone={2} />);
     await waitFor(() => expect(screen.getAllByText('$29').length).toBeGreaterThan(0));
     expect(screen.getByText('$75')).toBeTruthy();
     expect(screen.getByText('$249')).toBeTruthy();
     expect(screen.getAllByText('$7').length).toBeGreaterThan(0);
     expect(screen.getByText('Every device, every terminal')).toBeTruthy();
     expect(screen.queryByText('Tax management')).toBeNull();
-    expect(screen.queryByLabelText(/Coupon code/)).toBeNull();
-    expect(screen.queryByText('Choose exchange')).toBeNull();
+    expect(screen.getByLabelText(/Coupon code/)).toBeTruthy();
+    expect(screen.getAllByText('Connect MetaTrader').length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/Step 3 of 5/).length).toBeGreaterThan(0);
 
     fireEvent.click(screen.getByRole('button', { name: /Subscribe · Monthly/ }));
     await waitFor(() => expect(checkout).toHaveBeenCalled());
     expect(checkout).toHaveBeenCalledWith(expect.objectContaining({ planSlug: 'mt', interval: 'monthly', tradingAccountId: 'ta-mt' }));
     expect(validate).not.toHaveBeenCalled();
+  });
+
+  it('a coupon is checked against the MT product and sent with the MT checkout', async () => {
+    render(<BillingStep mt={{ accountId: 'ta-mt' }} />);
+    fireEvent.change(screen.getByLabelText(/Coupon code/), { target: { value: 'save15' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Apply' }));
+    await waitFor(() => expect(validate).toHaveBeenCalledWith(expect.objectContaining({ code: 'SAVE15', planSlug: 'mt' })));
+    fireEvent.click(screen.getByRole('button', { name: /Subscribe · Monthly/ }));
+    await waitFor(() => expect(checkout).toHaveBeenCalledWith(expect.objectContaining({ planSlug: 'mt', couponCode: 'SAVE15' })));
   });
 
   it('the Trial Plan row buys the MT pass', async () => {

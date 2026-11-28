@@ -13,10 +13,10 @@ import VenueMark from '../components/dashboard/VenueMark';
 import StepsBar from '../components/dashboard/shell/StepsBar';
 import FounderHelp from '../components/dashboard/FounderHelp';
 import SetupVideoHelp from '../components/dashboard/SetupVideoHelp';
-import { venueFor } from '../lib/venues';
+import { isMtVenue, venueFor } from '../lib/venues';
 import { sx } from '../components/dashboard/shell/sx';
 import { useToast } from '../components/common/ToastProvider';
-import { isMtAccount, UNPROTECTED_STATES } from '../lib/lifecycle';
+import { isMtAccount, mtCovered, UNPROTECTED_STATES } from '../lib/lifecycle';
 
 /**
  * Setup, as a page.
@@ -70,12 +70,26 @@ const STEPS = [
   { key: 'billing', label: 'Switch guard on', h: 'Switch your guard on', p: 'Choose Pro, or try everything for 3 days with a Trial Plan. The guard only runs once this is done.' },
 ];
 
-function Rail({ at, done, labels }) {
+/*
+ * MetaTrader runs the same flow with the order swapped (owner, 28 Nov 2026):
+ * pay first, then connect, then rules. A MetaApi terminal costs money by the
+ * hour, so nothing is created before the plan; and there is no revenge-score
+ * step (no history until it connects).
+ */
+const MT_STEPS = [
+  STEPS[0],
+  STEPS[1],
+  { key: 'billing', label: 'Choose plan', h: 'Choose your plan', p: '' },
+  { key: 'key', label: 'Connect MetaTrader', h: 'Connect MetaTrader', p: 'Your login goes to MetaApi’s secure page, never to us. Protection starts the moment it connects.' },
+  { key: 'rules', label: 'Set your rules', h: 'Set your rules', p: 'MetaTrader is connected. Now choose the limits the guard enforces on this account.' },
+];
+
+function Rail({ at, done, labels, steps = STEPS }) {
   return (
     <>
     <StepsBar names={labels} at={at} done={done} />
     <ol className="wiz-rail steps-lg" style={sx('display:flex;align-items:center;gap:0;margin:0 0 26px;padding:0;list-style:none;flex-wrap:wrap;row-gap:10px')}>
-      {STEPS.map((s, i) => {
+      {steps.map((s, i) => {
         const isDone = done[i];
         const here = at === i;
         return (
@@ -96,7 +110,7 @@ function Rail({ at, done, labels }) {
             <span className="wiz-rail__label" style={sx('font-size:12.5px;font-weight:600;white-space:nowrap', here ? {} : { color: 'var(--ink-3)' })}>
               {labels[i]}
             </span>
-            {i < STEPS.length - 1 && (
+            {i < steps.length - 1 && (
               <span aria-hidden className="wiz-rail__bar" style={sx('flex:none;width:22px;height:1px;margin:0 11px', { background: isDone ? 'var(--mint-solid)' : 'var(--line)' })} />
             )}
           </li>
@@ -185,11 +199,23 @@ export default function SetupPage() {
   const planOff = UNPROTECTED_STATES.includes(user?.planState);
   const toast = useToast();
   const hasAccount = Boolean(selectedAccount) || (Array.isArray(accounts) && accounts.length > 0);
+  /* MetaTrader picked here, or the account being set up is MetaTrader. */
+  const mtFlow = Boolean(slug && isMtVenue(venueFor(slug))) || ((!fresh || createdHere) && isMtAccount(selectedAccount));
+  const steps = mtFlow ? MT_STEPS : STEPS;
   const done = useMemo(() => {
     const noGap = (k) => Boolean(g?.gaps) && !g.gaps.some((x) => x.key === k);
     /* On a fresh run the accounts they already have say nothing about the one
        they are creating now, so only an account made in this pass counts. */
     const account = fresh ? createdHere : hasAccount;
+    if (mtFlow) {
+      return [
+        Boolean(slug) || account,
+        account,
+        account && mtCovered(selectedAccount?.mtSeat),
+        account && noGap('key'),
+        account && noGap('rules'),
+      ];
+    }
     return [
       Boolean(slug) || account,
       account,
@@ -197,7 +223,7 @@ export default function SetupPage() {
       account && noGap('key'), // the revenge score: there as soon as the key is
       hasMandate || planOff,
     ];
-  }, [slug, hasAccount, hasMandate, planOff, fresh, createdHere, g]);
+  }, [slug, hasAccount, hasMandate, planOff, fresh, createdHere, g, mtFlow, selectedAccount?.mtSeat]);
 
   /*
    * RESUME WHERE THEY STOPPED.
@@ -225,7 +251,7 @@ export default function SetupPage() {
       : user?.access === 'active'
         ? 'Plan active'
         : 'Trial started';
-  const labels = STEPS.map((s) => (s.key === 'billing' ? billingLabel : s.label));
+  const labels = mtFlow ? MT_STEPS.map((s) => s.label) : STEPS.map((s) => (s.key === 'billing' ? billingLabel : s.label));
 
   const allDone = !fresh && done.every(Boolean);
   /* The name step has nothing to create for an existing account, unless this
@@ -234,7 +260,8 @@ export default function SetupPage() {
 
   const firstUndone = done.indexOf(false);
   const at = pickedStep ?? Math.max(0, firstUndone);
-  const step = STEPS[at];
+  const step = steps[at];
+  const stepKey = step?.key;
 
   /* The report step's result, kept here so the free-trial step can show the
      score and "back" reopens it without reading the exchange again. */
@@ -249,6 +276,15 @@ export default function SetupPage() {
       try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch { /* not implemented */ }
     }
   };
+
+  const mtPaidReturn = params.get('mt') === 'paid';
+  const seatPending = mtFlow && mtPaidReturn && !mtCovered(selectedAccount?.mtSeat);
+  useEffect(() => {
+    if (!seatPending) return undefined;
+    let n = 0;
+    const t = setInterval(() => { n += 1; refreshTradingAccounts(); if (n >= 20) clearInterval(t); }, 3000);
+    return () => clearInterval(t);
+  }, [seatPending, refreshTradingAccounts]);
 
   const afterCreate = async (created) => {
     await refreshTradingAccounts();
@@ -297,26 +333,23 @@ export default function SetupPage() {
     return <Navigate to="/dashboard/overview" replace />;
   }
 
-  /* MetaTrader leaves this flow once its account exists: pay first, then
-     connect, on the connect page (owner, 28 Nov 2026). The key, revenge-score
-     and crypto-plan steps are not its steps. */
-  if (isMtAccount(selectedAccount) && (fresh ? createdHere : true)) {
-    return <Navigate to="/dashboard/connect" replace />;
-  }
-
   /*
    * Step 5 owns its whole screen — band, stepper, headline and plan panel —
    * so the page chrome below would be a second stepper above its own and a
    * second heading above its headline. The reference is explicit that this
    * step replaces them.
    */
-  if (at === 4) {
+  if (stepKey === 'billing') {
     return (
       <>
         <BillingStep
-          onStarted={() => setPickedStep(4)}
-          onBack={() => go(3)}
-          revenge={revengeHere?.report?.enoughData ? { ...revengeHere.report, months: revengeHere.months } : null}
+          onStarted={() => setPickedStep(at)}
+          onBack={mtFlow ? undefined : () => go(3)}
+          revenge={!mtFlow && revengeHere?.report?.enoughData ? { ...revengeHere.report, months: revengeHere.months } : null}
+          mt={mtFlow ? { accountId: selectedAccount?.id } : null}
+          stepNames={mtFlow ? labels : undefined}
+          stepsDone={mtFlow ? at : undefined}
+          confirming={seatPending}
         />
         <div style={sx('max-width:1220px;margin:-48px auto 40px')}><SetupVideoHelp venue={venue ? { slug, name: venue.name } : null} /><FounderHelp step="Switch guard on" top={12} /></div>
       </>
@@ -338,7 +371,7 @@ export default function SetupPage() {
         )}
       </header>
 
-      <Rail at={at} done={done} labels={labels} />
+      <Rail at={at} done={done} labels={labels} steps={steps} />
 
       {/* Every step done but they navigated back into the flow (Back, or a
           stale link): say so, and give the one way out, rather than an empty
@@ -359,7 +392,7 @@ export default function SetupPage() {
         <p style={sx('margin:7px 0 0;font-size:13.5px;line-height:1.6;color:var(--ink-3)')}>{step.p}</p>
       </div>
 
-      {at === 0 && (
+      {stepKey === 'venue' && (
         <VenuePicker
           venues={venues}
           loading={venuesLoading}
@@ -372,7 +405,7 @@ export default function SetupPage() {
         />
       )}
 
-      {at === 1 && namedAlready && (
+      {stepKey === 'name' && namedAlready && (
         /* Back on this step for an account that already exists: show its name
            instead of a blank create form, which made a duplicate one click away. */
         <div style={sx('display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:16px 18px;border:1px solid var(--line);border-radius:14px;background:var(--surface-2);font-size:13.5px;color:var(--ink-3)')}>
@@ -384,7 +417,7 @@ export default function SetupPage() {
         </div>
       )}
 
-      {at === 1 && !namedAlready && (
+      {stepKey === 'name' && !namedAlready && (
         <AddAccountForm
           accessToken={accessToken}
           supportedProps={venues}
@@ -401,9 +434,18 @@ export default function SetupPage() {
         />
       )}
 
-      {at === 2 && <ConnectKeyFlow embedded onConnected={() => go(3)} />}
+      {stepKey === 'key' && <ConnectKeyFlow embedded onConnected={() => go(at + 1)} />}
 
-      {at === 3 && (selectedAccount?.id ? (
+      {stepKey === 'rules' && (
+        <div style={sx('display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:16px 18px;border:1px solid var(--mint-line);border-radius:14px;background:var(--mint-tint);font-size:13.5px;color:var(--ink-2)')}>
+          <span style={sx('flex:1;min-width:min(240px,100%)')}>
+            <strong style={sx('color:var(--ink)')}>{selectedAccount?.name || 'Your account'} is connected.</strong> Switch on a daily loss limit, a trade cap or any other rule and the guard enforces it straight away.
+          </span>
+          <button type="button" onClick={() => navigate('/dashboard/rules')} style={sx('padding:10px 16px;border:1px solid var(--ink);border-radius:10px;background:var(--ink);color:var(--surface);font-size:12.5px;font-weight:700;cursor:pointer')}>Set your rules</button>
+        </div>
+      )}
+
+      {stepKey === 'report' && (selectedAccount?.id ? (
         <RevengeSetupStep
           key={selectedAccount.id}
           accessToken={accessToken}
@@ -432,7 +474,7 @@ export default function SetupPage() {
           {/* Every skip is named for what it costs, never "Skip" — leaving any
               of these undone means nothing is enforced, and the user should
               read that in the button they are about to press. */}
-          {at === 2 && (
+          {stepKey === 'key' && !mtFlow && (
             <button
               type="button"
               onClick={() => {
@@ -445,7 +487,7 @@ export default function SetupPage() {
             </button>
           )}
           {/* The score step carries its own "Fix this" and "Skip". */}
-          {at === 3 ? null : at < STEPS.length - 1 ? (
+          {stepKey === 'report' ? null : at < steps.length - 1 ? (
             <button type="button" onClick={() => go(at + 1)} style={sx('padding:10px 16px;border:1px solid var(--ink);border-radius:10px;background:var(--ink);color:var(--surface);font-size:12.5px;font-weight:700;cursor:pointer')}>
               Next
             </button>

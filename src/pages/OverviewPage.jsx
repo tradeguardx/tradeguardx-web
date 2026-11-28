@@ -18,8 +18,6 @@ import { heroOf, pillOf } from '../components/dashboard/shell/lifecycleShell';
 import { isUnenforced, unenforcedLabel } from '../lib/lifecycle';
 import { formatRemaining } from '../components/dashboard/shell/format';
 import { getUserZone } from '../lib/userZone';
-import { isMtAccount } from '../lib/lifecycle';
-import MtPlanPanel from '../components/dashboard/MtPlanPanel';
 
 /**
  * Overview — transcribed from the reference (lines 539–685). Inline styles
@@ -95,20 +93,7 @@ function SetupCard({ steps, doneCount, navigate }) {
   );
 }
 
-
-
 export default function OverviewPage() {
-  const { selectedAccount } = useTradingAccounts();
-  const { session } = useAuth();
-  const { life } = useGuard();
-  // MT with no plan (or an ended one): pay first, then connect.
-  if (isMtAccount(selectedAccount) && (life?.id === 'ms' || life?.id === 'me')) {
-    return <MtPlanPanel account={selectedAccount} accessToken={session?.access_token} />;
-  }
-  return <AccountOverview />;
-}
-
-function AccountOverview() {
   const { session, user } = useAuth();
   const { selectedAccount, selectedTradingAccountId, accountsLoading } = useTradingAccounts();
   const { selected: g, life } = useGuard();

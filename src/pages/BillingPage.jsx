@@ -20,8 +20,6 @@ import { formatMoney } from '../lib/priceBands';
 import { journalPeriodBadgeLabel, maxTradingAccountsForPlan } from '../lib/planLimits';
 import { billingStateOf, daysUntil, gstInside, savingVsMonthly } from '../lib/billingState';
 import { trackBilling } from '../lib/analytics';
-import { isMtAccount } from '../lib/lifecycle';
-import MtPlanPanel from '../components/dashboard/MtPlanPanel';
 import { offerPrice } from '../lib/siteOffer';
 import { sx } from '../components/dashboard/shell/sx';
 import CelebrationOverlay from '../components/dashboard/CelebrationOverlay';
@@ -80,39 +78,7 @@ const fmtDate = (d) =>
   d ? new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: getUserZone() }) : null;
 const fill = (tpl, vals) => tpl.replace(/\{(\w+)\}/g, (_, k) => vals[k] ?? '');
 
-
-/*
- * A MetaTrader account's plan is its own seat (owner, 28 Nov 2026): with an
- * MT account selected this page shows MT pricing / the seat, and nothing of
- * the crypto plan. Every other account renders the page exactly as before.
- */
-function MtPage({ title, children }) {
-  return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 14, maxWidth: 720 }}>
-      <h1 style={{ margin: 0, font: "600 28px/1.1 'Space Grotesk',sans-serif", letterSpacing: '-.035em' }}>{title}</h1>
-      {children}
-    </div>
-  );
-}
-
 export default function BillingPage() {
-  const { selectedAccount } = useTradingAccounts();
-  const { session } = useAuth();
-  const { life } = useGuard();
-  if (isMtAccount(selectedAccount)) {
-    // No plan yet: the billing page in MT mode, full width.
-    if (life?.id === 'ms' || life?.id === 'me') return <MtPlanPanel account={selectedAccount} accessToken={session?.access_token} />;
-    return (
-      <MtPage title="Plan &amp; billing">
-        <p style={{ margin: 0, fontSize: 13, color: 'var(--ink-2)' }}>Each MetaTrader account has its own plan, separate from any crypto plan.</p>
-        <MtPlanPanel account={selectedAccount} accessToken={session?.access_token} connected={life?.id === 'mp' || life?.id === 'mc'} />
-      </MtPage>
-    );
-  }
-  return <CryptoBillingPage />;
-}
-
-function CryptoBillingPage() {
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const toast = useToast();
