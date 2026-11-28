@@ -19,6 +19,13 @@ import { sx } from './shell/sx';
  * many attempts). Server suggestions are tappable.
  */
 
+/*
+ * MT5 first (owner, 28 Nov 2026): MT4 works end to end in the code and the
+ * backend, but is not offered to users yet. Flip to true (and set
+ * MT_ALLOW_MT4=true on user-service) to show the MT4 choice.
+ */
+export const MT4_ENABLED = false;
+
 const POLL_MS = 4000;
 const POLL_GIVE_UP_MS = 20 * 60_000;
 const storeKey = (accountId) => `tgx.mt.pending.${accountId}`;
@@ -50,7 +57,7 @@ const STAGES = [
 
 export default function MtConnectFlow({ accountId, accessToken, onConnected, disabled = false }) {
   const pending0 = loadPending(accountId);
-  const [platform, setPlatform] = useState(pending0?.platform ?? 'mt5');
+  const [platform, setPlatform] = useState(MT4_ENABLED ? (pending0?.platform ?? 'mt5') : 'mt5');
   const [server, setServer] = useState(pending0?.server ?? '');
   const [pending, setPending] = useState(pending0); // { metaApiAccountId, link, platform, server, startedAt }
   const [phase, setPhase] = useState(pending0 ? 'awaiting_password' : 'form');
@@ -211,6 +218,7 @@ export default function MtConnectFlow({ accountId, accessToken, onConnected, dis
     <div style={sx('display:flex;flex-direction:column;gap:12px')}>
       {!waiting && phase !== 'broker_login_failed' && (
         <div style={card}>
+          {MT4_ENABLED && (<>
           <span style={label}>Platform</span>
           <div style={sx('display:flex;gap:8px;margin-bottom:14px')}>
             {['mt5', 'mt4'].map((p) => (
@@ -220,6 +228,7 @@ export default function MtConnectFlow({ accountId, accessToken, onConnected, dis
               </button>
             ))}
           </div>
+          </>)}
           <label htmlFor="mt-server" style={label}>Broker server</label>
           <input id="mt-server" value={server} onChange={(e) => setServer(e.target.value)} disabled={disabled} autoComplete="off" spellCheck={false} placeholder="e.g. ICMarketsSC-MT5" style={input} />
           <p style={sx('margin:7px 0 0;font-size:12px;line-height:1.55;color:var(--ink-3)')}>

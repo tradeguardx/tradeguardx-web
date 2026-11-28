@@ -86,7 +86,7 @@ describe('MtConnectFlow', () => {
   });
 
   it('a reload resumes the pending connection instead of starting a new one', async () => {
-    sessionStorage.setItem('tgx.mt.pending.ta-1', JSON.stringify({ metaApiAccountId: 'acc-9', link: LINK, platform: 'mt4', server: 'XM-Real', startedAt: Date.now() }));
+    sessionStorage.setItem('tgx.mt.pending.ta-1', JSON.stringify({ metaApiAccountId: 'acc-9', link: LINK, platform: 'mt5', server: 'XM-Real', startedAt: Date.now() }));
     api.getMtConnectStatus.mockResolvedValue({ state: 'starting' });
     render(<MtConnectFlow accountId="ta-1" accessToken="t" />);
     await flush();
