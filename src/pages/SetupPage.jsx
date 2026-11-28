@@ -16,7 +16,7 @@ import SetupVideoHelp from '../components/dashboard/SetupVideoHelp';
 import { venueFor } from '../lib/venues';
 import { sx } from '../components/dashboard/shell/sx';
 import { useToast } from '../components/common/ToastProvider';
-import { UNPROTECTED_STATES } from '../lib/lifecycle';
+import { isMtAccount, UNPROTECTED_STATES } from '../lib/lifecycle';
 
 /**
  * Setup, as a page.
@@ -295,6 +295,13 @@ export default function SetupPage() {
      setup for someone who already pays, and they still see their score. */
   if (pickedStep == null && !accountsLoading && guard.loaded !== false && done.every(Boolean)) {
     return <Navigate to="/dashboard/overview" replace />;
+  }
+
+  /* MetaTrader leaves this flow once its account exists: pay first, then
+     connect, on the connect page (owner, 28 Nov 2026). The key, revenge-score
+     and crypto-plan steps are not its steps. */
+  if (isMtAccount(selectedAccount) && (fresh ? createdHere : true)) {
+    return <Navigate to="/dashboard/connect" replace />;
   }
 
   /*
