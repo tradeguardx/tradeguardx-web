@@ -131,7 +131,12 @@ export default function MtConnectFlow({ accountId, accessToken, onConnected, dis
   /* poll re-schedules itself; through a ref so the callback need not name itself. */
   const pollRef = useRef(null);
 
-  useEffect(() => () => { alive.current = false; clearTimeout(timer.current); }, []);
+  // Set true on (re)mount too: StrictMode mounts twice, and a cleanup-only
+  // effect left alive=false for good, so polling stopped after one tick.
+  useEffect(() => {
+    alive.current = true;
+    return () => { alive.current = false; clearTimeout(timer.current); };
+  }, []);
 
   const openLink = (win, link) => {
     if (win && !win.closed) {
