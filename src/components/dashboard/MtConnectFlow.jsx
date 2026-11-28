@@ -1,0 +1,286 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { getMtConnectStatus, relinkMt, startMtConnect } from '../../api/exchangeCredentialsApi';
+import { sx } from './shell/sx';
+
+/**
+ * Connect a MetaTrader 4/5 account (MT_SPEC.md §2, owner decisions 28 Nov 2026).
+ *
+ *   1. Here: MT4 or MT5, and the broker SERVER name.
+ *   2. MetaApi's own secure page (new tab): the trader types login + password.
+ *      We never see the password — that is the trust line on this screen.
+ *   3. Back here: MetaApi has no "return to" link, so this page polls our
+ *      status endpoint until the account is connected, and shows each stage.
+ *
+ * The pending connection is remembered per account in sessionStorage, so a
+ * reload or a tab switch on a phone picks up where it was.
+ *
+ * Errors come from the server already worded for the trader (wrong server with
+ * suggestions, wrong password, one-time-password login on, plan required, too
+ * many attempts). Server suggestions are tappable.
+ */
+
+const POLL_MS = 4000;
+const POLL_GIVE_UP_MS = 20 * 60_000;
+const storeKey = (accountId) => `tgx.mt.pending.${accountId}`;
+/* Event-time clock, kept outside the component (never read during render). */
+const nowMs = () => Date.now();
+
+function loadPending(accountId) {
+  try {
+    const raw = sessionStorage.getItem(storeKey(accountId));
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+function savePending(accountId, v) {
+  try {
+    if (v) sessionStorage.setItem(storeKey(accountId), JSON.stringify(v));
+    else sessionStorage.removeItem(storeKey(accountId));
+  } catch {
+    /* private mode: state lives in memory only */
+  }
+}
+
+const STAGES = [
+  { key: 'awaiting_password', label: 'Enter your login on the secure page' },
+  { key: 'starting', label: 'Logging in to your broker' },
+  { key: 'connected', label: 'Connected — protection is on' },
+];
+
+export default function MtConnectFlow({ accountId, accessToken, onConnected, disabled = false }) {
+  const pending0 = loadPending(accountId);
+  const [platform, setPlatform] = useState(pending0?.platform ?? 'mt5');
+  const [server, setServer] = useState(pending0?.server ?? '');
+  const [pending, setPending] = useState(pending0); // { metaApiAccountId, link, platform, server, startedAt }
+  const [phase, setPhase] = useState(pending0 ? 'awaiting_password' : 'form');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState(null); // { message, suggestions? , code? }
+  const [blockedLink, setBlockedLink] = useState(null);
+  const timer = useRef(null);
+  const alive = useRef(true);
+  /* poll re-schedules itself; through a ref so the callback need not name itself. */
+  const pollRef = useRef(null);
+
+  useEffect(() => () => { alive.current = false; clearTimeout(timer.current); }, []);
+
+  const openLink = (win, link) => {
+    if (win && !win.closed) {
+      try {
+        win.location.href = link;
+        win.opener = null;
+        setBlockedLink(null);
+        return;
+      } catch {
+        /* fall through to the button */
+      }
+    }
+    setBlockedLink(link);
+  };
+
+  const poll = useCallback(async (p) => {
+    if (!alive.current || !p) return;
+    if (nowMs() - (p.startedAt ?? nowMs()) > POLL_GIVE_UP_MS) {
+      setPhase('form');
+      setError({ message: 'That took too long. Start again — it only takes a minute.' });
+      savePending(accountId, null);
+      setPending(null);
+      return;
+    }
+    try {
+      const s = await getMtConnectStatus({ accessToken, accountId, metaApiAccountId: p.metaApiAccountId });
+      if (!alive.current) return;
+      if (s.state === 'connected') {
+        setPhase('connected');
+        savePending(accountId, null);
+        setPending(null);
+        onConnected?.(s.connection);
+        return;
+      }
+      if (s.state === 'broker_login_failed' || s.state === 'failed') {
+        setPhase(s.state);
+        setError({ message: s.message });
+        return;
+      }
+      setPhase(s.state);
+    } catch (e) {
+      if (!alive.current) return;
+      if (e?.status === 404) {
+        savePending(accountId, null);
+        setPending(null);
+        setPhase('form');
+        return;
+      }
+      /* transient: keep polling */
+    }
+    timer.current = setTimeout(() => pollRef.current?.(p), POLL_MS);
+  }, [accessToken, accountId, onConnected]);
+  useEffect(() => { pollRef.current = poll; }, [poll]);
+
+  // Resume a connection started before a reload.
+  useEffect(() => {
+    if (!pending0) return undefined;
+    const t = setTimeout(() => pollRef.current?.(pending0), 0);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const start = async (transactionId, win) => {
+    setBusy(true);
+    setError(null);
+    try {
+      const r = await startMtConnect({ accessToken, accountId, platform, server: server.trim(), transactionId });
+      if (r.state === 'detecting') {
+        // MetaApi is still reading the broker's settings: same request again shortly.
+        setPhase('detecting');
+        timer.current = setTimeout(() => start(r.transactionId, win), Math.min(Math.max(r.retryAfterSec, 3), 60) * 1000);
+        return;
+      }
+      const p = { metaApiAccountId: r.metaApiAccountId, link: r.configurationLink, platform, server: server.trim(), startedAt: nowMs() };
+      savePending(accountId, p);
+      setPending(p);
+      setPhase('awaiting_password');
+      openLink(win, r.configurationLink);
+      clearTimeout(timer.current);
+      timer.current = setTimeout(() => poll(p), POLL_MS);
+    } catch (e) {
+      if (win && !win.closed) win.close();
+      setPhase('form');
+      setError({ message: e?.message || 'Could not start the connection. Try again.', code: e?.details?.error?.code, suggestions: e?.details?.error?.suggestions });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const onConnect = () => {
+    if (busy || disabled || !server.trim()) return;
+    // Open the tab inside the tap, or phones block it; point it at MetaApi once we have the link.
+    const win = window.open('', '_blank');
+    start(undefined, win);
+  };
+
+  const onReenter = async () => {
+    if (!pending) return;
+    const win = window.open('', '_blank');
+    setBusy(true);
+    setError(null);
+    try {
+      const r = await relinkMt({ accessToken, accountId, metaApiAccountId: pending.metaApiAccountId });
+      const p = { ...pending, link: r.configurationLink, startedAt: nowMs() };
+      savePending(accountId, p);
+      setPending(p);
+      setPhase('awaiting_password');
+      openLink(win, r.configurationLink);
+      clearTimeout(timer.current);
+      timer.current = setTimeout(() => poll(p), POLL_MS);
+    } catch (e) {
+      if (win && !win.closed) win.close();
+      setError({ message: e?.message || 'Could not open the secure page. Try again.' });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const reset = () => {
+    clearTimeout(timer.current);
+    savePending(accountId, null);
+    setPending(null);
+    setPhase('form');
+    setError(null);
+    setBlockedLink(null);
+  };
+
+  const card = sx('border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:16px 18px');
+  const label = sx('display:block;font-size:11.5px;font-weight:600;color:var(--ink-2);margin-bottom:6px');
+  const input = sx("width:100%;padding:11px 13px;border-radius:10px;background:var(--surface-2);color:var(--ink);border:1px solid var(--line-strong);font:400 13px/1.3 'JetBrains Mono',monospace");
+  const primary = (on) => sx('padding:11px 16px;border-radius:10px;font-size:13px;font-weight:700', { border: `1px solid ${on ? 'var(--ink)' : 'var(--surface-3)'}`, background: on ? 'var(--ink)' : 'var(--surface-3)', color: on ? 'var(--surface)' : 'var(--ink-3)', cursor: on ? 'pointer' : 'default' });
+  const ghost = sx('padding:9px 13px;border:1px solid var(--line-strong);border-radius:9px;background:var(--surface-2);color:var(--ink);font-size:12.5px;font-weight:700;cursor:pointer');
+
+  if (phase === 'connected') {
+    return (
+      <div style={sx(card, { border: '1px solid var(--mint-line)', background: 'var(--mint-tint)' })}>
+        <div style={sx('font-size:14px;font-weight:700;color:var(--mint)')}>Connected — protection is on</div>
+        <p style={sx('margin:6px 0 0;font-size:12.5px;color:var(--ink-2)')}>We are watching this MetaTrader account live, on every device you trade from.</p>
+      </div>
+    );
+  }
+
+  const waiting = phase === 'awaiting_password' || phase === 'starting' || phase === 'detecting';
+
+  return (
+    <div style={sx('display:flex;flex-direction:column;gap:12px')}>
+      {!waiting && phase !== 'broker_login_failed' && (
+        <div style={card}>
+          <span style={label}>Platform</span>
+          <div style={sx('display:flex;gap:8px;margin-bottom:14px')}>
+            {['mt5', 'mt4'].map((p) => (
+              <button key={p} type="button" onClick={() => setPlatform(p)} disabled={disabled}
+                style={sx('flex:1;padding:10px 12px;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer', platform === p ? { border: '1.5px solid var(--ink)', background: 'var(--surface-2)', color: 'var(--ink)' } : { border: '1px solid var(--line)', background: 'var(--surface)', color: 'var(--ink-3)' })}>
+                {p.toUpperCase()}
+              </button>
+            ))}
+          </div>
+          <label htmlFor="mt-server" style={label}>Broker server</label>
+          <input id="mt-server" value={server} onChange={(e) => setServer(e.target.value)} disabled={disabled} autoComplete="off" spellCheck={false} placeholder="e.g. ICMarketsSC-MT5" style={input} />
+          <p style={sx('margin:7px 0 0;font-size:12px;line-height:1.55;color:var(--ink-3)')}>
+            Exactly as MetaTrader shows it: on the login screen, or in the app under Settings → your account.
+          </p>
+          <p style={sx('margin:12px 0 0;font-size:12px;line-height:1.55;color:var(--ink-2)')}>
+            Next you enter your account number and <strong>trading password</strong> on our connection partner&rsquo;s secure page (MetaApi). <strong>TradeGuardX never sees your password.</strong> Use the trading (master) password, not the investor one — that can only read, so we could not close a trade.
+          </p>
+          <div style={sx('margin-top:14px')}>
+            <button type="button" onClick={onConnect} disabled={busy || disabled || !server.trim()} style={primary(!busy && !disabled && !!server.trim())}>
+              {busy ? 'Starting…' : 'Enter password securely →'}
+            </button>
+          </div>
+        </div>
+      )}
+
+      {(waiting || phase === 'broker_login_failed' || phase === 'failed') && pending && (
+        <div style={card}>
+          <div style={sx('font-size:13.5px;font-weight:700;margin-bottom:10px')}>
+            {platform.toUpperCase()} · <span style={sx("font:500 13px 'JetBrains Mono',monospace")}>{pending.server}</span>
+          </div>
+          <ol style={sx('margin:0;padding:0;list-style:none;display:grid;gap:8px')}>
+            {STAGES.map((st, i) => {
+              const at = STAGES.findIndex((x) => x.key === (phase === 'detecting' ? 'awaiting_password' : phase));
+              const done = at > i;
+              const now = at === i && waiting;
+              return (
+                <li key={st.key} style={sx('display:flex;align-items:center;gap:10px;font-size:13px', done ? { color: 'var(--mint)' } : now ? { color: 'var(--ink)', fontWeight: 700 } : { color: 'var(--ink-3)' })}>
+                  <span aria-hidden style={sx('width:18px;text-align:center')}>{done ? '✓' : now ? '•' : '○'}</span>
+                  {st.label}{now && i < 2 ? '…' : ''}
+                </li>
+              );
+            })}
+          </ol>
+          {phase === 'awaiting_password' && (
+            <p style={sx('margin:12px 0 0;font-size:12px;color:var(--ink-3)')}>Finish on the secure page, then come back here — this page moves on by itself.</p>
+          )}
+          <div style={sx('display:flex;flex-wrap:wrap;gap:8px;margin-top:12px')}>
+            {(blockedLink || phase === 'awaiting_password') && (
+              <a href={blockedLink ?? pending.link} target="_blank" rel="noreferrer noopener" style={sx(ghost, 'text-decoration:none')}>Open secure page</a>
+            )}
+            {phase === 'broker_login_failed' && (
+              <button type="button" onClick={onReenter} disabled={busy} style={primary(!busy)}>{busy ? 'Opening…' : 'Enter login again'}</button>
+            )}
+            <button type="button" onClick={reset} style={ghost}>Start over</button>
+          </div>
+        </div>
+      )}
+
+      {error && (
+        <div role="alert" style={sx('padding:12px 14px;border:1px solid var(--red-line);border-radius:10px;background:var(--red-tint);font-size:12.5px;line-height:1.55;color:var(--ink-2)')}>
+          {error.message}
+          {error.suggestions?.length ? (
+            <div style={sx('display:flex;flex-wrap:wrap;gap:6px;margin-top:8px')}>
+              {error.suggestions.map((s) => (
+                <button key={s} type="button" onClick={() => { setServer(s); setError(null); }} style={sx("padding:5px 9px;border:1px solid var(--line-strong);border-radius:7px;background:var(--surface);font:500 12px 'JetBrains Mono',monospace;cursor:pointer")}>{s}</button>
+              ))}
+            </div>
+          ) : null}
+        </div>
+      )}
+    </div>
+  );
+}

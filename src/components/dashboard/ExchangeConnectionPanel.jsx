@@ -10,7 +10,8 @@ import {
   getExchangeCredentialsStatus,
 } from '../../api/exchangeCredentialsApi';
 import { DELTA_EGRESS_IP } from '../../api/config';
-import { extraFieldsReady, secretFieldFor, splitsPastedPair, venueFor } from '../../lib/venues';
+import { extraFieldsReady, isMtVenue, secretFieldFor, splitsPastedPair, venueFor } from '../../lib/venues';
+import MtConnectFlow from './MtConnectFlow';
 import { useIsMobile } from '../../hooks/useIsMobile';
 import AppGuide from './AppGuide';
 import VenueSteps from './VenueSteps';
@@ -314,7 +315,20 @@ export default function ExchangeConnectionPanel({ account, accessToken, toast })
         />
       )}
 
-      {!loading && (!isConnected || showForm) && !connectOutcome && (
+      {!loading && (!isConnected || showForm) && !connectOutcome && isMtVenue(v) && (
+        <MtConnectFlow
+          accountId={account.id}
+          accessToken={accessToken}
+          disabled={keyHeld}
+          onConnected={(summary) => {
+            setConnection(summary);
+            setConnectOutcome({ ok: true, summary });
+            triggerHistoryBackfill({ accessToken, tradingAccountId: account.id }).catch(() => {});
+          }}
+        />
+      )}
+
+      {!loading && (!isConnected || showForm) && !connectOutcome && !isMtVenue(v) && (
         <div className="space-y-3">
           <div
             className="rounded-xl border px-3 py-3"

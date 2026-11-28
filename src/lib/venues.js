@@ -613,6 +613,31 @@ const VENUES = {
     // with no banner or label. Still unproven with a real key — watch the logs.
     beta: false,
   },
+  /*
+   * MetaTrader 4/5 at any broker, through MetaApi (MT_SPEC.md, 28 Nov 2026).
+   *
+   * NOT a key form: `connectKind: 'mt'` routes every connect surface to
+   * MtConnectFlow — platform + server here, then the trader types login and
+   * password on MetaApi's own secure page (owner: "they give the password to
+   * MetaApi, not us"). Personal brokerage accounts only; copy never names
+   * funded/evaluation programmes beyond "funded or evaluation account".
+   * Hidden until prop_firms.mt is set active.
+   */
+  mt: {
+    family: 'mt',
+    connectKind: 'mt',
+    name: 'MetaTrader',
+    longName: 'MetaTrader 4 / 5',
+    keysUrl: () => 'https://www.metatrader5.com/en/trading-platform',
+    pickerNote: 'MT4 & MT5 · any broker · personal accounts',
+    platformNoteLead: 'Personal brokerage accounts only.',
+    platformNote: 'Works with MT4 and MT5 at any broker. Connect a personal account with its trading (master) password — the investor password can only read, so we could not close a trade. Funded or evaluation accounts are not supported: a third-party login can break their rules.',
+    desktopOnly: false,
+    mobilePath: null,
+    createSteps: [],
+    taxCentre: false,
+    beta: true,
+  },
 };
 
 /** exchange slug → venue copy; null for non-exchange (prop-firm) accounts. */
@@ -624,6 +649,7 @@ export function venueFor(exchangeSlug) {
   if (exchangeSlug.startsWith('blofin')) return VENUES.blofin;
   if (exchangeSlug.startsWith('bybit')) return VENUES.bybit;
   if (exchangeSlug.startsWith('exness')) return VENUES.exness;
+  if (exchangeSlug === 'mt') return VENUES.mt;
   return null;
 }
 
@@ -711,3 +737,8 @@ export function isBetaVenue(exchangeSlug) {
 
 /** Our egress IP is one address for every venue — the NAT in front of the engine. */
 export const ENGINE_EGRESS_IP = DELTA_EGRESS_IP;
+
+/** True for a venue connected through MtConnectFlow instead of an API key form. */
+export function isMtVenue(venue) {
+  return venue?.connectKind === 'mt';
+}

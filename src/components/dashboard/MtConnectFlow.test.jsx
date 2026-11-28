@@ -1,0 +1,97 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { act, fireEvent, render, screen } from '@testing-library/react';
+
+const api = vi.hoisted(() => ({
+  startMtConnect: vi.fn(),
+  getMtConnectStatus: vi.fn(),
+  relinkMt: vi.fn(),
+}));
+vi.mock('../../api/exchangeCredentialsApi', () => api);
+
+const { default: MtConnectFlow } = await import('./MtConnectFlow');
+
+const LINK = 'https://app.metaapi.cloud/configure-trading-account-credentials/acc-1/tok';
+let win;
+
+beforeEach(() => {
+  vi.useFakeTimers();
+  sessionStorage.clear();
+  win = { closed: false, location: { href: '' }, close: vi.fn(), opener: {} };
+  vi.spyOn(window, 'open').mockReturnValue(win);
+  Object.values(api).forEach((f) => f.mockReset());
+});
+afterEach(() => {
+  vi.useRealTimers();
+  vi.restoreAllMocks();
+});
+
+const flush = async (ms = 0) => { await act(async () => { await vi.advanceTimersByTimeAsync(ms); }); };
+
+describe('MtConnectFlow', () => {
+  it('server → secure page opened inside the tap → polls until connected', async () => {
+    api.startMtConnect.mockResolvedValue({ state: 'awaiting_password', metaApiAccountId: 'acc-1', configurationLink: LINK });
+    api.getMtConnectStatus
+      .mockResolvedValueOnce({ state: 'awaiting_password' })
+      .mockResolvedValueOnce({ state: 'starting' })
+      .mockResolvedValueOnce({ state: 'connected', connection: { id: 'c1', protected: true } });
+    const onConnected = vi.fn();
+    render(<MtConnectFlow accountId="ta-1" accessToken="t" onConnected={onConnected} />);
+
+    expect(screen.getByText(/TradeGuardX never sees your password/)).toBeTruthy();
+    fireEvent.change(screen.getByLabelText('Broker server'), { target: { value: 'ICMarketsSC-MT5' } });
+    fireEvent.click(screen.getByRole('button', { name: /Enter password securely/ }));
+    expect(window.open).toHaveBeenCalledTimes(1); // synchronously, inside the tap
+    await flush();
+    expect(api.startMtConnect).toHaveBeenCalledWith(expect.objectContaining({ platform: 'mt5', server: 'ICMarketsSC-MT5' }));
+    expect(win.location.href).toBe(LINK);
+    expect(screen.getByText(/Enter your login on the secure page/)).toBeTruthy();
+
+    await flush(4000);
+    await flush(4000);
+    await flush(4000);
+    expect(onConnected).toHaveBeenCalledWith({ id: 'c1', protected: true });
+    expect(screen.getByText(/Connected — protection is on/)).toBeTruthy();
+    expect(sessionStorage.getItem('tgx.mt.pending.ta-1')).toBeNull();
+  });
+
+  it('a wrong server shows the server\'s own suggestions, tappable', async () => {
+    const err = Object.assign(new Error("We couldn't find that server. Did you mean: ICMarketsSC-MT5?"), {
+      status: 400,
+      details: { error: { code: 'MT_SERVER_NOT_FOUND', suggestions: ['ICMarketsSC-MT5', 'ICMarketsSC-Demo'] } },
+    });
+    api.startMtConnect.mockRejectedValue(err);
+    render(<MtConnectFlow accountId="ta-1" accessToken="t" />);
+    fireEvent.change(screen.getByLabelText('Broker server'), { target: { value: 'ICMarkets' } });
+    fireEvent.click(screen.getByRole('button', { name: /Enter password securely/ }));
+    await flush();
+    expect(win.close).toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'ICMarketsSC-Demo' }));
+    expect(screen.getByLabelText('Broker server').value).toBe('ICMarketsSC-Demo');
+  });
+
+  it('broker rejected the login → "Enter login again" gets a fresh secure link', async () => {
+    api.startMtConnect.mockResolvedValue({ state: 'awaiting_password', metaApiAccountId: 'acc-1', configurationLink: LINK });
+    api.getMtConnectStatus.mockResolvedValue({ state: 'broker_login_failed', message: 'Your broker did not accept the login.' });
+    api.relinkMt.mockResolvedValue({ configurationLink: `${LINK}2` });
+    render(<MtConnectFlow accountId="ta-1" accessToken="t" />);
+    fireEvent.change(screen.getByLabelText('Broker server'), { target: { value: 'Exness-MT5Real8' } });
+    fireEvent.click(screen.getByRole('button', { name: /Enter password securely/ }));
+    await flush();
+    await flush(4000);
+    expect(screen.getByText(/did not accept the login/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /Enter login again/ }));
+    await flush();
+    expect(api.relinkMt).toHaveBeenCalledWith(expect.objectContaining({ metaApiAccountId: 'acc-1' }));
+    expect(win.location.href).toBe(`${LINK}2`);
+  });
+
+  it('a reload resumes the pending connection instead of starting a new one', async () => {
+    sessionStorage.setItem('tgx.mt.pending.ta-1', JSON.stringify({ metaApiAccountId: 'acc-9', link: LINK, platform: 'mt4', server: 'XM-Real', startedAt: Date.now() }));
+    api.getMtConnectStatus.mockResolvedValue({ state: 'starting' });
+    render(<MtConnectFlow accountId="ta-1" accessToken="t" />);
+    await flush();
+    expect(api.getMtConnectStatus).toHaveBeenCalledWith(expect.objectContaining({ metaApiAccountId: 'acc-9' }));
+    expect(api.startMtConnect).not.toHaveBeenCalled();
+    expect(screen.getByText(/Logging in to your broker/)).toBeTruthy();
+  });
+});

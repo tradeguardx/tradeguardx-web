@@ -27,7 +27,7 @@ import { SecretTextarea, VenueExtraFields, VenuePlatformNote } from '../componen
 import { StepRow, SUGGESTED_KEY_NAME, trySplitPastedCredentials, ConnectResultPanel } from '../components/dashboard/deltaConnectShared';
 import { useIsMobile } from '../hooks/useIsMobile';
 import { DELTA_EGRESS_IP } from '../api/config';
-import { extraFieldsReady, secretFieldFor, splitsPastedPair, venueFor } from '../lib/venues';
+import { extraFieldsReady, isMtVenue, secretFieldFor, splitsPastedPair, venueFor } from '../lib/venues';
 import { useNoAutofill } from '../lib/noAutofill';
 import { getUserZone, zoneOffsetLabel, zonePlace } from '../lib/userZone';
 import TimezoneSetting from '../components/dashboard/TimezoneSetting';
@@ -591,6 +591,9 @@ export function AddAccountForm({ accessToken, supportedProps, onCreated, onCance
   // Venue-specific words for the same four steps ("Delta" vs "CoinDCX", the
   // name of their IP field, their permission label).
   const v = venueFor(exchangeSlug) ?? venueFor('delta_india');
+  // MetaTrader is not a key form: create the account here, connect it on the
+  // Connect page (MtConnectFlow — password on MetaApi's own page).
+  const mtVenue = isMtVenue(v);
 
   useEffect(() => {
     if (!selected) return;
@@ -620,7 +623,7 @@ export function AddAccountForm({ accessToken, supportedProps, onCreated, onCance
   // key here as well meant stage 2 had nothing left to do, and the two
   // instruction lists disagreed about how many steps the venue has.
   const deltaCredsProvided =
-    skipKey || !isDelta || (apiKey.trim() !== '' && apiSecret.trim() !== '' && (!v.hasPassphrase || passphrase.trim() !== '') && extraFieldsReady(v, extraVals));
+    skipKey || mtVenue || !isDelta || (apiKey.trim() !== '' && apiSecret.trim() !== '' && (!v.hasPassphrase || passphrase.trim() !== '') && extraFieldsReady(v, extraVals));
 
   const canCreate =
     !!selected &&
@@ -653,8 +656,8 @@ export function AddAccountForm({ accessToken, supportedProps, onCreated, onCance
       // In the wizard the account is all this stage makes; the key is the next
       // stage's job, so hand back and let it advance. Connecting here as well
       // left stage 2 with nothing to do.
-      if (!isDelta || skipKey) {
-        toast.success('Account created', skipKey ? 'Now connect the key.' : 'Configure rules and connect the key next.');
+      if (!isDelta || skipKey || mtVenue) {
+        toast.success('Account created', mtVenue ? 'Now connect your MetaTrader account.' : skipKey ? 'Now connect the key.' : 'Configure rules and connect the key next.');
         // Hand the account back: the add-a-venue wizard selects it so its next
         // stage connects a key to the one just made rather than to whatever
         // happened to be selected before.
@@ -957,7 +960,7 @@ export function AddAccountForm({ accessToken, supportedProps, onCreated, onCance
             </div>
           )}
 
-          {isDelta && createdAccount && connectOutcome && !skipKey && (
+          {isDelta && !mtVenue && createdAccount && connectOutcome && !skipKey && (
             <div>
               <p
                 className="text-[11px] font-semibold uppercase tracking-wider mb-3"
@@ -979,7 +982,7 @@ export function AddAccountForm({ accessToken, supportedProps, onCreated, onCance
             </div>
           )}
 
-          {isDelta && !createdAccount && !skipKey && (
+          {isDelta && !mtVenue && !createdAccount && !skipKey && (
             <div>
               <p
                 className="text-[11px] font-semibold uppercase tracking-wider mb-3"
@@ -1281,7 +1284,7 @@ export function AddAccountForm({ accessToken, supportedProps, onCreated, onCance
             </div>
           )}
 
-          {!(isDelta && createdAccount && connectOutcome && !skipKey) && (
+          {!(isDelta && !mtVenue && createdAccount && connectOutcome && !skipKey) && (
           <div className="flex flex-wrap gap-2 pt-2">
             <button
               type="button"

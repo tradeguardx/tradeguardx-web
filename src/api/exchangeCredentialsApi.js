@@ -18,6 +18,8 @@ export function exchangeFromBrokerSlug(slug) {
   if (slug === 'blofin') return 'blofin';
   if (slug === 'bybit') return 'bybit';
   if (slug === 'exness') return 'exness';
+  // MetaTrader 4/5 via MetaApi (MT_SPEC.md); connected by MtConnectFlow, not a key form.
+  if (slug === 'mt') return 'mt';
   return null;
 }
 
@@ -93,6 +95,41 @@ export async function disconnectExchangeCredentials({
       signal,
       headers: { Authorization: `Bearer ${accessToken}` },
     },
+  );
+  return unwrap(payload);
+}
+
+/*
+ * MetaTrader (MT4/MT5) connect — MT_SPEC.md §2. The trader's password is typed
+ * on MetaApi's own page (the configuration link); these calls never carry it.
+ */
+const mtAuth = (accessToken) => ({ headers: { Authorization: `Bearer ${accessToken}` } });
+
+/** → { state: 'awaiting_password', metaApiAccountId, configurationLink } | { state: 'detecting', transactionId, retryAfterSec } */
+export async function startMtConnect({ accessToken, accountId, platform, server, transactionId, signal } = {}) {
+  const payload = await apiPost(
+    `/trading-accounts/${encodeURIComponent(accountId)}/mt/start`,
+    { platform, server, ...(transactionId ? { transactionId } : {}) },
+    { signal, ...mtAuth(accessToken) },
+  );
+  return unwrap(payload);
+}
+
+/** → { state: 'awaiting_password'|'starting'|'broker_login_failed'|'failed'|'connected', message?, connection? } */
+export async function getMtConnectStatus({ accessToken, accountId, metaApiAccountId, signal } = {}) {
+  const payload = await apiGet(
+    `/trading-accounts/${encodeURIComponent(accountId)}/mt/status?id=${encodeURIComponent(metaApiAccountId)}`,
+    { signal, ...mtAuth(accessToken) },
+  );
+  return unwrap(payload);
+}
+
+/** A fresh secure-page link for the same connection (re-enter / change password). */
+export async function relinkMt({ accessToken, accountId, metaApiAccountId, signal } = {}) {
+  const payload = await apiPost(
+    `/trading-accounts/${encodeURIComponent(accountId)}/mt/relink`,
+    { metaApiAccountId },
+    { signal, ...mtAuth(accessToken) },
   );
   return unwrap(payload);
 }

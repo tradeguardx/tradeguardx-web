@@ -8,7 +8,8 @@ import { useToast } from '../components/common/ToastProvider';
 import { connectExchangeCredentials, exchangeFromBrokerSlug } from '../api/exchangeCredentialsApi';
 import { triggerHistoryBackfill } from '../api/syncApi';
 import { trySplitPastedCredentials } from '../components/dashboard/deltaConnectShared';
-import { ENGINE_EGRESS_IP, extraFieldsReady, secretFieldFor, splitsPastedPair, venueFor } from '../lib/venues';
+import { ENGINE_EGRESS_IP, extraFieldsReady, isMtVenue, secretFieldFor, splitsPastedPair, venueFor } from '../lib/venues';
+import MtConnectFlow from '../components/dashboard/MtConnectFlow';
 import { brokerLabel } from '../lib/labels';
 import { sx } from '../components/dashboard/shell/sx';
 import AppGuide from '../components/dashboard/AppGuide';
@@ -335,7 +336,26 @@ export function ConnectKeyFlow({ embedded = false, onConnected }) {
           pointing the other way — on a page you come back to repeatedly, from
           another tab, having lost your place. The border is the answer to
           "where was I". */}
-      {showGuide && (
+      {/* MetaTrader: platform + server here, password on MetaApi's own page
+          (MtConnectFlow). No key form, no steps list. */}
+      {showGuide && isMtVenue(v) && (
+        <>
+          <VenuePlatformNote venue={v} variant="connect" />
+          <MtConnectFlow
+            accountId={selectedAccount.id}
+            accessToken={accessToken}
+            disabled={cooled}
+            onConnected={async (summary) => {
+              triggerHistoryBackfill({ accessToken, tradingAccountId: selectedAccount.id }).catch(() => {});
+              onConnected?.(summary);
+              setResult({ ok: true, summary });
+              setReplacing(false);
+              await refreshTradingAccounts?.(); await refresh();
+            }}
+          />
+        </>
+      )}
+      {showGuide && !isMtVenue(v) && (
       <section style={sx('display:flex;flex-direction:column;gap:9px')}>
         {steps.map((st) => {
           const done = isDone(st.n);
