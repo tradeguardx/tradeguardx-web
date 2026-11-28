@@ -22,6 +22,7 @@ const VENUES = {
   shark: { logo: null, accent: '#4DB8E8', short: 'SK' },
   blofin: { logo: null, accent: '#FF8C1A', short: 'BF' },
   exness: { logo: null, accent: '#E6B800', short: 'EX' },
+  mt: { logo: '/brokers/metatrader.png', accent: '#2E7BEB', short: 'MT' },
 };
 
 function familyOf(slug) {
@@ -33,6 +34,7 @@ function familyOf(slug) {
   if (s.startsWith('shark')) return 'shark';
   if (s.startsWith('blofin')) return 'blofin';
   if (s.startsWith('exness')) return 'exness';
+  if (s === 'mt' || s.startsWith('metatrader')) return 'mt';
   return null;
 }
 
