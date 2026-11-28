@@ -2572,7 +2572,7 @@
 @keyframes tgx-bm-scroll { from { transform: translateX(0); } to { transform: translateX(-100%); } }
 @media (prefers-reduced-motion: reduce) {
   .tgx-home .bm-track { animation: none; }
-  .tgx-home .bm-viewport { flex-wrap: wrap; justify-content: center; -webkit-mask-image: none; mask-image: none; }
+  .tgx-home .bm-viewport { flex-wrap: wrap; justify-content: center; }
   .tgx-home .bm-track[aria-hidden="true"] { display: none; }
   .tgx-home .bm-track { flex-wrap: wrap; justify-content: center; padding: 0 16px; }
 }
@@ -2580,10 +2580,35 @@
 
 /* MetaTrader page: one account on every screen (owner, 28 Nov 2026). */
 .tgx-home .mtd { margin-top: 0; }
-/* No frame: the video blends into the page, its edges fading out so it reads
-   as part of the section, not an embedded player (owner, 28 Nov 2026). */
-.tgx-home .mtd-video { max-width: 1100px; margin: 0 auto; -webkit-mask-image: radial-gradient(ellipse 72% 70% at 50% 50%, #000 55%, transparent 100%); mask-image: radial-gradient(ellipse 72% 70% at 50% 50%, #000 55%, transparent 100%); }
+/* No frame: the videos blend into the page. Only the outer few percent fade,
+   so headlines and cards near the edges stay at full strength (owner, 28 Nov 2026). */
+.tgx-home .mtd-video { max-width: 1100px; margin: 0 auto;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent), linear-gradient(180deg, transparent, #000 5%, #000 95%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent), linear-gradient(180deg, transparent, #000 5%, #000 95%, transparent);
+  mask-composite: intersect; }
 .tgx-home .mtd-video video { display: block; width: 100%; height: auto; }
+/* Every-device video: wide cut on desktop; on phones a cut with the headline
+   enlarged above the devices and the video's own chip row dropped (ours follow). */
+.tgx-home .mtv-video video { aspect-ratio: 16 / 9; background: url("https://tradeguardx.com/media/2026/11/tgx-works-on-every-device-c44ae60e.png") center / cover no-repeat; }
+/* Seven-rules video: wide cut on desktop, tall cut on phones. */
+.tgx-home .mtr-video video { aspect-ratio: 16 / 9; background: url("https://tradeguardx.com/media/2026/11/tgx-seven-rules-poster-start-899cf246.jpg") center / cover no-repeat; }
+@media (max-width: 720px) {
+  /* Edge to edge on phones: every pixel of width goes to the picture. */
+  .tgx-home .mtd-video { max-width: none; margin-left: calc(50% - 50vw); margin-right: calc(50% - 50vw); -webkit-mask-image: none; mask-image: none; }
+  .tgx-home .mtr-video video { aspect-ratio: 960 / 1776; background-image: url("/landing/mt-seven-rules-mobile-poster.jpg"); }
+  .tgx-home .mtv-video video { aspect-ratio: 960 / 546; background-image: url("/landing/mt-every-device-mobile-poster.jpg"); }
+  /* MetaTrader page on phones: tighter rhythm between sections and around the videos. */
+  .tgx-home[data-variant="metatrader"] section.block { padding: 56px 0; }
+  .tgx-home[data-variant="metatrader"] .section-head { margin-bottom: 28px; }
+  .tgx-home[data-variant="metatrader"] .mtd-platforms { margin-top: 18px; }
+  .tgx-home[data-variant="metatrader"] #available-on .section-head { margin-top: 44px !important; }
+  /* Two cards, not a scroll strip: stack MT5 and MT4 full width. */
+  .tgx-home[data-variant="metatrader"] .exchange-lockup { flex-direction: column; align-items: stretch; overflow: visible; }
+  .tgx-home[data-variant="metatrader"] .exchange-lockup .ex-lockup-card { justify-content: center; }
+  /* Full-bleed videos: fade only top and bottom so no rectangle shows. */
+  .tgx-home .mtd-video { -webkit-mask-image: linear-gradient(180deg, transparent, #000 7%, #000 93%, transparent); mask-image: linear-gradient(180deg, transparent, #000 7%, #000 93%, transparent); }
+}
 .tgx-home .mtd-platforms { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 30px 0 0; padding: 0; list-style: none; }
 .tgx-home .mtd-platforms li { padding: 7px 14px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: 13px; font-weight: 600; }
 .tgx-home .mtd-note { max-width: 560px; margin: 16px auto 0; text-align: center; font-size: 14.5px; line-height: 1.6; color: var(--text); opacity: .75; }

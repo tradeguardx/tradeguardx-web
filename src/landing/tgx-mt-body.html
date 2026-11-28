@@ -149,8 +149,14 @@
 
     <!-- The seven rules, each one tripping in turn (owner's video, 28 Nov 2026).
          Muted autoplay loop; edges fade into the page like the devices video. -->
-    <div class="mtd-video">
-      <video src="https://tradeguardx.com/media/2026/11/tgx-seven-rules-web-f6a9a806.mp4" poster="https://tradeguardx.com/media/2026/11/tgx-seven-rules-poster-start-899cf246.jpg" width="1920" height="1080" autoplay muted loop playsinline preload="metadata" aria-label="The seven rules and what each does when it trips: Daily Loss Protection, Max Trades Per Day, Daily Profit Target and Close After N Losses close and lock; Risk Per Trade closes one trade; Stop-Loss Protection and Max Drawdown Lock only alert you."></video>
+    <div class="mtd-video mtr-video">
+      <!-- Phones get a tall cut of the same video (caption, rule cards, live
+           guard stacked) so the text stays readable; posters are CSS backgrounds
+           per breakpoint. -->
+      <video autoplay muted loop playsinline preload="metadata" aria-label="The seven rules and what each does when it trips: Daily Loss Protection, Max Trades Per Day, Daily Profit Target and Close After N Losses close and lock; Risk Per Trade closes one trade; Stop-Loss Protection and Max Drawdown Lock only alert you.">
+        <source media="(min-width: 721px)" src="https://tradeguardx.com/media/2026/11/tgx-seven-rules-web-f6a9a806.mp4" type="video/mp4">
+        <source src="/landing/mt-seven-rules-mobile.mp4" type="video/mp4">
+      </video>
     </div>
 
     <p class="rules-note">
@@ -208,8 +214,11 @@
          the broker, not one terminal. Measured on an MT5 account: closed in
          about a second. Owner's video, muted autoplay loop. -->
     <div class="mtd">
-      <div class="mtd-video">
-        <video src="https://tradeguardx.com/media/2026/11/tgx-works-on-every-device-f5704f52.mp4" poster="https://tradeguardx.com/media/2026/11/tgx-works-on-every-device-c44ae60e.png" width="1920" height="1080" autoplay muted loop playsinline preload="metadata" aria-label="One MetaTrader account on a laptop and a phone: a trade opened on either during a lock is closed by TradeGuardX"></video>
+      <div class="mtd-video mtv-video">
+        <video autoplay muted loop playsinline preload="metadata" aria-label="One MetaTrader account on a laptop and a phone: a trade opened on either during a lock is closed by TradeGuardX">
+          <source media="(min-width: 721px)" src="https://tradeguardx.com/media/2026/11/tgx-works-on-every-device-f5704f52.mp4" type="video/mp4">
+          <source src="/landing/mt-every-device-mobile.mp4" type="video/mp4">
+        </video>
       </div>
       <ul class="mtd-platforms">
         <li>Windows</li><li>macOS</li><li>Web</li><li>Android</li><li>iOS</li>
