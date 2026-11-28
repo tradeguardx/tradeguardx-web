@@ -34,6 +34,7 @@ import TimezoneSetting from '../components/dashboard/TimezoneSetting';
 import { resetBoundaryFor } from '../lib/dailyReset';
 import { maxTradingAccountsForPlan } from '../lib/planLimits';
 import { brokerLabel, equityModeLabel } from '../lib/labels';
+import { splitByRegion, useVisitorRegion } from '../lib/venueRegions';
 
 function formatCurrency(value, currency = 'USD') {
   if (value == null || value === '') return '—';
@@ -551,6 +552,14 @@ function AccountCard({ account, accessToken, onUpdated, toast, collapsible = fal
  */
 export function AddAccountForm({ accessToken, supportedProps, onCreated, onCancel, toast, presetSlug = '', skipKey = false }) {
   const [selectedSlug, setSelectedSlug] = useState(presetSlug || '');
+  /* The visitor's region first; other regions' venues collapse, never vanish
+     (lib/venueRegions.js, 28 Nov 2026). A picked one stays in view. */
+  const region = useVisitorRegion();
+  const [showOtherVenues, setShowOtherVenues] = useState(false);
+  const [hereProps, otherProps] = splitByRegion(supportedProps, region, (p) => p.brokerId);
+  const venueList = showOtherVenues
+    ? [...hereProps, ...otherProps]
+    : [...hereProps, ...otherProps.filter((p) => p.brokerId === selectedSlug)];
   const [name, setName] = useState('');
   const [customSize, setCustomSize] = useState('');
   const [selectedSize, setSelectedSize] = useState(null);
@@ -728,7 +737,7 @@ export function AddAccountForm({ accessToken, supportedProps, onCreated, onCance
               No supported brokers available yet.
             </p>
           )}
-          {supportedProps.map((p) => {
+          {venueList.map((p) => {
             const active = p.brokerId === selectedSlug;
             const isPlanned = p.status === 'planned';
             const disabled = isPlanned;
@@ -780,6 +789,21 @@ export function AddAccountForm({ accessToken, supportedProps, onCreated, onCance
             );
           })}
         </div>
+        {otherProps.length > 0 && (
+          <button
+            type="button"
+            data-other-regions
+            aria-expanded={showOtherVenues}
+            onClick={() => setShowOtherVenues((v) => !v)}
+            className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold"
+            style={{ color: 'var(--dash-text-muted)' }}
+          >
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ transform: showOtherVenues ? 'rotate(90deg)' : 'none', transition: 'transform .15s' }}>
+              <path d="M9 6l6 6-6 6" />
+            </svg>
+            {showOtherVenues ? 'Hide other regions' : `Other regions (${otherProps.length})`}
+          </button>
+        )}
       </div>
       )}
 

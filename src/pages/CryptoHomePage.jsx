@@ -8,6 +8,7 @@ import TradingInAction from '../components/landing/TradingInAction';
 import HeroLiveDemo from '../components/landing/HeroLiveDemo';
 import { LandingDivider, RawHtml } from '../landing/LandingParts';
 import { useLandingAnimations } from '../landing/useLandingAnimations';
+import { regionMarkup } from '../lib/venueRegions';
 import '../landing/tgx.scoped.css';
 import rawBodyA from '../landing/tgx-body-a.html?raw';
 import rawBodyB from '../landing/tgx-body-b.html?raw';
@@ -42,7 +43,9 @@ const rawBodyBTail = _bIdx >= 0 ? rawBodyB.slice(_bIdx) : '';            // Pric
  */
 const GLOBAL_ONLY_RE = /<!-- global-only -->[\s\S]*?<!-- \/global-only -->/g;
 function bodyForVariant(html, variant) {
-  return variant === 'india' ? html.replace(GLOBAL_ONLY_RE, '') : html;
+  // Venue mentions carry data-venue; regionMarkup adds data-geo from
+  // lib/venueRegions.js so each visitor sees only their region's exchanges.
+  return regionMarkup(variant === 'india' ? html.replace(GLOBAL_ONLY_RE, '') : html);
 }
 const BODIES = Object.fromEntries(
   ['global', 'india'].map((variant) => [
@@ -69,8 +72,10 @@ const faqLd = (variant) => ({
     ['Can I disable the rules when I want to trade more?', 'Before your first trade of the day, yes — changes apply straight away. From your first trade until the daily reset your rules are locked, so you cannot loosen one or switch it off in the heat of a bad session. You can still switch on a rule that is off.'],
     ['Can I get around a lock by deleting my API key?', 'On TradeGuardX, no: while a lock is running you can’t disconnect or replace the key here. On the exchange, yes. It’s your account, and you can revoke or delete the API key there at any time. Once you do, we can no longer close anything on that account, and we’ll tell you the key stopped working. None of the exchanges we support has an account lock of its own today, so every lock we set runs through your key. If an exchange adds one and we use it, that lock is held by the exchange itself: deleting the key won’t lift it, and it ends only when its time runs out. We’ll say so on that exchange’s page before we use it.'],
     ['Which exchanges can I connect?', variant === 'india'
-      ? 'Delta Exchange (India and Global), Exness, CoinDCX futures and Shark Exchange are live. One subscription covers every one — connect any or all. MetaTrader 4 and 5 accounts, at any broker, are live too, with their own plan for each MetaTrader account, billed in US dollars.'
-      : 'Delta Exchange (India and Global), Exness, CoinDCX futures, Bybit and Shark Exchange are live. One subscription covers every one — connect any or all. MetaTrader 4 and 5 accounts, at any broker, are live too, with their own plan for each MetaTrader account, billed in US dollars.'],
+      ? 'Delta Exchange (India and Global), CoinDCX futures, Shark Exchange and Exness are live. One subscription covers every one — connect any or all. MetaTrader 4 and 5 accounts, at any broker, are live too, with their own plan for each MetaTrader account, billed in US dollars.'
+      /* "/" as a crawler sees it (region global): CoinDCX and Shark are India
+         only (lib/venueRegions.js), so they are not in this answer. */
+      : 'Delta Exchange (India and Global), Bybit and Exness are live. One subscription covers every one — connect any or all. MetaTrader 4 and 5 accounts, at any broker, are live too, with their own plan for each MetaTrader account, billed in US dollars.'],
     ['Is TradeGuardX the same as TradeGuard?', 'No. TradeGuardX, with an X, is a separate company: a server-side kill switch for crypto and forex trading accounts. It is not connected to Nasdaq TradeGuard, TradeGuard (tradeguard.co) or TradeGuardHQ, which are different products.'],
   ].map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })),
 });
@@ -91,8 +96,8 @@ export default function CryptoHomePage({ variant = 'global' }) {
 }
 
 const SEO_BY_VARIANT = {
-  global: { title: "Crypto Trading Kill Switch You Can't Bypass", url: 'https://tradeguardx.com' },
-  india: { title: "India's First Crypto Trading Kill Switch", url: 'https://tradeguardx.com/india' },
+  global: { title: "Crypto Trading Kill Switch You Can't Bypass", url: 'https://tradeguardx.com', venues: 'Delta, Bybit and Exness.' },
+  india: { title: "India's First Crypto Trading Kill Switch", url: 'https://tradeguardx.com/india', venues: 'Delta, Exness, CoinDCX and Shark.' },
 };
 
 function CryptoHomeBody({ variant }) {
@@ -109,7 +114,7 @@ function CryptoHomeBody({ variant }) {
   useSEO({
     title: SEO_BY_VARIANT[variant].title,
     description:
-      "Set a daily loss limit and trade cap once. Break one and TradeGuardX closes your positions and locks your account. Delta, Exness, CoinDCX and Shark.",
+      `Set a daily loss limit and trade cap once. Break one and TradeGuardX closes your positions and locks your account. ${SEO_BY_VARIANT[variant].venues}`,
     url: SEO_BY_VARIANT[variant].url,
     jsonLd: FAQ_LD[variant],
   });

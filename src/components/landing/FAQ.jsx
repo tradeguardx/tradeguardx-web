@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { useVisitorRegion } from '../../lib/venueRegions';
 
 export const faqs = [
   {
@@ -83,8 +84,17 @@ function FAQItem({ faq, isOpen, onToggle }) {
   );
 }
 
+/* "Which exchanges" by the visitor's region (lib/venueRegions.js). Unknown
+   region: the full list, as before. */
+const EXCHANGES_BY_REGION = {
+  in: 'Delta Exchange (India and Global), CoinDCX futures, Shark Exchange and Exness are live today. One plan covers every exchange you connect.',
+  global: 'Delta Exchange (India and Global), Bybit and Exness are live today. One plan covers every exchange you connect.',
+};
+
 export default function FAQ() {
   const [openIndex, setOpenIndex] = useState(0);
+  const region = useVisitorRegion();
+  const shown = faqs.map((f) => (f.q === 'Which exchanges are supported?' && EXCHANGES_BY_REGION[region] ? { ...f, a: EXCHANGES_BY_REGION[region] } : f));
 
   return (
     <section id="faq" className="section-padding relative">
@@ -112,7 +122,7 @@ export default function FAQ() {
           viewport={{ once: true }}
           className="gradient-card p-6 md:p-8"
         >
-          {faqs.map((faq, i) => (
+          {shown.map((faq, i) => (
             <FAQItem
               key={i}
               faq={faq}

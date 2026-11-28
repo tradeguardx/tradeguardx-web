@@ -4,6 +4,7 @@ import { useSEO } from '../../hooks/useSEO';
 import { SITE, ogImageFor } from '../../lib/publicRoutes';
 import { VENUE_PAGE_LIST } from '../../lib/venueSeo';
 import { guidesFor } from '../../lib/venueGuides';
+import { splitByRegion, useVisitorRegion } from '../../lib/venueRegions';
 
 /**
  * /exchanges — the venue index.
@@ -19,9 +20,21 @@ const STATUS = {
   live: { label: 'Live', color: '#00d4aa', bg: 'rgba(0,212,170,0.12)', border: 'rgba(0,212,170,0.3)' },
 };
 
+/* The intro by region (lib/venueRegions.js). Unknown region: everything. */
+const INTRO = {
+  in: 'crypto futures on Delta Exchange, CoinDCX and Shark, and forex and CFDs on Exness.',
+  global: 'crypto futures on Delta Exchange and Bybit, and forex and CFDs on Exness.',
+};
+const INTRO_ALL = 'crypto futures on Delta Exchange, CoinDCX and Shark, Bybit for traders outside India, and forex and CFDs on Exness.';
+const OTHER_REGION_LABEL = { in: 'For traders outside India', global: 'For traders in India' };
+
 export default function ExchangeIndexPage() {
   const url = `${SITE}/exchanges`;
-  const live = VENUE_PAGE_LIST.filter((v) => v.status === 'live');
+  const region = useVisitorRegion();
+  /* This region's venues as cards; the other region's as plain links below,
+     so their pages are still reachable (and crawlable) but not offered. */
+  const [here, elsewhere] = splitByRegion(VENUE_PAGE_LIST, region);
+  const live = here.filter((v) => v.status === 'live');
 
   useSEO({
     title: 'Supported Exchanges & Brokers — TradeGuardX Kill Switch',
@@ -71,8 +84,7 @@ export default function ExchangeIndexPage() {
             Which exchanges TradeGuardX protects
           </h1>
           <p className="mt-5 text-lg leading-relaxed text-slate-400">
-            {live.length} venues are live today: crypto futures on Delta Exchange, CoinDCX and Shark,
-            Bybit for traders outside India, and forex and CFDs on Exness. You connect an API key scoped to trade — never to withdraw — and
+            {live.length} venues are live today: {INTRO[region] ?? INTRO_ALL} You connect an API key scoped to trade — never to withdraw — and
             enforcement runs from our servers, so it applies whether the order came from the website,
             the phone app, or a script you wrote.
           </p>
@@ -82,7 +94,7 @@ export default function ExchangeIndexPage() {
         </header>
 
         <div className="space-y-4">
-          {VENUE_PAGE_LIST.map((v, i) => {
+          {here.map((v, i) => {
             const st = STATUS[v.status];
             const guides = guidesFor(v.slug);
             return (
@@ -133,6 +145,18 @@ export default function ExchangeIndexPage() {
             );
           })}
         </div>
+
+        {elsewhere.length > 0 && region && (
+          <p data-other-region className="mt-8 text-[14px] leading-relaxed text-slate-500">
+            {OTHER_REGION_LABEL[region]}:{' '}
+            {elsewhere.map((v, i) => (
+              <span key={v.slug}>
+                {i > 0 && ' · '}
+                <Link to={`/exchanges/${v.slug}`} className="text-slate-400 hover:text-white hover:underline">{v.longName}</Link>
+              </span>
+            ))}
+          </p>
+        )}
 
         <section className="mt-16 border-t pt-10" style={{ borderColor: 'rgba(255,255,255,0.07)' }}>
           <h2 className="mb-4 font-display text-lg font-bold text-white">Read next</h2>

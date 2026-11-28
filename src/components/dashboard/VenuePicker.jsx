@@ -6,6 +6,7 @@ import { connectTutorialFor, formatLength, lessonFor } from '../../content/tutor
 import { trackCtaClick } from '../../lib/analytics';
 import TutorialPlayer from '../tutorials/TutorialPlayer';
 import { sx } from './shell/sx';
+import { splitByRegion, useVisitorRegion } from '../../lib/venueRegions';
 
 /**
  * Choose the exchange. The first real decision in setup, and the only one in
@@ -19,14 +20,18 @@ import { sx } from './shell/sx';
  */
 export default function VenuePicker({ venues, loading, onPick, columns = 'repeat(auto-fit,minmax(min(100%,190px),1fr))' }) {
   const [playing, setPlaying] = useState(null);
+  /* The visitor's region first; another region's exchanges collapse under
+     "Other regions" rather than disappear, so a trader who is travelling or
+     on a VPN can still pick their own (lib/venueRegions.js, 28 Nov 2026). */
+  const region = useVisitorRegion();
+  const [showOther, setShowOther] = useState(false);
   if (loading && venues.length === 0) {
     return <p style={sx('margin:0;font-size:12.5px;color:var(--ink-3)')}>Loading exchanges…</p>;
   }
-
-  return (
-    <>
+  const [here, elsewhere] = splitByRegion(venues, region, (v) => v.brokerId);
+  const grid = (list) => (
     <div style={sx('display:grid;gap:9px', { gridTemplateColumns: columns })}>
-      {venues.map((pf) => {
+      {list.map((pf) => {
         /* `planned` venues are shown rather than hidden: "is my exchange
            coming" is a question people ask before they sign up, and an empty
            space does not answer it. */
@@ -99,6 +104,28 @@ export default function VenuePicker({ venues, loading, onPick, columns = 'repeat
         );
       })}
     </div>
+  );
+
+  return (
+    <>
+    {grid(here)}
+    {elsewhere.length > 0 && (
+      <div style={sx('margin-top:12px')}>
+        <button
+          type="button"
+          aria-expanded={showOther}
+          data-other-regions
+          onClick={() => setShowOther((v) => !v)}
+          style={sx('display:inline-flex;align-items:center;gap:6px;padding:0;border:0;background:transparent;font-size:12.5px;font-weight:600;color:var(--ink-3);cursor:pointer')}
+        >
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ transform: showOther ? 'rotate(90deg)' : 'none', transition: 'transform .15s' }}>
+            <path d="M9 6l6 6-6 6" />
+          </svg>
+          Other regions ({elsewhere.length})
+        </button>
+        {showOther && <div style={sx('margin-top:10px')}>{grid(elsewhere)}</div>}
+      </div>
+    )}
     <p style={sx('margin:12px 0 0;font-size:12.5px;color:var(--ink-3)')}>
       Not sure yet? <Link to="/dashboard/tutorials" style={sx('color:var(--mint);font-weight:600;text-decoration:none')}>Watch all tutorials →</Link>
     </p>

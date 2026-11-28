@@ -196,7 +196,13 @@ const INCLUDED = [
   },
 ];
 
-function IncludedPanel({ checkColor, groups = INCLUDED }) {
+/* The venues line by region (lib/venueRegions.js): CoinDCX and Shark are India only, Bybit outside India. */
+const ACCOUNTS_BY_REGION = {
+  in: 'Delta Exchange, CoinDCX, Shark and Exness. One subscription covers them all.',
+  global: 'Delta Exchange, Bybit and Exness. One subscription covers them all.',
+};
+
+function IncludedPanel({ checkColor, groups = INCLUDED, region }) {
   return (
     <div className="rounded-[1.5rem] border px-6 py-7 md:px-8" style={{ borderColor: 'rgba(255,255,255,0.07)', backgroundColor: 'rgba(255,255,255,0.02)' }}>
       <p className="text-[11px] font-bold uppercase tracking-[0.16em] mb-6" style={{ color: 'rgba(0,212,170,0.75)' }}>Everything is included, on every interval</p>
@@ -205,7 +211,9 @@ function IncludedPanel({ checkColor, groups = INCLUDED }) {
           <div key={g.group}>
             <h3 className="text-[13px] font-semibold text-white mb-4">{g.group}</h3>
             <ul className="space-y-4">
-              {g.items.map(([title, body]) => (
+              {g.items.map(([title, rawBody]) => {
+                const body = title === 'Unlimited trading accounts' ? ACCOUNTS_BY_REGION[region] ?? rawBody : rawBody;
+                return (
                 <li key={title} className="flex items-start gap-2.5">
                   <span className="mt-0.5 inline-flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-full" style={{ backgroundColor: `${checkColor}1a` }}>
                     <svg className="h-3 w-3" fill="currentColor" viewBox="0 0 20 20" style={{ color: checkColor }} aria-hidden>
@@ -217,7 +225,8 @@ function IncludedPanel({ checkColor, groups = INCLUDED }) {
                     <span className="block text-[12.5px] leading-relaxed mt-0.5" style={{ color: '#64748b' }}>{body}</span>
                   </span>
                 </li>
-              ))}
+                );
+              })}
             </ul>
           </div>
         ))}
@@ -1005,7 +1014,7 @@ export default function PricingPage() {
 
         {!isMt && plans.length === 1 && (
           <div className="max-w-5xl mx-auto mt-6">
-            <IncludedPanel checkColor={(PLAN_THEME[plans[0].key] || PLAN_THEME.pro).checkColor} />
+            <IncludedPanel checkColor={(PLAN_THEME[plans[0].key] || PLAN_THEME.pro).checkColor} region={isInr ? 'in' : 'global'} />
           </div>
         )}
 

@@ -89,6 +89,18 @@ describe('homepage variants', () => {
     expect(container.querySelector('.xbanner-marquee')).toBeNull();
   });
 
+  it('marks every CoinDCX and Shark mention India-only, and Bybit outside India (lib/venueRegions)', () => {
+    const { container } = renderPage();
+    const tagged = (slug) => [...container.querySelectorAll(`[data-venue="${slug}"]`)];
+    for (const slug of ['coindcx', 'shark']) {
+      expect(tagged(slug).length).toBeGreaterThan(1);
+      expect(tagged(slug).every((el) => el.dataset.geo === 'in')).toBe(true);
+    }
+    expect(tagged('bybit').every((el) => el.dataset.geo === 'global')).toBe(true);
+    // The hidden rule itself: the other region's tag is hidden by CSS on .tgx-home[data-region].
+    expect(container.querySelector('.tgx-home').dataset.region).toBe('global');
+  });
+
   it('keeps Bybit and BloFin out of the /india page source; MetaTrader is offered in India too', () => {
     const { container } = renderPage('india');
     const chips = [...container.querySelector('.xbanner-lockup').children].map((c) => c.textContent.trim());

@@ -31,10 +31,12 @@
           <img src="/brokers/delta-exchange.svg" alt="Delta Exchange">
           <span>Delta</span>
         </span>
-        <span class="xb-next">
+        <!-- data-venue: shown or hidden by the visitor's region, from
+             lib/venueRegions.js (CoinDCX and Shark are India only). -->
+        <span class="xb-next" data-venue="coindcx">
           <span class="xb-coindcx"><b>Coin</b>DCX</span>
         </span>
-        <span class="xb-next">
+        <span class="xb-next" data-venue="shark">
           <span class="xb-wordmark xb-shark">Shark</span>
         </span>
         <span class="xb-next">
@@ -44,7 +46,7 @@
         <!-- "/" only. CryptoHomePage cuts global-only blocks out of the
              /india page entirely (not just hides them): Bybit is listed for
              traders outside India. -->
-        <span class="xb-next">
+        <span class="xb-next" data-venue="bybit">
           <span class="xb-wordmark xb-bybit-word">Bybit</span>
         </span>
         <!-- /global-only -->
