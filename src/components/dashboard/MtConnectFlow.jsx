@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { getMtConnectStatus, relinkMt, startMtConnect } from '../../api/exchangeCredentialsApi';
+import { getMtConnectStatus, relinkMt, searchMtServers, startMtConnect } from '../../api/exchangeCredentialsApi';
 import { createCheckoutSession } from '../../api/paymentsApi';
 import { detectBand } from '../../lib/priceBands';
 import { MT_PASS_PRICE, mtPricesFor, perMonth } from '../../lib/mtPricing';
@@ -115,6 +115,19 @@ export default function MtConnectFlow({ accountId, accessToken, onConnected, dis
   const [blockedLink, setBlockedLink] = useState(null);
   const timer = useRef(null);
   const alive = useRef(true);
+  /* Server-name suggestions from MetaApi's broker catalogue, as the trader types. */
+  const [suggestions, setSuggestions] = useState([]);
+  useEffect(() => {
+    const q = server.trim();
+    if (q.length < 2 || !accessToken) return undefined;
+    const ctrl = new AbortController();
+    const t = setTimeout(() => {
+      searchMtServers({ accessToken, accountId, platform, q, signal: ctrl.signal })
+        .then((list) => setSuggestions(list.some((x) => x.server === q) && list.length === 1 ? [] : list))
+        .catch(() => {});
+    }, 300);
+    return () => { clearTimeout(t); ctrl.abort(); };
+  }, [server, platform, accessToken, accountId]);
   /* poll re-schedules itself; through a ref so the callback need not name itself. */
   const pollRef = useRef(null);
 
@@ -279,9 +292,22 @@ export default function MtConnectFlow({ accountId, accessToken, onConnected, dis
           </div>
           </>)}
           <label htmlFor="mt-server" style={label}>Broker server</label>
-          <input id="mt-server" value={server} onChange={(e) => setServer(e.target.value)} disabled={disabled} autoComplete="off" spellCheck={false} placeholder="e.g. ICMarketsSC-MT5" style={input} />
+          <input id="mt-server" value={server} onChange={(e) => setServer(e.target.value)} disabled={disabled} autoComplete="off" spellCheck={false} placeholder="Type your broker, e.g. Exness, IC Markets, XM" style={input} />
+          {suggestions.length > 0 && server.trim().length >= 2 && (
+            <ul role="listbox" aria-label="Matching servers" style={sx('list-style:none;margin:6px 0 0;padding:4px;max-height:220px;overflow:auto;border:1px solid var(--line-strong);border-radius:10px;background:var(--surface)')}>
+              {suggestions.map((s) => (
+                <li key={s.server}>
+                  <button type="button" role="option" aria-selected={s.server === server} onClick={() => { setServer(s.server); setSuggestions([]); }}
+                    style={sx('display:flex;justify-content:space-between;gap:10px;width:100%;padding:8px 10px;border:0;border-radius:7px;background:transparent;cursor:pointer;text-align:left;color:var(--ink)')}>
+                    <span style={sx("font:500 13px 'JetBrains Mono',monospace")}>{s.server}</span>
+                    <span style={sx('font-size:11.5px;color:var(--ink-3)')}>{s.broker}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
           <p style={sx('margin:7px 0 0;font-size:12px;line-height:1.55;color:var(--ink-3)')}>
-            Exactly as MetaTrader shows it: on the login screen, or in the app under Settings → your account.
+            Pick it from the list as you type, or copy it exactly as MetaTrader shows it on the login screen.
           </p>
           <p style={sx('margin:12px 0 0;font-size:12px;line-height:1.55;color:var(--ink-2)')}>
             Next you enter your account number and <strong>trading password</strong> on our connection partner&rsquo;s secure page (MetaApi). <strong>TradeGuardX never sees your password.</strong> Use the trading (master) password, not the investor one — that can only read, so we could not close a trade.

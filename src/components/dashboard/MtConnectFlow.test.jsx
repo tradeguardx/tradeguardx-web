@@ -3,6 +3,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react';
 
 const api = vi.hoisted(() => ({
   startMtConnect: vi.fn(),
+  searchMtServers: vi.fn(async () => []),
   getMtConnectStatus: vi.fn(),
   relinkMt: vi.fn(),
 }));

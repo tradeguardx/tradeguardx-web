@@ -124,6 +124,15 @@ export async function getMtConnectStatus({ accessToken, accountId, metaApiAccoun
   return unwrap(payload);
 }
 
+/** Broker server names matching what the trader typed → [{ server, broker }]. */
+export async function searchMtServers({ accessToken, accountId, platform, q, signal } = {}) {
+  const payload = await apiGet(
+    `/trading-accounts/${encodeURIComponent(accountId)}/mt/servers?platform=${encodeURIComponent(platform)}&q=${encodeURIComponent(q)}`,
+    { signal, ...mtAuth(accessToken) },
+  );
+  return unwrap(payload)?.servers ?? [];
+}
+
 /** A fresh secure-page link for the same connection (re-enter / change password). */
 export async function relinkMt({ accessToken, accountId, metaApiAccountId, signal } = {}) {
   const payload = await apiPost(

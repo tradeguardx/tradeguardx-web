@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 
-const api = vi.hoisted(() => ({ startMtConnect: vi.fn(), getMtConnectStatus: vi.fn(), relinkMt: vi.fn() }));
+const api = vi.hoisted(() => ({ startMtConnect: vi.fn(), getMtConnectStatus: vi.fn(), relinkMt: vi.fn(), searchMtServers: vi.fn(async () => []) }));
 vi.mock('../../api/exchangeCredentialsApi', () => api);
 const pay = vi.hoisted(() => ({ createCheckoutSession: vi.fn() }));
 vi.mock('../../api/paymentsApi', () => pay);
