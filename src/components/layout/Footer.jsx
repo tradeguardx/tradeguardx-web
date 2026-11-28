@@ -23,15 +23,15 @@ const links = {
     { label: 'Shark Exchange', to: '/exchanges/shark' },
     // Not on India pages: Bybit is for traders outside India.
     { label: 'Bybit', to: '/exchanges/bybit', globalOnly: true },
-    // MetaTrader is marketed outside India only (owner, 28 Nov 2026).
-    { label: 'MetaTrader 4 & 5', to: '/exchanges/metatrader', globalOnly: true },
+    // MetaTrader: offered in India too, priced in US dollars (owner, 28 Nov 2026).
+    { label: 'MetaTrader 4 & 5', to: '/exchanges/metatrader' },
   ],
   resources: [
     // "Install for Chrome" removed — the crypto/Delta product enforces
     // server-side via the exchange API key; the browser extension is the
     // prop-firm path, which isn't part of this launch.
     { label: 'What is a crypto kill switch?', to: '/crypto-kill-switch' },
-    { label: 'MetaTrader kill switch', to: '/metatrader-kill-switch', globalOnly: true },
+    { label: 'MetaTrader kill switch', to: '/metatrader-kill-switch' },
     { label: 'Revenge trading report', to: '/revenge-report' },
     { label: 'Guides', to: '/help' },
     { label: 'Video tutorials', to: '/tutorials' },

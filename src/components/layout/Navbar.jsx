@@ -59,12 +59,13 @@ export default function Navbar() {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  /* MetaTrader is marketed outside India only (owner, 28 Nov 2026), as in the footer. */
+  /* globalOnly links are hidden on India pages. MetaTrader is not one: it is
+     offered in India too, priced in US dollars (owner, 28 Nov 2026). */
   const onIndiaPage = /india/i.test(useLocation().pathname);
   const navLinks = [
     { label: 'How it Works', to: { pathname: '/', hash: 'scenarios' } },
     // The MetaTrader homepage (owner, 28 Nov 2026).
-    { label: 'MetaTrader', to: '/metatrader', globalOnly: true },
+    { label: 'MetaTrader', to: '/metatrader' },
     // The free revenge report: the no-commitment way in, so it gets a badge.
     { label: 'Revenge report', to: '/revenge-report', badge: 'Free' },
     // Which venues we support is the second question every visitor has, and it

@@ -89,11 +89,11 @@ describe('homepage variants', () => {
     expect(container.querySelector('.xbanner-marquee')).toBeNull();
   });
 
-  it('keeps Bybit and BloFin out of the /india page source entirely', () => {
+  it('keeps Bybit and BloFin out of the /india page source; MetaTrader is offered in India too', () => {
     const { container } = renderPage('india');
     const chips = [...container.querySelector('.xbanner-lockup').children].map((c) => c.textContent.trim());
-    expect(chips).toEqual(['Delta', 'CoinDCX', 'Shark', 'Exness']);
+    expect(chips).toEqual(['Delta', 'CoinDCX', 'Shark', 'Exness', 'MetaTrader 4 & 5']);
     expect(container.innerHTML).not.toMatch(/blofin|bybit/i);
-    expect(container.innerHTML).not.toMatch(/metatrader/i);
+    expect(container.querySelector('.mt-promo')).not.toBeNull();
   });
 });
