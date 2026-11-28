@@ -106,10 +106,10 @@ export async function disconnectExchangeCredentials({
 const mtAuth = (accessToken) => ({ headers: { Authorization: `Bearer ${accessToken}` } });
 
 /** → { state: 'awaiting_password', metaApiAccountId, configurationLink } | { state: 'detecting', transactionId, retryAfterSec } */
-export async function startMtConnect({ accessToken, accountId, platform, server, transactionId, signal } = {}) {
+export async function startMtConnect({ accessToken, accountId, platform, server, transactionId, fresh, signal } = {}) {
   const payload = await apiPost(
     `/trading-accounts/${encodeURIComponent(accountId)}/mt/start`,
-    { platform, server, ...(transactionId ? { transactionId } : {}) },
+    { platform, server, ...(transactionId ? { transactionId } : {}), ...(fresh ? { fresh: true } : {}) },
     { signal, ...mtAuth(accessToken) },
   );
   return unwrap(payload);

@@ -202,6 +202,17 @@ export default function MtConnectFlow({ accountId, accessToken, onConnected, dis
     setError(null);
     try {
       const r = await startMtConnect({ accessToken, accountId, platform, server: server.trim(), transactionId });
+      if (r.state === 'resuming') {
+        // A reconnect: MetaApi still holds the login, so its paused terminal
+        // restarts. No password page, no new-account cost (user-service).
+        const p = { metaApiAccountId: r.metaApiAccountId, link: null, resumed: true, platform, server: server.trim(), startedAt: nowMs() };
+        savePending(accountId, p);
+        setPending(p);
+        setPhase('starting');
+        clearTimeout(timer.current);
+        timer.current = setTimeout(() => poll(p), POLL_MS);
+        return;
+      }
       if (r.state === 'detecting') {
         // MetaApi is still reading the broker's settings: same request again shortly.
         setPhase('detecting');
@@ -234,7 +245,7 @@ export default function MtConnectFlow({ accountId, accessToken, onConnected, dis
     setError(null);
     try {
       const r = await relinkMt({ accessToken, accountId, metaApiAccountId: pending.metaApiAccountId });
-      const p = { ...pending, link: r.configurationLink, startedAt: nowMs() };
+      const p = { ...pending, link: r.configurationLink, resumed: false, startedAt: nowMs() };
       savePending(accountId, p);
       setPending(p);
       setPhase('awaiting_password');
@@ -355,7 +366,13 @@ export default function MtConnectFlow({ accountId, accessToken, onConnected, dis
           {phase === 'awaiting_password' && (
             <p style={sx('margin:12px 0 0;font-size:12px;line-height:1.55;color:var(--ink-3)')}>Enter your account number and trading password above. This page moves on by itself once it is saved — you don&rsquo;t need to come back from anywhere.</p>
           )}
-          {phase === 'starting' && (
+          {phase === 'starting' && pending.resumed && (
+            <p style={sx('margin:12px 0 0;font-size:12px;line-height:1.55;color:var(--ink-2)')}>
+              Reconnecting with your saved login — usually about a minute. Changed your password, or want a different account?{' '}
+              <button type="button" onClick={onReenter} disabled={busy} style={sx('padding:0;border:0;background:none;color:var(--ink);font-weight:700;text-decoration:underline;cursor:pointer')}>Enter a login</button>
+            </p>
+          )}
+          {phase === 'starting' && !pending.resumed && (
             <p style={sx('margin:12px 0 0;font-size:12px;line-height:1.55;color:var(--ink-2)')}>
               Your login is saved. MetaApi is starting a secure MetaTrader terminal for you and logging in to your broker. <strong>The first time can take up to 10 minutes.</strong> You can leave this page — protection switches on by itself the moment it connects.
             </p>

@@ -88,6 +88,23 @@ describe('MtConnectFlow', () => {
     expect(screen.getByTitle('MetaApi secure login').getAttribute('src')).toBe(`${LINK}2`);
   });
 
+  it('a reconnect restarts the paused terminal: no secure page, "Enter a login" to change it', async () => {
+    api.startMtConnect.mockResolvedValue({ state: 'resuming', metaApiAccountId: 'acc-7' });
+    api.getMtConnectStatus.mockResolvedValueOnce({ state: 'starting' }).mockResolvedValueOnce({ state: 'connected', connection: { id: 'c7' } });
+    const onConnected = vi.fn();
+    render(<MtConnectFlow accountId="ta-1" accessToken="t" onConnected={onConnected} />);
+    fireEvent.change(screen.getByLabelText('Broker server'), { target: { value: 'Exness-MT5Trial7' } });
+    fireEvent.click(screen.getByRole('button', { name: /Enter password securely/ }));
+    await flush();
+    expect(screen.queryByTitle('MetaApi secure login')).toBeNull();
+    expect(screen.getByText(/Reconnecting with your saved login/)).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Enter a login' })).toBeTruthy();
+    await flush(4000);
+    await flush(4000);
+    expect(api.getMtConnectStatus).toHaveBeenCalledWith(expect.objectContaining({ metaApiAccountId: 'acc-7' }));
+    expect(onConnected).toHaveBeenCalledWith({ id: 'c7' });
+  });
+
   it('a reload resumes the pending connection instead of starting a new one', async () => {
     sessionStorage.setItem('tgx.mt.pending.ta-1', JSON.stringify({ metaApiAccountId: 'acc-9', link: LINK, platform: 'mt5', server: 'XM-Real', startedAt: Date.now() }));
     api.getMtConnectStatus.mockResolvedValue({ state: 'starting' });
