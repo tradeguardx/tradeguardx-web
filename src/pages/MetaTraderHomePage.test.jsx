@@ -11,7 +11,7 @@ vi.mock('../lib/geo', async (orig) => {
 });
 
 globalThis.IntersectionObserver ??= class { observe() {} unobserve() {} disconnect() {} };
-window.matchMedia ??= () => ({ matches: false, addEventListener() {}, removeEventListener() {} });
+window.matchMedia ??= () => ({ matches: false, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} });
 
 const { default: MetaTraderHomePage } = await import('./MetaTraderHomePage');
 const { MT_FAQ } = await import('../lib/mtFaq');
