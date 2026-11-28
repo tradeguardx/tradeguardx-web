@@ -18,6 +18,8 @@ import { heroOf, pillOf } from '../components/dashboard/shell/lifecycleShell';
 import { isUnenforced, unenforcedLabel } from '../lib/lifecycle';
 import { formatRemaining } from '../components/dashboard/shell/format';
 import { getUserZone } from '../lib/userZone';
+import { isMtAccount } from '../lib/lifecycle';
+import MtPlanPanel from '../components/dashboard/MtPlanPanel';
 
 /**
  * Overview — transcribed from the reference (lines 539–685). Inline styles
@@ -93,7 +95,40 @@ function SetupCard({ steps, doneCount, navigate }) {
   );
 }
 
+
+/*
+ * A MetaTrader account's plan is its own seat (owner, 28 Nov 2026): with an
+ * MT account selected this page shows MT pricing / the seat, and nothing of
+ * the crypto plan. Every other account renders the page exactly as before.
+ */
+function MtPage({ title, children }) {
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 14, maxWidth: 720 }}>
+      <h1 style={{ margin: 0, font: "600 28px/1.1 'Space Grotesk',sans-serif", letterSpacing: '-.035em' }}>{title}</h1>
+      {children}
+    </div>
+  );
+}
+
 export default function OverviewPage() {
+  const { selectedAccount } = useTradingAccounts();
+  const { session } = useAuth();
+  const { life } = useGuard();
+  // MT with no plan (or an ended one): pay first, then connect.
+  if (isMtAccount(selectedAccount) && (life?.id === 'ms' || life?.id === 'me')) {
+    return (
+      <MtPage title={life.id === 'ms' ? 'Protect your MetaTrader account' : 'Renew your MetaTrader plan'}>
+        <p style={{ margin: 0, fontSize: 13, color: 'var(--ink-2)' }}>
+          Choose a plan for {selectedAccount.name || 'this account'}, then connect MetaTrader. Your login goes to MetaApi’s secure page, never to us.
+        </p>
+        <MtPlanPanel account={selectedAccount} accessToken={session?.access_token} />
+      </MtPage>
+    );
+  }
+  return <AccountOverview />;
+}
+
+function AccountOverview() {
   const { session, user } = useAuth();
   const { selectedAccount, selectedTradingAccountId, accountsLoading } = useTradingAccounts();
   const { selected: g, life } = useGuard();

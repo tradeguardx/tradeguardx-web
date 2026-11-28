@@ -344,6 +344,7 @@ export function ConnectKeyFlow({ embedded = false, onConnected }) {
           <MtConnectFlow
             accountId={selectedAccount.id}
             accessToken={accessToken}
+            seat={selectedAccount.mtSeat}
             disabled={cooled}
             onConnected={async (summary) => {
               triggerHistoryBackfill({ accessToken, tradingAccountId: selectedAccount.id }).catch(() => {});

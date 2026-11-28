@@ -287,3 +287,28 @@ describe('the Overview hero never contradicts the pill', () => {
     expect(heroOf(lifecycleView('te'), noRules, 'watching').title).toBe('Nothing is protecting your accounts.');
   });
 });
+
+describe('MetaTrader seat states (pay first, then connect)', () => {
+  it('reads the seat, never the crypto plan', async () => {
+    const { mtLifecycleIdOf, isMtAccount, mtCovered } = await import('./lifecycle');
+    expect(mtLifecycleIdOf({ seat: null, keyState: 'ok' })).toBe(null);
+    expect(mtLifecycleIdOf({ seat: { state: 'none' }, keyState: 'none' })).toBe('ms');
+    expect(mtLifecycleIdOf({ seat: { state: 'active' }, keyState: 'none' })).toBe('mk');
+    expect(mtLifecycleIdOf({ seat: { state: 'pass' }, keyState: 'ok' })).toBe('mp');
+    expect(mtLifecycleIdOf({ seat: { state: 'active' }, keyState: 'ok' })).toBe('mp');
+    expect(mtLifecycleIdOf({ seat: { state: 'ending' }, keyState: 'ok' })).toBe('mc');
+    expect(mtLifecycleIdOf({ seat: { state: 'ended' }, keyState: 'ok' })).toBe('me');
+    expect(isMtAccount({ propFirmSlug: 'mt' })).toBe(true);
+    expect(isMtAccount({ propFirmSlug: 'delta' })).toBe(false);
+    expect(mtCovered({ state: 'ending' })).toBe(true);
+    expect(mtCovered({ state: 'ended' })).toBe(false);
+  });
+  it('protected when paid and connected; no-plan points at prices, paid points at connect', () => {
+    expect(lifecycleView('mp').protected).toBe(true);
+    expect(lifecycleView('mc').protected).toBe(true);
+    expect(lifecycleView('ms').band.to).toBe('/dashboard/account/billing');
+    expect(lifecycleView('mk').band.to).toBe('/dashboard/connect');
+    expect(lifecycleView('mk').setup).toBe(false);
+    expect(lifecycleView('ms').setup).toBe(false);
+  });
+});

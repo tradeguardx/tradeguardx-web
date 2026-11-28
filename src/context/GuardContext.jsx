@@ -16,7 +16,7 @@ import {
   lockUntilOf,
   totalRuleCount,
 } from '../lib/guard';
-import { keyStateOf, lifecycleIdOf, lifecycleView } from '../lib/lifecycle';
+import { isMtAccount, keyStateOf, lifecycleIdOf, lifecycleView, mtCovered, mtLifecycleIdOf } from '../lib/lifecycle';
 import { getPricingPlans } from '../api/pricingApi';
 import { formatMoney } from '../lib/priceBands';
 import { useLiveAccount } from '../hooks/useLiveAccount';
@@ -365,7 +365,15 @@ export function GuardProvider({ children, fastLive = true }) {
       // `loaded` rides along so nothing downstream mistakes "not fetched yet"
       // for "not connected" — see guard.js.
       const isLoaded = slice.loaded && loaded;
-      const input = { account, connection: slice.connection, rules: slice.rules, notifications, loaded: isLoaded, entitled, mandate, trialSpent };
+      // A MetaTrader account's plan is its own seat; the crypto plan never decides it.
+      const mt = isMtAccount(account);
+      const seatOk = mt ? (account.mtSeat ? mtCovered(account.mtSeat) : true) : null;
+      const input = {
+        account, connection: slice.connection, rules: slice.rules, notifications, loaded: isLoaded,
+        entitled: mt ? seatOk : entitled,
+        mandate: mt ? seatOk : mandate,
+        trialSpent: mt ? false : trialSpent,
+      };
       const enforcement = enforcementOf(input);
       const guard = guardOf(input, now);
       const gaps = gapsOf(input);
@@ -416,11 +424,14 @@ export function GuardProvider({ children, fastLive = true }) {
   // Memoised: the context value below must stay referentially stable.
   const selectedState = useMemo(() => stateFor(selectedTradingAccountId), [stateFor, selectedTradingAccountId]);
   const keyState = keyStateOf(selectedState.connection);
+  const selMt = isMtAccount(selectedAccount);
+  const selSeat = selMt ? selectedAccount?.mtSeat ?? null : null;
   const lifeId = (() => {
     const planState = user?.planState ?? null;
     if (accountsLoading) return null;
     // s2 vs a plan state turns on the selected account's key, so wait for it.
     if (accounts.length > 0 && !selectedState.loaded) return null;
+    if (selMt) return mtLifecycleIdOf({ seat: selSeat, keyState });
     return lifecycleIdOf({
       planState,
       accountsCount: accounts.length,
@@ -446,14 +457,15 @@ export function GuardProvider({ children, fastLive = true }) {
   }, [plans, interval]);
   const life = useMemo(
     () => lifecycleView(lifeId, {
-      endsAt: user?.planStateEndsAt ?? null,
-      periodEnd: user?.currentPeriodEnd ?? null,
-      autoRenews: Boolean(user?.trialAutoRenews),
+      endsAt: selMt ? selSeat?.periodEnd ?? null : user?.planStateEndsAt ?? null,
+      periodEnd: selMt ? selSeat?.periodEnd ?? null : user?.currentPeriodEnd ?? null,
+      autoRenews: selMt ? false : Boolean(user?.trialAutoRenews),
       accountName,
       keyState,
-      price,
+      // The crypto Pro price never names an MT seat.
+      price: selMt ? null : price,
     }),
-    [lifeId, accountName, keyState, price, user?.planStateEndsAt, user?.currentPeriodEnd, user?.trialAutoRenews],
+    [lifeId, accountName, keyState, price, selMt, selSeat?.periodEnd, user?.planStateEndsAt, user?.currentPeriodEnd, user?.trialAutoRenews],
   );
 
   /*

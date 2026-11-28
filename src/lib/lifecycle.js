@@ -25,14 +25,15 @@
 import { getUserZone } from './userZone';
 
 /** The engine is enforcing in these. Mirrors lifecycleState.ts PROTECTED. */
-export const PROTECTED_STATES = ['t1', 't6', 'tc', 'tx', 'p', 'pc', 'ac', 'nr', 'xp'];
+export const PROTECTED_STATES = ['t1', 't6', 'tc', 'tx', 'p', 'pc', 'ac', 'nr', 'xp', 'mp', 'mc'];
 
 /** A key exists and nothing is enforced: the red, non-dismissible states. */
-export const UNPROTECTED_STATES = ['pf', 'te', 'pe', 'pg', 'lf', 'xe'];
+export const UNPROTECTED_STATES = ['pf', 'te', 'pe', 'pg', 'lf', 'xe', 'me'];
 
 export const SETUP_STATES = ['s0', 's2', 's3'];
 
 const BILLING = '/dashboard/account/billing';
+const CONNECT = '/dashboard/connect';
 const ONBOARDING = '/dashboard/setup';
 
 /** Route ids the spec locks, to the dashboard paths they cover. */
@@ -83,6 +84,35 @@ export function lifecycleIdOf({ planState, accountsCount, keyState }) {
   if (planState === 'none' && keyState !== 'ok') return 's2';
   if (planState === 'none') return 's3';
   return planState;
+}
+
+/* ── MetaTrader: the account's plan is its own seat (owner, 28 Nov 2026) ──
+ *
+ * Pay first, then connect. The user's crypto plan never decides these, and
+ * these never touch a crypto account. user-service sends `mtSeat` on each MT
+ * account: active | ending | pass | ended | none.
+ *
+ *   ms  no seat yet            → pricing (Plan & billing)
+ *   mk  paid, not connected    → connect MetaTrader
+ *   mp  paid and connected     → protected
+ *   mc  connected, cancelled   → protected until the period end
+ *   me  seat ended             → renew
+ */
+export function isMtAccount(account) {
+  return account?.propFirmSlug === 'mt';
+}
+
+export function mtCovered(seat) {
+  return seat?.state === 'active' || seat?.state === 'ending' || seat?.state === 'pass';
+}
+
+/** Null while the seat is unknown (older API): never a red verdict from that. */
+export function mtLifecycleIdOf({ seat, keyState }) {
+  if (!seat) return null;
+  if (seat.state === 'none') return 'ms';
+  if (seat.state === 'ended') return 'me';
+  if (keyState !== 'ok') return 'mk';
+  return seat.state === 'ending' ? 'mc' : 'mp';
 }
 
 function day(iso) {
@@ -455,6 +485,59 @@ export function lifecycleView(id, ctx = {}) {
         },
         lock: { title: 'Needs an active plan', body: 'Your rules and entries are saved. Subscribe and this switches on.', cta: 'Subscribe', to: BILLING },
       };
+    /* ── MetaTrader seat ──────────────────────────────────────────────── */
+    case 'ms':
+      return {
+        ...base,
+        pill: 'Not protected · choose a plan',
+        tone: 'red',
+        plan: 'MetaTrader · choose a plan',
+        band: { tone: 'red', title: `Choose a plan to protect ${acct}.`, body: 'Pay first, then connect MetaTrader in about a minute.', cta: 'See prices', to: BILLING },
+        locks: ['live', 'journal', 'trades', 'tax'],
+        lock: { title: 'Starts with your MetaTrader plan', body: 'Choose a plan, connect MetaTrader, and this fills in from your account.', cta: 'See prices', to: BILLING },
+        ks: { enabled: false, tip: 'Works once MetaTrader is connected' },
+        rulesBadge: 'DRAFT',
+        facts: [['Rules', 'Draft', 'Nothing enforced yet'], ['Plan', 'None yet', 'One plan per MetaTrader account'], ['Guard', 'Off', 'Switches on when MetaTrader connects']],
+        dial: { label: 'guard off · choose a plan' },
+        plainEnglish: 'We are not watching this MetaTrader account yet. Choose a plan, then connect it.',
+        offReason: 'no plan',
+      };
+    case 'mk':
+      return {
+        ...base,
+        pill: 'Paid · connect MetaTrader',
+        tone: 'amber',
+        plan: until ? `MetaTrader · paid to ${until}` : 'MetaTrader · paid',
+        band: { tone: 'amber', title: `Paid. Now connect ${acct}.`, body: 'Your login goes to MetaApi’s secure page, never to us. Protection starts the moment it connects.', cta: 'Connect MetaTrader', to: CONNECT },
+        locks: ['live', 'journal', 'trades', 'tax'],
+        lock: { title: 'Connect MetaTrader to see this', body: 'Your plan is paid. This fills in once MetaTrader is connected.', cta: 'Connect MetaTrader', to: CONNECT },
+        ks: { enabled: false, tip: 'Works once MetaTrader is connected' },
+        badges: { connect: '!' },
+        facts: [['Rules', 'Saved', 'Enforced once connected'], ['Plan', 'Paid', until ? `Until ${until}` : 'Active'], ['Guard', 'Off', 'Switches on when MetaTrader connects']],
+        dial: { label: 'guard off · connect MetaTrader' },
+        plainEnglish: 'Your plan is paid. Connect MetaTrader and your rules start acting on it straight away.',
+      };
+    case 'mp':
+      return { ...base, plan: until ? `MetaTrader · renews ${until}` : 'MetaTrader plan', toast: 'Payment received. Your MetaTrader account is protected.' };
+    case 'mc':
+      return {
+        ...base,
+        pill: until ? `Protected · until ${until}` : 'Protected',
+        tone: 'amber',
+        plan: until ? `MetaTrader · ends ${until}` : 'MetaTrader · cancelled',
+        band: { tone: 'amber', dismissible: true, dismissDays: 3, title: until ? `This MetaTrader plan ends ${until}.` : 'This MetaTrader plan is cancelled.', body: 'After that the guard switches off on this account. Nothing is deleted.', cta: 'Plan & billing', to: BILLING },
+        accountSuffix: until ? `until ${until}` : null,
+      };
+    case 'me': {
+      return {
+        ...ended(base, 'pro'),
+        hero: { title: `Nothing is protecting ${acct}.`, sub: 'Its MetaTrader plan has ended. Your rules are saved. Renew and the guard is back on.' },
+        plan: until ? `MetaTrader · ended ${until}` : 'MetaTrader · ended',
+        band: { tone: 'red', title: until ? `The MetaTrader plan for ${acct} ended on ${until}.` : `The MetaTrader plan for ${acct} has ended.`, body: 'Nothing is protecting it. Your rules are saved.', cta: 'Renew', to: BILLING },
+        lock: { title: 'Needs an active plan', body: ENDED_LOCK_BODY, cta: 'Renew', to: BILLING },
+        plainEnglish: 'This MetaTrader account’s plan has ended, so we are not watching or closing anything on it. Renew and your saved rules work again.',
+      };
+    }
     default:
       return base;
   }

@@ -63,7 +63,7 @@ const STAGES = [
  * plans for the visitor's band, straight to Dodo checkout. Each MT account is
  * its own seat; checkout returns to /dashboard/connect to finish connecting.
  */
-function MtPlanPicker({ accountId, accessToken }) {
+export function MtPlanPicker({ accountId, accessToken }) {
   const [band, setBand] = useState(null);
   const [busy, setBusy] = useState(null);
   const [err, setErr] = useState(null);
@@ -104,7 +104,7 @@ function MtPlanPicker({ accountId, accessToken }) {
   );
 }
 
-export default function MtConnectFlow({ accountId, accessToken, onConnected, disabled = false }) {
+export default function MtConnectFlow({ accountId, accessToken, onConnected, disabled = false, seat }) {
   const pending0 = loadPending(accountId);
   const [platform, setPlatform] = useState(MT4_ENABLED ? (pending0?.platform ?? 'mt5') : 'mt5');
   const [server, setServer] = useState(pending0?.server ?? '');
@@ -280,6 +280,14 @@ export default function MtConnectFlow({ accountId, accessToken, onConnected, dis
   }
 
   const waiting = phase === 'awaiting_password' || phase === 'starting' || phase === 'detecting';
+
+  /* Pay first, then connect (owner, 28 Nov 2026): with no seat covering this
+     account, the prices come before the form. Unknown seat (older API) shows
+     the form; the server still answers MT_SEAT_REQUIRED. */
+  const needsPlan = seat != null && !['active', 'ending', 'pass'].includes(seat.state);
+  if (needsPlan && !pending) {
+    return <div style={card}><MtPlanPicker accountId={accountId} accessToken={accessToken} /></div>;
+  }
 
   return (
     <div style={sx('display:flex;flex-direction:column;gap:12px')}>
