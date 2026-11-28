@@ -45,19 +45,11 @@ describe('MetaTraderHomePage', () => {
     expect(text).not.toMatch(/\bprop\b/);
   });
 
-  it('every rule has a breach line, and only close-and-lock rules say kill switch', () => {
+  it('shows the seven-rules video in the rules section', () => {
     const { container } = renderPage();
-    const cards = [...container.querySelectorAll('[data-breach-grid] .rs-item')];
-    expect(cards).toHaveLength(7);
-    for (const c of cards) expect(c.querySelector('.rs-fire em')?.textContent.length).toBeGreaterThan(10);
-    const killCards = cards.filter((c) => c.querySelector('.rs-fire i').textContent === 'Kill switch');
-    expect(killCards.every((c) => c.dataset.kind === 'kill')).toBe(true);
-    expect(cards.filter((c) => c.dataset.kind === 'alert').every((c) => /alert sent/.test(c.textContent))).toBe(true);
-  });
-
-  it('shows the seven rules', () => {
-    const { container } = renderPage();
-    expect(container.querySelectorAll('.rules-simple .rs-item')).toHaveLength(7);
+    const v = container.querySelector('#rules video');
+    expect(v.getAttribute('src')).toContain('tgx-seven-rules-web');
+    expect(v.hasAttribute('muted') && v.hasAttribute('playsinline')).toBe(true);
   });
 
   it('band A (US): list prices', async () => {
