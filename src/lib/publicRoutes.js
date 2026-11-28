@@ -78,6 +78,8 @@ export const PUBLIC_ROUTES = [
   // Head-term landing pages. Both are indexed under these exact paths — they
   // are NOT moved into /exchanges/, whatever the tidier structure would be.
   { path: '/crypto-kill-switch', priority: '0.9', changefreq: 'monthly', og: 'crypto-kill-switch.png' },
+  // The MetaTrader homepage (28 Nov 2026): where the homepage's MT card leads.
+  { path: '/metatrader', priority: '0.9', changefreq: 'weekly', og: null },
   { path: '/metatrader-kill-switch', priority: '0.9', changefreq: 'monthly', og: null },
   { path: '/crypto-tax-india', priority: '0.8', changefreq: 'monthly', og: 'https://pniimryjmmqykjmumpbe.supabase.co/storage/v1/object/public/media/og-tax.png' },
   { path: '/revenge-report', priority: '0.9', changefreq: 'monthly', og: 'revenge-report.png' },

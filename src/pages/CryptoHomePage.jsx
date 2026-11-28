@@ -1,4 +1,4 @@
-import { memo, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useSEO } from '../hooks/useSEO';
 import { useAuth } from '../context/AuthContext';
@@ -6,6 +6,8 @@ import { LandingMoneyProvider, useLandingMoney } from '../context/LandingMoneyCo
 import StoryAIJournal from '../components/landing/story/StoryAIJournal';
 import TradingInAction from '../components/landing/TradingInAction';
 import HeroLiveDemo from '../components/landing/HeroLiveDemo';
+import { LandingDivider, RawHtml } from '../landing/LandingParts';
+import { useLandingAnimations } from '../landing/useLandingAnimations';
 import '../landing/tgx.scoped.css';
 import rawBodyA from '../landing/tgx-body-a.html?raw';
 import rawBodyB from '../landing/tgx-body-b.html?raw';
@@ -32,33 +34,6 @@ const _bIdx = rawBodyB.indexOf(PRICING_MARKER);
 const rawBodyBHead = _bIdx >= 0 ? rawBodyB.slice(0, _bIdx) : rawBodyB;   // Available on
 const rawBodyBTail = _bIdx >= 0 ? rawBodyB.slice(_bIdx) : '';            // Pricing + FAQ
 
-// Reveal/stagger targets — verbatim from the source <script>.
-const REVEAL_TARGETS = [
-  '.section-head', '.ks-section-head', '.pain-card', '.step-card', '.rule-card',
-  '.price-card', '.journal-card', '.enforce-item', '.alert-card-static',
-  '.terminal', '.device', '.phone-frame', '.cost-note', '.latency-stat',
-  '.mobile-text', '.faq-item', '.trust-stat',
-];
-const STAGGER_CONTAINERS = [
-  '.pain-grid', '.steps', '.rules-grid', '.price-grid', '.journal-grid',
-  '.alert-cards', '.channel-row', '.faq-list',
-];
-
-/**
- * Section rule — a hairline that fades out at both ends so it reads as a soft
- * separator on the dark background rather than a hard border.
- */
-function LandingDivider() {
-  return (
-    <div className="mx-auto w-full max-w-[1240px] px-[18px] sm:px-7" aria-hidden>
-      <div
-        className="h-px w-full"
-        style={{ background: 'linear-gradient(90deg, transparent, rgba(255,255,255,0.10) 15%, rgba(255,255,255,0.10) 85%, transparent)' }}
-      />
-    </div>
-  );
-}
-
 /*
  * Global-only parts of the shared body, marked in the HTML as
  * <!-- global-only --> … <!-- /global-only -->. On /india they are cut out of
@@ -82,9 +57,6 @@ const BODIES = Object.fromEntries(
   ]),
 );
 
-const RawHtml = memo(function RawHtml({ html, innerRef, className, region, variant }) {
-  return <div className={className} data-region={region} data-variant={variant} ref={innerRef} dangerouslySetInnerHTML={{ __html: html }} />;
-});
 
 /* The FAQ answers, as the page shows them. "Which exchanges" differs by page:
    Bybit is listed on "/" only (see bodyForVariant). */
@@ -185,100 +157,7 @@ function CryptoHomeBody({ variant }) {
     swap(bTailRef.current?.querySelector('a.btn-primary'));
   }, [user]);
 
-  useEffect(() => {
-    const roots = [aRef.current, a2Ref.current, a3Ref.current, bRef.current, bTailRef.current].filter(Boolean);
-    if (!roots.length) return;
-    const qAll = (sel) => roots.flatMap((r) => Array.from(r.querySelectorAll(sel)));
-
-    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const observers = [];
-    const cleanups = [];
-
-    if (!reduceMotion) {
-      REVEAL_TARGETS.forEach((sel) => qAll(sel).forEach((el) => el.classList.add('reveal')));
-      STAGGER_CONTAINERS.forEach((sel) => qAll(sel).forEach((el) => el.classList.add('stagger')));
-
-      const io = new IntersectionObserver((entries) => {
-        entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
-      }, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
-      qAll('.reveal, .stagger').forEach((el) => io.observe(el));
-
-      const termIo = new IntersectionObserver((entries) => {
-        entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('live'); termIo.unobserve(e.target); } });
-      }, { threshold: 0.3 });
-      qAll('.terminal-body').forEach((t) => termIo.observe(t));
-
-      const countIo = new IntersectionObserver((entries) => {
-        entries.forEach((entry) => {
-          if (!entry.isIntersecting || entry.target.dataset.counted) return;
-          entry.target.dataset.counted = '1';
-          const el = entry.target;
-          const target = parseInt(el.dataset.target, 10) || 0;
-          const prefix = el.dataset.prefix || '';
-          const suffix = el.dataset.suffix || '';
-          const useFormat = el.dataset.format === 'comma';
-          const duration = 1400;
-          const start = performance.now();
-          const tick = (now) => {
-            const t = Math.min((now - start) / duration, 1);
-            const eased = 1 - Math.pow(1 - t, 3);
-            const val = Math.floor(eased * target);
-            el.textContent = prefix + (useFormat ? val.toLocaleString('en-IN') : val) + suffix;
-            if (t < 1) requestAnimationFrame(tick);
-          };
-          requestAnimationFrame(tick);
-          countIo.unobserve(el);
-        });
-      }, { threshold: 0.5 });
-      qAll('.counter').forEach((c) => countIo.observe(c));
-
-      const scIo = new IntersectionObserver((entries) => {
-        entries.forEach((e) => { e.target.classList.toggle('playing', e.isIntersecting); });
-      }, { threshold: 0.35 });
-      qAll('.scenario-card').forEach((c) => scIo.observe(c));
-
-      observers.push(io, termIo, countIo, scIo);
-
-      qAll('[data-cooldown]').forEach((el) => {
-        const base = parseInt(el.dataset.cooldown, 10) || 14400;
-        let seconds = base;
-        const fmt = (s) => [s / 3600, (s % 3600) / 60, s % 60]
-          .map((x) => String(Math.floor(x)).padStart(2, '0')).join(':');
-        const id = setInterval(() => {
-          const card = el.closest('.scenario-card');
-          if (!card || !card.classList.contains('playing')) return;
-          seconds--;
-          if (seconds < base - 360) seconds = base;
-          el.textContent = fmt(seconds);
-        }, 1000);
-        cleanups.push(() => clearInterval(id));
-      });
-    } else {
-      qAll('.counter').forEach((el) => {
-        const target = parseInt(el.dataset.target, 10) || 0;
-        const prefix = el.dataset.prefix || '';
-        const suffix = el.dataset.suffix || '';
-        const useFormat = el.dataset.format === 'comma';
-        el.textContent = prefix + (useFormat ? target.toLocaleString('en-IN') : target) + suffix;
-      });
-    }
-
-    qAll('a[href^="#"]').forEach((a) => {
-      const onClick = (e) => {
-        const id = a.getAttribute('href');
-        if (id.length < 2) return;
-        const target = document.querySelector(`.tgx-home ${id}`) || document.querySelector(id);
-        if (target) { e.preventDefault(); target.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' }); }
-      };
-      a.addEventListener('click', onClick);
-      cleanups.push(() => a.removeEventListener('click', onClick));
-    });
-
-    return () => {
-      observers.forEach((o) => o.disconnect());
-      cleanups.forEach((fn) => fn());
-    };
-  }, []);
+  useLandingAnimations([aRef, a2Ref, a3Ref, bRef, bTailRef]);
 
   // The raw HTML is written in rupees; rewrite it for the visitor's band.
   //   data-plan="yearly" [data-field="perMonth"] → that band's exact price

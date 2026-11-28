@@ -2546,3 +2546,33 @@
   /* Exness in its brand yellow. */
   .tgx-home .xb-exness{ color: #ffde02; letter-spacing: -0.02em; }
   .tgx-home .xb-blofin{ color: #ff8c1a; letter-spacing: -0.01em; }
+
+  /* Four setup steps (MetaTrader homepage): four across on a wide screen, two
+     on a tablet, one on a phone. Only .steps-4 uses this; the homepage's
+     three-step grid is untouched. */
+  .tgx-home .steps.steps-4{ grid-template-columns: repeat(4, 1fr); }
+  .tgx-home .steps.steps-4 .step-card{ padding: 26px; }
+  .tgx-home .steps.steps-4 .step-card h4{ font-size: 19px; }
+  @media (max-width: 1100px){
+    .tgx-home .steps.steps-4{ grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 640px){
+    .tgx-home .steps.steps-4{ grid-template-columns: 1fr; }
+    .tgx-home .steps.steps-4 .step-card{ padding: 22px 20px; }
+  }
+
+/* MetaTrader page: the broker marquee under the hero (owner, 28 Nov 2026). */
+.tgx-home .broker-marquee { padding: 8px 0 40px; }
+.tgx-home .bm-eyebrow { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 0 0 16px; font-family: var(--mono); font-size: 11px; line-height: 1; font-weight: 500; letter-spacing: .16em; text-transform: uppercase; color: var(--text); opacity: .7; text-align: center; padding: 0 16px; }
+.tgx-home .bm-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); flex: none; }
+.tgx-home .bm-viewport { display: flex; overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+.tgx-home .bm-track { display: flex; gap: 10px; margin: 0; padding: 0 5px; list-style: none; flex: none; animation: tgx-bm-scroll 60s linear infinite; }
+.tgx-home .bm-viewport:hover .bm-track { animation-play-state: paused; }
+.tgx-home .bm-pill { flex: none; padding: 9px 16px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: 14px; font-weight: 500; white-space: nowrap; }
+@keyframes tgx-bm-scroll { from { transform: translateX(0); } to { transform: translateX(-100%); } }
+@media (prefers-reduced-motion: reduce) {
+  .tgx-home .bm-track { animation: none; }
+  .tgx-home .bm-viewport { flex-wrap: wrap; justify-content: center; -webkit-mask-image: none; mask-image: none; }
+  .tgx-home .bm-track[aria-hidden="true"] { display: none; }
+  .tgx-home .bm-track { flex-wrap: wrap; justify-content: center; padding: 0 16px; }
+}
