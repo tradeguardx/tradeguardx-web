@@ -84,9 +84,6 @@ function MtPlanPicker({ accountId, accessToken }) {
       setBusy(null);
     }
   };
-  if (band === 'in') {
-    return <p style={sx('margin:0;font-size:12.5px;color:var(--ink-2)')}>MetaTrader protection is not available in India.</p>;
-  }
   const row = (label, sub, slug, interval) => (
     <button key={`${slug}${interval}`} type="button" disabled={!band || !!busy} onClick={() => buy(slug, interval)}
       style={sx('display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;padding:12px 14px;border:1px solid var(--line-strong);border-radius:11px;background:var(--surface);color:var(--ink);cursor:pointer;text-align:left')}>

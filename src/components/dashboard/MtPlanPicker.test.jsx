@@ -41,6 +41,13 @@ describe('MT plan picker (no seat yet)', () => {
     expect(assign).toHaveBeenCalledWith('https://checkout.dodopayments.com/x');
   });
 
+  it('India sees band B prices ($29 / $75 / $249)', async () => {
+    bands.detectBand.mockResolvedValue('in');
+    await reachPicker();
+    expect(screen.getByText('$29 a month')).toBeTruthy();
+    expect(screen.getByText('$249 a year')).toBeTruthy();
+  });
+
   it('band A sees $39 / $99 / $349', async () => {
     bands.detectBand.mockResolvedValue('a');
     await reachPicker();
