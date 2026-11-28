@@ -1,0 +1,71 @@
+import { Link } from 'react-router-dom';
+import { MT_PASS_PRICE } from '../../lib/mtPricing';
+import { mtLines } from '../../lib/mtPricingContent';
+
+/**
+ * /pricing with the MetaTrader toggle on (owner, 28 Nov 2026).
+ *
+ * Same card look as the crypto interval cards. An MT plan is a seat on ONE
+ * MetaTrader account, billed in US dollars at the visitor's band, separate
+ * from the crypto plan. Checkout needs that account, so every CTA starts the
+ * setup flow with MetaTrader picked (Choose plan comes before Connect there).
+ */
+
+const NAME = { monthly: 'Monthly', quarterly: 'Quarterly', yearly: 'Yearly' };
+const PER = { monthly: '/mo', quarterly: '/qtr', yearly: '/yr' };
+const usd = (n) => `$${n}`;
+
+export function MtPricingCards({ band, signedIn }) {
+  const lines = mtLines(band);
+  const best = lines.reduce((b, l) => (l.savingsPct > b.savingsPct ? l : b), lines[0]).interval;
+  const cta = signedIn ? '/dashboard/setup?new=1&venue=mt' : '/signup';
+  return (
+    <div className="max-w-5xl mx-auto mb-6">
+      <div className="grid gap-5 md:grid-cols-3 items-stretch">
+        {lines.map((l) => {
+          const isBest = l.interval === best;
+          return (
+            <div key={l.interval} data-mt-card={l.interval} className={`relative flex rounded-[1.5rem] p-[1.5px] bg-gradient-to-b ${isBest ? 'from-accent/70 via-accent/25 to-accent/10' : 'from-slate-700/35 via-slate-700/15 to-slate-800/10'}`}>
+              <div className="flex flex-col flex-1 rounded-[1.4rem] p-7" style={{ backgroundColor: isBest ? '#0d1627' : '#0b1020' }}>
+                <div className="flex items-center justify-between gap-2 mb-5 min-h-[26px]">
+                  <h3 className="font-display text-xl font-bold text-white tracking-tight">{NAME[l.interval]}</h3>
+                  {isBest ? (
+                    <span className="rounded-full border px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide" style={{ backgroundColor: 'rgba(0,212,170,0.12)', borderColor: 'rgba(0,212,170,0.35)', color: '#00d4aa' }}>Best value</span>
+                  ) : l.savingsPct > 0 ? (
+                    <span className="rounded-full px-2 py-0.5 text-[11px] font-bold" style={{ backgroundColor: 'rgba(0,212,170,0.12)', color: '#00d4aa' }}>save {l.savingsPct}%</span>
+                  ) : null}
+                </div>
+                <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1 mb-1.5">
+                  <span className="font-display text-[44px] leading-none font-black text-white tracking-tight">{usd(l.price)}</span>
+                  <span className="text-sm font-medium" style={{ color: '#64748b' }}>{PER[l.interval]}</span>
+                </div>
+                <p className="text-[12.5px] leading-relaxed min-h-[20px]" style={{ color: '#94a3b8' }}>
+                  {l.interval === 'monthly' ? 'Most flexible. Cancel any month.' : `That's ${l.perMonth}/mo, ${l.savingsPct}% less than monthly.`}
+                </p>
+                <p className="text-[11px] font-medium mt-1" style={{ color: '#475569' }}>Per MT account · billed {l.interval} in USD</p>
+                <div className="mt-auto pt-7">
+                  <Link
+                    to={cta}
+                    className="block text-center w-full rounded-xl py-3.5 text-sm font-semibold transition-all"
+                    style={isBest
+                      ? { background: 'linear-gradient(135deg,#00d4aa,#10b981)', color: '#04110d', boxShadow: '0 8px 30px rgba(0,212,170,0.25)' }
+                      : { backgroundColor: 'rgba(255,255,255,0.05)', color: '#e2e8f0', border: '1px solid rgba(255,255,255,0.10)' }}
+                  >
+                    Protect my MT account
+                  </Link>
+                  <p className="mt-2 text-center text-[11.5px] leading-relaxed" style={{ color: 'rgba(226,232,240,0.6)' }}>
+                    {usd(l.price)} today · renews until you cancel
+                  </p>
+                </div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+      <p className="mt-6 text-center text-[13px] leading-relaxed" style={{ color: '#94a3b8' }}>
+        Not sure yet? A <span className="font-semibold text-white">{usd(MT_PASS_PRICE)} one-time pass</span> gets you 3 days. It starts when your account connects, and nothing renews.{' '}
+        <Link to={cta} className="font-semibold" style={{ color: '#00d4aa' }}>Get the pass →</Link>
+      </p>
+    </div>
+  );
+}

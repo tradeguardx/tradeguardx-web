@@ -15,6 +15,9 @@ import { useActiveOffer } from '../hooks/useActiveOffer';
 import { offerCoversInterval, offerLabel, offerPrice, firstPeriodLabel, discountWording } from '../lib/siteOffer';
 import { bandSync, currencyForBand, formatMoney, testerPriceFor, TESTER_DAYS } from '../lib/priceBands';
 import { paidCheckoutEligibility, isPaidPlan } from '../lib/planLimits';
+import { MtPricingCards } from '../components/pricing/MtPricing';
+import { MT_INCLUDED } from '../lib/mtPricingContent';
+import { MT_PASS_PRICE } from '../lib/mtPricing';
 
 /**
  * The code to send to checkout.
@@ -193,12 +196,12 @@ const INCLUDED = [
   },
 ];
 
-function IncludedPanel({ checkColor }) {
+function IncludedPanel({ checkColor, groups = INCLUDED }) {
   return (
     <div className="rounded-[1.5rem] border px-6 py-7 md:px-8" style={{ borderColor: 'rgba(255,255,255,0.07)', backgroundColor: 'rgba(255,255,255,0.02)' }}>
       <p className="text-[11px] font-bold uppercase tracking-[0.16em] mb-6" style={{ color: 'rgba(0,212,170,0.75)' }}>Everything is included, on every interval</p>
       <div className="grid gap-8 md:grid-cols-3 md:gap-10">
-        {INCLUDED.map((g) => (
+        {groups.map((g) => (
           <div key={g.group}>
             <h3 className="text-[13px] font-semibold text-white mb-4">{g.group}</h3>
             <ul className="space-y-4">
@@ -262,6 +265,12 @@ const TRUST_BADGES = [
   },
 ];
 
+const MT_BADGES = [
+  { icon: TRUST_BADGES[0].icon, label: `$${MT_PASS_PRICE} for a 3-day pass` },
+  { icon: TRUST_BADGES[1].icon, label: 'Cancel any time' },
+  { icon: TRUST_BADGES[2].icon, label: 'Per MetaTrader account' },
+];
+
 export default function PricingPage() {
   useSEO({
     title: 'Pricing: One Plan for Every Exchange',
@@ -309,6 +318,21 @@ export default function PricingPage() {
       return 'yearly';
     } catch { return 'yearly'; }
   });
+  /* Crypto exchanges or MetaTrader (owner, 28 Nov 2026). `?platform=mt` opens
+     on MetaTrader, so the /metatrader page can link straight here. */
+  const [platform, setPlatform] = useState(() => {
+    try { return new URLSearchParams(window.location.search).get('platform') === 'mt' ? 'mt' : 'crypto'; } catch { return 'crypto'; }
+  });
+  const isMt = platform === 'mt';
+  const choosePlatform = (next) => {
+    setPlatform(next);
+    try {
+      const u = new URL(window.location.href);
+      if (next === 'mt') u.searchParams.set('platform', 'mt');
+      else u.searchParams.delete('platform');
+      window.history.replaceState(window.history.state, '', u.pathname + u.search + u.hash);
+    } catch { /* ignore */ }
+  };
   /** Price line for a card on the selected interval; monthly-only plans ignore the toggle. */
   const priceFor = (plan, iv = interval) => plan.intervals.find((x) => x.interval === iv) || plan.intervals[0];
   /*
@@ -579,22 +603,38 @@ export default function PricingPage() {
             </span>
           </div>
 
+          <div className="mb-6 flex justify-center">
+            <div role="tablist" aria-label="What you trade on" className="inline-flex items-center gap-1 rounded-full border p-1" style={{ borderColor: 'rgba(255,255,255,0.10)', backgroundColor: 'rgba(255,255,255,0.04)' }}>
+              {[['crypto', 'Crypto exchanges', null], ['mt', 'MetaTrader 4 & 5', '/brokers/metatrader.png']].map(([key, label, logo]) => {
+                const on = platform === key;
+                return (
+                  <button key={key} type="button" role="tab" aria-selected={on} data-platform-tab={key} onClick={() => choosePlatform(key)} className="inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition-colors" style={{ backgroundColor: on ? '#00d4aa' : 'transparent', color: on ? '#05221c' : '#94a3b8' }}>
+                    {logo && <img src={logo} alt="" width="16" height="16" className="h-4 w-4" />}
+                    {label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
           <h1 className="font-display text-4xl md:text-5xl font-bold tracking-tight text-white mb-4 leading-[1.1]">
-            One plan.{' '}
+            {isMt ? 'One plan per account.' : 'One plan.'}{' '}
             <span className="text-transparent bg-clip-text" style={{ backgroundImage: 'linear-gradient(135deg, #00d4aa 0%, #10b981 100%)' }}>
               Pick how you pay.
             </span>
           </h1>
 
           <p className="text-slate-400 text-base md:text-lg max-w-xl mx-auto leading-relaxed mb-7">
-            {isInr
+            {isMt
+              ? 'For MetaTrader 4 and 5, at any broker. Each MT account has its own plan, separate from the crypto plan, because each one runs its own secure terminal in the cloud. Every rule and the manual kill switch come with every plan. Prices are in US dollars.'
+              : isInr
               ? `Everything is included: the kill switch, every rule, every exchange we support, unlimited accounts and the tax centre. Not sure yet? Try it all for ${TESTER_DAYS} days for ${money(testerPrice)}.`
               : `Everything is included: the kill switch, every rule, every exchange we support and unlimited accounts. Not sure yet? Try it all for ${TESTER_DAYS} days for ${money(testerPrice)}. Prices are in US dollars, tax included.`}
           </p>
 
 
           <div className="flex items-center justify-center gap-2 flex-wrap">
-            {TRUST_BADGES.map((b, i) => (
+            {(isMt ? MT_BADGES : TRUST_BADGES).map((b, i) => (
               <span
                 key={i}
                 className="flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-medium"
@@ -606,8 +646,8 @@ export default function PricingPage() {
             ))}
           </div>
 
-          {loadError && <p className="mt-6 text-amber-400 text-sm">{loadError}</p>}
-          {isLoading && (
+          {!isMt && loadError && <p className="mt-6 text-amber-400 text-sm">{loadError}</p>}
+          {!isMt && isLoading && (
             <div className="mt-7 flex items-center justify-center gap-2 text-slate-600 text-sm">
               <div className="h-3.5 w-3.5 rounded-full border-2 border-t-accent/80 border-accent/20 animate-spin" />
               Loading plans…
@@ -616,7 +656,14 @@ export default function PricingPage() {
         </motion.header>
 
         {/* ── Billing interval ─────────────────────────────────────────────── */}
-        {plans.some((p) => p.intervals.length > 1) && (
+        {isMt && <MtPricingCards band={isInr ? 'in' : plans[0]?.band ?? bandSync()} signedIn={Boolean(session?.access_token)} />}
+        {isMt && (
+          <div className="max-w-5xl mx-auto mt-6 mb-12">
+            <IncludedPanel checkColor="#00d4aa" groups={MT_INCLUDED} />
+          </div>
+        )}
+
+        {!isMt && plans.some((p) => p.intervals.length > 1) && (
           <div className={`${intervalView ? 'md:hidden ' : ''}mb-8 flex justify-center`}>
             <div role="tablist" aria-label="Billing interval" className="inline-flex items-center gap-1 rounded-full border p-1" style={{ borderColor: 'rgba(255,255,255,0.10)', backgroundColor: 'rgba(255,255,255,0.04)' }}>
               {BILLING_INTERVALS.map((iv) => {
@@ -634,7 +681,7 @@ export default function PricingPage() {
         )}
 
         {/* ── Wide screens: one card per billing interval ──────────────────── */}
-        {intervalView && (() => {
+        {!isMt && intervalView && (() => {
           const plan = plans[0];
           const t = PLAN_THEME[plan.key] || PLAN_THEME.pro;
           const order = BILLING_INTERVALS.filter((iv) => plan.intervals.some((x) => x.interval === iv));
@@ -690,7 +737,7 @@ export default function PricingPage() {
         })()}
 
         {/* ── Plan cards ───────────────────────────────────────────────────── */}
-        {plans.length > 0 && (
+        {!isMt && plans.length > 0 && (
           <div className={`${intervalView ? 'md:hidden ' : ''}grid ${plans.length >= 3 ? 'md:grid-cols-3 max-w-5xl' : plans.length === 2 ? 'md:grid-cols-2 max-w-3xl' : 'max-w-md'} gap-5 lg:gap-6 mx-auto mb-6 items-stretch`}>
             {plans.map((plan, i) => {
               const t = PLAN_THEME[plan.key] || PLAN_THEME.free;
@@ -953,13 +1000,13 @@ export default function PricingPage() {
           </div>
         )}
 
-        {plans.length === 1 && (
+        {!isMt && plans.length === 1 && (
           <div className="max-w-5xl mx-auto mt-6">
             <IncludedPanel checkColor={(PLAN_THEME[plans[0].key] || PLAN_THEME.pro).checkColor} />
           </div>
         )}
 
-        {plans.length > 0 && (
+        {!isMt && plans.length > 0 && (
           <div data-tester-strip className="max-w-5xl mx-auto mt-8 rounded-2xl px-5 py-5 md:px-7 flex flex-col md:flex-row md:items-center gap-4" style={{ border: '1px solid rgba(0,212,170,0.22)', backgroundColor: 'rgba(0,212,170,0.05)' }}>
             <div className="flex-1 min-w-0">
               <p className="text-[11px] font-bold tracking-[0.18em] uppercase" style={{ color: '#00d4aa' }}>Trial Plan</p>
@@ -982,7 +1029,7 @@ export default function PricingPage() {
           </div>
         )}
 
-        {plans.length > 0 && (
+        {!isMt && plans.length > 0 && (
           <p className="mx-auto mb-12 mt-8 max-w-xl text-center text-[12.5px] leading-relaxed" style={{ color: '#64748b' }}>
             Payments are non-refundable, so try {TESTER_DAYS} days with a Trial Plan first if you are unsure.{' '}
             <Link to="/refund" className="underline underline-offset-2 hover:text-slate-300">Refund policy</Link>
@@ -990,7 +1037,7 @@ export default function PricingPage() {
         )}
 
         {/* Empty state */}
-        {!isLoading && plans.length === 0 && (
+        {!isMt && !isLoading && plans.length === 0 && (
           <div className="max-w-3xl mx-auto mb-12 rounded-2xl px-6 py-10 text-center" style={{ border: '1px solid rgba(255,255,255,0.07)', backgroundColor: 'rgba(255,255,255,0.02)' }}>
             <p className="text-slate-300 text-base">Unable to load pricing plans right now.</p>
             <p className="text-slate-500 text-sm mt-2">Please refresh the page or try again in a few minutes.</p>
