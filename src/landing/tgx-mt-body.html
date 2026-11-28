@@ -215,9 +215,46 @@
         <span class="ex-lockup-name">MetaTrader 4</span>
         <span class="ex-lockup-badge live">Live now</span>
       </div>
-      <div class="ex-lockup-card">
-        <span class="ex-lockup-name">Desktop &middot; phone &middot; web</span>
+    </div>
+
+    <!-- One account, every screen (owner, 28 Nov 2026). A trade placed during
+         a lock is closed whichever app it came from: we watch the account at
+         the broker, not one terminal. Measured on an MT5 account: closed in
+         about a second. CSS-only loop; the laptop runs half a cycle behind
+         the phone. -->
+    <div class="mtd" role="img" aria-label="One MetaTrader account on a laptop and a phone: a trade opened on either during a lock is closed by TradeGuardX">
+      <div class="mtd-stage">
+        <div class="mtd-laptop mtd-b">
+          <div class="mtd-screen">
+          <div class="mtd-head"><span><img src="/brokers/metatrader.png" alt="" width="14" height="14"> MT5 &middot; Main account</span><b class="mtd-lock">Locked</b></div>
+          <svg class="mtd-chart" viewBox="0 0 200 60" preserveAspectRatio="none" aria-hidden="true"><polyline points="0,40 18,36 34,42 52,30 70,34 88,22 106,28 124,18 142,26 160,14 178,20 200,12" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+          <div class="mtd-order"><span class="mtd-buy">Sell XAUUSD &middot; 0.20</span></div>
+          <div class="mtd-row">
+            <span class="mtd-open">XAUUSD &middot; sell 0.20 &middot; open</span>
+            <span class="mtd-closed">&times; XAUUSD closed by TradeGuardX</span>
+          </div>
+          </div>
+          <div class="mtd-base"></div>
+          <span class="mtd-cap">Desktop &amp; web terminal</span>
+        </div>
+        <div class="mtd-link" aria-hidden="true"><span>One account</span></div>
+        <div class="mtd-phone mtd-a">
+          <div class="mtd-screen">
+          <div class="mtd-head"><span><img src="/brokers/metatrader.png" alt="" width="14" height="14"> MT5 &middot; Main account</span><b class="mtd-lock">Locked</b></div>
+          <svg class="mtd-chart" viewBox="0 0 200 60" preserveAspectRatio="none" aria-hidden="true"><polyline points="0,40 18,36 34,42 52,30 70,34 88,22 106,28 124,18 142,26 160,14 178,20 200,12" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+          <div class="mtd-order"><span class="mtd-buy">Buy EURUSD &middot; 1.00</span></div>
+          <div class="mtd-row">
+            <span class="mtd-open">EURUSD &middot; buy 1.00 &middot; open</span>
+            <span class="mtd-closed">&times; EURUSD closed by TradeGuardX</span>
+          </div>
+          </div>
+          <span class="mtd-cap">MT5 phone app</span>
+        </div>
       </div>
+      <ul class="mtd-platforms">
+        <li>Windows</li><li>macOS</li><li>Web</li><li>Android</li><li>iOS</li>
+      </ul>
+      <p class="mtd-note">Lock the account once and it holds everywhere you can trade it. Open a position from any of them during a lock and it is closed in about a second.</p>
     </div>
   </div>
 </section>
