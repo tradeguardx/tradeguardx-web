@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { useSEO } from '../hooks/useSEO';
+import { ogImageFor } from '../lib/publicRoutes';
 import { RulesTable } from './CryptoKillSwitchPage';
 import { bandSync, detectBand } from '../lib/priceBands';
 import { MT_PASS_PRICE, mtPricesFor, perMonth } from '../lib/mtPricing';
@@ -120,11 +121,19 @@ function Prices() {
 }
 
 export default function MetaTraderKillSwitchPage() {
+  /*
+   * The explainer of the three MetaTrader pages (SEO review, 28 Nov 2026):
+   * "what is an MT5 kill switch", "MT5 daily loss limit", "vs an Expert
+   * Advisor". /metatrader owns the product search, /exchanges/metatrader the
+   * rules-and-brokers one, so the three do not compete for one query.
+   */
   useSEO({
-    title: 'MT5 & MT4 Kill Switch and Daily Loss Limit',
+    title: 'What Is an MT5 Kill Switch? Daily Loss Limit Guide',
     description:
-      'A kill switch for MetaTrader 4 and 5 at any broker: set a daily loss limit once and TradeGuardX closes your positions and locks the account, on every device.',
+      'What an MT5 kill switch does, why MetaTrader has no daily loss limit of its own, and how it differs from an Expert Advisor. For MT4 and MT5 at any broker.',
     url: URL,
+    image: ogImageFor('/metatrader-kill-switch'),
+    imageAlt: 'The trading kill switch for MT5 & MT4 — TradeGuardX',
     jsonLd: {
       '@context': 'https://schema.org',
       '@type': 'FAQPage',
@@ -147,7 +156,7 @@ export default function MetaTraderKillSwitchPage() {
             <img src="/brokers/metatrader.png" alt="" width={18} height={18} /> MetaTrader 4 &amp; 5
           </p>
           <h1 className="mt-3 font-display text-4xl font-bold leading-tight text-white md:text-5xl">
-            The kill switch for MT4 and MT5 traders
+            What an MT5 kill switch is, and why MetaTrader needs one
           </h1>
           <p className="mt-5 text-lg leading-relaxed text-slate-400">
             MetaTrader stops one bad trade. It does nothing about the next five. Set your daily loss limit once —

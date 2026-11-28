@@ -226,10 +226,13 @@ const VENUE_PAGES = {
     longName: 'MetaTrader 4 & 5',
     status: 'live',
     beta: false,
-    title: 'MetaTrader Kill Switch & Daily Loss Limit | TradeGuardX',
+    /* The venue page of the three MetaTrader pages (SEO review, 28 Nov 2026):
+       which rules apply, which brokers, how to connect. /metatrader owns the
+       product search, /metatrader-kill-switch the "what is" one. */
+    title: 'MetaTrader 4 & 5: Rules, Brokers & Setup | TradeGuardX',
     description:
-      'A daily loss limit and kill switch for MT4 and MT5 at any broker. TradeGuardX closes your positions and locks the account from our servers, on every device.',
-    h1: 'Daily loss limit and kill switch for MetaTrader 4 and 5',
+      'Which rules MetaTrader 4 and 5 enforce, which brokers work and how to connect: pick your server and log in securely. No Expert Advisor, nothing to install.',
+    h1: 'MetaTrader 4 and 5: rules, brokers and setup',
     lede:
       'MetaTrader gives you a stop-loss for each trade, but nothing that ends the trading day. Connect your MT4 or MT5 account once, set your daily loss limit, and our engine enforces it at your broker: positions closed, account locked until your next daily reset, whether you trade from the desktop terminal, your phone or the web.',
     sections: [

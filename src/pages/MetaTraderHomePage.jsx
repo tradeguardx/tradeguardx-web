@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import HeroLiveDemo from '../components/landing/HeroLiveDemo';
 import { useSEO } from '../hooks/useSEO';
+import { ogImageFor } from '../lib/publicRoutes';
 import { bandSync, detectBand } from '../lib/priceBands';
 import { MT_PASS_PRICE, mtPricesFor, perMonth } from '../lib/mtPricing';
 import { MT_FAQ } from '../lib/mtFaq';
@@ -20,7 +21,8 @@ import rawBody from '../landing/tgx-mt-body.html?raw';
  */
 
 const URL = 'https://tradeguardx.com/metatrader';
-const TITLE = 'Trading Killswitch for MT5 & MT4 | TradeGuardX';
+// "Kill switch" as two words: that is how people search it (SEO review, 28 Nov 2026).
+const TITLE = 'Trading Kill Switch for MT5 & MT4 | TradeGuardX';
 const DESCRIPTION =
   'A trading kill switch for MetaTrader 4 and 5 at any broker. Set a daily loss limit once; we close your positions and lock the account on desktop, phone and web.';
 
@@ -69,7 +71,15 @@ export default function MetaTraderHomePage() {
   const tailRef = useRef(null);
   const band = useBand();
 
-  useSEO({ title: TITLE, rawTitle: true, description: DESCRIPTION, url: URL, jsonLd: FAQ_LD });
+  useSEO({
+    title: TITLE,
+    rawTitle: true,
+    description: DESCRIPTION,
+    url: URL,
+    image: ogImageFor('/metatrader'),
+    imageAlt: 'The trading kill switch for MT5 & MT4 — TradeGuardX',
+    jsonLd: FAQ_LD,
+  });
   useLandingAnimations([headRef, tailRef]);
 
   // Portal the live demo into the hero placeholder (as CryptoHomePage does).

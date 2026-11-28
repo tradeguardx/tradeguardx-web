@@ -27,7 +27,7 @@ export default function ExchangeIndexPage() {
     title: 'Supported Exchanges & Brokers — TradeGuardX Kill Switch',
     rawTitle: true,
     description:
-      'TradeGuardX enforces your daily loss limit on Delta Exchange, Exness, CoinDCX futures, Shark Exchange and Bybit. Pick your venue for setup steps and exactly which rules it enforces.',
+      'Daily loss limits enforced on Delta Exchange, Exness, CoinDCX, Shark, Bybit and MetaTrader 4 & 5. Pick your venue for setup steps and the rules it enforces.',
     url,
     image: ogImageFor('/exchanges'),
     imageAlt: 'Exchanges supported by TradeGuardX',
