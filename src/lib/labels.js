@@ -16,11 +16,12 @@ const BROKER_LABELS = {
   blofin: 'BloFin',
   bybit: 'Bybit',
   exness: 'Exness',
+  mt: 'MetaTrader',
 };
 
 const EQUITY_MODE_LABELS = { funded: 'Managed', live: 'Live', demo: 'Demo' };
 
-const SOURCE_LABELS = { delta: 'Delta Exchange', coindcx: 'CoinDCX', shark: 'Shark', blofin: 'BloFin', bybit: 'Bybit', exness: 'Exness', manual: 'Manual' };
+const SOURCE_LABELS = { delta: 'Delta Exchange', coindcx: 'CoinDCX', shark: 'Shark', blofin: 'BloFin', bybit: 'Bybit', exness: 'Exness', mt: 'MetaTrader', manual: 'Manual' };
 
 /** Fallback: snake/kebab → Title Case, so an unmapped value still reads like English. */
 function titleize(value) {
