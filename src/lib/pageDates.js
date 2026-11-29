@@ -18,7 +18,7 @@ export const PAGE_DATES = {
   '/exchanges/shark/api-key': '2026-11-09',
   '/exchanges/bybit': '2026-11-09',
   '/exchanges/bybit/api-key': '2026-11-09',
-  '/crypto-kill-switch': '2026-11-28',
+  '/crypto-kill-switch': '2026-11-29',
   '/metatrader': '2026-11-29',
   '/metatrader-kill-switch': '2026-11-29',
   '/crypto-tax-india': '2026-11-12',
