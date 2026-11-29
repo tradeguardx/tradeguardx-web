@@ -1,9 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import HeroLiveDemo from '../components/landing/HeroLiveDemo';
-import WatchDemoCard from '../components/common/WatchDemoCard';
-import { ownVideoFor } from '../lib/demoVideo';
-import { videoObjectFor } from '../content/tutorials';
+import FeatureVideo from '../components/landing/FeatureVideo';
+import { lessonFor, videoObjectFor } from '../content/tutorials';
 import { useSEO } from '../hooks/useSEO';
 import { ogImageFor } from '../lib/publicRoutes';
 import { bandSync, detectBand } from '../lib/priceBands';
@@ -33,8 +32,8 @@ const FAQ_PAGE = {
   '@type': 'FAQPage',
   mainEntity: MT_FAQ.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
 };
-/* The MT5 setup video (29 Nov 2026), shown under "Up and running in 4 steps". */
-const MT_VIDEO = ownVideoFor('metatrader');
+/* The MT5 setup video (29 Nov 2026), shown big right after the brokers. */
+const MT_LESSON = lessonFor('metatrader');
 const MT_VIDEO_LD = videoObjectFor('metatrader');
 const FAQ_LD = {
   '@context': 'https://schema.org',
@@ -135,8 +134,15 @@ export default function MetaTraderHomePage() {
         <HeroLiveDemo instrument="EURUSD · MT5" instrumentShort="EURUSD" logo="/brokers/metatrader.png" enforceLine="Positions closed · new trades closed as they open." money={USD_DEMO} />,
         heroDemoNode,
       )}
-      {tutorialNode && MT_VIDEO && createPortal(
-        <WatchDemoCard video={MT_VIDEO} source="metatrader_home_video" />,
+      {tutorialNode && MT_LESSON?.video && createPortal(
+        <FeatureVideo
+          id={MT_LESSON.video.id}
+          seconds={MT_LESSON.video.seconds}
+          title={MT_LESSON.title}
+          chip="MT5"
+          caption="The full setup and a live test on the phone, in under three minutes."
+          steps="Setup · Connect · Live test"
+        />,
         tutorialNode,
       )}
       <RawHtml className="tgx-home" innerRef={headRef} html={BODY_HEAD} region="global" variant="metatrader" />
