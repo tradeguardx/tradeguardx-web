@@ -18,6 +18,7 @@
  */
 
 import { CATEGORIES, POSTS, categoryIndexable, categoryPath, postPath } from '../content/blog/posts.js';
+import { MT_SCREENS } from '../content/mtScreens.js';
 
 export const SITE = 'https://tradeguardx.com';
 
@@ -183,6 +184,17 @@ export const PRIVATE_PREFIXES = ['/dashboard', '/influencer'];
 
 /** Every public path gets a snapshot, including the non-canonical ones. */
 export const PRERENDER_ROUTES = PUBLIC_ROUTES.map((r) => r.path);
+
+/**
+ * Screenshots per page, for <image:image> in the sitemap (29 Nov 2026), so the
+ * setup screens can be found in image search and Google knows the page they
+ * belong to. Same files and alt text the pages show.
+ */
+const M = MT_SCREENS;
+export const ROUTE_IMAGES = {
+  '/blog/connect-metatrader-tradeguardx': Object.values(M),
+  '/exchanges/metatrader/connect': [M.chooseMt, M.name, M.plan, M.server, M.login, M.connecting, M.connected, M.rules, M.before, M.after],
+};
 
 /** The canonical set, which is what the sitemap submits. */
 export const SITEMAP_ROUTES = PUBLIC_ROUTES.filter((r) => r.sitemap !== false);

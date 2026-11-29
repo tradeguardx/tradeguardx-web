@@ -14,10 +14,10 @@ export default function BlogIndexPage() {
   const [lead, ...rest] = POSTS;
 
   useSEO({
-    title: 'Crypto Futures Risk Management Blog | TradeGuardX',
+    title: 'Crypto & MetaTrader Risk Management Blog | TradeGuardX',
     rawTitle: true,
     description:
-      'Daily loss limits, overtrading, revenge trading and leverage, explained for crypto futures traders. Calculators, worked examples, no hype.',
+      'Daily loss limits, overtrading, leverage and setup guides for crypto futures and MetaTrader traders. Calculators, worked examples, screenshots, no hype.',
     url: `${SITE}/blog`,
     jsonLd: {
       '@context': 'https://schema.org',

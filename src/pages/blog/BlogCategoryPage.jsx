@@ -23,8 +23,8 @@ function CategoryView({ cat }) {
   const planned = plannedIn(cat.slug);
 
   useSEO({
-    title: `${cat.name} — Crypto Trading Blog`,
-    description: `${cat.blurb} Guides for Indian crypto futures traders from TradeGuardX.`,
+    title: `${cat.name} — Trading Blog`,
+    description: `${cat.blurb} From the TradeGuardX blog.`,
     url: `${SITE}${categoryPath(cat.slug)}`,
     noindex: !categoryIndexable(cat.slug),
   });

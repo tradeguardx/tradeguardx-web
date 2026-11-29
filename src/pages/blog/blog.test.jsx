@@ -89,7 +89,7 @@ describe('blog categories', () => {
 
   it('fit their titles in a search result', () => {
     for (const c of CATEGORIES) {
-      expect(`${c.name} — Crypto Trading Blog — TradeGuardX`.length, c.slug).toBeLessThanOrEqual(TITLE_MAX);
+      expect(`${c.name} — Trading Blog — TradeGuardX`.length, c.slug).toBeLessThanOrEqual(TITLE_MAX);
     }
   });
 });

@@ -230,10 +230,25 @@ export default function ExchangeHubPage() {
                   </Link>
                 </li>
               ))}
+              {guides
+                .filter((g) => g.fullGuide)
+                .map((g) => (
+                  <li key={g.fullGuide.to} className="pt-2">
+                    <Link to={g.fullGuide.to} className="text-accent hover:underline">
+                      {g.fullGuide.label}
+                    </Link>
+                  </li>
+                ))}
               <li className="pt-2">
-                <Link to="/crypto-kill-switch" className="text-accent hover:underline">
-                  What a crypto kill switch is, in general
-                </Link>
+                {venue.slug === 'metatrader' ? (
+                  <Link to="/metatrader-kill-switch" className="text-accent hover:underline">
+                    What an MT5 kill switch is, in general
+                  </Link>
+                ) : (
+                  <Link to="/crypto-kill-switch" className="text-accent hover:underline">
+                    What a crypto kill switch is, in general
+                  </Link>
+                )}
               </li>
               <li>
                 <Link to="/help/kill-switch" className="text-accent hover:underline">
