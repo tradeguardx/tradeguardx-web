@@ -3,7 +3,7 @@ import { adoptMirrorFromUrl, isMirroring, mirrorInfo, mirrorSession } from '../l
 import { setMirrorCountry } from '../lib/geo';
 import { zoneCountryCode } from '../lib/userZone';
 import { supabase } from '../lib/supabaseClient';
-import { initUserProfile } from '../api/userApi';
+import { getUserTimezone, initUserProfile } from '../api/userApi';
 import { getCurrentSubscription } from '../api/subscriptionApi';
 import { identifySentryUser, clearSentryUser } from '../sentry.js';
 import { setAnalyticsUser, trackLogin, trackSignup, firstTouch } from '../lib/analytics';
@@ -315,9 +315,6 @@ export function AuthProvider({ children }) {
       // not write the mirrored user's zone into the operator's storage.
       const tz = profileZoneOf(data);
       if (tz !== undefined) setUserZone(tz, { persist: !isMirroring() });
-      // Mirror: price and region for the CUSTOMER's country (from their zone),
-      // not the operator's browser — the owner saw rupees for a $15 customer.
-      if (isMirroring()) setMirrorCountry(tz ? zoneCountryCode(tz) : null);
       setUser(mergePlanIntoUser(targetSession.user, data));
     } catch (e) {
       if (mySeq !== subSeqRef.current) return;
@@ -375,7 +372,29 @@ export function AuthProvider({ children }) {
       const ms = mirrorSession();
       setSession(ms);
       setUser(toAppUser(ms.user));
-      setAuthReady(true);
+      /*
+       * THE CUSTOMER'S COUNTRY, BEFORE ANYTHING IS PRICED (29 Nov 2026).
+       * Prices and region follow a country, and in a mirror the browser is the
+       * operator's: the owner (India) saw rupees for a customer on US$15. The
+       * customer's zone comes from GET /profile/timezone (a read, which the
+       * mirror allows; /subscriptions/me does not carry it) and becomes the
+       * country every price lookup uses (lib/geo). Times show in their zone
+       * too. The dashboard waits for it, capped, so nothing is priced first
+       * with the operator's country.
+       */
+      Promise.race([
+        getUserTimezone({ accessToken: ms.access_token })
+          .then((r) => {
+            const tz = r?.timezone ?? null;
+            if (!tz) return;
+            setUserZone(tz, { persist: false });
+            setMirrorCountry(zoneCountryCode(tz));
+          })
+          .catch(() => {}),
+        new Promise((r) => setTimeout(r, 3000)),
+      ]).finally(() => {
+        if (mounted) setAuthReady(true);
+      });
       /*
        * `loadSubscription`, NOT `bootstrapSession`.
        *

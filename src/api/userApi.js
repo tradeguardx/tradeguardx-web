@@ -1,5 +1,5 @@
 import { LOCK_HOURS } from '../lib/lockDuration';
-import { apiPost, apiPut } from './httpClient';
+import { apiGet, apiPost, apiPut } from './httpClient';
 
 export async function initUserProfile({ accessToken, fullName, email, attribution, timezone, signal } = {}) {
   if (!accessToken) {
@@ -52,6 +52,13 @@ export async function armLockout({ accessToken, tradingAccountId, hours, whenOpe
     whenOpen ? { hours, whenOpen } : { hours },
     { signal, headers: { Authorization: `Bearer ${accessToken}` } },
   );
+}
+
+/** GET /profile/timezone → { timezone, timezoneChangedAt, nextChangeAllowedAt }. A read: allowed in a mirror. */
+export async function getUserTimezone({ accessToken, signal } = {}) {
+  if (!accessToken) throw new Error('Missing access token');
+  const payload = await apiGet('/profile/timezone', { signal, headers: { Authorization: `Bearer ${accessToken}` } });
+  return payload?.data ?? payload;
 }
 
 /**
