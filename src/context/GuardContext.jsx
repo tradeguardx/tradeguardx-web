@@ -397,7 +397,7 @@ export function GuardProvider({ children, fastLive = true }) {
         // A manual lock waiting for the open trade to close (LockChoice.jsx).
         pendingLock: lockUntil ? null : account?.pendingLock ?? null,
         lockRemainingMs: lockUntil ? Math.max(0, lockUntil - now) : 0,
-        describe: describeGuard(guard, { on, total, gap: gaps[0] ?? null, label: account?.name ?? '', readOnly: slice.connection?.status === 'active' && slice.connection?.enforcementCapable === false, entitled }),
+        describe: describeGuard(guard, { on, total, gap: gaps[0] ?? null, label: account?.name ?? '', readOnly: slice.connection?.status === 'active' && slice.connection?.enforcementCapable === false, entitled, lockReason: account?.cooldownReason ?? null, lockUntil }),
         copy: enforcementCopy(enforcement),
         setupDone: gaps.filter((g) => g.key !== 'alerts').length === 0,
         // Read-only describes a CONNECTED key that cannot act. A disconnected

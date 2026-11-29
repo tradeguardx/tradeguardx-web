@@ -250,3 +250,35 @@ describe('gapsOf — the trial that has already been used', () => {
     expect(billing.title).toBe('No payment method on your trial');
   });
 });
+
+describe('describeGuard: the lock headline follows who started it (audit #2, 29 Nov 2026)', () => {
+  const until = Date.now() + 3 * 3600_000;
+
+  it('manual lock: the user armed it', () => {
+    const d = describeGuard('locked', { lockReason: 'manual', lockUntil: until });
+    expect(d.title).toBe('Locked. You asked us to keep you out.');
+    expect(d.sub).toMatch(/You armed the manual killswitch yourself/);
+  });
+
+  it('rule lock: names the rule and when trading resumes — never "you armed it"', () => {
+    const d = describeGuard('locked', { lockReason: 'daily_loss', lockUntil: until });
+    expect(d.title).toBe('Locked by a rule: Daily loss protection.');
+    expect(d.sub).toMatch(/loss limit/);
+    expect(d.sub).toMatch(/Trading resumes (today|tomorrow) at \d\d:\d\d/);
+    expect(`${d.title} ${d.sub}`).not.toMatch(/manual killswitch|You asked us/);
+  });
+
+  it('every rule the engine can lock with has a name', () => {
+    for (const reason of ['max_trades_day', 'daily_loss', 'daily_target', 'profit_lock', 'consecutive_losses']) {
+      expect(describeGuard('locked', { lockReason: reason, lockUntil: until }).title, reason).toMatch(/^Locked by a rule: .+\.$/);
+    }
+  });
+
+  it('an unknown or missing reason is still a rule lock, without a made-up rule name', () => {
+    for (const reason of [null, 'something_new']) {
+      const d = describeGuard('locked', { lockReason: reason, lockUntil: until });
+      expect(d.title).toBe('Locked by a rule.');
+      expect(d.sub).not.toMatch(/manual killswitch/);
+    }
+  });
+});

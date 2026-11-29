@@ -1,3 +1,5 @@
+import { formatResumes } from '../components/dashboard/shell/format';
+
 /**
  * Guard state — the single derived answer to "am I protected?"
  *
@@ -270,6 +272,21 @@ export function guardOf(input, now = Date.now()) {
  * Pill, band and hero copy per guard state — transcribed from the reference's
  * guardFor(). `label` is the account-row word (stateOf), `pill` the header word.
  */
+/**
+ * Which rule locked the account, and why the clock reads what it does — one
+ * table for every screen (Overview's hero and Live guard's panel read it).
+ * Keys are trading_accounts.cooldown_reason. A max-trades lock runs to the
+ * next daily reset, so "6h 51m" looks like an arbitrary penalty unless the
+ * screen says it is the rest of the day.
+ */
+export const RULE_LOCKS = {
+  max_trades_day: { name: 'Max trades per day', why: 'You used the day\u2019s trades. Not a fixed penalty — the rest of the day.', daily: true },
+  daily_loss: { name: 'Daily loss protection', why: 'You hit the day\u2019s loss limit. Not a fixed penalty — the rest of the day.', daily: true },
+  daily_target: { name: 'Daily profit target', why: 'Target booked and flat, so the day locks to keep the gain.', daily: true },
+  profit_lock: { name: 'Profit lock', why: 'Profit fell back to the amount you locked in, so the day ends there.', daily: true },
+  consecutive_losses: { name: 'Close after N losses', why: 'A losing streak tripped the cooldown. This one is a fixed window.', daily: false },
+};
+
 /** The second line under "Not protected", per gap. See describeGuard. */
 const SUB_FOR_GAP = {
   setup: 'This account is missing details the engine needs before it can size a limit. Finish it and the guard can be armed.',
@@ -279,7 +296,7 @@ const SUB_FOR_GAP = {
   alerts: 'The guard acts either way. Without a channel it just will not be able to tell you when it does.',
 };
 
-export function describeGuard(guard, { on = 0, total = 0, gap = null, label = '', readOnly = false, entitled = true } = {}) {
+export function describeGuard(guard, { on = 0, total = 0, gap = null, label = '', readOnly = false, entitled = true, lockReason = null, lockUntil = null } = {}) {
   switch (guard) {
     case GUARD.LOADING:
       // Deliberately says nothing about protection: we do not know yet, and a
@@ -290,11 +307,23 @@ export function describeGuard(guard, { on = 0, total = 0, gap = null, label = ''
         showBand: false, bandTitle: '', bandBody: '', cta: '', to: '/dashboard/live', action: '',
         loading: true,
       };
-    case GUARD.LOCKED:
+    case GUARD.LOCKED: {
+      // Who started it decides the copy (audit #2): Overview said "You armed
+      // the manual killswitch yourself" for every lock, while Live guard said
+      // "Locked by a rule". Same rule as Live: anything but 'manual' is a rule.
+      const manual = lockReason === 'manual';
+      const rule = manual ? null : RULE_LOCKS[lockReason] ?? null;
+      const resumes = lockUntil ? `Trading resumes ${formatResumes(lockUntil)}.` : '';
+      const title = manual
+        ? 'Locked. You asked us to keep you out.'
+        : rule ? `Locked by a rule: ${rule.name}.` : 'Locked by a rule.';
+      const sub = manual
+        ? 'You armed the manual killswitch yourself. It clears on its own when the clock runs out — there is no button here that ends it early.'
+        : [rule?.why, resumes, 'It clears on its own — there is no button here that ends it early.'].filter(Boolean).join(' ');
       return {
         pill: 'Locked', label: 'Locked', tone: 'red', pillNote: 'no trading on this account',
-        title: 'Locked. You asked us to keep you out.',
-        sub: 'You armed the manual killswitch yourself. It clears on its own when the clock runs out — there is no button here that ends it early.',
+        title,
+        sub,
         showBand: true,
         bandTitle: 'This account cannot trade until the lockout expires',
         bandBody: readOnly
@@ -302,6 +331,7 @@ export function describeGuard(guard, { on = 0, total = 0, gap = null, label = ''
           : 'Anything opened while the lock runs is force-closed on sight. Rule edits and key changes are blocked too, so the lock cannot be worked around.',
         cta: 'See the countdown', to: '/dashboard/live', action: 'See countdown',
       };
+    }
     case GUARD.ARMED:
       return {
         pill: 'Armed', label: 'Armed', tone: 'mint', pillNote: `${on} rules enforcing`,

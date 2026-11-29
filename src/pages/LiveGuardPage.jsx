@@ -20,7 +20,7 @@ import { sx } from '../components/dashboard/shell/sx';
 import DailyResetLine from '../components/dashboard/DailyResetLine';
 import { dayLabel, formatRemaining, formatResumes, zoneLabel } from '../components/dashboard/shell/format';
 import { getUserZone } from '../lib/userZone';
-import { ruleLockNow } from '../lib/guard';
+import { RULE_LOCKS, ruleLockNow } from '../lib/guard';
 import { instrumentOf } from '../lib/labels';
 import { ActivityButton, ActivityDrawer } from '../components/dashboard/GuardActivity';
 import { useGuardActivity } from '../hooks/useGuardActivity';
@@ -208,14 +208,7 @@ export default function LiveGuardPage() {
    * screen says it is the rest of the day. It didn't, and that is exactly
    * the question it produced.
    */
-  const LOCK_REASON = {
-    max_trades_day: { name: 'Max trades per day', why: 'You used the day\u2019s trades. Not a fixed penalty — the rest of the day.', daily: true },
-    daily_loss: { name: 'Daily loss protection', why: 'You hit the day\u2019s loss limit. Not a fixed penalty — the rest of the day.', daily: true },
-    daily_target: { name: 'Daily profit target', why: 'Target booked and flat, so the day locks to keep the gain.', daily: true },
-    profit_lock: { name: 'Profit lock', why: 'Profit fell back to the amount you locked in, so the day ends there.', daily: true },
-    consecutive_losses: { name: 'Close after N losses', why: 'A losing streak tripped the cooldown. This one is a fixed window.', daily: false },
-  };
-  const lockInfo = manual ? null : LOCK_REASON[g.lockReason] ?? null;
+  const lockInfo = manual ? null : RULE_LOCKS[g.lockReason] ?? null;
   // TODO(api): the lockout carries no armed-at; elapsed is estimated from the longest window.
   const lockPct = g.lockUntil ? `${Math.max(0, Math.min(100, (1 - g.lockRemainingMs / (12 * 3600_000)) * 100)).toFixed(1)}%` : '0%';
 

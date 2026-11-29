@@ -17,6 +17,7 @@ import SetupVideoHelp from '../components/dashboard/SetupVideoHelp';
 import { heroOf, pillOf } from '../components/dashboard/shell/lifecycleShell';
 import { isUnenforced, unenforcedLabel } from '../lib/lifecycle';
 import { formatRemaining } from '../components/dashboard/shell/format';
+import { RULE_LOCKS } from '../lib/guard';
 import { getUserZone } from '../lib/userZone';
 
 /**
@@ -326,7 +327,7 @@ export default function OverviewPage() {
     : g.guard === 'watching'
       ? [{ k: 'Protecting', v: 'Nothing', note: 'read-only key', fg: 'var(--amber)' }, { k: 'Alerts', v: g.gap?.key === 'alerts' ? 'Off' : 'Working', note: g.gap?.key === 'alerts' ? 'no channel' : 'Telegram + email', fg: 'var(--ink)' }, { k: 'Budget left', v: budgetLeft, note: s.lossLimit ? `of ${fmt0(s.lossLimit)} today` : 'no loss rule', fg: 'var(--red)' }]
       : g.guard === 'locked'
-        ? [{ k: 'Clears', v: formatRemaining(g.lockRemainingMs), note: 'no early exit', fg: 'var(--red)' }, { k: 'Reason', v: g.lockReason === 'manual' ? 'Manual' : 'Rule', note: g.lockReason === 'manual' ? 'you started it' : 'a rule fired', fg: 'var(--ink)' }, { k: 'Anything you open', v: 'Closed', note: 'for the whole lock', fg: 'var(--ink)' }]
+        ? [{ k: 'Clears', v: formatRemaining(g.lockRemainingMs), note: 'no early exit', fg: 'var(--red)' }, { k: 'Reason', v: g.lockReason === 'manual' ? 'Manual' : RULE_LOCKS[g.lockReason]?.name ?? 'Rule', note: g.lockReason === 'manual' ? 'you started it' : 'a rule fired', fg: 'var(--ink)' }, { k: 'Anything you open', v: 'Closed', note: 'for the whole lock', fg: 'var(--ink)' }]
         : [
           { k: 'Protecting', v: 'Nothing', note: g.gap?.short || 'setup unfinished', fg: 'var(--red)' },
           { k: 'Rules on', v: `${g.rulesOn}/${g.rulesTotal}`, note: g.rulesOn > 0 ? 'ready to go' : 'none switched on', fg: 'var(--ink)' },
