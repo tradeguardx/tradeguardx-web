@@ -187,9 +187,10 @@ export function lifecycleView(id, ctx = {}) {
     case 's2':
       return {
         ...base,
-        pill: id === 's0' ? 'Set up · 0 of 5' : 'Not protected',
+        /* Six steps since 30 Nov 2026: exchange, name, plan, key, score, rules. */
+        pill: id === 's0' ? 'Set up · 0 of 6' : 'Not protected',
         tone: id === 's0' ? 'neutral' : 'red',
-        plan: id === 's0' ? 'Setup · step 1 of 5' : 'Setup · step 3 of 5',
+        plan: id === 's0' ? 'Setup · step 1 of 6' : 'Setup · step 3 of 6',
         band: id === 's0'
           ? { tone: 'neutral', title: 'Finish setup to switch your guard on.', body: 'About three minutes. Until then nothing is watching your trades.', cta: 'Continue setup', to: ONBOARDING }
           : ctx.keyState === 'failed'
@@ -201,6 +202,8 @@ export function lifecycleView(id, ctx = {}) {
           body: id === 's0'
             ? 'This page fills in from your exchange. Finish setup and it comes alive.'
             : 'Nothing can show here until we can read your exchange. About two minutes on a laptop.',
+          /* s2 is "no key yet", plan or not (a cancelled trial can be here):
+             setup opens at the first undone step, the plan if there is none. */
           cta: id === 's0' ? 'Continue setup' : 'Connect key',
           // Setup CTAs go to onboarding, which opens at the case's step.
           to: ONBOARDING,
@@ -218,7 +221,7 @@ export function lifecycleView(id, ctx = {}) {
         ...base,
         pill: 'Guard off',
         tone: 'amber',
-        plan: 'Setup · step 5 of 5',
+        plan: 'Setup · step 3 of 6',
         band: { tone: 'amber', title: 'Key connected. Guard is off.', body: 'Choose Pro or a 3-day Trial Plan to switch it on.', cta: 'Choose a plan', to: ONBOARDING },
         /* Never paid: everything but setup, the revenge report (the reason
            to start), rules as drafts, and the account pages waits for the

@@ -134,7 +134,7 @@ describe('key connected, never started a trial (s3)', () => {
   it('shows every rule, none switchable, under the one step left', async () => {
     mount('/dashboard/rules');
     await waitFor(() => expect(screen.getByText('Your rules switch on with your plan')).toBeTruthy());
-    expect(screen.getAllByText('Setup · step 5 of 5').length).toBeGreaterThan(1); // logo line and the card
+    expect(screen.getAllByText('Setup · step 3 of 6').length).toBeGreaterThan(1); // logo line and the card (plan first since 30 Nov 2026)
     expect(screen.getByRole('button', { name: 'Choose a plan →' })).toBeTruthy();
     expect(await screen.findByText('Daily loss protection')).toBeTruthy();
     expect(screen.getByText('Max trades per day')).toBeTruthy();
@@ -229,7 +229,7 @@ describe('trial cancelled, but this account’s key was never connected (s2)', (
     expect(screen.getAllByText('Not protected').length).toBeGreaterThan(0);
     // Locked page: the lock card makes the ask, so the band steps aside.
     expect(screen.queryByText('Nothing is watching Delta main yet.')).toBeNull();
-    expect(screen.getByText('Setup · step 3 of 5')).toBeTruthy();
+    expect(screen.getAllByText('Setup · step 3 of 6').length).toBeGreaterThan(0);
     expect(screen.getAllByRole('link', { name: 'Connect key' }).some((a) => a.getAttribute('href') === '/dashboard/setup?return=%2Fdashboard%2Flive')).toBe(true);
     expect(screen.getByRole('button', { name: 'Kill switch' }).getAttribute('aria-disabled')).toBe('true');
   });

@@ -444,7 +444,12 @@ export default function BillingStep({ onStarted, setupCta, stepsDone: stepsDoneI
   const today = new Date();
   /* The free window this user actually gets. Unknown until the server
      answers; zero for a trial that has already run out. */
-  const freeDays = mt ? 0 : trialDays;
+  /* Unknown (the call failed or has not answered) reads as NO free trial: the
+     free trial ended on 9 Nov 2026 and production answers 0, so "free trial"
+     on an unanswered call was a promise checkout would not keep — on what is
+     now the first payment screen (30 Nov 2026). Legacy days still show once
+     the answer arrives. */
+  const freeDays = mt ? 0 : trialDays ?? 0;
   const charged = isPass || freeDays === 0;
   const chargeOn = new Date(today.getTime() + (freeDays ?? TRIAL_DAYS) * 86400000);
 
@@ -571,7 +576,7 @@ export default function BillingStep({ onStarted, setupCta, stepsDone: stepsDoneI
           <div style={{ marginTop: 0, marginBottom: 22, maxWidth: 720 }}>
             {onBack && (revenge ? <ScoreReminder report={revenge} onBack={onBack} /> : (
               <button type="button" onClick={onBack} className="bs-back" style={{ display: 'inline-flex', alignItems: 'center', gap: 7, margin: '0 0 16px', padding: '7px 12px 7px 10px', border: '1px solid var(--line-strong)', borderRadius: 999, background: 'var(--surface)', color: 'var(--ink-2)', fontSize: 12.5, fontWeight: 700, cursor: 'pointer' }}>
-                <span aria-hidden>←</span> Back to your revenge score
+                <span aria-hidden>←</span> Back
               </button>
             ))}
             <div className="steps-lg" style={{ font: "600 10.5px/1 'JetBrains Mono',monospace", letterSpacing: '.18em', textTransform: 'uppercase', color: 'var(--mint)' }}>

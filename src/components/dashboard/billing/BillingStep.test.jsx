@@ -135,14 +135,15 @@ describe('billing step', () => {
   /* Monthly by default. This is the first money conversation with someone who
      signed up today, and a year preselected reads as the choice being made
      for them; the saving is on screen for anyone who wants it. */
-  it('in setup, goes back to the revenge score; on Plan & billing, has no back link', () => {
+  /* The plan comes before the key and the score now (30 Nov 2026), so Back is just "Back". */
+  it('in setup, has a Back link; on Plan & billing, has none', () => {
     const onBack = vi.fn();
     const { unmount } = render(<BillingStep onBack={onBack} />);
-    fireEvent.click(screen.getByRole('button', { name: /back to your revenge score/i }));
+    fireEvent.click(screen.getByRole('button', { name: 'Back' }));
     expect(onBack).toHaveBeenCalledTimes(1);
     unmount();
     render(<BillingStep />);
-    expect(screen.queryByRole('button', { name: /back to your revenge score/i })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Back' })).toBeNull();
   });
 
   it('in setup, shows the score they just saw as the way back', () => {
@@ -546,11 +547,12 @@ describe('billing step — the free window it promises', () => {
   });
 
   /* A number is a promise about money; silence beats a guess. */
-  it('states no day count until the server has answered', async () => {
+  /* 30 Nov 2026: unanswered reads as no free trial (it ended 9 Nov; production answers 0). */
+  it('promises no free trial and no day count until the server has answered', async () => {
     eligibility = new Promise(() => {});
     render(<BillingStep />);
-    expect(await screen.findByRole('heading', { level: 1 })).toHaveTextContent(/Start your free trial/i);
-    expect(screen.queryByText(/\d+ days free|\d+-day free trial/)).toBeNull();
+    expect(await screen.findByRole('heading', { level: 1 })).not.toHaveTextContent(/free trial/i);
+    expect(screen.queryByText(/\d+ days free|\d+-day free trial|Pay ₹0 today/)).toBeNull();
   });
 });
 

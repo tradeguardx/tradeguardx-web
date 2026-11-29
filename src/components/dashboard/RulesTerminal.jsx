@@ -862,9 +862,9 @@ function setupGateCopy(lifeId, keyState) {
   if (lifeId === 's2') {
     return keyState === 'failed'
       ? { step: 3, title: 'Reconnect your key to use these rules', body: 'Your key is disconnected, so no rule can act on your trades. Reconnect it, then choose a plan.', cta: 'Reconnect key' }
-      : { step: 3, title: 'Connect your exchange key to use these rules', body: 'Rules act through your key — closing positions and locking the account when a limit is hit. Two minutes, then choose a plan.', cta: 'Connect key' };
+      : { step: 3, title: 'Connect your exchange key to use these rules', body: 'Rules act through your key — closing positions and locking the account when a limit is hit. About two minutes.', cta: 'Connect key' };
   }
-  return { step: 5, title: 'Your rules switch on with your plan', body: 'Your key is connected. Choose Pro or a 3-day Trial Plan, then switch on the rules you want and set your limits.', cta: 'Choose a plan' };
+  return { step: 3, title: 'Your rules switch on with your plan', body: 'Your key is connected. Choose Pro or a 3-day Trial Plan, then switch on the rules you want and set your limits.', cta: 'Choose a plan' };
 }
 
 const SetupGate = forwardRef(function SetupGate({ lifeId, keyState, pulse, onGo }, ref) {
@@ -874,7 +874,8 @@ const SetupGate = forwardRef(function SetupGate({ lifeId, keyState, pulse, onGo 
       ref={ref}
       key={pulse}
       className={pulse ? 'rt-gate--poke' : ''}
-      eyebrow={`Setup · step ${c.step} of 5`}
+      /* MetaTrader setup has 5 steps; crypto and Exness have 6 (plan first, 30 Nov 2026). */
+      eyebrow={`Setup · step ${c.step} of ${lifeId === 'ms' || lifeId === 'mk' ? 5 : 6}`}
       title={c.title}
       body={c.body}
       cta={{ label: c.cta, onClick: onGo }}
