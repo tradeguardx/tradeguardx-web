@@ -87,7 +87,7 @@ export async function updateSubscriptionPaymentMethod({ accessToken }, options =
  * (see `lib/referralCode.js`). The backend validates it against `influencer_profiles`
  * and silently drops it if it doesn't match — checkout always proceeds either way.
  */
-export async function createCheckoutSession({ accessToken, planSlug, couponCode, interval = 'monthly', skipOffer = false, skipReferral = false, tradingAccountId }, options = {}) {
+export async function createCheckoutSession({ accessToken, planSlug, couponCode, interval = 'monthly', skipOffer = false, skipReferral = false, tradingAccountId, returnTo }, options = {}) {
   if (!accessToken) {
     throw new Error('Missing access token for checkout');
   }
@@ -100,7 +100,8 @@ export async function createCheckoutSession({ accessToken, planSlug, couponCode,
    */
   const returnOrigin = typeof window !== 'undefined' ? window.location.origin : undefined;
   // tradingAccountId: MT seats only, the seat is for this MT account.
-  const body = { planSlug, interval, ...(tradingAccountId ? { tradingAccountId } : {}), ...(couponCode ? { couponCode } : {}), ...(skipOffer ? { skipOffer: true } : {}), ...(skipReferral ? { skipReferral: true } : {}), ...(returnOrigin ? { returnOrigin } : {}), ...(await geoFields()) };
+  const body = { planSlug, interval, ...(tradingAccountId ? { tradingAccountId } : {}), ...(couponCode ? { couponCode } : {}), ...(skipOffer ? { skipOffer: true } : {}), ...(skipReferral ? { skipReferral: true } : {}), ...(returnOrigin ? { returnOrigin } : {}), ...(returnTo === 'setup' ? { returnTo } : {}), ...(await geoFields()) };
+  // returnTo 'setup': setup takes the plan before the key, so checkout comes back there (30 Nov 2026).
   return unwrap(await apiPost(
     '/checkout/session',
     body,

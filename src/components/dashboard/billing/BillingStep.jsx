@@ -53,8 +53,9 @@ function Glyph({ d, size = 15, width = 2 }) {
   );
 }
 
-const STEP_NAMES = ['Choose exchange', 'Name account', 'Connect key', 'Your revenge score', 'Switch guard on'];
-const LAST = STEP_NAMES.length - 1;
+/* Setup's order since 30 Nov 2026: the plan comes before the key (SetupPage STEPS). */
+const STEP_NAMES = ['Choose exchange', 'Name account', 'Choose plan', 'Connect key', 'Your revenge score', 'Set your rules'];
+const PLAN_STEP = STEP_NAMES.indexOf('Choose plan');
 
 /* Fallback only, when the pricing endpoint fails: the rupee plan, re-priced
    for the visitor's band like the real one (lib/priceBands). */
@@ -99,11 +100,11 @@ const fmtDay = (d) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'sh
  * $7 MT pass in the Trial Plan row, the MT protections, no setup steps, no
  * coupons or offers (MT checkout takes none), checkout per MT account.
  */
-export default function BillingStep({ onStarted, setupCta, stepsDone: stepsDoneIn, onBack, revenge, passUntil = null, mt = null, stepNames = STEP_NAMES, confirming = false }) {
+export default function BillingStep({ onStarted, setupCta, stepsDone: stepsDoneIn, onBack, revenge, passUntil = null, mt = null, stepNames = STEP_NAMES, confirming = false, returnTo, keyConnected = false }) {
   /* Setup passes its own step names and position (MetaTrader pays at step 3). */
   const names = stepNames;
   const last = names.length - 1;
-  const stepsDone = stepsDoneIn ?? LAST;
+  const stepsDone = stepsDoneIn ?? PLAN_STEP;
   const planSlug = mt ? 'mt' : 'pro';
   const navigate = useNavigate();
   const { user, session } = useAuth();
@@ -473,10 +474,12 @@ export default function BillingStep({ onStarted, setupCta, stepsDone: stepsDoneI
       const res = await createCheckoutSession(mt
         ? { accessToken: session?.access_token, planSlug: isPass ? 'mt_pass' : 'mt', interval: isPass ? 'monthly' : cur.id, tradingAccountId: mt.accountId, couponCode: isPass ? undefined : effectiveCoupon }
         : isPass
-        ? { accessToken: session?.access_token, planSlug: 'tester' }
+        ? { accessToken: session?.access_token, planSlug: 'tester', returnTo }
         : {
           accessToken: session?.access_token,
           planSlug: 'pro',
+          // From setup: come back to setup (the key is next), not Plan & billing.
+          returnTo,
           interval: cur.id,
           couponCode: effectiveCoupon,
           skipOffer,
@@ -520,7 +523,7 @@ export default function BillingStep({ onStarted, setupCta, stepsDone: stepsDoneI
         <div style={{ maxWidth: 1220, margin: '0 auto', paddingTop: 22 }}>
           <NoticeCard
             title="Your guard is off."
-            body={stepsDone >= 3
+            body={keyConnected
               ? 'Your key is connected, but nothing is enforced until you finish this step.'
               : stepsDone === 0
                 ? 'You can choose your plan now. Your guard switches on once you add an account and connect its key.'
@@ -572,7 +575,7 @@ export default function BillingStep({ onStarted, setupCta, stepsDone: stepsDoneI
               </button>
             ))}
             <div className="steps-lg" style={{ font: "600 10.5px/1 'JetBrains Mono',monospace", letterSpacing: '.18em', textTransform: 'uppercase', color: 'var(--mint)' }}>
-              {mt ? `Step ${stepsDone + 1} of ${last + 1} · MetaTrader` : stepsDone >= LAST ? `Step ${LAST + 1} of ${LAST + 1} · Last step` : `Step ${LAST + 1} of ${LAST + 1}`}
+              {`Step ${Math.min(stepsDone, last) + 1} of ${last + 1}${mt ? ' · MetaTrader' : stepsDone >= last ? ' · Last step' : ''}`}
             </div>
             <h1 style={{ margin: '10px 0 0', font: "600 clamp(24px,2.4vw,28px)/1.14 'Space Grotesk',sans-serif", letterSpacing: '-.03em', textWrap: 'pretty' }}>
               {charged
@@ -974,7 +977,7 @@ export default function BillingStep({ onStarted, setupCta, stepsDone: stepsDoneI
                 ) : isPass ? (
                   <p data-pass-note="1" style={{ margin: '12px 0 0', fontSize: 11.5, lineHeight: 1.55, color: 'var(--ink-2)', textAlign: 'left' }}>
                     One payment{isInr ? '' : ' in US dollars'}. No AutoPay and nothing renews. When the {TESTER_DAYS} days end, choose a plan to keep your guard on — your rules carry over.
-                    {mt ? ` The ${TESTER_DAYS} days start when your MetaTrader account connects. One pass per person.` : stepsDone < 3 ? ` The ${TESTER_DAYS} days start when you pay, so connect your key first to get all of them.` : ''}
+                    {mt ? ` The ${TESTER_DAYS} days start when your MetaTrader account connects. One pass per person.` : ` The ${TESTER_DAYS} days start when you pay. Connecting your key next takes about two minutes.`}
                   </p>
                 ) : (
                   /*

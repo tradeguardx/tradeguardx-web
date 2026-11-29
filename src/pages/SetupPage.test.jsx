@@ -27,7 +27,13 @@ vi.mock('./ConnectKeyPage', () => ({
   ),
 }));
 vi.mock('../components/dashboard/billing/BillingStep', () => ({
-  default: () => <span>billing step</span>,
+  default: ({ onBack, returnTo }) => (
+    <div>
+      <span>billing step</span>
+      <span>{`returnTo=${returnTo ?? 'none'}`}</span>
+      {onBack && <button type="button" onClick={onBack}>billing back</button>}
+    </div>
+  ),
 }));
 vi.mock('../components/dashboard/VenueMark', () => ({ default: () => <span /> }));
 vi.mock('../components/revenge/RevengeSetupStep', () => ({
@@ -73,112 +79,101 @@ describe('setup, as a page', () => {
     expect(screen.queryByText(/connect-flow/)).toBeNull();
   });
 
-  it('goes venue → name → key → revenge score → free trial, in that order', async () => {
+  /* Plan first (owner, 30 Nov 2026): exchange → name → plan → key → score → rules. */
+  it('goes venue → name → plan, and the plan step sends checkout back to setup', async () => {
     mount();
     fireEvent.click(await screen.findByText('Delta'));
     expect(await screen.findByText('create account')).toBeTruthy();
     fireEvent.click(screen.getByText('create account'));
-    expect(await screen.findByText(/connect-flow embedded=true/)).toBeTruthy();
+    expect(await screen.findByText('billing step')).toBeTruthy();
+    expect(screen.getByText('returnTo=setup')).toBeTruthy();
+    expect(screen.queryByText(/connect-flow/)).toBeNull();
+  });
+
+  it('back from checkout: key → revenge score → rules, then done', async () => {
+    accountsCtx.accounts = [{ id: 'acc-1', name: 'Delta main' }];
+    accountsCtx.selectedAccount = { id: 'acc-1', name: 'Delta main' };
+    guardCtx.selected = { gaps: [{ key: 'key' }, { key: 'rules' }] };
+    mount('/dashboard/setup?checkout=success');
+    // Paid a moment ago: the plan step reads done even before the plan reaches us.
+    expect(await screen.findByText('connect-flow embedded=true')).toBeTruthy();
     fireEvent.click(screen.getByText('connect'));
-    /* Step 4: the reward for connecting the key. */
     expect(await screen.findByText('revenge score step')).toBeTruthy();
     expect(screen.getByText('Your revenge score', { selector: 'h2' })).toBeTruthy();
     fireEvent.click(screen.getByText('fix this — start free trial'));
-    /* Billing sits after the key: the balance is read from the key, so this is
-       the first point the ask can name their own daily limit. */
-    expect(await screen.findByText('billing step')).toBeTruthy();
+    expect(await screen.findByText('Set your rules', { selector: 'h2' })).toBeTruthy();
+    expect(screen.getByText('Done')).toBeTruthy();
+    expect(screen.queryByText('billing step')).toBeNull();
   });
 
-  /* Rules and alerts are editable afterwards and alerts are optional by
-     design, so they are Overview's job. Putting them here made onboarding
-     half as long again for the two steps that lose nothing by waiting. */
-  it('stops at billing — rules and alerts are not part of it', async () => {
+  it('"connect the key later" ends setup — the plan is already chosen, and there is no score without a key', async () => {
+    auth.user = { access: 'active', isTrial: false };
+    guardCtx.refresh.mockClear();
     mount();
     fireEvent.click(await screen.findByText('Delta'));
     fireEvent.click(await screen.findByText('create account'));
-    fireEvent.click(await screen.findByText('connect'));
-    fireEvent.click(await screen.findByText('fix this — start free trial'));
-    await screen.findByText('billing step');
-    expect(screen.queryByText(/Alerts/)).toBeNull();
-    expect(screen.queryByText(/^Rules$/)).toBeNull();
-  });
-
-  it('"connect the key later" skips the score — there is nothing to read without a key', async () => {
-    mount();
-    fireEvent.click(await screen.findByText('Delta'));
-    fireEvent.click(await screen.findByText('create account'));
-    fireEvent.click(await screen.findByText('I\u2019ll connect the key later'.replace('\u2019', "'")));
-    expect(await screen.findByText('billing step')).toBeTruthy();
+    fireEvent.click(await screen.findByText("I'll connect the key later"));
+    await vi.waitFor(() => expect(guardCtx.refresh).toHaveBeenCalled());
     expect(screen.queryByText('revenge score step')).toBeNull();
   });
 
   it('uses the real screens, embedded — not simplified copies', async () => {
     // A setup flow with its own connect form would be a second implementation
     // of the most important step in the product, drifting within a release.
+    auth.user = { access: 'active', isTrial: false };
     mount();
     fireEvent.click(await screen.findByText('Delta'));
     fireEvent.click(await screen.findByText('create account'));
     expect(await screen.findByText('connect-flow embedded=true')).toBeTruthy();
   });
 
-  it('skips billing for someone whose payment method is already attached', async () => {
+  it('skips the plan step for someone whose payment method is already attached', async () => {
     // Nothing to sell. Showing a price to a paying customer and making them
     // dismiss it is worse than not showing it at all.
     auth.user = { access: 'trial', isTrial: true, trialAutoRenews: true };
     mount();
     fireEvent.click(await screen.findByText('Delta'));
     fireEvent.click(await screen.findByText('create account'));
-    fireEvent.click(await screen.findByText('connect'));
-    // Done after the score: nothing to start, so the button says where it goes.
-    fireEvent.click(await screen.findByText('Go to your dashboard'));
+    expect(await screen.findByText('connect-flow embedded=true')).toBeTruthy();
     expect(screen.queryByText('billing step')).toBeNull();
   });
 
-  /*
-   * This case used to be folded into the one above, because the check was
-   * `isTrial` — true for a legacy no-card trial as well. Those users saw
-   * billing already ticked and the flow skipped the step entirely, so it
-   * never asked, and the day the trial lapsed the guard simply stopped.
-   */
   /* With no active plan the new account inherits the case: billing is the
      user's plan, restarted on Plan & billing, not a step of this account. */
-  it('skips billing when the plan is off, and says the guard is off', async () => {
+  it('skips the plan step when the plan is off, and says the guard is off if they stop at the key', async () => {
     auth.user = { access: 'expired', isExpired: true, planState: 'te' };
     toastInfo.mockClear();
     mount();
     fireEvent.click(await screen.findByText('Delta'));
     fireEvent.click(await screen.findByText('create account'));
-    fireEvent.click(await screen.findByText('connect'));
-    // Done after the score: nothing to start, so the button says where it goes.
-    fireEvent.click(await screen.findByText('Go to your dashboard'));
+    expect(await screen.findByText('connect-flow embedded=true')).toBeTruthy();
     expect(screen.queryByText('billing step')).toBeNull();
+    fireEvent.click(screen.getByText("I'll connect the key later"));
     expect(toastInfo).toHaveBeenCalledWith('Account connected. Your guard is off until your plan is active.');
   });
 
-  it('still asks a no-card trialist for billing', async () => {
+  /* A legacy no-card trial is not a payment method: they are asked. */
+  it('still asks a no-card trialist for a plan', async () => {
     auth.user = { access: 'trial', isTrial: true, trialAutoRenews: false };
     mount();
     fireEvent.click(await screen.findByText('Delta'));
     fireEvent.click(await screen.findByText('create account'));
-    fireEvent.click(await screen.findByText('connect'));
-    fireEvent.click(await screen.findByText('fix this — start free trial'));
     expect(await screen.findByText('billing step')).toBeTruthy();
   });
 
   /* Cancelled is not unattached: the method is still there, they told us to
      stop using it, and setup is not where that gets fixed. */
-  it('skips billing for someone who cancelled but still has a method', async () => {
+  it('skips the plan step for someone who cancelled but still has a method', async () => {
     auth.user = { access: 'trial', isTrial: true, trialAutoRenews: false, subscriptionCanceled: true };
     mount();
     fireEvent.click(await screen.findByText('Delta'));
     fireEvent.click(await screen.findByText('create account'));
-    fireEvent.click(await screen.findByText('connect'));
-    // Done after the score: nothing to start, so the button says where it goes.
-    fireEvent.click(await screen.findByText('Go to your dashboard'));
+    expect(await screen.findByText('connect-flow embedded=true')).toBeTruthy();
     expect(screen.queryByText('billing step')).toBeNull();
   });
 
   it('names what each skip costs, rather than saying "skip"', async () => {
+    auth.user = { access: 'active', isTrial: false };
     mount();
     fireEvent.click(await screen.findByText('Delta'));
     fireEvent.click(await screen.findByText('create account'));
@@ -186,14 +181,6 @@ describe('setup, as a page', () => {
   });
 });
 
-/**
- * ADDING ANOTHER ACCOUNT IS NOT RESUMING THE LAST ONE.
- *
- * Resume lands on the first undone step, which is right for someone coming
- * back to finish. For "Add another account" it meant a user with one
- * half-finished account was dropped onto Connect key for the account they
- * already had — there was no way to create a second one at all.
- */
 describe('a second account', () => {
   const existing = { id: 'acc-1', name: 'Shark', venueSlug: 'shark' };
 
@@ -201,6 +188,16 @@ describe('a second account', () => {
     accountsCtx.accounts = [existing];
     accountsCtx.selectedAccount = existing;
     /* The account exists but its key does not — the state this page is for. */
+    guardCtx.selected = { gaps: [{ key: 'key' }] };
+    mount('/dashboard/setup');
+    // No plan yet: the plan comes first now.
+    expect(await screen.findByText('billing step')).toBeTruthy();
+  });
+
+  it('with a plan, resuming lands on the key', async () => {
+    auth.user = { access: 'active', isTrial: false };
+    accountsCtx.accounts = [existing];
+    accountsCtx.selectedAccount = existing;
     guardCtx.selected = { gaps: [{ key: 'key' }] };
     mount('/dashboard/setup');
     expect(await screen.findByText('connect-flow embedded=true')).toBeTruthy();
@@ -228,6 +225,7 @@ describe('a second account', () => {
 
 describe('resuming and the last step label', () => {
   it('a return visit with ?venue= in the URL resumes at Connect key, not "Name the account", when the account exists', async () => {
+    auth.user = { access: 'active', isTrial: false };
     accountsCtx.accounts = [{ id: 'acc-1', name: 'Exness-Demo' }];
     accountsCtx.selectedAccount = { id: 'acc-1', name: 'Exness-Demo' };
     guardCtx.selected = { gaps: [{ key: 'key' }] };
@@ -261,8 +259,9 @@ describe('going back over finished steps', () => {
     accountsCtx.selectedAccount = { id: 'acc-1', name: 'Exness-Demo' };
     guardCtx.selected = { gaps: [{ key: 'key' }] };
     mount();
-    await screen.findByText(/connect-flow/);
-    fireEvent.click(screen.getByText('Back'));
+    // No plan yet, so they are on the plan step; its Back goes to the name.
+    await screen.findByText('billing step');
+    fireEvent.click(screen.getByText('billing back'));
     expect(await screen.findByText('Exness-Demo')).toBeTruthy();
     expect(screen.queryByText('create account')).toBeNull();
     expect(screen.getByText('Add another account')).toBeTruthy();
@@ -276,8 +275,8 @@ describe('going back over finished steps', () => {
     guardCtx.selected = { gaps: [{ key: 'key' }] };
     const view = mount();
     await screen.findByText(/connect-flow/);
-    fireEvent.click(screen.getByText('Back'));
-    // …then the key connects (as the guard state refreshes) while they look back.
+    fireEvent.click(screen.getByText('Next'));
+    // …then the key connects (as the guard state refreshes) while they look on.
     guardCtx.selected = { gaps: [] };
     view.rerender(<MemoryRouter><SetupPage /></MemoryRouter>);
     expect(await screen.findByText(/Setup is complete/)).toBeTruthy();

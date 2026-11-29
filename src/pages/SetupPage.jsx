@@ -60,14 +60,20 @@ import { isMtAccount, mtCovered, UNPROTECTED_STATES } from '../lib/lifecycle';
  * account, a key and a subscription the engine arms nothing at all, so a user
  * who stops short of any of them is unprotected and does not know it.
  */
+/*
+ * PLAN FIRST (owner, 30 Nov 2026): exchange → name → plan → key → revenge
+ * score → rules, the same order MetaTrader already used. The plan used to
+ * come last, after the key and the score.
+ */
 const STEPS = [
   { key: 'venue', label: 'Choose exchange', h: 'Which exchange do you trade on?', p: 'This is the account the guard will watch. You can add others later.' },
-  { key: 'name', label: 'Name account', h: 'Name the account', p: 'Just a label so you can tell this account from the others. The key comes next.' },
+  { key: 'name', label: 'Name account', h: 'Name the account', p: 'Just a label so you can tell this account from the others. Your plan comes next.' },
+  { key: 'billing', label: 'Choose plan', h: 'Choose your plan', p: 'Choose Pro, or try everything for 3 days with a Trial Plan. The guard only runs once this is done.' },
   { key: 'key', label: 'Connect key', h: 'Connect the key', p: 'This is the step that makes your rules real. Until it is done the account is listed here but nothing is watching it.' },
   /* The reward for connecting the key: their own last month read back to
      them. Ticked the moment the key connects — it informs, never blocks. */
   { key: 'report', label: 'Your revenge score', h: 'Your revenge score', p: 'Key connected. Before anything else, here is how you have been trading after a loss — read from your own trades.' },
-  { key: 'billing', label: 'Switch guard on', h: 'Switch your guard on', p: 'Choose Pro, or try everything for 3 days with a Trial Plan. The guard only runs once this is done.' },
+  { key: 'rules', label: 'Set your rules', h: 'Set your rules', p: 'Your account is connected. Now choose the limits the guard enforces on it.' },
 ];
 
 /*
@@ -79,7 +85,7 @@ const STEPS = [
 const MT_STEPS = [
   STEPS[0],
   STEPS[1],
-  { key: 'billing', label: 'Choose plan', h: 'Choose your plan', p: '' },
+  { ...STEPS[2], p: '' },
   { key: 'key', label: 'Connect MetaTrader', h: 'Connect MetaTrader', p: 'Your login goes to MetaApi’s secure page, never to us. Protection starts the moment it connects.' },
   { key: 'rules', label: 'Set your rules', h: 'Set your rules', p: 'MetaTrader is connected. Now choose the limits the guard enforces on this account.' },
 ];
@@ -124,7 +130,7 @@ function Rail({ at, done, labels, steps = STEPS }) {
 export default function SetupPage() {
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
-  const { session, user } = useAuth();
+  const { session, user, refetchSubscription } = useAuth();
   const guard = useGuard();
   const { accounts, accountsLoading, selectedAccount, refreshTradingAccounts, setSelectedTradingAccountId } = useTradingAccounts();
 
@@ -199,6 +205,9 @@ export default function SetupPage() {
   const planOff = UNPROTECTED_STATES.includes(user?.planState);
   const toast = useToast();
   const hasAccount = Boolean(selectedAccount) || (Array.isArray(accounts) && accounts.length > 0);
+  /* Back from a Pro or Trial Plan checkout started on the plan step (payments
+     returns here with ?checkout=success when asked to: returnTo 'setup'). */
+  const paidReturn = params.get('checkout') === 'success';
   /* MetaTrader picked here, or the account being set up is MetaTrader. */
   const mtFlow = Boolean(slug && isMtVenue(venueFor(slug))) || ((!fresh || createdHere) && isMtAccount(selectedAccount));
   const steps = mtFlow ? MT_STEPS : STEPS;
@@ -219,11 +228,13 @@ export default function SetupPage() {
     return [
       Boolean(slug) || account,
       account,
+      // Back from checkout: paid, even if the plan has not reached us yet.
+      hasMandate || planOff || paidReturn,
       account && noGap('key'),
       account && noGap('key'), // the revenge score: there as soon as the key is
-      hasMandate || planOff,
+      account && noGap('rules'),
     ];
-  }, [slug, hasAccount, hasMandate, planOff, fresh, createdHere, g, mtFlow, selectedAccount?.mtSeat]);
+  }, [slug, hasAccount, hasMandate, planOff, fresh, createdHere, g, mtFlow, selectedAccount?.mtSeat, paidReturn]);
 
   /*
    * RESUME WHERE THEY STOPPED.
@@ -244,8 +255,8 @@ export default function SetupPage() {
    * nothing to start. Labelled "Start free trial" while ticked, it read as
    * though a trial had been started for them; it names what they actually have.
    */
-  const billingLabel = !done[4]
-    ? 'Switch guard on'
+  const billingLabel = !done[2]
+    ? 'Choose plan'
     : planOff
       ? 'Plan inactive'
       : user?.access === 'active'
@@ -290,8 +301,22 @@ export default function SetupPage() {
     await refreshTradingAccounts();
     if (created?.id) setSelectedTradingAccountId(created.id);
     setCreatedHere(true);
-    go(2);
+    // A plan they already hold (or one that is off) has nothing to buy here.
+    go(!mtFlow && (hasMandate || planOff) ? 3 : 2);
   };
+
+  /*
+   * Back from checkout: the payment lands a moment after the redirect, so read
+   * the plan again now, at 5 s and at 15 s (as Plan & billing does). The flow
+   * already moved on to the key; this makes the rest of the app agree.
+   */
+  useEffect(() => {
+    if (!paidReturn || mtFlow) return undefined;
+    refetchSubscription?.();
+    const t1 = setTimeout(() => refetchSubscription?.(), 5_000);
+    const t2 = setTimeout(() => refetchSubscription?.(), 15_000);
+    return () => { clearTimeout(t1); clearTimeout(t2); };
+  }, [paidReturn, mtFlow, refetchSubscription]);
 
   /* Someone who already has a method attached has nothing to buy, so billing
      is skipped rather than shown and dismissed. With billing last, that means
@@ -303,8 +328,12 @@ export default function SetupPage() {
       toast.info('Account connected. Your guard is off until your plan is active.');
       return finish();
     }
-    return hasMandate ? finish() : go(4);
+    // The plan is already chosen (it comes first now), so the key is the last
+    // thing that must be done: skipping it ends setup.
+    return finish();
   };
+  /* After the revenge score: rules, the step that gives the guard something to enforce. */
+  const afterReport = () => go(steps.findIndex((x) => x.key === 'rules'));
 
   const finish = async () => {
     await refreshTradingAccounts();
@@ -347,14 +376,14 @@ export default function SetupPage() {
       <>
         <BillingStep
           onStarted={() => setPickedStep(at)}
-          onBack={mtFlow ? undefined : () => go(3)}
-          revenge={!mtFlow && revengeHere?.report?.enoughData ? { ...revengeHere.report, months: revengeHere.months } : null}
+          onBack={mtFlow ? undefined : () => go(1)}
           mt={mtFlow ? { accountId: selectedAccount?.id } : null}
-          stepNames={mtFlow ? labels : undefined}
-          stepsDone={mtFlow ? at : undefined}
+          stepNames={labels}
+          stepsDone={at}
           confirming={seatPending}
+          returnTo={mtFlow ? undefined : 'setup'}
         />
-        <div style={sx('max-width:1220px;margin:-48px auto 40px')}><SetupVideoHelp venue={venue ? { slug: venueSlug, name: venue.name } : null} /><FounderHelp step="Switch guard on" top={12} /></div>
+        <div style={sx('max-width:1220px;margin:-48px auto 40px')}><SetupVideoHelp venue={venue ? { slug: venueSlug, name: venue.name } : null} /><FounderHelp step="Choose plan" top={12} /></div>
       </>
     );
   }
@@ -364,7 +393,7 @@ export default function SetupPage() {
       <header style={sx('margin-bottom:20px')}>
         <h1 style={sx("margin:0;font:600 29px/1.08 'Space Grotesk',sans-serif;letter-spacing:-.035em")}>Set up your guard</h1>
         <p style={sx('margin:7px 0 0;font-size:13.5px;color:var(--ink-3)')}>
-          Five steps, about three minutes. Until they are done nothing is watching your account.
+          {steps.length} steps, about three minutes. Until they are done nothing is watching your account.
         </p>
         {venue && (
           <div style={sx('display:flex;align-items:center;gap:10px;margin-top:16px')}>
@@ -455,8 +484,7 @@ export default function SetupPage() {
           tradingAccountId={selectedAccount.id}
           accountName={selectedAccount.name}
           exchangeName={(venue ?? (selectedAccount.propFirmSlug ? venueFor(selectedAccount.propFirmSlug) : null))?.name}
-          onContinue={afterKey}
-          continueLabel={planOff || hasMandate ? 'Go to your dashboard' : undefined}
+          onContinue={afterReport}
           initial={revengeHere}
           onReport={(r) => setRevenge({ ...r, accountId: selectedAccount.id })}
         />
@@ -464,7 +492,7 @@ export default function SetupPage() {
         /* No account to read yet: never a dead end — the way on is still here. */
         <div style={sx('display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:13.5px;color:var(--ink-3)')}>
           <span>Your score appears here once an account’s key is connected.</span>
-          <button type="button" onClick={afterKey} style={sx('padding:10px 16px;border:1px solid var(--ink);border-radius:10px;background:var(--ink);color:var(--surface);font-size:12.5px;font-weight:700;cursor:pointer')}>Continue</button>
+          <button type="button" onClick={afterReport} style={sx('padding:10px 16px;border:1px solid var(--ink);border-radius:10px;background:var(--ink);color:var(--surface);font-size:12.5px;font-weight:700;cursor:pointer')}>Continue</button>
         </div>
       ))}
 
