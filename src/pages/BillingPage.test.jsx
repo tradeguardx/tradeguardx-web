@@ -19,7 +19,10 @@ vi.mock('../context/AuthContext', () => ({
 vi.mock('../context/GuardContext', () => ({
   useGuard: () => ({ selected: { rulesOn: 2, rulesTotal: 7 }, life: guard.life }),
 }));
-vi.mock('../context/TradingAccountContext', () => ({ useTradingAccounts: () => ({ accounts: [{ id: 'a' }] }) }));
+const accts = { list: [{ id: 'a' }], selected: null };
+vi.mock('../context/TradingAccountContext', () => ({
+  useTradingAccounts: () => ({ accounts: accts.list, selectedAccount: accts.selected, setSelectedTradingAccountId: vi.fn() }),
+}));
 vi.mock('../components/common/ToastProvider', () => ({ useToast: () => ({ success: vi.fn(), error: vi.fn(), info: vi.fn() }) }));
 vi.mock('../api/pricingApi', () => ({
   getPricingPlans: vi.fn(async () => [{ slug: 'pro', intervals: [
@@ -52,7 +55,30 @@ const show = (lifeId, { user = {}, subscription = {}, ctx = {} } = {}) => {
   render(<MemoryRouter><BillingPage /></MemoryRouter>);
 };
 
-beforeEach(() => { checkout.mockClear(); validate.mockReset(); siteOffer.value = null; });
+beforeEach(() => { checkout.mockClear(); validate.mockReset(); siteOffer.value = null; accts.list = [{ id: 'a' }]; accts.selected = null; });
+
+describe('Plan & billing with a MetaTrader account (30 Nov 2026)', () => {
+  const davis = { id: 'd', name: 'Davis', propFirmSlug: 'exness' };
+  const meta5 = { id: 'm', name: 'Meta 5', propFirmSlug: 'mt', mtSeat: { state: 'pass', periodEnd: null, interval: 'pass', band: 'b' } };
+
+  it('MetaTrader account selected: its own plan ($7 pass), never the Pro plan', async () => {
+    accts.list = [davis, meta5];
+    accts.selected = meta5;
+    show('p', { user: { access: 'active' } });
+    expect(await screen.findByText('3-day pass · $7')).toBeTruthy();
+    expect(document.body.textContent).not.toMatch(/Pro · Monthly|18% GST/);
+    expect(document.body.textContent).toMatch(/Your Pro plan covers your other account/);
+  });
+
+  it('crypto/Exness account selected: Pro as before, MetaTrader plans listed, Pro counts only its own accounts', async () => {
+    accts.list = [davis, meta5];
+    accts.selected = davis;
+    show('p', { user: { access: 'active' } });
+    expect(await screen.findByText('MetaTrader plans')).toBeTruthy();
+    expect(document.querySelector('[data-mt-plans]').textContent).toContain('Meta 5');
+    expect(document.body.textContent).toMatch(/Trading accounts\s*1 ·/);
+  });
+});
 
 describe('Plan & billing, case by case', () => {
   it('s0 / s2: the billing setup step, and it sells: no "Continue setup" detour before a key exists', async () => {

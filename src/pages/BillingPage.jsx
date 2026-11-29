@@ -33,6 +33,8 @@ import SubscribeDiscount from './billing/SubscribeDiscount';
 import { openSupport } from '../components/support/supportBus';
 import BillingStep from '../components/dashboard/billing/BillingStep';
 import DashboardSkeleton from '../components/dashboard/shell/DashboardSkeleton';
+import { MtPlanPanel, MtPlansList } from '../components/dashboard/billing/MtBilling';
+import { isMtAccount } from '../lib/lifecycle';
 import { getUserZone } from '../lib/userZone';
 
 /**
@@ -83,7 +85,7 @@ export default function BillingPage() {
   const [params] = useSearchParams();
   const toast = useToast();
   const { session, user, subscription, refetchSubscription } = useAuth();
-  const { accounts } = useTradingAccounts();
+  const { accounts, selectedAccount, setSelectedTradingAccountId } = useTradingAccounts();
   const { selected: g, life } = useGuard();
 
   /* null until the pricing call answers: every amount on this page comes from
@@ -409,6 +411,35 @@ export default function BillingPage() {
    * holding their card (owner, 19 Nov 2026): the plan can be bought first,
    * and the guard switches on once a key is connected. The step says so.
    */
+  /*
+   * A METATRADER ACCOUNT HAS ITS OWN PLAN (30 Nov 2026).
+   *
+   * Pro covers crypto and Exness accounts; each MetaTrader account is paid for
+   * on its own (mt_seats). This page showed the Pro plan whatever account was
+   * selected, so a customer on a $7 MetaTrader pass saw "Pro · $15/month" on
+   * their MetaTrader account. With one selected, it shows that account's plan.
+   */
+  if (isMtAccount(selectedAccount)) {
+    const others = (accounts ?? []).filter((a) => !isMtAccount(a)).length;
+    const proActive = ['active', 'trial', 'cancelled', 'comp', 'failed'].includes(state);
+    return (
+      <div style={sxw('max-width:1120px;margin:0 auto;padding-bottom:40px')}>
+        <h1 style={sxw("margin:0;font:600 28px/1.1 'Space Grotesk',sans-serif;letter-spacing:-.035em")}>Plan &amp; billing</h1>
+        <p style={sxw('margin:6px 0 0;font-size:13.5px;color:var(--ink-3)')}>This MetaTrader account&rsquo;s own plan.</p>
+        <MtPlanPanel
+          account={selectedAccount}
+          accessToken={accessToken}
+          proActive={proActive}
+          otherAccounts={others}
+          onShowOthers={others > 0 ? () => {
+            const other = (accounts ?? []).find((a) => !isMtAccount(a));
+            if (other) setSelectedTradingAccountId(other.id);
+          } : undefined}
+        />
+      </div>
+    );
+  }
+
   if (plans === null && state !== 'setup' && state !== 'setupEarly' && state !== 'pass') return <DashboardSkeleton />;
 
   /* A Trial Plan has nothing to manage — no card, no renewal, no cancel.
@@ -706,6 +737,9 @@ export default function BillingPage() {
         </div>
       </section>
 
+      {/* Every MetaTrader account's own plan, so a $7 pass is never invisible here. */}
+      <MtPlansList accounts={accounts} onOpen={setSelectedTradingAccountId} />
+
       <div style={sxw('margin-top:16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px')}>
         <section style={sxw(CARD)}>
           <h3 style={sxw(H3)}>What your plan is protecting</h3>
@@ -715,7 +749,8 @@ export default function BillingPage() {
                 "1 · unlimited", which is the opposite of true. */}
             <Row
               k="Trading accounts"
-              v={`${accounts?.length ?? 0} · ${maxTradingAccountsForPlan(user?.subscribedPlanSlug ?? 'pro') ?? 'unlimited'}`}
+              /* MetaTrader accounts have their own plans: Pro does not cover them. */
+              v={`${(accounts ?? []).filter((a) => !isMtAccount(a)).length} · ${maxTradingAccountsForPlan(user?.subscribedPlanSlug ?? 'pro') ?? 'unlimited'}`}
             />
             <Row
               k="Rules switched on"
