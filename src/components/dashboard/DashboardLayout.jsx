@@ -26,6 +26,7 @@ import BottomTabs from './shell/BottomTabs';
 import LifecycleLock from './shell/LifecycleLock';
 import LifecycleToast from './shell/LifecycleToast';
 import DashboardSkeleton from './shell/DashboardSkeleton';
+import { prefetchDashboard } from '../../lazyPages';
 import { lockedRouteOf } from '../../lib/lifecycle';
 import { useIsMobile } from '../../hooks/useIsMobile';
 import { sx } from './shell/sx';
@@ -255,6 +256,11 @@ function Shell() {
 export default function DashboardLayout() {
   // Live numbers every second only where they are shown (lib/liveTransport).
   const { pathname } = useLocation();
+  // Every other dashboard page, fetched in the background once this one is up
+  // (lazyPages.js), so the sidebar never waits on a download.
+  useEffect(() => {
+    prefetchDashboard();
+  }, []);
   return (
     <DashboardThemeProvider>
       <PrefsProvider>

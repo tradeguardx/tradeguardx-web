@@ -5,7 +5,7 @@ import App from './App.jsx';
 import { initSentry } from './sentry.js';
 import { applyDefaultUpgradesOnce } from './lib/prefs.js';
 import { installDeployWatch, installStaleBundleReload } from './lib/staleBundle.js';
-import { preloadCurrentPage } from './lazyPages.js';
+import { preloadCurrentPage, prefetchDashboardIfSignedIn } from './lazyPages.js';
 import { installTranslateSafeDom } from './lib/translateSafeDom.js';
 
 initSentry();
@@ -28,4 +28,5 @@ preloadCurrentPage(window.location.pathname).then(() => {
       <App />
     </StrictMode>,
   );
+  prefetchDashboardIfSignedIn();
 });

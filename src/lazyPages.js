@@ -72,6 +72,86 @@ export const InfluencerOverview = lazyPage(() => import('./pages/influencer/Infl
 export const InfluencerCommissions = lazyPage(() => import('./pages/influencer/InfluencerCommissions'));
 export const InfluencerPayouts = lazyPage(() => import('./pages/influencer/InfluencerPayouts'));
 
+/*
+ * Dashboard routes → page (29 Nov 2026). Opening /dashboard/rules used to
+ * download main, THEN the dashboard shell, THEN the Rules page: three trips in
+ * a row, and the dashboard felt slower than before the split. The shell and
+ * the page are now fetched together, and once the dashboard is open every
+ * other page is fetched in the background (prefetchDashboard).
+ */
+const DASHBOARD_PAGES = [
+  [/^\/dashboard$/, DashboardLanding],
+  [/^\/dashboard\/overview$/, OverviewPage],
+  [/^\/dashboard\/live$/, LiveGuardPage],
+  [/^\/dashboard\/activate$/, ActivateGuardPage],
+  [/^\/dashboard\/setup$/, SetupPage],
+  [/^\/dashboard\/rules$/, RulesTerminal],
+  [/^\/dashboard\/journal$/, JournalPage],
+  [/^\/dashboard\/revenge$/, RevengeReportPage],
+  [/^\/dashboard\/calendar$/, EconomicCalendarPage],
+  [/^\/dashboard\/trades$/, AllTradesPage],
+  [/^\/dashboard\/trades\/[^/]+$/, TradeDetailPage],
+  [/^\/dashboard\/tax$/, TaxPage],
+  [/^\/dashboard\/account\/billing$/, BillingPage],
+  [/^\/dashboard\/account\/trading$/, AccountsPage],
+  [/^\/dashboard\/account\/security$/, SecuritySettingsPage],
+  [/^\/dashboard\/connect$/, ConnectKeyPage],
+  [/^\/dashboard\/alerts$/, AlertsPage],
+  [/^\/dashboard\/support$/, DashboardSupportPage],
+  [/^\/dashboard\/tutorials$/, DashboardTutorialsPage],
+  [/^\/dashboard\/review$/, MyReviewPage],
+  [/^\/dashboard\/refer$/, ReferPage],
+  [/^\/dashboard\/preferences$/, PreferencesPage],
+];
+
+/** Pages a signed-in visitor opens first, in order: fetched before the rest. */
+const DASHBOARD_FIRST = [DashboardLayout, DashboardLanding, OverviewPage, LiveGuardPage, RulesTerminal];
+
+const idle = (fn) =>
+  typeof window !== 'undefined' && 'requestIdleCallback' in window
+    ? window.requestIdleCallback(fn, { timeout: 3000 })
+    : setTimeout(fn, 300);
+
+let prefetched = false;
+/**
+ * Fetch every dashboard page in the background, a few at a time while the
+ * browser is idle, so a click in the sidebar never waits on a download.
+ * Files are content-hashed and cached for a year, so this costs a returning
+ * user nothing. Failures are ignored: the page simply loads on click.
+ */
+export function prefetchDashboard() {
+  if (prefetched) return;
+  prefetched = true;
+  const queue = [...new Set([...DASHBOARD_FIRST, ...DASHBOARD_PAGES.map(([, P]) => P)])];
+  const next = () => {
+    const batch = queue.splice(0, 3);
+    if (!batch.length) return;
+    Promise.allSettled(batch.map((P) => P.preload())).then(() => idle(next));
+  };
+  idle(next);
+}
+
+/** A Supabase session in this browser: the visitor is probably signed in. */
+function hasStoredSession() {
+  try {
+    for (let i = 0; i < localStorage.length; i += 1) {
+      const k = localStorage.key(i) ?? '';
+      if (k.startsWith('sb-') && k.endsWith('-auth-token')) return true;
+    }
+  } catch {
+    /* storage blocked: treat as signed out */
+  }
+  return false;
+}
+
+/** On a public page, a signed-in visitor gets the dashboard shell and Overview ready in the background. */
+export function prefetchDashboardIfSignedIn() {
+  if (!hasStoredSession()) return;
+  idle(() => {
+    for (const P of DASHBOARD_FIRST.slice(0, 3)) P.preload().catch(() => {});
+  });
+}
+
 /** What the page at `pathname` needs before it can render without a blank flash. */
 export function preloadsFor(pathname) {
   const p = String(pathname || '/').replace(/\/+$/, '') || '/';
@@ -80,7 +160,11 @@ export function preloadsFor(pathname) {
   if (p === '/exchanges') return [ExchangeIndexPage.preload()];
   if (/^\/exchanges\/[^/]+$/.test(p)) return [ExchangeHubPage.preload()];
   if (/^\/exchanges\/[^/]+\/[^/]+$/.test(p)) return [ExchangeGuidePage.preload()];
-  if (p.startsWith('/dashboard')) return [DashboardLayout.preload()];
+  if (p.startsWith('/dashboard')) {
+    // Shell and page together, not one after the other.
+    const page = DASHBOARD_PAGES.find(([re]) => re.test(p))?.[1];
+    return page ? [DashboardLayout.preload(), page.preload()] : [DashboardLayout.preload()];
+  }
   if (p.startsWith('/influencer')) return [InfluencerLayout.preload()];
   if (p === '/home-classic') return [HomePage.preload()];
   return [];

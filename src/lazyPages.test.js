@@ -15,8 +15,8 @@ describe('preloadsFor', () => {
     expect(preloadsFor('/blog/connect-metatrader-tradeguardx/')).toHaveLength(2);
   });
 
-  it('covers every exchange page level and the dashboard', () => {
-    for (const p of ['/exchanges', '/exchanges/metatrader', '/exchanges/metatrader/connect', '/dashboard', '/dashboard/rules']) {
+  it('covers every exchange page level', () => {
+    for (const p of ['/exchanges', '/exchanges/metatrader', '/exchanges/metatrader/connect']) {
       expect(preloadsFor(p), p).toHaveLength(1);
     }
   });
@@ -35,5 +35,17 @@ describe('article loaders', () => {
 
   it('resolve an unknown slug to null instead of throwing', async () => {
     await expect(preloadArticle('no-such-post')).resolves.toBeNull();
+  });
+});
+
+describe('dashboard loading (29 Nov 2026: it felt slower after the split)', () => {
+  it('fetches the shell and the page together on a direct visit', () => {
+    for (const p of ['/dashboard/rules', '/dashboard/overview', '/dashboard/trades/abc-123', '/dashboard/account/billing', '/dashboard']) {
+      expect(preloadsFor(p), p).toHaveLength(2);
+    }
+  });
+
+  it('still fetches the shell for a dashboard path it has no page for', () => {
+    expect(preloadsFor('/dashboard/no-such-page')).toHaveLength(1);
   });
 });
