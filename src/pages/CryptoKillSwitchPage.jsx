@@ -125,7 +125,7 @@ const SECTIONS = [
     h: 'What it can\'t do, plainly',
     p: [
       "We cannot stop an order from reaching the exchange. No exchange in the world hands a third party that switch, and anyone who tells you otherwise is selling something. What we do is close the position immediately after it opens and then verify you are actually flat.",
-      'That has a real cost worth knowing: a forced close can book a small loss on fees alone, and that loss counts toward your losing-streak rule. One rule tripping another is a thing that happens.',
+      'That has a real cost worth knowing: a forced close is a market order, so it takes whatever price is there at that moment.',
       'And on a retail exchange this is a cooperative tool, not a cage. You own your exchange login and you can always revoke the key. It is built for the trader who wants to be protected from themselves, not for one trying to beat it.',
     ],
   },

@@ -261,7 +261,7 @@ const VENUE_PAGES = {
           'The connection runs a MetaTrader terminal for you in the cloud, logged in to your account, and we watch that. It sees the account at the broker, not one app, so a trade placed from the desktop terminal, the phone app or the web terminal is seen the same way.',
           'The first connection can take a few minutes while that terminal starts and logs in to your broker. After that it stays connected; reconnecting later is quicker.',
           'Forex and CFD markets close. If a rule fires while an instrument\'s market is shut, that close is held and retried the moment the market reopens, and the account stays locked in the meantime.',
-          'Your limits are in your account\'s own currency and count trading profit and loss. Commissions and swaps are shown in your journal but never counted toward a limit.',
+          'Your limits are set and checked in your account\'s own currency.',
         ],
       },
       {
