@@ -59,7 +59,7 @@ export const LESSONS = [
     notes: [
       'The profit target never closes a winning trade that is still running. Once a closed trade takes you past it, new trades are blocked for the day.',
       'No exchange lets a third party block orders before they reach it. TradeGuardX closes any trade opened during a lockout as soon as it appears.',
-      'Works with Delta Exchange, CoinDCX, Shark Exchange, Bybit and Exness.',
+      'Works with Delta Exchange, CoinDCX, Shark Exchange, Bybit, Exness and MetaTrader 4 & 5.',
     ],
     chapters: [[0, 'This trade closed itself'], [11, 'Two kinds of kill switch'], [41, 'Setting the rules'], [71, 'Rule lock'], [98, 'Live test on Shark Exchange'], [125, 'The kill switch fires'], [151, 'Locked out: trying to trade anyway'], [175, 'Wrap-up']],
     title: 'How to set up your kill switch',
@@ -110,7 +110,7 @@ export const LESSONS = [
   {
     key: 'exness', section: 'connect', venue: 'exness',
     notes: [
-      'Works only with Exness platform accounts (Exness Terminal and web terminal). MT4 and MT5 accounts are not supported.',
+      'Works only with Exness platform accounts (Exness Terminal and web terminal). Trading Exness on MT4 or MT5? Connect it as a MetaTrader account instead.',
       'Forex, metals and crypto work. Indices (US Tech, S&P 500, Dow, DAX) do not, because Exness won’t close them through its API.',
       'Exness shows the secret only once. Never share your API key or secret.',
     ],
@@ -197,6 +197,28 @@ export const LESSONS = [
       'Copy the secret straight away (Bybit shows it once), paste the key and secret into TradeGuardX and press Connect.',
       STEP_RULES,
     ],
+  },  {
+    // "MT5 Kill Switch: Full Setup + Live Test on My Phone", 29 Nov 2026
+    // (owner). 148 s and the upload date read from YouTube the same day.
+    key: 'metatrader', section: 'connect', venue: 'mt',
+    notes: [
+      'Personal brokerage accounts at any MT4 or MT5 broker, live or demo.',
+      'Log in with your trading (master) password. The investor password can only read, so it could not close a trade.',
+      'Nothing to install and no Expert Advisor: a MetaTrader terminal runs for you in the cloud, so the lock holds on desktop, phone and web.',
+      'Each MetaTrader account has its own plan, paid before you connect.',
+    ],
+    title: 'How to connect MetaTrader 5',
+    seoTitle: 'MT5 kill switch: full setup and a live test on my phone',
+    desc: 'The full setup, from adding your MetaTrader 5 account to connecting it, then a live test of the kill switch on the MT5 phone app.',
+    video: { id: 'VTbgupptiak', seconds: 148, uploaded: '2026-11-29' },
+    guide: '/exchanges/metatrader/connect',
+    steps: [
+      'In TradeGuardX, open Accounts → Add trading account → MetaTrader, and name the account.',
+      'Choose a plan for this MetaTrader account: the 3-day pass or monthly, quarterly or yearly.',
+      'Pick MT5 or MT4 and start typing your broker’s name, then choose its server from the list.',
+      'Press Connect with MetaTrader and log in on the secure page with your account number and trading password. The first connection can take a few minutes.',
+      STEP_RULES,
+    ],
   },];
 
 /** Lessons that have a video, for the schema and "N videos" counts. */
@@ -225,6 +247,8 @@ export function lessonFor(key) {
   const s = String(key ?? '').toLowerCase();
   if (!s) return null;
   return LESSONS.find((l) => l.key === s)
+    // The dashboard's broker id can be the venue itself ("mt" → metatrader).
+    ?? LESSONS.find((l) => l.venue && !l.quick && l.venue === s)
     ?? LESSONS.find((l) => l.venue && !l.quick && (s.startsWith(`${l.venue}-`) || s.startsWith(`${l.venue}_`)))
     ?? null;
 }

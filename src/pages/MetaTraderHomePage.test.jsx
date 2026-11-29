@@ -28,9 +28,13 @@ describe('MetaTraderHomePage', () => {
     expect(document.title).toBe('Trading Kill Switch for MT5 & MT4 | TradeGuardX');
     const desc = document.querySelector('meta[name="description"]')?.getAttribute('content');
     if (desc) expect(desc.length).toBeGreaterThanOrEqual(110);
-    const ld = JSON.parse(document.getElementById('page-schema').textContent);
-    expect(ld['@type']).toBe('FAQPage');
+    const graph = JSON.parse(document.getElementById('page-schema').textContent)['@graph'];
+    const ld = graph.find((n) => n['@type'] === 'FAQPage');
     expect(ld.mainEntity.map((q) => q.name)).toEqual(MT_FAQ.map((f) => f.q));
+    // The MT5 setup video is marked up too (29 Nov 2026).
+    const video = graph.find((n) => n['@type'] === 'VideoObject');
+    expect(video.embedUrl).toContain('VTbgupptiak');
+    expect(video.duration).toBe('PT2M28S');
     // The FAQ on the page is the one in the schema.
     const shown = Array.from(container.querySelectorAll('.faq-item summary')).map((s) => s.textContent);
     expect(shown).toEqual(MT_FAQ.map((f) => f.q));

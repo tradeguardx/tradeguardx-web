@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import HeroLiveDemo from '../components/landing/HeroLiveDemo';
+import WatchDemoCard from '../components/common/WatchDemoCard';
+import { ownVideoFor } from '../lib/demoVideo';
+import { videoObjectFor } from '../content/tutorials';
 import { useSEO } from '../hooks/useSEO';
 import { ogImageFor } from '../lib/publicRoutes';
 import { bandSync, detectBand } from '../lib/priceBands';
@@ -26,10 +29,16 @@ const TITLE = 'Trading Kill Switch for MT5 & MT4 | TradeGuardX';
 const DESCRIPTION =
   'A trading kill switch for MetaTrader 4 and 5 at any broker. Set a daily loss limit once; we close your positions and lock the account on desktop, phone and web.';
 
-const FAQ_LD = {
-  '@context': 'https://schema.org',
+const FAQ_PAGE = {
   '@type': 'FAQPage',
   mainEntity: MT_FAQ.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+};
+/* The MT5 setup video (29 Nov 2026), shown under "Up and running in 4 steps". */
+const MT_VIDEO = ownVideoFor('metatrader');
+const MT_VIDEO_LD = videoObjectFor('metatrader');
+const FAQ_LD = {
+  '@context': 'https://schema.org',
+  '@graph': [FAQ_PAGE, ...(MT_VIDEO_LD ? [MT_VIDEO_LD] : [])],
 };
 
 /* The hero demo's money: US dollars, the crypto demo's rupee figures scaled to
@@ -84,12 +93,16 @@ export default function MetaTraderHomePage() {
 
   // Portal the live demo into the hero placeholder (as CryptoHomePage does).
   const [heroDemoNode, setHeroDemoNode] = useState(null);
+  // …and the MT5 setup video into its placeholder under the 4 steps.
+  const [tutorialNode, setTutorialNode] = useState(null);
   useEffect(() => {
     const root = headRef.current;
     if (!root) return undefined;
     const acquire = () => {
       const next = root.querySelector('#tgx-hero-demo') ?? null;
       setHeroDemoNode((prev) => (prev && prev.isConnected && prev === next ? prev : next));
+      const tut = root.querySelector('#tgx-mt-tutorial') ?? null;
+      setTutorialNode((prev) => (prev && prev.isConnected && prev === tut ? prev : tut));
     };
     acquire();
     const mo = new MutationObserver(acquire);
@@ -121,6 +134,10 @@ export default function MetaTraderHomePage() {
       {heroDemoNode && createPortal(
         <HeroLiveDemo instrument="EURUSD · MT5" instrumentShort="EURUSD" logo="/brokers/metatrader.png" enforceLine="Positions closed · new trades closed as they open." money={USD_DEMO} />,
         heroDemoNode,
+      )}
+      {tutorialNode && MT_VIDEO && createPortal(
+        <WatchDemoCard video={MT_VIDEO} source="metatrader_home_video" />,
+        tutorialNode,
       )}
       <RawHtml className="tgx-home" innerRef={headRef} html={BODY_HEAD} region="global" variant="metatrader" />
       <LandingDivider />

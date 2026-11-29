@@ -215,7 +215,9 @@ function GuideHead({ venue, guide, url, shots }) {
   const stepsSection = guide.sections.find((s) => s.steps);
   // The API-key guide is the home of that exchange's setup video, so the
   // video is marked up here, where "how to get the <venue> API key" lands.
-  const lesson = guide.slug === 'api-key' ? lessonFor(venue.slug) : null;
+  // (For MetaTrader that guide is "connect": there is no API key.)
+  const venueLesson = lessonFor(venue.slug);
+  const lesson = venueLesson?.guide === `/exchanges/${venue.slug}/${guide.slug}` ? venueLesson : null;
   const video = lesson?.video && ownVideoFor(venue.slug)?.id === lesson.video.id ? videoObjectFor(lesson.key) : null;
   useSEO({
     title: guide.seoTitle,

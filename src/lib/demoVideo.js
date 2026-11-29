@@ -46,6 +46,18 @@ const VENUE_VIDEOS = {
   },
   // "How to Connect Exness to a Kill Switch (Full Setup in 3 Minutes)",
   // published 23 Nov 2026 (owner, 24 Nov).
+  // "MT5 Kill Switch: Full Setup + Live Test on My Phone", 29 Nov 2026
+  // (owner). The public venue slug is "metatrader"; the dashboard's is "mt".
+  metatrader: {
+    id: 'VTbgupptiak',
+    title: 'Watch: connect MetaTrader 5 to the kill switch',
+    subtitle: 'The full setup, from adding your MetaTrader 5 account to connecting it, then a live test of the kill switch on the MT5 phone app.',
+  },
+  mt: {
+    id: 'VTbgupptiak',
+    title: 'Watch: connect MetaTrader 5 to the kill switch',
+    subtitle: 'The full setup, from adding your MetaTrader 5 account to connecting it, then a live test of the kill switch on the MT5 phone app.',
+  },
   exness: {
     id: 'mCfyRweWofY',
     title: 'Watch: connect Exness to the kill switch',
