@@ -33,7 +33,11 @@ import SubscribeDiscount from './billing/SubscribeDiscount';
 import { openSupport } from '../components/support/supportBus';
 import BillingStep from '../components/dashboard/billing/BillingStep';
 import DashboardSkeleton from '../components/dashboard/shell/DashboardSkeleton';
-import { MtPlanPanel, MtPlansList } from '../components/dashboard/billing/MtBilling';
+import { MtPlansList } from '../components/dashboard/billing/MtBilling';
+import { MT_INTERVAL_NAME, MT_UPGRADES } from '../lib/mtBilling';
+import { MT_PASS_PRICE, mtPricesFor } from '../lib/mtPricing';
+import { bandSync } from '../lib/priceBands';
+import { formatResumes } from '../components/dashboard/shell/format';
 import { isMtAccount } from '../lib/lifecycle';
 import { getUserZone } from '../lib/userZone';
 
@@ -86,7 +90,7 @@ export default function BillingPage() {
   const toast = useToast();
   const { session, user, subscription, refetchSubscription } = useAuth();
   const { accounts, selectedAccount, setSelectedTradingAccountId } = useTradingAccounts();
-  const { selected: g, life } = useGuard();
+  const { selected: g, life, now } = useGuard();
 
   /* null until the pricing call answers: every amount on this page comes from
      it, and "Pro · —" flashing into "₹1,299" is the flicker we just removed
@@ -421,22 +425,25 @@ export default function BillingPage() {
    */
   if (isMtAccount(selectedAccount)) {
     const others = (accounts ?? []).filter((a) => !isMtAccount(a)).length;
-    const proActive = ['active', 'trial', 'cancelled', 'comp', 'failed'].includes(state);
     return (
-      <div style={sxw('max-width:1120px;margin:0 auto;padding-bottom:40px')}>
-        <h1 style={sxw("margin:0;font:600 28px/1.1 'Space Grotesk',sans-serif;letter-spacing:-.035em")}>Plan &amp; billing</h1>
-        <p style={sxw('margin:6px 0 0;font-size:13.5px;color:var(--ink-3)')}>This MetaTrader account&rsquo;s own plan.</p>
-        <MtPlanPanel
-          account={selectedAccount}
-          accessToken={accessToken}
-          proActive={proActive}
-          otherAccounts={others}
-          onShowOthers={others > 0 ? () => {
-            const other = (accounts ?? []).find((a) => !isMtAccount(a));
-            if (other) setSelectedTradingAccountId(other.id);
-          } : undefined}
-        />
-      </div>
+      <MtBillingView
+        account={selectedAccount}
+        accessToken={accessToken}
+        email={user?.email ?? session?.user?.email ?? null}
+        rulesOn={g?.rulesOn ?? 0}
+        rulesTotal={g?.rulesTotal ?? 0}
+        now={now}
+        busy={busy}
+        setBusy={setBusy}
+        portal={portal}
+        navigate={navigate}
+        proActive={['active', 'trial', 'cancelled', 'comp', 'failed'].includes(state)}
+        otherAccounts={others}
+        onShowOthers={() => {
+          const other = (accounts ?? []).find((a) => !isMtAccount(a));
+          if (other) setSelectedTradingAccountId(other.id);
+        }}
+      />
     );
   }
 
@@ -1032,6 +1039,263 @@ export default function BillingPage() {
           </div>
         </div>
       )}
+    </div>
+  );
+}
+
+/*
+ * PLAN & BILLING FOR A METATRADER ACCOUNT (30 Nov 2026).
+ *
+ * The same page as Pro, built from the same parts (hero with progress bar,
+ * next payment and payment method, "What your plan is protecting", "Billing
+ * details", period cards), filled with the account's own MetaTrader plan
+ * (mtSeat: state, periodEnd, interval, band, cancelAtPeriodEnd). MetaTrader
+ * is billed in US dollars, one plan per MT account.
+ *
+ * Changing an active MT plan's period has no API yet (Pro's change-plan is
+ * Pro only, and the provider's portal has no switcher), so those cards ask
+ * support instead of promising a switch that would not happen.
+ */
+const MT_MONTHS = { monthly: 1, quarterly: 3, yearly: 12 };
+const MT_LOOK = {
+  active: { skin: 'active', chip: STATE_CHIP.active, next: 'NEXT PAYMENT' },
+  ending: { skin: 'cancelled', chip: { ...STATE_CHIP.cancelled, label: 'ENDING' }, next: 'NEXT PAYMENT' },
+  pass: { skin: 'trial', chip: { ...STATE_CHIP.trial, label: '3-DAY PASS' }, next: 'NEXT PAYMENT' },
+  ended: { skin: 'ended', chip: STATE_CHIP.ended, next: 'NEXT PAYMENT' },
+  none: { skin: 'ended', chip: { ...STATE_CHIP.ended, label: 'NO PLAN' }, next: 'NEXT PAYMENT' },
+};
+const usd = (n) => (Number.isInteger(n) ? `$${n}` : `$${Number(n).toFixed(2)}`);
+
+function MtBillingView({ account, accessToken, email, rulesOn, rulesTotal, now, busy, setBusy, portal, navigate, proActive, otherAccounts, onShowOthers }) {
+  const [error, setError] = useState('');
+  const seat = account?.mtSeat ?? null;
+  const st = seat?.state ?? 'none';
+  const look = MT_LOOK[st] ?? MT_LOOK.none;
+  const skin = STATE_SKIN[look.skin] ?? STATE_SKIN.active;
+  const interval = seat?.interval ?? (st === 'pass' ? 'pass' : null);
+  const prices = mtPricesFor(seat?.band ?? bandSync());
+  const curPrice = interval === 'pass' ? MT_PASS_PRICE : prices[interval] ?? null;
+  const end = seat?.periodEnd ? new Date(seat.periodEnd) : null;
+  const endDate = end ? fmtDate(end) : null;
+  const buying = st === 'pass' || st === 'ended' || st === 'none';
+
+  // The period the bar spans: a pass is 72 hours, a seat its billing period.
+  let bar = null;
+  if (end && (st === 'active' || st === 'ending' || st === 'pass')) {
+    const start = new Date(end);
+    if (interval === 'pass') start.setTime(end.getTime() - 72 * 3600_000);
+    else start.setMonth(start.getMonth() - (MT_MONTHS[interval] ?? 1));
+    // `now` is the guard's ticking clock (render stays pure); unknown → the bar just starts.
+    const t = Number.isFinite(now) ? now : start.getTime();
+    const pct = Math.max(2, Math.min(100, ((t - start.getTime()) / (end.getTime() - start.getTime())) * 100));
+    bar = {
+      l: `${fmtDate(start)} → ${endDate}`,
+      r: st === 'pass' ? `ends ${formatResumes(end.getTime())}` : `${Math.max(0, Math.ceil((end.getTime() - t) / 86400000))} days to ${st === 'ending' ? 'end' : 'renewal'}`,
+      w: `${pct}%`,
+    };
+  }
+
+  const title = interval ? `MetaTrader · ${MT_INTERVAL_NAME[interval]}` : 'MetaTrader';
+  const priceLine = st === 'ending' ? `Ends ${endDate ?? 'soon'}`
+    : st === 'pass' ? `${usd(MT_PASS_PRICE)} one-time`
+      : st === 'active' && curPrice != null ? `${usd(curPrice)} ${PER[interval]}` : '';
+  const body = st === 'active' ? `Paid and protected. ${account?.name ?? 'This account'} is guarded on our servers whether or not the app is open.`
+    : st === 'ending' ? `Cancelled. ${account?.name ?? 'This account'} stays protected until ${endDate ?? 'the end of the period'}, then the guard switches off.`
+      : st === 'pass' ? (end ? `Your 3-day pass is running. Choose a plan below to keep ${account?.name ?? 'this account'} protected after it ends.` : 'Your 3-day pass starts when MetaTrader connects.')
+        : st === 'ended' ? `${account?.name ?? 'This account'} is not protected. Choose a plan and the guard is back on straight away.`
+          : `No plan yet. Each plan covers this one MetaTrader account.`;
+
+  const checkout = async (iv) => {
+    if (busy) return;
+    setBusy(`mt:${iv}`);
+    setError('');
+    try {
+      const res = await createCheckoutSession({ accessToken, planSlug: 'mt', interval: iv, tradingAccountId: account.id });
+      if (!res?.checkoutUrl) throw new Error('Could not open checkout. Please try again.');
+      window.location.assign(res.checkoutUrl);
+    } catch (e) {
+      setError(e?.message || 'Could not open checkout. Please try again.');
+      setBusy('');
+    }
+  };
+
+  const BTN = 'min-height:44px;padding:11px 18px;border:0;border-radius:11px;font-size:13.5px;font-weight:800';
+  return (
+    <div data-mt-billing style={sxw('max-width:1120px;margin:0 auto;padding-bottom:40px')}>
+      <div>
+        <h1 style={sxw("margin:0;font:600 28px/1.1 'Space Grotesk',sans-serif;letter-spacing:-.035em")}>Plan &amp; billing</h1>
+        <p style={sxw('margin:6px 0 0;font-size:13.5px;color:var(--ink-3)')}>MetaTrader plans are billed in US dollars, one plan per MetaTrader account.</p>
+      </div>
+
+      <section style={sxw(`position:relative;overflow:hidden;margin-top:20px;border-radius:22px;background:var(--surface);box-shadow:inset 0 0 0 1px ${skin.line}`)}>
+        <div aria-hidden style={sxw(`position:absolute;width:440px;height:440px;left:-170px;top:-230px;border-radius:50%;background:radial-gradient(circle,${skin.orb},transparent 66%);pointer-events:none`)} />
+        <div style={sxw('position:relative;display:flex;flex-wrap:wrap')}>
+          <div style={sxw('flex:1.4 1 380px;min-width:0;padding:24px')}>
+            <div style={sxw('display:flex;align-items:center;gap:9px;flex-wrap:wrap')}>
+              <span style={sxw(`display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;background:${look.chip.bg};color:${look.chip.fg};font:700 10px/1 'JetBrains Mono',monospace;letter-spacing:.1em`)}>
+                <span aria-hidden style={sxw(`width:6px;height:6px;border-radius:50%;background:${look.chip.fg}`)} />
+                {look.chip.label}
+              </span>
+              <span style={sxw('font-size:12.5px;color:var(--ink-3)')}>{account?.name ?? 'MetaTrader account'} · MetaTrader</span>
+            </div>
+            <div style={sxw('margin-top:14px;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap')}>
+              <h2 style={sxw("margin:0;font:600 26px/1.1 'Space Grotesk',sans-serif;letter-spacing:-.03em")}>{title}</h2>
+              {priceLine && <span style={sxw(`font:600 15px/1 'Space Grotesk',sans-serif;color:${st === 'ending' ? 'var(--amber)' : 'var(--ink-2)'}`)}>{priceLine}</span>}
+            </div>
+            <p style={sxw('margin:10px 0 0;font-size:14px;line-height:1.55;color:var(--ink-2);max-width:58ch')}>{body}</p>
+
+            {bar && <div style={sxw('margin-top:16px;max-width:460px')}>
+              <div style={sxw('display:flex;justify-content:space-between;gap:10px;font-size:12px;color:var(--ink-3)')}>
+                <span>{bar.l}</span><span>{bar.r}</span>
+              </div>
+              <div role="progressbar" aria-valuenow={parseInt(bar.w, 10) || 0} aria-valuemin={0} aria-valuemax={100} aria-label={bar.l} style={sxw('margin-top:7px;height:6px;border-radius:999px;background:var(--surface-3);overflow:hidden')}>
+                <div style={sxw(`height:100%;border-radius:999px;width:${bar.w};background:${st === 'pass' ? BAR_COLOUR.trial : st === 'ending' ? BAR_COLOUR.cancelled : BAR_COLOUR.active}`)} />
+              </div>
+            </div>}
+
+            <div style={sxw('margin-top:18px;display:flex;gap:8px;flex-wrap:wrap')}>
+              {st === 'active' && (
+                <button type="button" disabled={busy === 'portal'} onClick={() => portal('portal')} style={sxw(`${BTN};background:var(--mint-solid);color:var(--on-mint)`)}>
+                  {busy === 'portal' ? 'Opening…' : 'Download last invoice'}
+                </button>
+              )}
+              {st === 'ending' && (
+                <button type="button" disabled={busy === 'portal'} onClick={() => portal('portal')} style={sxw(`${BTN};background:var(--mint-solid);color:var(--on-mint)`)}>
+                  {busy === 'portal' ? 'Opening…' : 'Resume in billing portal'}
+                </button>
+              )}
+              {buying && (
+                <a href="#change" style={sxw(`display:inline-flex;align-items:center;${BTN};background:var(--mint-solid);color:var(--on-mint);text-decoration:none`)}>
+                  {st === 'pass' ? 'Keep it protected · choose a plan' : 'Choose a plan'}
+                </a>
+              )}
+              {st === 'active' && (
+                <a href="#change" style={sxw('display:inline-flex;align-items:center;min-height:44px;padding:11px 16px;border-radius:11px;box-shadow:inset 0 0 0 1px var(--line-strong);color:var(--ink);font-size:13.5px;font-weight:700;text-decoration:none')}>
+                  Change plan
+                </a>
+              )}
+            </div>
+            {error && <p role="alert" style={sxw('margin:12px 0 0;font-size:13px;color:var(--red)')}>{error}</p>}
+          </div>
+
+          <div style={sxw('flex:1 1 300px;min-width:0;padding:24px;border-left:1px solid var(--line);display:grid;gap:14px;align-content:start')}>
+            <div>
+              <div style={sxw(KICKER)}>{look.next}</div>
+              <div style={sxw(`margin-top:9px;font:700 30px/1 'Space Grotesk',sans-serif;letter-spacing:-.03em;color:${st === 'active' ? 'var(--ink)' : 'var(--ink-faint)'}`)}>
+                {st === 'active' && curPrice != null ? usd(curPrice) : 'None'}
+              </div>
+              <div style={sxw('margin-top:6px;font-size:12.5px;color:var(--ink-2)')}>
+                {st === 'active' ? `on ${endDate ?? '—'} · auto-renews`
+                  : st === 'ending' ? `Plan ends ${endDate ?? ''}`
+                    : st === 'pass' ? (end ? `Pass ends ${formatResumes(end.getTime())} · nothing renews` : 'Nothing renews')
+                      : 'No active plan'}
+              </div>
+            </div>
+            <div style={sxw('display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--line)')}>
+              <span aria-hidden style={sxw('flex:none;width:40px;height:28px;border-radius:6px;background:var(--surface-3);display:grid;place-items:center;color:var(--ink-2)')}>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M3 7h18v12H3z" /><path d="M3 11h18M8 15h4" /></svg>
+              </span>
+              <span style={sxw('flex:1;min-width:0')}>
+                <span style={sxw('display:block;font-size:13px;font-weight:700')}>Payment method on file</span>
+                <span style={sxw('display:block;margin-top:2px;font-size:11.5px;color:var(--ink-faint)')}>
+                  {st === 'active' ? 'Default' : st === 'ending' ? 'Will not be charged' : st === 'pass' ? 'One-time payment, nothing saved to charge' : 'Charged only when you choose a plan'}
+                </span>
+              </span>
+              {(st === 'active' || st === 'ending') && (
+                <button type="button" disabled={busy === 'card'} onClick={() => portal('card')} style={sxw('flex:none;min-height:36px;padding:7px 11px;border:0;border-radius:9px;background:var(--surface-3);color:var(--ink);font-size:12px;font-weight:700')}>
+                  {busy === 'card' ? '…' : 'Update'}
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div style={sxw('margin-top:16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px')}>
+        <section style={sxw(CARD)}>
+          <h3 style={sxw(H3)}>What your plan is protecting</h3>
+          <div style={sxw('margin-top:14px;display:grid;gap:14px')}>
+            <Row k="MetaTrader account" v={`${account?.name ?? '—'} · 1 per plan`} />
+            <Row
+              k="Rules switched on"
+              v={`${rulesOn} of ${rulesTotal}`}
+              fg={rulesOn === 0 ? 'var(--amber)' : 'var(--ink)'}
+              bar={{ w: rulesTotal ? `${Math.max(2, (rulesOn / rulesTotal) * 100)}%` : '2%', c: rulesOn === 0 ? 'var(--amber-solid)' : 'var(--mint-solid)' }}
+              note={rulesOn === 0 ? 'Nothing is being enforced yet.' : null}
+              cta={rulesOn === 0 ? { label: 'Switch on rules →', to: '/dashboard/rules' } : null}
+              navigate={navigate}
+            />
+            <Row k="Terminals covered" v="Desktop, phone and web" />
+          </div>
+        </section>
+
+        <section style={sxw(CARD)}>
+          <div style={sxw('display:flex;align-items:center;justify-content:space-between;gap:10px')}>
+            <h3 style={sxw(H3)}>Billing details</h3>
+            <button type="button" disabled={busy === 'portal'} onClick={() => portal('portal')} style={sxw('min-height:34px;padding:6px 11px;border:0;border-radius:9px;background:var(--surface-3);color:var(--ink);font-size:12px;font-weight:700')}>
+              {busy === 'portal' ? '…' : 'Edit'}
+            </button>
+          </div>
+          <div style={sxw('margin-top:12px;display:grid')}>
+            <Detail k="Invoice email" v={email ?? '—'} />
+            <Detail k="Plan" v={interval ? `${title}${st === 'ending' ? ` · ends ${endDate ?? 'soon'}` : ''}` : 'None yet'} />
+            <Detail k="Currency" v="US dollars" />
+            <Detail k="Name & address" v="Managed in the billing portal" muted />
+          </div>
+          {proActive && otherAccounts > 0 && (
+            <p style={sxw('margin:10px 0 0;font-size:12px;line-height:1.5;color:var(--ink-3)')}>
+              Your Pro plan covers your other {otherAccounts === 1 ? 'account' : `${otherAccounts} accounts`}.{' '}
+              <button type="button" onClick={onShowOthers} style={sxw('padding:0;border:0;background:none;color:var(--mint);font:inherit;font-weight:700;cursor:pointer')}>See Pro billing →</button>
+            </p>
+          )}
+        </section>
+      </div>
+
+      <section id="change" style={sxw(`margin-top:16px;${CARD}`)}>
+        <div style={sxw('display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap')}>
+          <h3 style={sxw(H3)}>{buying ? 'Choose a plan for this account' : 'Change billing period'}</h3>
+          <span style={sxw('font-size:12px;color:var(--ink-faint)')}>Every plan includes all seven rules and the kill switch</span>
+        </div>
+        <div style={sxw('margin-top:14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px')}>
+          {MT_UPGRADES.map((iv) => {
+            const price = prices[iv];
+            const months = MT_MONTHS[iv];
+            const saving = prices.monthly * months - price;
+            const isCur = !buying && iv === interval;
+            const note = iv === 'monthly' ? 'Most flexible. Cancel any month.' : `${usd(Math.round((price / months) * 100) / 100)} a month. Billed ${iv === 'yearly' ? 'once a year' : 'every 3 months'}.`;
+            return (
+              <div key={iv} data-mt-option={iv} style={sxw(`display:flex;flex-direction:column;gap:10px;padding:15px;border-radius:15px;background:${isCur ? 'color-mix(in srgb, var(--mint-solid) 6%, transparent)' : 'var(--surface-2)'};box-shadow:${isCur ? 'inset 0 0 0 1.5px var(--mint-solid)' : 'inset 0 0 0 1px var(--line-strong)'}`)}>
+                <div style={sxw('display:flex;align-items:center;gap:8px;flex-wrap:wrap')}>
+                  <span style={sxw('font-size:14px;font-weight:700')}>{MT_INTERVAL_NAME[iv]}</span>
+                  {isCur && <span style={sxw("font:700 9px/1 'JetBrains Mono',monospace;letter-spacing:.08em;padding:4px 6px;border-radius:5px;background:var(--mint-tint);color:var(--mint)")}>{st === 'ending' ? 'ENDING' : 'CURRENT'}</span>}
+                  {!isCur && saving > 0 && <span style={sxw("font:700 9px/1 'JetBrains Mono',monospace;letter-spacing:.08em;padding:4px 6px;border-radius:5px;background:var(--amber-tint);color:var(--amber)")}>{`SAVE ${usd(saving)}`}</span>}
+                </div>
+                <div>
+                  <span style={sxw("font:700 22px/1 'Space Grotesk',sans-serif;letter-spacing:-.025em")}>{usd(price)}</span>{' '}
+                  <span style={sxw('font-size:12px;color:var(--ink-3)')}>{PER[iv]}</span>
+                </div>
+                <div style={sxw('font-size:12px;line-height:1.45;color:var(--ink-2);min-height:34px')}>{note}</div>
+                {buying ? (
+                  <button type="button" data-mt-upgrade={iv} disabled={busy.startsWith('mt:')} onClick={() => checkout(iv)} style={sxw('min-height:42px;padding:10px;border:0;border-radius:10px;background:var(--mint-solid);color:var(--on-mint);font-size:13px;font-weight:700')}>
+                    {busy === `mt:${iv}` ? 'Opening checkout…' : `Choose ${MT_INTERVAL_NAME[iv]} · ${usd(price)}`}
+                  </button>
+                ) : isCur ? (
+                  <button type="button" disabled style={sxw('min-height:42px;padding:10px;border:0;border-radius:10px;background:transparent;color:var(--ink-faint);font-size:13px;font-weight:700;cursor:default')}>Your plan</button>
+                ) : (
+                  <button type="button" onClick={() => openSupport(`Please switch my MetaTrader plan on ${account?.name ?? 'my MetaTrader account'} to ${MT_INTERVAL_NAME[iv]}.`)} style={sxw('min-height:42px;padding:10px;border:0;border-radius:10px;background:var(--surface-3);color:var(--ink);font-size:13px;font-weight:700')}>
+                    {`Ask to switch to ${MT_INTERVAL_NAME[iv]}`}
+                  </button>
+                )}
+              </div>
+            );
+          })}
+        </div>
+        {!buying && (
+          <p style={sxw('margin:12px 0 0;font-size:12.5px;color:var(--ink-faint)')}>
+            Switching a MetaTrader plan&rsquo;s period is done by support for now: ask and it changes from your next renewal.
+          </p>
+        )}
+      </section>
     </div>
   );
 }

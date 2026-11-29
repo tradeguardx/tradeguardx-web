@@ -17,7 +17,7 @@ vi.mock('../context/AuthContext', () => ({
   useAuth: () => ({ session: { access_token: 't', user: { email: 'a@b.c' } }, user: auth.user, subscription: auth.subscription, refetchSubscription: vi.fn() }),
 }));
 vi.mock('../context/GuardContext', () => ({
-  useGuard: () => ({ selected: { rulesOn: 2, rulesTotal: 7 }, life: guard.life }),
+  useGuard: () => ({ selected: { rulesOn: 2, rulesTotal: 7 }, life: guard.life, now: Date.UTC(2026, 10, 30, 12) }),
 }));
 const accts = { list: [{ id: 'a' }], selected: null };
 vi.mock('../context/TradingAccountContext', () => ({
@@ -61,13 +61,30 @@ describe('Plan & billing with a MetaTrader account (30 Nov 2026)', () => {
   const davis = { id: 'd', name: 'Davis', propFirmSlug: 'exness' };
   const meta5 = { id: 'm', name: 'Meta 5', propFirmSlug: 'mt', mtSeat: { state: 'pass', periodEnd: null, interval: 'pass', band: 'b' } };
 
-  it('MetaTrader account selected: its own plan ($7 pass), never the Pro plan', async () => {
+  it('MetaTrader account selected: the Pro page layout with its own plan ($7 pass), never Pro', async () => {
     accts.list = [davis, meta5];
     accts.selected = meta5;
     show('p', { user: { access: 'active' } });
-    expect(await screen.findByText('3-day pass · $7')).toBeTruthy();
-    expect(document.body.textContent).not.toMatch(/Pro · Monthly|18% GST/);
+    expect((await screen.findAllByText('MetaTrader · 3-day pass')).length).toBeGreaterThan(0);
+    expect(screen.getByText('3-DAY PASS')).toBeTruthy();
+    // Same sections as Pro: next payment, what it protects, billing details, plan cards.
+    for (const t of ['NEXT PAYMENT', 'What your plan is protecting', 'Billing details', 'Choose a plan for this account']) expect(screen.getByText(t)).toBeTruthy();
+    expect(document.body.textContent).not.toMatch(/Pro · Monthly|18% GST|₹/);
     expect(document.body.textContent).toMatch(/Your Pro plan covers your other account/);
+    // Buying here goes through the MetaTrader checkout for this one account.
+    fireEvent.click(document.querySelector('[data-mt-upgrade="yearly"]'));
+    await waitFor(() => expect(checkout).toHaveBeenCalledWith({ accessToken: 't', planSlug: 'mt', interval: 'yearly', tradingAccountId: 'm' }));
+  });
+
+  it('an active MetaTrader monthly plan: price, renewal, invoice, and period changes go to support', async () => {
+    accts.list = [meta5];
+    accts.selected = { ...meta5, mtSeat: { state: 'active', periodEnd: '2026-12-28T00:00:00Z', interval: 'monthly', band: 'b', cancelAtPeriodEnd: false } };
+    show('p', { user: { access: 'active' } });
+    expect((await screen.findAllByText('MetaTrader · Monthly')).length).toBeGreaterThan(0);
+    expect(screen.getByText('$29 per month')).toBeTruthy();
+    expect(screen.getByText('Download last invoice')).toBeTruthy();
+    expect(screen.getByText('Your plan')).toBeTruthy();
+    expect(screen.getByText('Ask to switch to Yearly')).toBeTruthy();
   });
 
   it('crypto/Exness account selected: Pro as before, MetaTrader plans listed, Pro counts only its own accounts', async () => {
