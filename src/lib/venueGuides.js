@@ -324,7 +324,10 @@ export const VENUE_GUIDES = {
     connect: {
       slug: 'connect',
       navLabel: 'Connect MetaTrader',
-      title: 'How to connect MetaTrader 4 or 5 to TradeGuardX',
+      // Not the blog post's title: that one (/blog/connect-metatrader-tradeguardx)
+      // is the full walkthrough with screenshots; this is the quick reference.
+      title: 'Connect MT4 or MT5 to TradeGuardX: the quick steps',
+      fullGuide: { to: '/blog/connect-metatrader-tradeguardx', label: 'The full walkthrough, with screenshots and a live test on the MT5 phone app' },
       seoTitle: 'Connect MT4 or MT5 for a Kill Switch — TradeGuardX',
       description:
         'Step by step: choose a plan, pick MT4 or MT5 and your broker server, and log in on the secure page. No Expert Advisor, nothing to install, a few minutes.',

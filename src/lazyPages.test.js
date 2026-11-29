@@ -1,0 +1,39 @@
+import { describe, expect, it } from 'vitest';
+import { preloadsFor } from './lazyPages';
+import { ARTICLE_LOADERS, preloadArticle } from './pages/blog/articles';
+import { POSTS } from './content/blog/posts';
+
+/*
+ * Pages that download on demand (29 Nov 2026). A prerendered page that is not
+ * preloaded before the first render flashes from its HTML to a blank screen
+ * and back, so the routes Google sees must all be covered here.
+ */
+
+describe('preloadsFor', () => {
+  it('waits for the post page and the article on a blog post', () => {
+    expect(preloadsFor('/blog/connect-metatrader-tradeguardx')).toHaveLength(2);
+    expect(preloadsFor('/blog/connect-metatrader-tradeguardx/')).toHaveLength(2);
+  });
+
+  it('covers every exchange page level and the dashboard', () => {
+    for (const p of ['/exchanges', '/exchanges/metatrader', '/exchanges/metatrader/connect', '/dashboard', '/dashboard/rules']) {
+      expect(preloadsFor(p), p).toHaveLength(1);
+    }
+  });
+
+  it('waits for nothing on pages that are still in the main bundle', () => {
+    for (const p of ['/', '/pricing', '/blog', '/blog/category/setup-guides', '/metatrader']) {
+      expect(preloadsFor(p), p).toHaveLength(0);
+    }
+  });
+});
+
+describe('article loaders', () => {
+  it('exist for every published post, and nothing else', () => {
+    expect(Object.keys(ARTICLE_LOADERS).sort()).toEqual(POSTS.map((p) => p.slug).sort());
+  });
+
+  it('resolve an unknown slug to null instead of throwing', async () => {
+    await expect(preloadArticle('no-such-post')).resolves.toBeNull();
+  });
+});

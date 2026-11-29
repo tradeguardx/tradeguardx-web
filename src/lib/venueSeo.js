@@ -232,6 +232,9 @@ const VENUE_PAGES = {
     title: 'MetaTrader 4 & 5: Rules, Brokers & Setup | TradeGuardX',
     description:
       'Which rules MetaTrader 4 and 5 enforce, which brokers work and how to connect: pick your server and log in securely. No Expert Advisor, nothing to install.',
+    /* The /exchanges card. `description` above is this page's search snippet. */
+    card:
+      'Set a daily loss limit on MT4 or MT5 at any broker and have it enforced. TradeGuardX closes your positions and locks the account from our servers. No Expert Advisor, nothing to install.',
     h1: 'MetaTrader 4 and 5: rules, brokers and setup',
     lede:
       'MetaTrader gives you a stop-loss for each trade, but nothing that ends the trading day. Connect your MT4 or MT5 account once, set your daily loss limit, and our engine enforces it at your broker: positions closed, account locked until your next daily reset, whether you trade from the desktop terminal, your phone or the web.',

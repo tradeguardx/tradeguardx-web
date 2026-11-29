@@ -22,10 +22,11 @@ const STATUS = {
 
 /* The intro by region (lib/venueRegions.js). Unknown region: everything. */
 const INTRO = {
-  in: 'crypto futures on Delta Exchange, CoinDCX and Shark, and forex and CFDs on Exness.',
-  global: 'crypto futures on Delta Exchange and Bybit, and forex and CFDs on Exness.',
+  in: 'crypto futures on Delta Exchange, CoinDCX and Shark, forex and CFDs on Exness, and MetaTrader 4 and 5 at any broker.',
+  global: 'crypto futures on Delta Exchange and Bybit, forex and CFDs on Exness, and MetaTrader 4 and 5 at any broker.',
 };
-const INTRO_ALL = 'crypto futures on Delta Exchange, CoinDCX and Shark, Bybit for traders outside India, and forex and CFDs on Exness.';
+const INTRO_ALL =
+  'crypto futures on Delta Exchange, CoinDCX and Shark, Bybit for traders outside India, forex and CFDs on Exness, and MetaTrader 4 and 5 at any broker.';
 const OTHER_REGION_LABEL = { in: 'For traders outside India', global: 'For traders in India' };
 
 export default function ExchangeIndexPage() {
@@ -84,12 +85,16 @@ export default function ExchangeIndexPage() {
             Which exchanges TradeGuardX protects
           </h1>
           <p className="mt-5 text-lg leading-relaxed text-slate-400">
-            {live.length} venues are live today: {INTRO[region] ?? INTRO_ALL} You connect an API key scoped to trade — never to withdraw — and
-            enforcement runs from our servers, so it applies whether the order came from the website,
-            the phone app, or a script you wrote.
+            {live.length} venues are live today: {INTRO[region] ?? INTRO_ALL} Enforcement runs from our servers, so it applies
+            whether the order came from the website, the phone app, or a script you wrote.
           </p>
           <p className="mt-4 text-[15px] leading-relaxed text-slate-500">
-            One subscription covers every venue you connect. Spot crypto is not covered.
+            Exchanges and Exness connect with an API key scoped to trade, never to withdraw. MetaTrader connects with one
+            login on a secure page; TradeGuardX never sees your password.
+          </p>
+          <p className="mt-3 text-[15px] leading-relaxed text-slate-500">
+            One Pro plan covers every exchange and Exness account you connect. MetaTrader has its own plan, one per
+            MetaTrader account, priced in US dollars. Spot crypto is not covered.
           </p>
         </header>
 
@@ -127,7 +132,7 @@ export default function ExchangeIndexPage() {
                       </span>
                     )}
                   </div>
-                  <p className="mt-2.5 text-[15px] leading-relaxed text-slate-400">{v.description}</p>
+                  <p className="mt-2.5 text-[15px] leading-relaxed text-slate-400">{v.card ?? v.description}</p>
                   </Link>
                   {guides.length > 0 && (
                     <ul className="mt-3 space-y-1.5 text-[14px]">
@@ -167,6 +172,16 @@ export default function ExchangeIndexPage() {
               </Link>
             </li>
             <li>
+              <Link to="/metatrader-kill-switch" className="text-accent hover:underline">
+                What an MT5 kill switch is, and how a daily loss limit works on MetaTrader
+              </Link>
+            </li>
+            <li>
+              <Link to="/blog/connect-metatrader-tradeguardx" className="text-accent hover:underline">
+                How to connect MetaTrader 4 or 5, with screenshots and a live test
+              </Link>
+            </li>
+            <li>
               <Link to="/help/kill-switch" className="text-accent hover:underline">
                 How the kill switch works, step by step
               </Link>
@@ -176,11 +191,13 @@ export default function ExchangeIndexPage() {
                 Every rule you can set, and what each one prevents
               </Link>
             </li>
-            <li>
-              <Link to="/crypto-tax-india" className="text-accent hover:underline">
-                Crypto tax in India: F&amp;O vs VDA, and why they stay separate
-              </Link>
-            </li>
+            {region !== 'global' && (
+              <li>
+                <Link to="/crypto-tax-india" className="text-accent hover:underline">
+                  Crypto tax in India: F&amp;O vs VDA, and why they stay separate
+                </Link>
+              </li>
+            )}
           </ul>
         </section>
       </div>

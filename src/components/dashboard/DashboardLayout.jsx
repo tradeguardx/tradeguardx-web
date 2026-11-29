@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { Suspense, useEffect, useRef, useState } from 'react';
 import { Outlet, Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { TradingAccountProvider } from '../../context/TradingAccountContext';
@@ -229,8 +229,8 @@ function Shell() {
           {!ready ? (
             <DashboardSkeleton />
           ) : lockedRoute && life.lock ? (
-            <LifecycleLock lock={life.lock} from={pathname}><Outlet /></LifecycleLock>
-          ) : legacyLocked ? <UpgradeWall /> : <Outlet />}
+            <LifecycleLock lock={life.lock} from={pathname}><Suspense fallback={<DashboardSkeleton />}><Outlet /></Suspense></LifecycleLock>
+          ) : legacyLocked ? <UpgradeWall /> : <Suspense fallback={<DashboardSkeleton />}><Outlet /></Suspense>}
         </main>
       </div>
 

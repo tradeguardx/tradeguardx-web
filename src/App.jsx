@@ -1,9 +1,44 @@
+import { Suspense } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 
 import Layout from './components/layout/Layout';
-import HomePage from './pages/HomePage';
-import ReelPreviewPage from './pages/ReelPreviewPage';
+// Pages that download only when opened: dashboard, blog posts, exchange guides.
+import {
+  ExchangeIndexPage,
+  ExchangeHubPage,
+  ExchangeGuidePage,
+  BlogPostPage,
+  ReelPreviewPage,
+  HomePage,
+  DashboardLayout,
+  DashboardLanding,
+  OverviewPage,
+  LiveGuardPage,
+  ActivateGuardPage,
+  SetupPage,
+  RulesTerminal,
+  JournalPage,
+  RevengeReportPage,
+  EconomicCalendarPage,
+  AllTradesPage,
+  TaxPage,
+  TradeDetailPage,
+  AccountsPage,
+  BillingPage,
+  SecuritySettingsPage,
+  ConnectKeyPage,
+  AlertsPage,
+  DashboardSupportPage,
+  DashboardTutorialsPage,
+  MyReviewPage,
+  ReferPage,
+  PreferencesPage,
+  InfluencerLayout,
+  InfluencerOverview,
+  InfluencerCommissions,
+  InfluencerPayouts,
+} from './lazyPages';
 import CryptoHomePage from './pages/CryptoHomePage';
 import PricingPage from './pages/PricingPage';
 import LoginPage from './pages/LoginPage';
@@ -21,50 +56,20 @@ import AboutPage from './pages/AboutPage';
 import RoadmapPage from './pages/RoadmapPage';
 import ReviewsPage from './pages/reviews/ReviewsPage';
 import ReviewLinkPage from './pages/reviews/ReviewLinkPage';
-import MyReviewPage from './pages/reviews/MyReviewPage';
 import BlogIndexPage from './pages/blog/BlogIndexPage';
 import BlogCategoryPage from './pages/blog/BlogCategoryPage';
-import BlogPostPage from './pages/blog/BlogPostPage';
 import CryptoTaxIndiaPage from './pages/CryptoTaxIndiaPage';
 import RiskDisclosurePage from './pages/RiskDisclosurePage';
 import NotFoundPage from './pages/NotFoundPage';
-import DashboardLayout from './components/dashboard/DashboardLayout';
-import ActivateGuardPage from './pages/ActivateGuardPage';
-import SetupPage from './pages/SetupPage';
-import RevengeReportPage from './pages/RevengeReportPage';
 import RevengeLandingPage from './pages/RevengeLandingPage';
-import InfluencerLayout from './components/influencer/InfluencerLayout';
-import InfluencerOverview from './pages/influencer/InfluencerOverview';
-import InfluencerCommissions from './pages/influencer/InfluencerCommissions';
-import InfluencerPayouts from './pages/influencer/InfluencerPayouts';
-import OverviewPage from './pages/OverviewPage';
-import RulesTerminal from './components/dashboard/RulesTerminal';
-import JournalPage from './pages/JournalPage';
-import EconomicCalendarPage from './pages/EconomicCalendarPage';
-import AllTradesPage from './pages/AllTradesPage';
-import LiveGuardPage from './pages/LiveGuardPage';
-import TradeDetailPage from './pages/TradeDetailPage';
-import AccountsPage from './pages/AccountsPage';
 import ForgotPasswordPage from './pages/ForgotPasswordPage';
 import VerifyEmailPage from './pages/VerifyEmailPage';
 import CryptoKillSwitchPage from './pages/CryptoKillSwitchPage';
 import MetaTraderKillSwitchPage from './pages/MetaTraderKillSwitchPage';
 import MetaTraderHomePage from './pages/MetaTraderHomePage';
-import ExchangeIndexPage from './pages/exchanges/ExchangeIndexPage';
-import ExchangeHubPage from './pages/exchanges/ExchangeHubPage';
-import ExchangeGuidePage from './pages/exchanges/ExchangeGuidePage';
 import TutorialsPage from './pages/TutorialsPage';
-import DashboardTutorialsPage from './pages/DashboardTutorialsPage';
 import ResetPasswordPage from './pages/ResetPasswordPage';
-import SecuritySettingsPage from './pages/SecuritySettingsPage';
-import TaxPage from './pages/TaxPage';
-import AlertsPage from './pages/AlertsPage';
-import DashboardSupportPage from './pages/DashboardSupportPage';
 import RedirectWithSearch from './pages/RedirectWithSearch';
-import DashboardLanding from './pages/DashboardLanding';
-import BillingPage from './pages/BillingPage';
-import ConnectKeyPage from './pages/ConnectKeyPage';
-import PreferencesPage from './pages/PreferencesPage';
 import ProtectedRoute from './components/common/ProtectedRoute';
 import ScrollToTop from './components/common/ScrollToTop';
 import ReferralCapture from './components/common/ReferralCapture';
@@ -74,7 +79,6 @@ import AppErrorBoundary from './components/common/AppErrorBoundary';
 import VercelRouteAnalytics from './components/common/VercelRouteAnalytics';
 import AnalyticsRouteTracker from './components/common/AnalyticsRouteTracker';
 import { SettingsFrame } from './components/dashboard/shell/SettingsTabs';
-import ReferPage from './pages/ReferPage';
 
 function App() {
   return (
@@ -87,6 +91,7 @@ function App() {
               <ScrollToTop />
               <ReferralCapture />
               <CommandMenu />
+              <Suspense fallback={null}>
               <Routes>
                 <Route path="/" element={<Layout />}>
                   <Route index element={<CryptoHomePage />} />
@@ -198,6 +203,7 @@ function App() {
                   <Route path="payouts" element={<InfluencerPayouts />} />
                 </Route>
               </Routes>
+              </Suspense>
             </AuthProvider>
           </ToastProvider>
         </BrowserRouter>

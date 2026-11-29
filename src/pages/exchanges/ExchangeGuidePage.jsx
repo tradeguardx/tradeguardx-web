@@ -136,6 +136,8 @@ export default function ExchangeGuidePage() {
   const url = `${SITE}/exchanges/${venue.slug}/${guide.slug}`;
   const shots = guide.imagesFrom ? venueFor(guide.imagesFrom)?.appGuide : null;
   const siblings = guidesFor(venue.slug).filter((g) => g.slug !== guide.slug);
+  // MetaTrader connects by login, not an API key: no key troubleshooting or key security links.
+  const noApiKey = venue.slug === 'metatrader';
 
   return (
     <>
@@ -167,6 +169,13 @@ export default function ExchangeGuidePage() {
           <section className="mt-14 border-t pt-10" style={{ borderColor: 'rgba(255,255,255,0.07)' }}>
             <h2 className="mb-4 font-display text-lg font-bold text-white">Read next</h2>
             <ul className="space-y-2.5 text-[15px]">
+              {guide.fullGuide && (
+                <li>
+                  <Link to={guide.fullGuide.to} className="text-accent hover:underline">
+                    {guide.fullGuide.label}
+                  </Link>
+                </li>
+              )}
               <li>
                 <Link to={`/exchanges/${venue.slug}`} className="text-accent hover:underline">
                   {venue.h1} — what it does when you breach a limit
@@ -175,7 +184,7 @@ export default function ExchangeGuidePage() {
               {lessonFor(venue.slug)?.video && (
                 <li>
                   <Link to={`/tutorials#${lessonFor(venue.slug).key}`} className="text-accent hover:underline">
-                    Crypto kill switch tutorials: every setup video in one course
+                    {noApiKey ? 'Every setup video in one course' : 'Crypto kill switch tutorials: every setup video in one course'}
                   </Link>
                 </li>
               )}
@@ -191,16 +200,26 @@ export default function ExchangeGuidePage() {
                   Every rule you can set, and what each one prevents
                 </Link>
               </li>
-              <li>
-                <Link to="/help/troubleshooting" className="text-accent hover:underline">
-                  Troubleshooting a rejected key
-                </Link>
-              </li>
-              <li>
-                <Link to="/security" className="text-accent hover:underline">
-                  Security: how your API key is stored and scoped
-                </Link>
-              </li>
+              {noApiKey ? (
+                <li>
+                  <Link to="/metatrader" className="text-accent hover:underline">
+                    TradeGuardX for MetaTrader: plans and what is included
+                  </Link>
+                </li>
+              ) : (
+                <>
+                  <li>
+                    <Link to="/help/troubleshooting" className="text-accent hover:underline">
+                      Troubleshooting a rejected key
+                    </Link>
+                  </li>
+                  <li>
+                    <Link to="/security" className="text-accent hover:underline">
+                      Security: how your API key is stored and scoped
+                    </Link>
+                  </li>
+                </>
+              )}
             </ul>
           </section>
         </div>

@@ -1,3 +1,4 @@
+import { Suspense } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import Navbar from './Navbar';
 import Footer from './Footer';
@@ -22,7 +23,11 @@ export default function Layout() {
       {!isDashboard && <ReadingProgress />}
       {!isDashboard && <Navbar />}
       <main className={isDashboard ? 'flex-1' : 'flex-1'}>
-        <Outlet />
+        {/* A page whose code is still downloading holds the space, so the
+            footer does not jump up under the navbar for a moment. */}
+        <Suspense fallback={<div className="min-h-screen" aria-busy="true" />}>
+          <Outlet />
+        </Suspense>
       </main>
       {!isDashboard && (
         <div className="px-6 pb-2 pt-12">

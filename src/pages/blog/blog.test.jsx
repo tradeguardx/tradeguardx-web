@@ -5,9 +5,16 @@ import { CATEGORIES, PLANNED, POSTS, categoryIndexable, categoryPath, postPath }
 import { PUBLIC_ROUTES, SITEMAP_ROUTES } from '../../lib/publicRoutes';
 import { HELP_ARTICLES } from '../../lib/exchangeDocs';
 import { VENUE_PAGE_LIST } from '../../lib/venueSeo';
+import { VENUE_GUIDES } from '../../lib/venueGuides';
 import { computeLimit, verdictFor } from '../../components/blog/visuals/lossLimit';
-import { ARTICLES } from './articles';
+import { ARTICLE_LOADERS, preloadArticle } from './articles';
 import BlogPostPage from './BlogPostPage';
+
+// Articles load on demand now (29 Nov 2026). Load them all up front: the tests
+// read their toc/faq, and a loaded article renders on the first pass.
+const ARTICLES = Object.fromEntries(
+  await Promise.all(Object.keys(ARTICLE_LOADERS).map(async (slug) => [slug, await preloadArticle(slug)])),
+);
 
 /*
  * The same two silent failures the venue tests guard: a <title> that Google
@@ -38,6 +45,8 @@ describe('blog posts', () => {
     const others = [
       ...VENUE_PAGE_LIST.flatMap((v) => [v.title, v.h1]),
       ...HELP_ARTICLES.map((a) => a.title),
+      // The venue guides too: /exchanges/metatrader/connect once had the MT post's exact H1.
+      ...Object.values(VENUE_GUIDES).flatMap((g) => Object.values(g)).flatMap((g) => [g.title, g.seoTitle]),
     ].map((t) => t.toLowerCase());
     for (const p of POSTS) {
       expect(others).not.toContain(p.seoTitle.toLowerCase());

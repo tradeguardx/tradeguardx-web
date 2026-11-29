@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { useSEO } from '../../hooks/useSEO';
 import { SITE } from '../../lib/publicRoutes';
 import { categoryFor, categoryPath, plannedIn, postFor, postPath, postsIn } from '../../content/blog/posts';
-import { ARTICLES } from './articles';
+import { useArticle } from './articles';
 import { BlogBackdrop, PlannedCard, PostCard } from '../../components/blog/BlogBits';
 import { fmtDate } from '../../components/blog/visuals/format';
 import NotFoundPage from '../NotFoundPage';
@@ -17,8 +17,12 @@ import NotFoundPage from '../NotFoundPage';
 export default function BlogPostPage() {
   const { slug } = useParams();
   const post = postFor(slug);
-  const mod = ARTICLES[slug];
-  if (!post || !mod) return <NotFoundPage />;
+  const { status, mod } = useArticle(slug);
+  if (!post || status === 'missing') return <NotFoundPage />;
+  // Same wording the browser uses, so AppErrorBoundary treats it as an old tab
+  // after a deploy and reloads once.
+  if (status === 'error') throw new Error('error loading dynamically imported module: blog article');
+  if (status === 'loading') return <div className="min-h-screen" aria-busy="true" />;
   return <PostView post={post} mod={mod} />;
 }
 

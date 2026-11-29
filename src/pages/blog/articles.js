@@ -1,13 +1,71 @@
-import * as connectMetaTraderTradeGuardX from '../../content/blog/articles/ConnectMetaTraderTradeGuardX';
-import * as bestCryptoRiskManagementToolsIndia from '../../content/blog/articles/BestCryptoRiskManagementToolsIndia';
-import * as dailyLossLimitCryptoFutures from '../../content/blog/articles/DailyLossLimitCryptoFutures';
+import { useEffect, useState } from 'react';
 
 /**
- * slug → article module ({ default, toc, faq }). A post listed in posts.js
- * with no module here renders the 404, and articles.test.js fails first.
+ * slug → loader for the article module ({ default, toc, faq, jsonLd? }).
+ *
+ * Each post is its own file that downloads only when someone opens that post
+ * (29 Nov 2026). They used to be bundled into the main script, so every new
+ * post made the homepage and dashboard heavier. A post listed in posts.js with
+ * no loader here renders the 404, and blog.test.jsx fails first.
  */
-export const ARTICLES = {
-  'connect-metatrader-tradeguardx': connectMetaTraderTradeGuardX,
-  'best-crypto-risk-management-tools-india': bestCryptoRiskManagementToolsIndia,
-  'daily-loss-limit-crypto-futures': dailyLossLimitCryptoFutures,
+export const ARTICLE_LOADERS = {
+  'connect-metatrader-tradeguardx': () => import('../../content/blog/articles/ConnectMetaTraderTradeGuardX'),
+  'best-crypto-risk-management-tools-india': () => import('../../content/blog/articles/BestCryptoRiskManagementToolsIndia'),
+  'daily-loss-limit-crypto-futures': () => import('../../content/blog/articles/DailyLossLimitCryptoFutures'),
 };
+
+const loaded = new Map(); // slug → module, once it has arrived
+const pending = new Map(); // slug → promise
+
+/** Start (or join) the download of one article. Resolves to the module, or null for an unknown slug. */
+export function preloadArticle(slug) {
+  const load = ARTICLE_LOADERS[slug];
+  if (!load) return Promise.resolve(null);
+  if (loaded.has(slug)) return Promise.resolve(loaded.get(slug));
+  if (!pending.has(slug)) {
+    pending.set(
+      slug,
+      load().then(
+        (mod) => {
+          loaded.set(slug, mod);
+          return mod;
+        },
+        (err) => {
+          pending.delete(slug); // let a retry try again
+          throw err;
+        },
+      ),
+    );
+  }
+  return pending.get(slug);
+}
+
+/**
+ * The article module for `slug`: available on the first render when it was
+ * preloaded (a direct visit, see main.jsx), otherwise after its file arrives.
+ * `status` is 'ready' | 'loading' | 'missing' | 'error'.
+ */
+export function useArticle(slug) {
+  const known = Boolean(ARTICLE_LOADERS[slug]);
+  // The module cache is the source of truth; state only records which slug
+  // failed, and re-renders this component when a download settles.
+  const [failedSlug, setFailedSlug] = useState(null);
+  const [, setArrived] = useState(0);
+  const mod = loaded.get(slug) ?? null;
+
+  useEffect(() => {
+    if (!known || loaded.has(slug)) return undefined;
+    let on = true;
+    preloadArticle(slug).then(
+      () => on && setArrived((n) => n + 1),
+      () => on && setFailedSlug(slug),
+    );
+    return () => {
+      on = false;
+    };
+  }, [slug, known]);
+
+  if (!known) return { status: 'missing', mod: null };
+  if (mod) return { status: 'ready', mod };
+  return { status: failedSlug === slug ? 'error' : 'loading', mod: null };
+}

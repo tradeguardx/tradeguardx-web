@@ -5,6 +5,7 @@ import App from './App.jsx';
 import { initSentry } from './sentry.js';
 import { applyDefaultUpgradesOnce } from './lib/prefs.js';
 import { installDeployWatch, installStaleBundleReload } from './lib/staleBundle.js';
+import { preloadCurrentPage } from './lazyPages.js';
 
 initSentry();
 installStaleBundleReload();
@@ -15,8 +16,13 @@ installDeployWatch();
 // first or the old value is already in React state.
 applyDefaultUpgradesOnce();
 
-createRoot(document.getElementById('root')).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
-);
+// Fetch the code for the page being opened first (a blog post, an exchange
+// guide, the dashboard), so the prerendered HTML stays up until it can be
+// replaced by the real page, never by a blank one. Capped: see lazyPages.js.
+preloadCurrentPage(window.location.pathname).then(() => {
+  createRoot(document.getElementById('root')).render(
+    <StrictMode>
+      <App />
+    </StrictMode>,
+  );
+});
