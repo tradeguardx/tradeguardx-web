@@ -48,7 +48,7 @@ describe('MetaTraderHomePage', () => {
   it('shows the seven-rules video in the rules section', () => {
     const { container } = renderPage();
     const v = container.querySelector('#rules video');
-    expect([...v.querySelectorAll('source')].map((s) => s.getAttribute('src')).join(' ')).toMatch(/tgx-seven-rules-web.*mt-seven-rules-mobile/);
+    expect([...v.querySelectorAll('source')].map((s) => s.getAttribute('src')).join(' ')).toMatch(/tgx-seven-rules-web.*tgx-seven-rules-mobile-911e6bf6/);
     expect(v.hasAttribute('muted') && v.hasAttribute('playsinline')).toBe(true);
   });
 

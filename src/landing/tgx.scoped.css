@@ -2602,8 +2602,8 @@
 @media (max-width: 720px) {
   /* Edge to edge on phones: every pixel of width goes to the picture. */
   .tgx-home .mtd-video { max-width: none; margin-left: calc(50% - 50vw); margin-right: calc(50% - 50vw); -webkit-mask-image: none; mask-image: none; }
-  .tgx-home .mtr-video video { aspect-ratio: 960 / 1776; background-image: url("/landing/mt-seven-rules-mobile-poster.jpg"); }
-  .tgx-home .mtv-video video { aspect-ratio: 960 / 546; background-image: url("/landing/mt-every-device-mobile-poster.jpg"); }
+  .tgx-home .mtr-video video { aspect-ratio: 1080 / 1350; background-image: url("https://tradeguardx.com/media/2026/11/tgx-seven-rules-mobile-bcee6720.png"); }
+  .tgx-home .mtv-video video { aspect-ratio: 1080 / 1350; background-image: url("https://tradeguardx.com/media/2026/11/tgx-works-on-every-device-mobile-f444a21a.png"); }
   /* The phone cut has no empty band at top or bottom: undo the desktop pull-in. */
   .tgx-home[data-variant="metatrader"] .mtr-video { margin-top: 0; margin-bottom: 0; }
   /* MetaTrader page on phones: tighter rhythm between sections and around the videos. */
