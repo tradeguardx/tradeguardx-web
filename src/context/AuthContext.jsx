@@ -1,5 +1,7 @@
 import { createContext, useContext, useState, useCallback, useEffect, useRef } from 'react';
 import { adoptMirrorFromUrl, isMirroring, mirrorInfo, mirrorSession } from '../lib/mirror';
+import { setMirrorCountry } from '../lib/geo';
+import { zoneCountryCode } from '../lib/userZone';
 import { supabase } from '../lib/supabaseClient';
 import { initUserProfile } from '../api/userApi';
 import { getCurrentSubscription } from '../api/subscriptionApi';
@@ -313,6 +315,9 @@ export function AuthProvider({ children }) {
       // not write the mirrored user's zone into the operator's storage.
       const tz = profileZoneOf(data);
       if (tz !== undefined) setUserZone(tz, { persist: !isMirroring() });
+      // Mirror: price and region for the CUSTOMER's country (from their zone),
+      // not the operator's browser — the owner saw rupees for a $15 customer.
+      if (isMirroring()) setMirrorCountry(tz ? zoneCountryCode(tz) : null);
       setUser(mergePlanIntoUser(targetSession.user, data));
     } catch (e) {
       if (mySeq !== subSeqRef.current) return;

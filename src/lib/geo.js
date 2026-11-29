@@ -104,8 +104,39 @@ function writeJson(key, value) {
   }
 }
 
+/*
+ * MIRROR: the customer's country, not the operator's (29 Nov 2026).
+ *
+ * Prices, currency and which exchanges show are all chosen by country. In a
+ * mirror the browser is the operator's (India), so the owner mirroring a
+ * Dominican customer saw rupee prices that customer never sees. While a
+ * mirror is on, AuthContext sets this from the customer's profile timezone
+ * (America/Santo_Domingo → DO) and every lookup below answers with it.
+ * Never cached to storage: the operator's own answer is untouched.
+ */
+let mirrorCountry = null;
+const countryListeners = new Set();
+
+/** Set (or clear with null) the mirrored customer's country. */
+export function setMirrorCountry(country) {
+  const c = typeof country === 'string' && /^[A-Za-z]{2}$/.test(country) ? country.toUpperCase() : null;
+  if (c === mirrorCountry) return;
+  mirrorCountry = c;
+  for (const fn of countryListeners) fn(c);
+}
+
+/** The mirrored customer's country, or null when not mirroring. */
+export const mirroredCountry = () => mirrorCountry;
+
+/** Called with the new country whenever the mirror's country changes. Returns an unsubscribe. */
+export function onMirrorCountry(fn) {
+  countryListeners.add(fn);
+  return () => countryListeners.delete(fn);
+}
+
 /** The best answer available without the network. Null when there is no hint at all. */
 export function guessCountrySync() {
+  if (mirrorCountry) return mirrorCountry;
   const cached = readJson(COUNTRY_KEY);
   if (cached && /^[A-Z]{2}$/.test(cached.c) && Date.now() - cached.t < COUNTRY_TTL_MS) return cached.c;
   try {
@@ -143,6 +174,7 @@ let countryPromise;
 
 /** The visitor's country from their IP, falling back to the sync guess. */
 export function detectCountry() {
+  if (mirrorCountry) return Promise.resolve(mirrorCountry);
   countryPromise ??= (async () => {
     const cached = readJson(COUNTRY_KEY);
     if (cached && /^[A-Z]{2}$/.test(cached.c) && Date.now() - cached.t < COUNTRY_TTL_MS) return cached.c;
