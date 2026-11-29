@@ -15,7 +15,7 @@ import {
   resumeSubscription,
   fetchPendingPlanChange,
 } from '../api/paymentsApi';
-import { getPricingPlans } from '../api/pricingApi';
+import { usePricingPlans } from '../api/pricingApi';
 import { formatMoney } from '../lib/priceBands';
 import { journalPeriodBadgeLabel, maxTradingAccountsForPlan } from '../lib/planLimits';
 import { billingStateOf, daysUntil, gstInside, savingVsMonthly } from '../lib/billingState';
@@ -95,7 +95,8 @@ export default function BillingPage() {
   /* null until the pricing call answers: every amount on this page comes from
      it, and "Pro · —" flashing into "₹1,299" is the flicker we just removed
      from the shell. */
-  const [plans, setPlans] = useState(null);
+  // The stored price list at once, then the fresh one (api/pricingApi: cached, 30 Nov 2026).
+  const plans = usePricingPlans();
   /* Rupees in India, US dollars elsewhere — pricingApi prices plans for the
      visitor's band (lib/priceBands). */
   const currency = (plans ?? []).find((p) => String(p.slug || '').toLowerCase() === 'pro')?.currency ?? 'INR';
@@ -130,7 +131,6 @@ export default function BillingPage() {
     const t2 = setTimeout(() => refetchSubscription?.(), 15_000);
     return () => { clearTimeout(t1); clearTimeout(t2); };
   }, [params, refetchSubscription]);
-  useEffect(() => { getPricingPlans().then(setPlans).catch(() => setPlans([])); }, []);
 
   /*
    * BACK TO WHERE THEY WERE (spec §1.3).

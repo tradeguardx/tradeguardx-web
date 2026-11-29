@@ -21,16 +21,18 @@ vi.mock('../../../api/paymentsApi', () => ({
   validateCoupon: (...a) => validate(...a),
   fetchTrialEligibility: async () => eligibility,
 }));
-vi.mock('../../../api/pricingApi', () => ({
-  getPricingPlans: async () => [{
+vi.mock('../../../api/pricingApi', async () => {
+  const { hookFrom } = await import('../../../test/pricingMock');
+  const getPricingPlans = async () => [{
     slug: 'pro',
     intervals: [
       { interval: 'monthly', price: 1299, perMonth: 1299, savingsPct: 0 },
       { interval: 'quarterly', price: 3299, perMonth: 1100, savingsPct: 15 },
       { interval: 'yearly', price: 8999, perMonth: 750, savingsPct: 42 },
     ],
-  }],
-}));
+  }];
+  return { getPricingPlans, usePricingPlans: hookFrom(getPricingPlans) };
+});
 vi.mock('../../../lib/analytics', () => ({ trackBilling: vi.fn() }));
 /* Who invited this user (payments /referral/invited-by). null = nobody. */
 const invitedBy = { value: null };

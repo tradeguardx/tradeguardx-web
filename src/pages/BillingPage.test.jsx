@@ -24,11 +24,13 @@ vi.mock('../context/TradingAccountContext', () => ({
   useTradingAccounts: () => ({ accounts: accts.list, selectedAccount: accts.selected, setSelectedTradingAccountId: vi.fn() }),
 }));
 vi.mock('../components/common/ToastProvider', () => ({ useToast: () => ({ success: vi.fn(), error: vi.fn(), info: vi.fn() }) }));
-vi.mock('../api/pricingApi', () => ({
-  getPricingPlans: vi.fn(async () => [{ slug: 'pro', intervals: [
+vi.mock('../api/pricingApi', async () => {
+  const { hookFrom } = await import('../test/pricingMock');
+  const getPricingPlans = vi.fn(async () => [{ slug: 'pro', intervals: [
     { interval: 'monthly', price: 1299 }, { interval: 'quarterly', price: 3299 }, { interval: 'yearly', price: 8999 },
-  ] }]),
-}));
+  ] }]);
+  return { getPricingPlans, usePricingPlans: hookFrom(getPricingPlans) };
+});
 vi.mock('../api/paymentsApi', () => ({
   openBillingPortal: vi.fn(), updateSubscriptionPaymentMethod: vi.fn(), createCheckoutSession: (...a) => checkout(...a),
   changeSubscriptionPlan: vi.fn(), cancelSubscriptionPlanChange: vi.fn(), cancelSubscription: vi.fn(), resumeSubscription: vi.fn(),

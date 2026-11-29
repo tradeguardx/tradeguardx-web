@@ -2,7 +2,10 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../../context/AuthContext';
 import { createCheckoutSession, validateCoupon, fetchTrialEligibility } from '../../../api/paymentsApi';
-import { getPricingPlans } from '../../../api/pricingApi';
+import { usePricingPlans } from '../../../api/pricingApi';
+
+/** One empty list, so `plans` keeps its identity until the API answers. */
+const NO_PLANS = [];
 import { getInvitedBy } from '../../../api/referralApi';
 import { bandOfPlan, bandSync, detectBand, formatMoney, planForBand, testerPriceFor, TESTER_DAYS } from '../../../lib/priceBands';
 import { MT_PASS_PRICE, mtPricesFor } from '../../../lib/mtPricing';
@@ -104,7 +107,8 @@ export default function BillingStep({ onStarted, setupCta, stepsDone: stepsDoneI
   const planSlug = mt ? 'mt' : 'pro';
   const navigate = useNavigate();
   const { user, session } = useAuth();
-  const [plans, setPlans] = useState([]);
+  // Stored list at once, then fresh (api/pricingApi). [] until the first-ever answer, as before.
+  const plans = usePricingPlans() ?? NO_PLANS;
   const [mtBand, setMtBand] = useState(() => bandSync());
   useEffect(() => {
     if (!mt) return undefined;
@@ -142,7 +146,6 @@ export default function BillingStep({ onStarted, setupCta, stepsDone: stepsDoneI
   const toggleRow = (id) =>
     setOpenRows((cur) => (cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id]));
 
-  useEffect(() => { getPricingPlans().then(setPlans).catch(() => setPlans([])); }, []);
 
   /*
    * HOW MANY FREE DAYS THIS PERSON ACTUALLY GETS.

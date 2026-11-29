@@ -10,9 +10,11 @@ import { MemoryRouter } from 'react-router-dom';
 const state = { value: { ready: false, offer: null, band: null } };
 vi.mock('../../hooks/useActiveOffer', () => ({ useActiveOffer: () => state.value }));
 vi.mock('../../lib/foundingMember', () => ({ getFoundingMemberConfig: () => null }));
-vi.mock('../../api/pricingApi', () => ({
-  getPricingPlans: async () => [{ slug: 'pro', name: 'Pro', priceMonthly: 1299, currency: 'INR', features: { primary: true } }],
-}));
+vi.mock('../../api/pricingApi', async () => {
+  const { hookFrom } = await import('../../test/pricingMock');
+  const getPricingPlans = async () => [{ slug: 'pro', name: 'Pro', priceMonthly: 1299, currency: 'INR', features: { primary: true } }];
+  return { getPricingPlans, usePricingPlans: hookFrom(getPricingPlans) };
+});
 
 globalThis.ResizeObserver ??= class { observe() {} disconnect() {} };
 

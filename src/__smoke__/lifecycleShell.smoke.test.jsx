@@ -68,9 +68,11 @@ vi.mock('../api/tradesApi', () => ({
   fetchUnifiedTrades: vi.fn(async () => closedTrades),
   fetchBehaviorTags: vi.fn(async () => ({ behaviorTags: [{ tag: 'OVERTRADER', severity: 'HIGH', matchCount: 2, tradeCount: 3, description: 'You take too many trades.' }], disciplineScore: { overall: 72 } })),
 }));
-vi.mock('../api/pricingApi', () => ({
-  getPricingPlans: vi.fn(async () => [{ slug: 'pro', intervals: [{ interval: 'monthly', price: 1299 }] }]),
-}));
+vi.mock('../api/pricingApi', async () => {
+  const { hookFrom } = await import('../test/pricingMock');
+  const getPricingPlans = vi.fn(async () => [{ slug: 'pro', intervals: [{ interval: 'monthly', price: 1299 }] }]);
+  return { getPricingPlans, usePricingPlans: hookFrom(getPricingPlans) };
+});
 vi.mock('../api/userApi', () => ({ armLockout: vi.fn(), LOCKOUT_HOUR_OPTIONS: [3, 6, 12] }));
 vi.mock('../components/support/SupportChat', () => ({ default: () => null }));
 vi.mock('../components/dashboard/WelcomeCelebration', () => ({ default: () => null }));

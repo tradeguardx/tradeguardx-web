@@ -103,7 +103,11 @@ vi.mock('../api/notificationsApi', () => ({
   updateNotificationSettings: vi.fn(), createTelegramBindingLink: vi.fn(), disconnectTelegram: vi.fn(),
 }));
 vi.mock('../api/breachesApi', () => ({ fetchBreaches: vi.fn(async () => []), acknowledgeBreaches: vi.fn() }));
-vi.mock('../api/pricingApi', () => ({ getPricingPlans: vi.fn(async () => []) }));
+vi.mock('../api/pricingApi', async () => {
+  const { hookFrom } = await import('../test/pricingMock');
+  const getPricingPlans = vi.fn(async () => []);
+  return { getPricingPlans, usePricingPlans: hookFrom(getPricingPlans) };
+});
 vi.mock('../api/tradesApi', () => ({
   fetchJournalStats: vi.fn(async () => ({ overview: {}, behavior: {} })),
   fetchTaxSummary: vi.fn(async () => null),
