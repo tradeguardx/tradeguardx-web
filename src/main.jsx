@@ -6,8 +6,11 @@ import { initSentry } from './sentry.js';
 import { applyDefaultUpgradesOnce } from './lib/prefs.js';
 import { installDeployWatch, installStaleBundleReload } from './lib/staleBundle.js';
 import { preloadCurrentPage } from './lazyPages.js';
+import { installTranslateSafeDom } from './lib/translateSafeDom.js';
 
 initSentry();
+// Before React touches the DOM: browser translation must not crash the app (translateSafeDom.js).
+installTranslateSafeDom();
 installStaleBundleReload();
 installDeployWatch();
 
