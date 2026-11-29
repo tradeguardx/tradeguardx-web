@@ -1,4 +1,4 @@
-import { dayKey, getUserZone, isValidZone, zoneOffsetMinutes } from './userZone';
+import { dayKey, getUserZone, isValidZone, zoneLabel, zoneOffsetMinutes } from './userZone';
 
 /**
  * WHEN AN ACCOUNT'S DAY ENDS, AS THE ENGINE SEES IT.
@@ -83,4 +83,21 @@ export function zoneSwitchPending(account, userZone = getUserZone(), now = Date.
   const want = nextResetAt({ timezone: target.tz, dailyResetTimeLocal: target.time }, now);
   const have = nextResetAt(account, now);
   return want != null && have != null && want !== have;
+}
+
+/**
+ * The daily reset as a clock time on the USER's wall, e.g. "05:30 IST" or
+ * "05:00 CET" (audit #3, 29 Nov 2026). From the account's own reset when we
+ * have one (what the engine actually uses), else the default for the user's
+ * zone (resetBoundaryFor). Never a single global time: India resets at 05:30,
+ * everyone else at 05:00 local.
+ */
+export function resetClockLabel(account, { userZone = getUserZone(), now = Date.now() } = {}) {
+  const tz = isValidZone(userZone) ? userZone : 'UTC';
+  const label = zoneLabel(tz);
+  const at = account ? nextResetAt(account, now) : null;
+  const time = at
+    ? new Date(at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: tz })
+    : resetBoundaryFor(tz).time;
+  return label ? `${time} ${label}` : `${time} your time`;
 }

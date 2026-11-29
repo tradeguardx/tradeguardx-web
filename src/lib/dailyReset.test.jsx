@@ -1,8 +1,9 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
-import { nextResetAt, resetBoundaryFor, zoneSwitchPending } from './dailyReset';
+import { nextResetAt, resetBoundaryFor, resetClockLabel, zoneSwitchPending } from './dailyReset';
 import { setUserZone } from './userZone';
+import homeBodyA from '../landing/tgx-body-a.html?raw';
 import DailyResetLine from '../components/dashboard/DailyResetLine';
 
 const at = (iso) => Date.parse(iso);
@@ -87,5 +88,35 @@ describe('DailyResetLine', () => {
     const line = document.querySelector('[data-daily-reset]');
     expect(line.textContent).toMatch(/resets at 05:30 IST/);
     expect(line.textContent).not.toMatch(/from the next day/);
+  });
+});
+
+describe('resetClockLabel (audit #3, 29 Nov 2026): the reset on the user\'s own clock, never one global time', () => {
+  const now = Date.UTC(2026, 10, 29, 12, 0); // 29 Nov 2026 12:00 UTC
+
+  it('an Indian account resets at 05:30 IST', () => {
+    expect(resetClockLabel({ timezone: 'Asia/Kolkata', dailyResetTimeLocal: '05:30' }, { userZone: 'Asia/Kolkata', now })).toBe('05:30 IST');
+  });
+
+  it('a legacy UTC 00:00 account still reads 05:30 IST to an Indian user (same instant)', () => {
+    expect(resetClockLabel({ timezone: 'UTC', dailyResetTimeLocal: '00:00' }, { userZone: 'Asia/Kolkata', now })).toBe('05:30 IST');
+  });
+
+  it('elsewhere it is 05:00 local, from the account', () => {
+    expect(resetClockLabel({ timezone: 'Europe/Berlin', dailyResetTimeLocal: '05:00' }, { userZone: 'Europe/Berlin', now })).toMatch(/^05:00 /);
+  });
+
+  it('with no account: the default for the user\'s zone', () => {
+    expect(resetClockLabel(null, { userZone: 'Asia/Kolkata', now })).toBe('05:30 IST');
+    expect(resetClockLabel(null, { userZone: 'America/New_York', now })).toMatch(/^05:00 /);
+  });
+});
+
+describe('homepage reset copy (audit #3)', () => {
+  it('never says midnight; India and everyone else each get their own time', () => {
+    const html = homeBodyA;
+    expect(html).not.toMatch(/resumes at midnight/i);
+    expect(html).toContain('<span data-geo="in">05:30 IST</span>');
+    expect(html).toContain('<span data-geo="global">05:00 your time</span>');
   });
 });
