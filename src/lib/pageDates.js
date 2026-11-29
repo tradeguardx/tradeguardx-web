@@ -20,7 +20,7 @@ export const PAGE_DATES = {
   '/exchanges/bybit/api-key': '2026-11-09',
   '/crypto-kill-switch': '2026-11-28',
   '/metatrader': '2026-11-29',
-  '/metatrader-kill-switch': '2026-11-28',
+  '/metatrader-kill-switch': '2026-11-29',
   '/crypto-tax-india': '2026-11-12',
   '/revenge-report': '2026-11-09',
   '/tutorials': '2026-11-29',
