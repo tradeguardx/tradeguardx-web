@@ -560,6 +560,12 @@ const VENUES = {
     noWithdrawNote: 'Leave Transfers off. A Trading key reads the account and opens or closes trades on it — it cannot withdraw or move money.',
     /** Under the name in the venue picker, where someone decides if this venue is theirs. */
     pickerNote: 'Exness platform only — not MT4/MT5 or indices',
+    /**
+     * Second line on the picker card itself, visible without opening the ⓘ
+     * (owner, 29 Nov 2026): Exness MT5 accounts belong under MetaTrader, and
+     * the card beside it already reads "MetaTrader (MT4/MT5)".
+     */
+    pickerSub: '(Web Terminal, not MT5)',
     platformNoteLead: 'Not for MT4, MT5 or indices.',
     /** Shown on the connect forms, before anyone makes a key. Indices: Exness
      *  answers every index close with 4000 MARKET_INSTRUMENT_NOT_FOUND (9 Nov 2026). */

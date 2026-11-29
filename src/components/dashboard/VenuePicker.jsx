@@ -47,6 +47,7 @@ export default function VenuePicker({ venues, loading, onPick, columns = 'repeat
         /* The exchange's own caveat ("not MT4/MT5"), behind an ⓘ so every
            card reads as just its name (owner, 25 Nov 2026). */
         const info = planned ? null : venueFor(pf.brokerId)?.pickerNote ?? null;
+        const sub = planned ? null : venueFor(pf.brokerId)?.pickerSub ?? null;
         return (
           <div
             key={pf.brokerId}
@@ -67,6 +68,7 @@ export default function VenuePicker({ venues, loading, onPick, columns = 'repeat
             <VenueMark slug={pf.brokerId} name={pf.name} size={30} radius={9} />
             <span style={sx('flex:1;min-width:0', info ? { paddingRight: 22 } : null)}>
               <span style={sx('display:block;font-size:13px;font-weight:600;line-height:30px')}>{pf.name}</span>
+              {sub && <span style={sx('display:block;margin-top:-4px;font-size:13px;font-weight:600;line-height:1.35')}>{sub}</span>}
               {planned && <span style={sx('display:block;margin-top:-4px;font-size:11.5px;color:var(--ink-3)')}>Coming soon</span>}
             </span>
           </button>
