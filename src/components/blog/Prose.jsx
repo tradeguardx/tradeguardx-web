@@ -108,12 +108,17 @@ export function KeyTakeaways({ items }) {
   );
 }
 
-/** A simple responsive table that scrolls sideways on a phone instead of crushing. */
-export function Table({ head, rows, caption }) {
+/**
+ * A simple responsive table that scrolls sideways on a phone instead of crushing.
+ * `compact` drops that minimum width, for a two-column table that wraps fine on a
+ * phone; `head` can be null for a plain label/value list.
+ */
+export function Table({ head, rows, caption, compact = false }) {
   return (
     <div className="my-6 overflow-x-auto rounded-2xl border" style={{ borderColor: 'rgba(255,255,255,0.08)' }}>
-      <table className="w-full min-w-[520px] border-collapse text-left">
+      <table className={`w-full border-collapse text-left ${compact ? '' : 'min-w-[520px]'}`}>
         {caption && <caption className="sr-only">{caption}</caption>}
+        {head && (
         <thead>
           <tr>
             {head.map((h, i) => (
@@ -128,6 +133,7 @@ export function Table({ head, rows, caption }) {
             ))}
           </tr>
         </thead>
+        )}
         <tbody>
           {rows.map((r, i) => (
             <tr key={r[0]} style={{ backgroundColor: i % 2 ? 'rgba(255,255,255,0.015)' : 'transparent' }}>
@@ -147,5 +153,28 @@ export function Table({ head, rows, caption }) {
         </tbody>
       </table>
     </div>
+  );
+}
+
+/**
+ * A screenshot. width/height are the file's real pixels so the browser holds
+ * the space before it loads (no layout jump); CSS scales it to the column.
+ * The first one on a page can pass eager so it is not lazy above the fold.
+ */
+export function Figure({ src, alt, width = 1600, height = 900, caption, eager = false }) {
+  return (
+    <figure className="my-7">
+      <img
+        src={src}
+        alt={alt}
+        width={width}
+        height={height}
+        loading={eager ? 'eager' : 'lazy'}
+        decoding="async"
+        className="block h-auto w-full rounded-xl border"
+        style={{ borderColor: 'rgba(255,255,255,.08)', background: 'rgba(255,255,255,.02)' }}
+      />
+      {caption && <figcaption className="mt-2 text-center text-[13px] text-slate-500">{caption}</figcaption>}
+    </figure>
   );
 }

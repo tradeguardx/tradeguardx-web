@@ -1,3 +1,4 @@
+import * as connectMetaTraderTradeGuardX from '../../content/blog/articles/ConnectMetaTraderTradeGuardX';
 import * as bestCryptoRiskManagementToolsIndia from '../../content/blog/articles/BestCryptoRiskManagementToolsIndia';
 import * as dailyLossLimitCryptoFutures from '../../content/blog/articles/DailyLossLimitCryptoFutures';
 
@@ -6,6 +7,7 @@ import * as dailyLossLimitCryptoFutures from '../../content/blog/articles/DailyL
  * with no module here renders the 404, and articles.test.js fails first.
  */
 export const ARTICLES = {
+  'connect-metatrader-tradeguardx': connectMetaTraderTradeGuardX,
   'best-crypto-risk-management-tools-india': bestCryptoRiskManagementToolsIndia,
   'daily-loss-limit-crypto-futures': dailyLossLimitCryptoFutures,
 };

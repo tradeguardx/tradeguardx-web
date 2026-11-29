@@ -130,3 +130,43 @@ describe('the calculator agrees with the article', () => {
     expect(verdictFor(0.5).label).toBe('Tight');
   });
 });
+
+describe('connect-metatrader-tradeguardx (founder brief, 29 Nov 2026)', () => {
+  const renderIt = () =>
+    render(
+      <MemoryRouter initialEntries={[postPath('connect-metatrader-tradeguardx')]}>
+        <Routes>
+          <Route path="/blog/:slug" element={<BlogPostPage />} />
+        </Routes>
+      </MemoryRouter>,
+    );
+
+  it('never says free, never names the connection partner, keeps the caveats', () => {
+    const { container } = renderIt();
+    const text = container.textContent;
+    expect(text).not.toMatch(/\bfree\b/i);
+    expect(text).not.toMatch(/metaapi/i);
+    expect(text).toMatch(/investor password/);
+    expect(text).toMatch(/can’t stop an order from reaching your broker/);
+    expect(text).toMatch(/Trading involves risk/);
+    expect(text).not.toMatch(/prop firm|funded account|extension/i);
+  });
+
+  it('shows all 12 screenshots from the media library, each with alt text', () => {
+    const { container } = renderIt();
+    const imgs = [...container.querySelectorAll('article figure img[alt]:not([alt=""])')];
+    expect(imgs).toHaveLength(12);
+    for (const i of imgs) expect(i.getAttribute('src')).toMatch(/^https:\/\/tradeguardx\.com\/media\/2026\/11\/.+\.jpg$/);
+    expect(container.innerHTML).not.toContain('{{CDN');
+    expect(container.querySelector('[data-blog-video="VTbgupptiak"]')).not.toBeNull();
+  });
+
+  it('carries the founder byline, its own share image and the video schema', () => {
+    renderIt();
+    const graph = JSON.parse(document.getElementById('page-schema').textContent)['@graph'];
+    const post = graph.find((n) => n['@type'] === 'BlogPosting');
+    expect(post.author.name).toBe('Prashant Pathak');
+    expect(post.image).toContain('10b-live-test-closed-and-locked');
+    expect(graph.find((n) => n['@type'] === 'VideoObject').embedUrl).toContain('VTbgupptiak');
+  });
+});

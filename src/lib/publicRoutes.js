@@ -102,7 +102,7 @@ export const PUBLIC_ROUTES = [
   // test enforces). A category page is always prerendered — the blog links to
   // it — but only submitted once it holds enough posts to not be thin.
   { path: '/blog', priority: '0.8', changefreq: 'weekly', og: null },
-  ...POSTS.map((p) => ({ path: postPath(p.slug), priority: '0.7', changefreq: 'monthly', og: null })),
+  ...POSTS.map((p) => ({ path: postPath(p.slug), priority: '0.7', changefreq: 'monthly', og: p.image ?? null })),
   ...CATEGORIES.map((c) => ({
     path: categoryPath(c.slug),
     priority: '0.5',

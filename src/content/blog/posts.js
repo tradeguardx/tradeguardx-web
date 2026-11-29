@@ -50,6 +50,11 @@ export const CATEGORIES = [
     blurb: 'What leverage really multiplies, why a liquidation price is not a stop loss, and how margin modes change the maths.',
   },
   {
+    slug: 'setup-guides',
+    name: 'Setup Guides',
+    blurb: 'Step-by-step guides to connecting your account and switching on your rules, with screenshots.',
+  },
+  {
     slug: 'crypto-tax-india',
     name: 'Crypto Tax India',
     blurb: 'How Indian rules treat crypto futures and VDA trades, written to be checked with your CA, not instead of one.',
@@ -61,6 +66,33 @@ export const CATEGORIES = [
  * suffix) and must fit in 60 characters; `title` is the H1 and can run longer.
  */
 export const POSTS = [
+  {
+    slug: 'connect-metatrader-tradeguardx',
+    category: 'setup-guides',
+    seoTitle: 'How to Connect MetaTrader 4 or 5 to TradeGuardX',
+    title: 'How to connect MetaTrader 4 or 5 to TradeGuardX',
+    dek: 'What to have ready, each setup step with screenshots, how your password stays private, and a live kill switch test on the MT5 phone app.',
+    description:
+      'Connect MT4 or MT5 to TradeGuardX in minutes: what to have ready, each step with screenshots, how your password stays private, and a live test on a phone.',
+    published: '2026-11-29',
+    updated: '2026-11-29',
+    readMins: 6,
+    // Optional per-post fields (see BlogPostPage): a byline, the share image,
+    // the closing call to action and the risk line, for a post that is not
+    // about Indian crypto.
+    author: { name: 'Prashant Pathak', role: 'Founder' },
+    image: 'https://tradeguardx.com/media/2026/11/10b-live-test-closed-and-locked-ecfe9b86.jpg',
+    imageAlt: 'After the kill switch: TradeGuardX shows a lockout countdown, and the MT5 app on the phone shows no open positions',
+    lang: 'en',
+    cta: {
+      eyebrow: 'Ready to set it up?',
+      heading: 'Set your limits once, while you’re calm.',
+      body: 'Let TradeGuardX hold the line on the days you can’t. MetaTrader 4 and 5, at any broker.',
+      primary: { to: '/signup', label: 'Connect your MetaTrader account' },
+      secondary: { to: '/metatrader', label: 'TradeGuardX for MetaTrader' },
+    },
+    disclaimer: 'Trading involves risk. TradeGuardX is not a financial advisor, and nothing here is financial advice.',
+  },
   {
     slug: 'best-crypto-risk-management-tools-india',
     category: 'tools-and-comparisons',

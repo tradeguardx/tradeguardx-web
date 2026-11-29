@@ -24,8 +24,21 @@ export default function BlogPostPage() {
 
 const AUTHOR = { '@type': 'Organization', name: 'TradeGuardX', url: SITE };
 
+/** The closing box on the crypto posts. A post can bring its own (posts.js `cta`). */
+const DEFAULT_CTA = {
+  eyebrow: 'Stop relying on willpower',
+  heading: 'Set your daily loss limit once. Let the engine hold the line.',
+  body: 'Orders cancelled, positions closed and the account locked until your reset, on Delta Exchange, CoinDCX and Shark Exchange.',
+  primary: { to: '/signup', label: 'Get a 3-day pass' },
+  secondary: { to: '/crypto-kill-switch', label: 'How the kill switch works' },
+};
+
 function PostView({ post, mod }) {
-  const { default: Article, toc = [], faq = [] } = mod;
+  const { default: Article, toc = [], faq = [], jsonLd: extraLd = [] } = mod;
+  const author = useMemo(
+    () => (post.author ? { '@type': 'Person', name: post.author.name, jobTitle: post.author.role, worksFor: AUTHOR } : AUTHOR),
+    [post.author],
+  );
   const cat = categoryFor(post.category);
   const url = `${SITE}${postPath(post.slug)}`;
 
@@ -39,12 +52,12 @@ function PostView({ post, mod }) {
           description: post.description,
           datePublished: post.published,
           dateModified: post.updated,
-          author: AUTHOR,
+          author,
           publisher: { ...AUTHOR, logo: { '@type': 'ImageObject', url: `${SITE}/favicon.svg` } },
           mainEntityOfPage: url,
-          image: `${SITE}/og-image.png`,
+          image: post.image ?? `${SITE}/og-image.png`,
           articleSection: cat?.name,
-          inLanguage: 'en-IN',
+          inLanguage: post.lang ?? 'en-IN',
         },
         {
           '@type': 'BreadcrumbList',
@@ -62,12 +75,14 @@ function PostView({ post, mod }) {
               },
             ]
           : []),
+        ...extraLd,
       ],
     }),
-    [post, cat, url, faq],
+    [post, cat, url, faq, author, extraLd],
   );
 
-  useSEO({ title: post.seoTitle, rawTitle: true, description: post.description, url, jsonLd });
+  useSEO({ title: post.seoTitle, rawTitle: true, description: post.description, url, image: post.image, imageAlt: post.imageAlt, jsonLd });
+  const cta = post.cta ?? DEFAULT_CTA;
 
   const related = postsIn(post.category).filter((p) => p.slug !== post.slug);
   const planned = plannedIn(post.category).slice(0, 3);
@@ -93,7 +108,9 @@ function PostView({ post, mod }) {
             <h1 className="mt-4 font-display text-[34px] font-bold leading-[1.12] text-white md:text-5xl">{post.title}</h1>
             <p className="mt-5 text-lg leading-relaxed text-slate-400">{post.dek}</p>
             <p className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-slate-500">
-              <span className="font-semibold text-slate-300">TradeGuardX Research</span>
+              <span className="font-semibold text-slate-300">
+                {post.author ? `${post.author.name}${post.author.role ? `, ${post.author.role}` : ''}` : 'TradeGuardX Research'}
+              </span>
               <span aria-hidden>·</span>
               <time dateTime={post.updated}>Updated {fmtDate(post.updated)}</time>
               <span aria-hidden>·</span>
@@ -112,7 +129,9 @@ function PostView({ post, mod }) {
 
           <div className="mt-8">
             <Article />
-            <p className="mt-10 text-[13px] leading-relaxed text-slate-500">General education about risk limits. Not trading or investment advice, and not a suggestion to make any trade.</p>
+            <p className="mt-10 text-[13px] leading-relaxed text-slate-500">
+              {post.disclaimer ?? 'General education about risk limits. Not trading or investment advice, and not a suggestion to make any trade.'}
+            </p>
           </div>
 
           {faq.length > 0 && (
@@ -142,20 +161,15 @@ function PostView({ post, mod }) {
             className="bv-glow relative mt-16 overflow-hidden rounded-2xl border px-6 py-8 text-center sm:px-10"
             style={{ borderColor: 'rgba(0,212,170,.25)', background: 'linear-gradient(160deg, rgba(0,212,170,.10), rgba(255,255,255,.01) 60%)' }}
           >
-            <p className="text-[12px] font-bold uppercase tracking-[0.16em] text-accent">Stop relying on willpower</p>
-            <h2 className="mx-auto mt-3 max-w-lg font-display text-2xl font-bold text-white md:text-3xl">
-              Set your daily loss limit once. Let the engine hold the line.
-            </h2>
-            <p className="mx-auto mt-3 max-w-md text-[15px] leading-relaxed text-slate-400">
-              Orders cancelled, positions closed and the account locked until your reset, on Delta Exchange, CoinDCX and
-              Shark Exchange.
-            </p>
+            <p className="text-[12px] font-bold uppercase tracking-[0.16em] text-accent">{cta.eyebrow}</p>
+            <h2 className="mx-auto mt-3 max-w-lg font-display text-2xl font-bold text-white md:text-3xl">{cta.heading}</h2>
+            <p className="mx-auto mt-3 max-w-md text-[15px] leading-relaxed text-slate-400">{cta.body}</p>
             <div className="mt-6 flex flex-wrap justify-center gap-3">
-              <Link to="/signup" className="rounded-xl bg-accent px-6 py-3.5 text-[15px] font-bold text-surface-950 transition-transform hover:scale-[1.02]">
-                Get a 3-day pass
+              <Link to={cta.primary.to} className="rounded-xl bg-accent px-6 py-3.5 text-[15px] font-bold text-surface-950 transition-transform hover:scale-[1.02]">
+                {cta.primary.label}
               </Link>
-              <Link to="/crypto-kill-switch" className="rounded-xl border border-white/10 px-6 py-3.5 text-[15px] font-semibold text-slate-200 transition-colors hover:border-white/20">
-                How the kill switch works
+              <Link to={cta.secondary.to} className="rounded-xl border border-white/10 px-6 py-3.5 text-[15px] font-semibold text-slate-200 transition-colors hover:border-white/20">
+                {cta.secondary.label}
               </Link>
             </div>
           </section>
