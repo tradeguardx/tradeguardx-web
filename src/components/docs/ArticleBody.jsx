@@ -1,6 +1,32 @@
 import WatchDemoCard from '../common/WatchDemoCard';
 
 /**
+ * Screenshots for one step or section ({ src, alt, w?, h? }). Width/height are
+ * the file's pixels so the space is held before it loads. On a phone a step's
+ * pictures break out of the numbered column to use the full width: a desktop
+ * capture at 290 px is unreadable. Tap to open full size.
+ */
+function Shots({ shots, inStep = false }) {
+  if (!shots?.length) return null;
+  return (
+    <div className={`mt-3 space-y-3 ${inStep ? '-ml-12 sm:ml-0' : ''}`}>
+      {shots.map((sh) => (
+        <a
+          key={sh.src}
+          href={sh.src}
+          target="_blank"
+          rel="noreferrer"
+          className="relative z-[2] block overflow-hidden rounded-lg border transition-colors hover:border-white/20"
+          style={{ borderColor: 'rgba(255,255,255,0.08)', backgroundColor: '#07090f' }}
+        >
+          <img src={sh.src} alt={sh.alt} width={sh.w ?? 1600} height={sh.h ?? 900} loading="lazy" decoding="async" className="block h-auto w-full" />
+        </a>
+      ))}
+    </div>
+  );
+}
+
+/**
  * Renders one article: intro + sections (body / steps / list / note).
  *
  * Lifted out of DocsPage so the venue guides under /exchanges/<venue>/<guide>
@@ -68,11 +94,14 @@ export default function ArticleBody({ article, showDemo = false, video, children
                           {step.note}
                         </p>
                       )}
+                      <Shots shots={step.shots} inStep />
                     </div>
                   </li>
                 ))}
               </ol>
             )}
+
+            <Shots shots={s.shots} />
 
             {s.list && (
               <ul className={`${s.heading || s.body ? 'mt-4' : ''} space-y-2.5`}>

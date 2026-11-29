@@ -5,6 +5,7 @@ import { Link } from 'react-router-dom';
 import { H2, H3, P, UL, LI, B, Callout, Table, Figure } from '../../../components/blog/Prose';
 import BlogVideo from '../../../components/blog/BlogVideo';
 import { lessonFor, videoObjectFor } from '../../tutorials';
+import { MT_SCREENS } from '../../mtScreens';
 
 /*
  * The founder's MetaTrader setup guide (blog-content/connect-metatrader,
@@ -15,21 +16,8 @@ import { lessonFor, videoObjectFor } from '../../tutorials';
  * library (content_assets), 1600 px wide.
  */
 
-const M = 'https://tradeguardx.com/media/2026/11/';
-export const IMG = {
-  chooseMt: `${M}01-choose-metatrader-cbc81624.jpg`,
-  name: `${M}02-name-account-613451f4.jpg`,
-  plan: `${M}03-choose-plan-330ad1e2.jpg`,
-  server: `${M}04-platform-and-server-f952c1db.jpg`,
-  login: `${M}05-secure-login-7dd612fe.jpg`,
-  connecting: `${M}06-connecting-36d94e26.jpg`,
-  connected: `${M}07-connected-a10d5a14.jpg`,
-  rules: `${M}08-rules-d99e3bfd.jpg`,
-  manual: `${M}09-manual-kill-switch-6eb339db.jpg`,
-  before: `${M}10a-live-test-trade-open-9022320a.jpg`,
-  after: `${M}10b-live-test-closed-and-locked-ecfe9b86.jpg`,
-  guard: `${M}11-what-the-guard-did-3001c0cd.jpg`,
-};
+// Screenshot URLs and alt texts are shared with /exchanges/metatrader/connect.
+export const IMG = Object.fromEntries(Object.entries(MT_SCREENS).map(([k, v]) => [k, v.src]));
 
 const LESSON = lessonFor('metatrader');
 const VIDEO_LD = videoObjectFor('metatrader');

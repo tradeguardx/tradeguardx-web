@@ -107,3 +107,22 @@ describe('/help keeps only the shared articles', () => {
     expect(hrefs).toContain('/exchanges/shark/api-key');
   });
 });
+
+describe('/exchanges/metatrader/connect (screenshots added 29 Nov 2026)', () => {
+  it('shows each step’s screenshots and the live test, every one with alt text', () => {
+    const { container, unmount } = mountAt('/exchanges/metatrader/connect');
+    const imgs = [...container.querySelectorAll('article img[src*="/media/"]')];
+    expect(imgs).toHaveLength(10);
+    for (const i of imgs) {
+      expect(i.getAttribute('alt')?.length).toBeGreaterThan(20);
+      expect(i.getAttribute('src')).toMatch(/^https:\/\/tradeguardx\.com\/media\/2026\/11\/.+\.jpg$/);
+    }
+    // Quick guide, not the blog post: its own H1, and a link to the full walkthrough.
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('the quick steps');
+    expect(container.querySelector('a[href="/blog/connect-metatrader-tradeguardx"]')).not.toBeNull();
+    // No API-key links on a venue that has no API key.
+    expect(container.querySelector('a[href="/help/troubleshooting"]')).toBeNull();
+    expect(container.textContent).not.toMatch(/metaapi|\bfree\b/i);
+    unmount();
+  });
+});

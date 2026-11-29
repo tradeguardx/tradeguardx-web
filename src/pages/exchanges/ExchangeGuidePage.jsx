@@ -268,6 +268,7 @@ function GuideHead({ venue, guide, url, shots }) {
                 position: i + 1,
                 name: s.title,
                 text: [s.body, ...(s.sub || [])].filter(Boolean).join(' '),
+                ...(s.shots?.length ? { image: s.shots[0].src } : {}),
                 url: `${url}#step-${i + 1}`,
               })),
             }

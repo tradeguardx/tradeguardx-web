@@ -1,4 +1,5 @@
 import { DELTA_EGRESS_IP } from '../api/config';
+import { MT_SCREENS as MT } from '../content/mtScreens';
 
 /**
  * The setup guides, one per venue, at /exchanges/<venue>/<guide>.
@@ -327,7 +328,7 @@ export const VENUE_GUIDES = {
       // Not the blog post's title: that one (/blog/connect-metatrader-tradeguardx)
       // is the full walkthrough with screenshots; this is the quick reference.
       title: 'Connect MT4 or MT5 to TradeGuardX: the quick steps',
-      fullGuide: { to: '/blog/connect-metatrader-tradeguardx', label: 'The full walkthrough, with screenshots and a live test on the MT5 phone app' },
+      fullGuide: { to: '/blog/connect-metatrader-tradeguardx', label: 'The full walkthrough: every screen, the manual kill switch and a live test on the MT5 phone app' },
       seoTitle: 'Connect MT4 or MT5 for a Kill Switch — TradeGuardX',
       description:
         'Step by step: choose a plan, pick MT4 or MT5 and your broker server, and log in on the secure page. No Expert Advisor, nothing to install, a few minutes.',
@@ -349,11 +350,16 @@ export const VENUE_GUIDES = {
           body: 'Everything happens inside TradeGuardX.',
           steps: [
             { title: 'Create your TradeGuardX account', body: 'Sign up at tradeguardx.com/signup with email or Google.' },
-            { title: 'Add a MetaTrader account and choose a plan', body: 'In setup, choose MetaTrader and name the account. Then pick a plan for it: monthly, quarterly, yearly, or a one-time 3-day pass that starts when the account connects.' },
-            { title: 'Pick MT4 or MT5 and your server', body: 'Choose the platform, start typing your broker\'s name and pick your server from the list.' },
-            { title: 'Log in on the secure page', body: 'Our connection partner\'s secure page opens inside TradeGuardX. Enter your account number and trading password there; TradeGuardX never sees the password.', note: 'The first connection can take a few minutes while a MetaTrader terminal starts in the cloud and logs in to your broker. The page moves on by itself when it is done.' },
-            { title: 'Set your guardrails', body: 'Open Rules and set the protections you want: daily loss limit, max trades per day, loss-streak pause and more. Limits are in your account\'s own currency.' },
+            { title: 'Add a MetaTrader account and choose a plan', body: 'In setup, choose MetaTrader and name the account. Then pick a plan for it: monthly, quarterly, yearly, or a one-time 3-day pass that starts when the account connects.', shots: [MT.chooseMt, MT.name, MT.plan] },
+            { title: 'Pick MT4 or MT5 and your server', body: 'Choose the platform, start typing your broker\'s name and pick your server from the list.', shots: [MT.server] },
+            { title: 'Log in on the secure page', body: 'Our connection partner\'s secure page opens inside TradeGuardX. Enter your account number and trading password there; TradeGuardX never sees the password.', note: 'The first connection can take a few minutes while a MetaTrader terminal starts in the cloud and logs in to your broker. The page moves on by itself when it is done.', shots: [MT.login, MT.connecting] },
+            { title: 'Set your guardrails', body: 'Open Rules and set the protections you want: daily loss limit, max trades per day, loss-streak pause and more. Limits are in your account\'s own currency.', shots: [MT.connected, MT.rules] },
           ],
+        },
+        {
+          heading: 'See it work',
+          body: 'A live test from the MT5 phone app: a buy trade open, then the kill switch pressed on TradeGuardX. Within seconds the position was closed and the account locked. TradeGuardX can\'t stop an order from reaching your broker; it closes the position right after.',
+          shots: [MT.before, MT.after],
         },
       ],
     },
