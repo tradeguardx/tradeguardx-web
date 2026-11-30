@@ -5,6 +5,7 @@ import { useAuth } from '../context/AuthContext';
 import { LandingMoneyProvider, useLandingMoney } from '../context/LandingMoneyContext';
 import StoryAIJournal from '../components/landing/story/StoryAIJournal';
 import TradingInAction from '../components/landing/TradingInAction';
+import MtSetupVideoSection from '../components/landing/MtSetupVideoSection';
 import HeroLiveDemo from '../components/landing/HeroLiveDemo';
 import { LandingDivider, RawHtml } from '../landing/LandingParts';
 import { useLandingAnimations } from '../landing/useLandingAnimations';
@@ -223,8 +224,10 @@ function CryptoHomeBody({ variant }) {
       <div className="landing-bg" aria-hidden />
 
       <RawHtml className="tgx-home" innerRef={aRef} html={BODIES[variant].aHero} region={region} variant={variant} />
-      {/* Trading in Action — straight after the hero: see it work before reading how. */}
-      <TradingInAction />
+      {/* Trading in Action — straight after the hero: see it work before reading how.
+          The reels are Indian crypto sessions, so visitors outside India get
+          the MT5 setup video in their place (owner, 30 Nov 2026). */}
+      {region === 'in' ? <TradingInAction /> : <MtSetupVideoSection />}
       {/* A day in the life. */}
       <RawHtml className="tgx-home" innerRef={a2Ref} html={BODIES[variant].aDayInLife} region={region} variant={variant} />
       {/* Rules. */}
