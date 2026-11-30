@@ -266,6 +266,13 @@ export default function ConnectMetaTraderTradeGuardX() {
           </Link>{' '}
           has the plans.
         </LI>
+        <LI>
+          Still choosing?{' '}
+          <Link to="/blog/best-mt5-kill-switch" className="font-semibold text-accent hover:underline">
+            Compare MT5 kill switch options
+          </Link>
+          : a cloud guard, a risk EA or a phone app lock.
+        </LI>
       </UL>
     </>
   );

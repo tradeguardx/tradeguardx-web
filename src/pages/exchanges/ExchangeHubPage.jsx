@@ -250,6 +250,13 @@ export default function ExchangeHubPage() {
                   </Link>
                 )}
               </li>
+              {venue.slug === 'metatrader' && (
+                <li>
+                  <Link to="/blog/best-mt5-kill-switch" className="text-accent hover:underline">
+                    Compare MT5 kill switch options: cloud guard, risk EA or phone app lock
+                  </Link>
+                </li>
+              )}
               <li>
                 <Link to="/help/kill-switch" className="text-accent hover:underline">
                   How the kill switch works, step by step

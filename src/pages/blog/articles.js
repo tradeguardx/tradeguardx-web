@@ -9,6 +9,7 @@ import { useEffect, useState } from 'react';
  * no loader here renders the 404, and blog.test.jsx fails first.
  */
 export const ARTICLE_LOADERS = {
+  'best-mt5-kill-switch': () => import('../../content/blog/articles/BestMt5KillSwitch'),
   'connect-metatrader-tradeguardx': () => import('../../content/blog/articles/ConnectMetaTraderTradeGuardX'),
   'best-crypto-risk-management-tools-india': () => import('../../content/blog/articles/BestCryptoRiskManagementToolsIndia'),
   'daily-loss-limit-crypto-futures': () => import('../../content/blog/articles/DailyLossLimitCryptoFutures'),

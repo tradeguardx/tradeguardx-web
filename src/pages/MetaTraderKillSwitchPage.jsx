@@ -217,6 +217,7 @@ export default function MetaTraderKillSwitchPage() {
             <li><Link to="/exchanges/metatrader" className="text-accent hover:underline">MetaTrader 4 &amp; 5: what TradeGuardX enforces, and how</Link></li>
             <li><Link to="/exchanges/metatrader/connect" className="text-accent hover:underline">How to connect MT4 or MT5, step by step</Link></li>
             <li><Link to="/blog/connect-metatrader-tradeguardx" className="text-accent hover:underline">The full MetaTrader walkthrough, with screenshots and a live test on a phone</Link></li>
+            <li><Link to="/blog/best-mt5-kill-switch" className="text-accent hover:underline">Best MT5 kill switch in 2027: the options compared</Link></li>
             <li><Link to="/help/kill-switch" className="text-accent hover:underline">How the kill switch works, step by step</Link></li>
             <li><Link to="/help/rules" className="text-accent hover:underline">Every rule you can set, and what each one prevents</Link></li>
             <li><Link to="/security" className="text-accent hover:underline">Security: how your account is protected</Link></li>
