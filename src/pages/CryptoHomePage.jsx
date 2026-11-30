@@ -140,8 +140,8 @@ function CryptoHomeBody({ variant }) {
     return () => mo.disconnect();
   }, []);
 
-  // Both primary signup CTAs (hero "Create free account", pricing "Start
-  // free") are baked into the raw HTML pointing at /signup — correct for the
+  // Both primary signup CTAs (hero "Start your 3-day trial", pricing "Try
+  // 3 days") are baked into the raw HTML pointing at /signup — correct for the
   // prerendered/anonymous default, which is who Google and most visitors are.
   // Swap each for a returning, already-logged-in visitor so they're never told
   // to create an account they already have — mirrors what the navbar's own
@@ -201,12 +201,14 @@ function CryptoHomeBody({ variant }) {
   // The raw HTML is written in rupees; rewrite it for the visitor's band.
   //   data-plan="yearly" [data-field="perMonth"] → that band's exact price
   //   data-save="yearly"                          → its saving vs monthly (%)
+  //   data-trial                                  → the 3-day Trial Plan price
   //   data-inr="25000"                            → a story figure, as a round
   //                                                 amount in the money they pay
   useEffect(() => {
     const roots = [aRef.current, a2Ref.current, a3Ref.current, bRef.current, bTailRef.current].filter(Boolean);
     const all = (sel) => roots.flatMap((r) => Array.from(r.querySelectorAll(sel)));
     all('[data-plan]').forEach((el) => { el.textContent = money.plan(el.dataset.plan, el.dataset.field || 'price'); });
+    all('[data-trial]').forEach((el) => { el.textContent = money.trial; });
     all('[data-save]').forEach((el) => { el.textContent = String(money.pricing[el.dataset.save]?.savingsPct ?? ''); });
     all('[data-inr]').forEach((el) => {
       const inr = Number(el.dataset.inr);
