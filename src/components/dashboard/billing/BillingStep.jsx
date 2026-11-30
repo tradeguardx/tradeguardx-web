@@ -730,7 +730,7 @@ export default function BillingStep({ onStarted, setupCta, stepsDone: stepsDoneI
                         <span style={{ fontSize: 14, fontWeight: 700 }}>Trial Plan</span>
                         <span style={{ font: "700 9.5px/1 'JetBrains Mono',monospace", letterSpacing: '.06em', padding: '4px 6px', borderRadius: 5, background: 'var(--surface-3)', color: 'var(--ink-2)' }}>{`${TESTER_DAYS} DAYS`}</span>
                       </span>
-                      <span style={{ display: 'block', marginTop: 3, fontSize: 12, color: 'var(--ink-faint)' }}>One payment · nothing renews</span>
+                      <span style={{ display: 'block', marginTop: 3, fontSize: 12, color: 'var(--ink-faint)' }}>{mt ? 'One payment · nothing renews' : 'One payment · full refund within the 3 days'}</span>
                     </span>
                     <span style={{ flex: 'none', textAlign: 'right' }}>
                       <span style={{ display: 'block', font: "700 18px/1 'Space Grotesk',sans-serif", letterSpacing: '-.02em', fontVariantNumeric: 'tabular-nums' }}>{money(testerPrice)}</span>
@@ -982,7 +982,7 @@ export default function BillingStep({ onStarted, setupCta, stepsDone: stepsDoneI
                 ) : isPass ? (
                   <p data-pass-note="1" style={{ margin: '12px 0 0', fontSize: 11.5, lineHeight: 1.55, color: 'var(--ink-2)', textAlign: 'left' }}>
                     One payment{isInr ? '' : ' in US dollars'}. No AutoPay and nothing renews. When the {TESTER_DAYS} days end, choose a plan to keep your guard on — your rules carry over.
-                    {mt ? ` The ${TESTER_DAYS} days start when your MetaTrader account connects. One pass per person.` : ` The ${TESTER_DAYS} days start when you pay. Connecting your key next takes about two minutes.`}
+                    {mt ? ` The ${TESTER_DAYS} days start when your MetaTrader account connects. One pass per person.` : ` The ${TESTER_DAYS} days start when you pay. Connecting your key next takes about two minutes. Not for you? Email support@tradeguardx.com before the ${TESTER_DAYS} days end and we refund it in full.`}
                   </p>
                 ) : (
                   /*

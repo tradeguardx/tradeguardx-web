@@ -1043,7 +1043,7 @@ export default function PricingPage() {
 
         {!isMt && plans.length > 0 && (
           <p className="mx-auto mb-12 mt-8 max-w-xl text-center text-[12.5px] leading-relaxed" style={{ color: '#64748b' }}>
-            Payments are non-refundable, so try {TESTER_DAYS} days with a Trial Plan first if you are unsure.{' '}
+            Not sure? Try {TESTER_DAYS} days with a Trial Plan: if it’s not for you, ask within the {TESTER_DAYS} days and we refund it in full. Pro payments are final.{' '}
             <Link to="/refund" className="underline underline-offset-2 hover:text-slate-300">Refund policy</Link>
           </p>
         )}

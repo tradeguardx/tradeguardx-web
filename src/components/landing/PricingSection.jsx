@@ -142,8 +142,8 @@ export default function PricingSection() {
           <p className="mt-2 text-[13px] text-slate-500">or start Pro above</p>
           <p className="mt-5 text-sm leading-relaxed text-slate-400">
             The Trial Plan is everything Pro has for 3 days, paid once. No AutoPay, nothing
-            renews. Pro is charged in full on day one, with AutoPay. Payments are
-            non-refundable.{' '}
+            renews, and if it&apos;s not for you we refund it in full when you ask within the 3 days.
+            Pro is charged in full on day one, with AutoPay, and is non-refundable.{' '}
             <Link to="/pricing" className="text-accent hover:underline">See full plan comparison →</Link>
           </p>
         </div>
