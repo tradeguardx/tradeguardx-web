@@ -85,7 +85,28 @@ export function ComparisonFigure() {
     <Figure label="MT5 kill switch options compared" caption="How each type of tool is built to work. Individual products vary; check the specific tool you pick.">
       <p className="bv-eyebrow">MT5 kill switch options</p>
       <p className="mb-4 font-display text-[20px] font-bold text-white sm:text-[22px]">Three ways to enforce a daily limit on MT5</p>
-      <div className="-mx-1 overflow-x-auto px-1 pb-1">
+      {/* Phone: one card per option, so nothing hides behind a sideways scroll.
+          The table below is the same data for wider screens. */}
+      <div className="space-y-3 sm:hidden">
+        {OPTIONS.map((o, c) => (
+          <div key={o.key} className="bv-row rounded-xl border p-3.5" style={{ '--delay': `${0.12 * c}s`, borderColor: o.tone.border }}>
+            <p className="font-display text-[16px] font-bold text-white">
+              {o.name} <span className="text-[12px] font-medium text-slate-500">({o.sub})</span>
+            </p>
+            <dl className="mt-2 space-y-1.5">
+              {ROWS.map(([label, cells]) => (
+                <div key={label} className="flex items-start justify-between gap-3 text-[13px]">
+                  <dt className="text-slate-400">{label}</dt>
+                  <dd className="text-right font-semibold" style={{ color: cells[c][1].text }}>
+                    {cells[c][0]}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        ))}
+      </div>
+      <div className="-mx-1 hidden overflow-x-auto px-1 pb-1 sm:block">
         <table className="w-full min-w-[560px] border-separate text-left" style={{ borderSpacing: '6px' }}>
           <caption className="sr-only">Cloud guard, risk EA and phone app lock compared</caption>
           <thead>
@@ -126,9 +147,9 @@ export function ComparisonFigure() {
 /* ---------- 3. Where each one runs ---------- */
 
 const NODES = [
-  { name: 'Cloud guard', icon: '☁️', body: 'A cloud MT5 terminal logged in to your account. Sees every fill from any device.', tone: GOOD, x: 18, y: 26 },
-  { name: 'Risk EA', icon: '🖥️', body: 'Runs on a chart in your own MT5. Works only while that PC or VPS is on.', tone: MID, x: 82, y: 26 },
-  { name: 'Phone app lock', icon: '📱', body: 'Watches read-only, then blocks the MT5 app on that phone.', tone: MID, x: 50, y: 88 },
+  { name: 'Cloud guard', icon: '☁️', body: 'A cloud MT5 terminal logged in to your account. Sees every fill from any device.', tone: GOOD, x: 22, y: 17 },
+  { name: 'Risk EA', icon: '🖥️', body: 'Runs on a chart in your own MT5. Works only while that PC or VPS is on.', tone: MID, x: 78, y: 17 },
+  { name: 'Phone app lock', icon: '📱', body: 'Watches read-only, then blocks the MT5 app on that phone.', tone: MID, x: 50, y: 84 },
 ];
 
 export function WhereItRunsFigure() {
@@ -154,40 +175,42 @@ export function WhereItRunsFigure() {
         ))}
       </div>
 
-      <div className="relative hidden h-[380px] sm:block">
+      {/* Positioning lives on the outer box: the entrance animation sets
+          transform on the inner one, which would undo a translate. */}
+      <div className="relative hidden h-[420px] sm:block">
         <svg className="absolute inset-0 h-full w-full" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>
           {NODES.map((n, i) => (
             <line
               key={n.name}
               x1="50"
-              y1="52"
+              y1="50"
               x2={n.x}
               y2={n.y}
               stroke={n.tone.text}
-              strokeOpacity=".45"
-              strokeWidth=".5"
-              strokeDasharray="1.5 1.5"
+              strokeOpacity=".5"
+              strokeWidth="1.5"
+              strokeDasharray="5 5"
               vectorEffect="non-scaling-stroke"
               className="bv-fade"
               style={{ '--delay': `${0.2 + 0.15 * i}s` }}
             />
           ))}
         </svg>
-        <div className="absolute left-1/2 top-[52%] w-[34%] -translate-x-1/2 -translate-y-1/2 rounded-xl border border-white/25 bg-[#0b0f17] p-4 text-center">
-          <p className="font-display text-[16px] font-bold text-white">Your broker’s MT5 server</p>
-          <p className="text-[12.5px] text-slate-400">Where your trades actually live</p>
+        <div className="absolute left-1/2 top-1/2 w-[32%] -translate-x-1/2 -translate-y-1/2">
+          <div className="rounded-xl border border-white/25 bg-[#0b0f17] p-4 text-center">
+            <p className="font-display text-[16px] font-bold leading-snug text-white">Your broker’s MT5 server</p>
+            <p className="mt-1 text-[12.5px] text-slate-400">Where your trades actually live</p>
+          </div>
         </div>
         {NODES.map((n, i) => (
-          <div
-            key={n.name}
-            className="bv-row absolute w-[36%] -translate-x-1/2 -translate-y-1/2 rounded-xl border bg-[#0b0f17] p-3.5"
-            style={{ left: `${n.x}%`, top: `${n.y}%`, '--delay': `${0.15 * i}s`, borderColor: n.tone.border }}
-          >
-            <p className="font-display text-[15px] font-bold text-white">
-              <span aria-hidden>{n.icon} </span>
-              {n.name}
-            </p>
-            <p className="mt-1 text-[12.5px] leading-relaxed text-slate-400">{n.body}</p>
+          <div key={n.name} className="absolute w-[40%] -translate-x-1/2 -translate-y-1/2" style={{ left: `${n.x}%`, top: `${n.y}%` }}>
+            <div className="bv-row rounded-xl border bg-[#0b0f17] p-3.5" style={{ '--delay': `${0.15 * i}s`, borderColor: n.tone.border }}>
+              <p className="font-display text-[15px] font-bold text-white">
+                <span aria-hidden>{n.icon} </span>
+                {n.name}
+              </p>
+              <p className="mt-1 text-[12.5px] leading-relaxed text-slate-400">{n.body}</p>
+            </div>
           </div>
         ))}
       </div>
