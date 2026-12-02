@@ -70,6 +70,28 @@ function Switch({ on, onClick, label, disabled }) {
   );
 }
 
+/**
+ * "+919770239258" → "+91 97702 39258". Deliberately tiny (no phone library
+ * here: this card loads on the Alerts page and must stay light). India gets
+ * its usual 5+5 split; other numbers get "+<code> <rest>".
+ */
+export function displayPhone(e164) {
+  if (typeof e164 !== 'string') return '';
+  const d = e164.replace(/\D/g, '');
+  if (d.length === 12 && d.startsWith('91')) return `+91 ${d.slice(2, 7)} ${d.slice(7)}`;
+  if (!d) return e164;
+  const cc = d.length > 11 ? d.slice(0, d.length - 10) : d.slice(0, Math.max(1, d.length - 9));
+  return `+${cc} ${d.slice(cc.length)}`;
+}
+
+/** What the connected card says it sends, from the two switches. */
+export function cardWhat(me) {
+  if (me?.alerts && me?.marketing) return 'Serious risk alerts — a limit hit, a lockout, a key problem — and occasional offers.';
+  if (me?.alerts) return 'Only serious risk alerts — a limit hit, a lockout, a key problem.';
+  if (me?.marketing) return 'Only occasional offers and news. Turn on risk alerts below to hear when a rule breaks.';
+  return 'Both switches are off, so nothing is sent. Turn one on below.';
+}
+
 /** One box for both (owner, 2 Dec 2026). Must name offers plainly: it is the marketing consent too. */
 export const WA_OPTIN_LABEL = 'Send me TradeGuardX risk alerts and occasional offers on WhatsApp';
 export const WA_ALERTS_LABEL = WA_OPTIN_LABEL;
@@ -195,7 +217,7 @@ function Alert({ children, tone = 'red' }) {
 function UndeliverableLine({ phone }) {
   return (
     <Alert tone="amber">
-      We couldn’t reach {phone ? <strong style={sx('color:var(--ink)')}>{phone}</strong> : 'that number'} on WhatsApp. Check the number or use another.
+      We couldn’t reach {phone ? <strong style={sx('color:var(--ink)')}>{displayPhone(phone)}</strong> : 'that number'} on WhatsApp. Check the number or use another.
     </Alert>
   );
 }
@@ -238,7 +260,7 @@ export function WhatsappCodeEntry({ wa, choices, onChangeNumber }) {
         <p role="status" style={sx('margin:0;font-size:13px;line-height:1.5;color:var(--ink-2)')}>Sending your code…</p>
       ) : (
         <p style={sx('margin:0;font-size:13px;line-height:1.55;color:var(--ink-2);overflow-wrap:anywhere')}>
-          We sent a 6-digit code to your WhatsApp{wa.otp?.sentTo ? <> <strong style={sx('color:var(--ink)')}>{wa.otp.sentTo}</strong></> : null}. Enter it here.
+          We sent a 6-digit code to your WhatsApp{wa.otp?.sentTo ? <> <strong style={sx('color:var(--ink)')}>{displayPhone(wa.otp.sentTo)}</strong></> : null}. Enter it here.
         </p>
       )}
       <div style={sx('display:flex;gap:8px;flex-wrap:wrap')}>
@@ -421,7 +443,7 @@ export function WhatsappCard({ accessToken, savedPhone = null }) {
           </div>
           <p style={sx('margin:5px 0 0;font-size:12.5px;line-height:1.55;color:var(--ink-2);max-width:62ch')}>
             {active
-              ? <>Messages go to {me.phone ? <strong>{me.phone}</strong> : 'your WhatsApp number'}. Only serious risk alerts — a limit hit, a lockout, a key problem.</>
+              ? <>Messages go to {me.phone ? <strong>{displayPhone(me.phone)}</strong> : 'your WhatsApp number'}. {cardWhat(me)}</>
               : status === 'stopped'
                 ? 'You replied STOP, so we stopped all WhatsApp messages. Send START to us on WhatsApp, or turn it on again below.'
                 : 'Serious risk alerts on WhatsApp — a limit hit, a lockout, a key problem. We send a code to your WhatsApp to turn it on.'}

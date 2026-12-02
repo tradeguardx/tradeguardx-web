@@ -73,7 +73,7 @@ describe('WhatsApp opt-in card', () => {
     await flush();
     expect(api.sendWhatsappOtp).toHaveBeenCalledWith(expect.objectContaining({ phone: SAVED, alerts: true, marketing: true }));
     expect(screen.getByText(/We sent a 6-digit code to your WhatsApp/)).toBeInTheDocument();
-    expect(screen.getByText(SAVED)).toBeInTheDocument();
+    expect(screen.getByText('+91 98765 43210')).toBeInTheDocument();
     expect(screen.getByText('Waiting for code')).toBeInTheDocument();
 
     const box = screen.getByLabelText('6-digit code');
@@ -173,7 +173,7 @@ describe('WhatsApp opt-in card', () => {
 
     api.getMyWhatsapp.mockResolvedValue({ ...OFF, status: 'pending', otp: { phone: SAVED, expiresAt: inMin(10), undeliverable: true } });
     await act(async () => { await vi.advanceTimersByTimeAsync(OTP_POLL_MS); });
-    expect(screen.getByText(/We couldn’t reach/)).toHaveTextContent(`We couldn’t reach ${SAVED} on WhatsApp. Check the number or use another.`);
+    expect(screen.getByText(/We couldn’t reach/)).toHaveTextContent('We couldn’t reach +91 98765 43210 on WhatsApp. Check the number or use another.');
     expect(screen.queryByLabelText('6-digit code')).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Send code' })).toBeInTheDocument();
   });
@@ -198,7 +198,7 @@ describe('WhatsApp opt-in card', () => {
   it('shows the undeliverable line on load too', async () => {
     api.getMyWhatsapp.mockResolvedValue({ ...OFF, otp: { phone: '+919800012345', expiresAt: inMin(5), undeliverable: true } });
     render(<WhatsappCard accessToken="t" savedPhone={SAVED} />);
-    expect(await screen.findByText(/We couldn’t reach/)).toHaveTextContent('+919800012345');
+    expect(await screen.findByText(/We couldn’t reach/)).toHaveTextContent('+91 98000 12345');
   });
 
   it('a reload with a code out goes straight to the code step', async () => {
@@ -262,3 +262,16 @@ describe('WhatsApp opt-in card', () => {
     expect(numberFromLink('not a link')).toBeNull();
   });
 });
+
+describe('connected card wording', () => {
+  it('formats the number and says what is sent from the switches', async () => {
+    const { displayPhone, cardWhat } = await import('./WhatsappOptIn');
+    expect(displayPhone('+919770239258')).toBe('+91 97702 39258');
+    expect(displayPhone('+447911123456')).toBe('+44 7911123456');
+    expect(cardWhat({ alerts: true, marketing: true })).toMatch(/risk alerts .* and occasional offers/);
+    expect(cardWhat({ alerts: true, marketing: false })).toMatch(/^Only serious risk alerts/);
+    expect(cardWhat({ alerts: false, marketing: true })).toMatch(/^Only occasional offers/);
+    expect(cardWhat({ alerts: false, marketing: false })).toMatch(/nothing is sent/);
+  });
+});
+
