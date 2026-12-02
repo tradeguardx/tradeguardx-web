@@ -131,6 +131,7 @@ describe('PhonePrompt', () => {
       ));
       expect(api.updateNotificationSettings).toHaveBeenCalledWith(expect.objectContaining({ phone: '+919876543210', mobileNotificationsEnabled: true }));
       expect(await screen.findByText(/We sent a 6-digit code to your WhatsApp/)).toBeInTheDocument();
+      expect(screen.getByTestId('whatsapp-mark')).toBeInTheDocument();
       expect(screen.getByRole('button', { name: /Resend code in 0:/ })).toBeDisabled();
       expect(screen.getByRole('button', { name: 'Skip for now' })).toBeInTheDocument();
 
