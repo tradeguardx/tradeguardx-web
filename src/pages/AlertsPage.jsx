@@ -8,6 +8,7 @@ import {
 } from '../api/notificationsApi';
 import { sx } from '../components/dashboard/shell/sx';
 import PhoneInput from '../components/common/LazyPhoneInput';
+import { WhatsappCard } from '../components/dashboard/WhatsappOptIn';
 
 /**
  * Alerts — transcribed from the reference (lines 1769–1983). Same settings
@@ -157,6 +158,9 @@ export function AlertsSettings({ embedded = false }) {
             )}
           </div>
         </div>
+
+        {/* Renders nothing until the WhatsApp service says it is set up. */}
+        <WhatsappCard accessToken={accessToken} />
 
         <div style={sx('padding:18px 21px;border-bottom:1px solid var(--line)')}>
           <div style={sx('display:flex;align-items:flex-start;gap:14px')}>

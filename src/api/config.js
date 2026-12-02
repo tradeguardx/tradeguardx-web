@@ -53,6 +53,16 @@ const REFERRAL_ENV_BASE_URLS = {
   prod: 'https://api.tradeguardx.com/referral',
 };
 
+/**
+ * WhatsApp service (serverless basePath `whatsapp`). The user's own WhatsApp
+ * opt-ins: connect by sending us one message, alert/offer switches, test send.
+ */
+const WHATSAPP_ENV_BASE_URLS = {
+  local: 'http://localhost:3016',
+  dev: 'https://dev.api.tradeguardx.com/whatsapp',
+  prod: 'https://api.tradeguardx.com/whatsapp',
+};
+
 /** Analytics service (serverless basePath `analytics`). Public ingest endpoint. */
 const ANALYTICS_ENV_BASE_URLS = {
   local: 'http://localhost:3010',
@@ -177,6 +187,12 @@ export function resolveSyncApiBaseUrl() {
 }
 
 export const SYNC_API_BASE_URL = resolveSyncApiBaseUrl();
+
+export function resolveWhatsappApiBaseUrl() {
+  return resolveServiceBaseUrl('VITE_WHATSAPP_API_BASE_URL', WHATSAPP_ENV_BASE_URLS);
+}
+
+export const WHATSAPP_API_BASE_URL = resolveWhatsappApiBaseUrl();
 
 export function resolveReferralApiBaseUrl() {
   return resolveServiceBaseUrl('VITE_REFERRAL_API_BASE_URL', REFERRAL_ENV_BASE_URLS);

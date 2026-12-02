@@ -11,6 +11,16 @@ const api = vi.hoisted(() => ({
   updateNotificationSettings: vi.fn(),
 }));
 vi.mock('../../api/notificationsApi', () => api);
+const wa = vi.hoisted(() => ({
+  getMyWhatsapp: vi.fn(),
+  connectWhatsapp: vi.fn(),
+  updateWhatsapp: vi.fn(),
+  disconnectWhatsapp: vi.fn(),
+  sendWhatsappTest: vi.fn(),
+  isWhatsappNotConfigured: () => false,
+  whatsappErrorCode: () => null,
+}));
+vi.mock('../../api/whatsappApi', () => wa);
 vi.mock('../../context/AuthContext', () => ({
   useAuth: () => ({ user: { id: 'u1' }, session: { access_token: 't' } }),
 }));
@@ -23,7 +33,8 @@ const { default: PhonePrompt } = await import('./PhonePrompt');
  * takes any country and saves E.164. Save is always pressable and says what is missing.
  */
 describe('PhonePrompt', () => {
-  async function open() {
+  async function open(whatsapp = { configured: false }) {
+    wa.getMyWhatsapp.mockResolvedValue(whatsapp);
     api.fetchNotificationSettings.mockResolvedValue({ phone: null, phonePrompted: false });
     api.updateNotificationSettings.mockResolvedValue({});
     render(<PhonePrompt />);
@@ -67,5 +78,57 @@ describe('PhonePrompt', () => {
     await open();
     expect(await screen.findByRole('button', { name: /country code/i })).toHaveTextContent('+44');
     geo.guess = 'IN';
+  });
+
+  it('shows no WhatsApp option when WhatsApp is not configured', async () => {
+    await open({ configured: false });
+    await waitFor(() => expect(wa.getMyWhatsapp).toHaveBeenCalled());
+    expect(screen.queryByRole('checkbox', { name: /WhatsApp/i })).not.toBeInTheDocument();
+    expect(screen.getByText('Send me risk alerts on this number')).toBeInTheDocument();
+  });
+
+  describe('with WhatsApp set up', () => {
+    const OFF = { configured: true, status: 'off', phone: null, alerts: false, marketing: false, pending: null };
+
+    it('boxes start unticked and the prompt completes without ticking', async () => {
+      wa.connectWhatsapp.mockClear();
+      api.updateNotificationSettings.mockClear();
+      await open(OFF);
+      const alerts = await screen.findByRole('checkbox', { name: /risk alerts to me on WhatsApp/i });
+      expect(alerts).toHaveAttribute('aria-checked', 'false');
+      expect(screen.getByRole('checkbox', { name: /offers and news/i })).toHaveAttribute('aria-checked', 'false');
+      // The generic row is replaced, not doubled up.
+      expect(screen.queryByText('Send me risk alerts on this number')).not.toBeInTheDocument();
+
+      fireEvent.change(await screen.findByLabelText('Mobile number'), { target: { value: '9876543210' } });
+      fireEvent.click(screen.getByRole('button', { name: /save & get alerts/i }));
+      await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+      expect(api.updateNotificationSettings).toHaveBeenCalledWith(
+        expect.objectContaining({ phone: '+919876543210', mobileNotificationsEnabled: false, markPhonePrompted: true }),
+      );
+      expect(wa.connectWhatsapp).not.toHaveBeenCalled();
+    });
+
+    it('ticking alerts leads to the confirm step and connects with the right flags', async () => {
+      wa.connectWhatsapp.mockReset();
+      wa.connectWhatsapp.mockResolvedValue({ code: 'TGX-AB12CD', link: 'https://wa.me/919800012345?text=Confirm%20TGX-AB12CD', expiresAt: Date.now() + 1800e3 });
+      const tab = { closed: false, location: { href: '' }, close: vi.fn() };
+      const spy = vi.spyOn(window, 'open').mockReturnValue(tab);
+      await open(OFF);
+      fireEvent.click(await screen.findByRole('checkbox', { name: /risk alerts to me on WhatsApp/i }));
+      fireEvent.change(await screen.findByLabelText('Mobile number'), { target: { value: '9876543210' } });
+      fireEvent.click(screen.getByRole('button', { name: /save & get alerts/i }));
+
+      fireEvent.click(await screen.findByRole('button', { name: 'Confirm on WhatsApp' }));
+      await waitFor(() => expect(wa.connectWhatsapp).toHaveBeenCalledWith(expect.objectContaining({ alerts: true, marketing: false })));
+      expect(api.updateNotificationSettings).toHaveBeenCalledWith(expect.objectContaining({ mobileNotificationsEnabled: true }));
+      expect(await screen.findByText(/Waiting for your WhatsApp message/)).toBeInTheDocument();
+      expect(tab.location.href).toContain('wa.me/919800012345');
+
+      // Skipping still closes cleanly.
+      fireEvent.click(screen.getByRole('button', { name: 'Skip for now' }));
+      await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+      spy.mockRestore();
+    });
   });
 });

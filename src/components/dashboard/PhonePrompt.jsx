@@ -5,6 +5,8 @@ import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../common/ToastProvider';
 import { fetchNotificationSettings, updateNotificationSettings } from '../../api/notificationsApi';
 import PhoneInput from '../common/LazyPhoneInput';
+import { WhatsappChoices, WhatsappConfirmStep } from './WhatsappOptIn';
+import { useWhatsapp } from '../../hooks/useWhatsapp';
 
 /**
  * First-time mobile-number prompt.
@@ -38,7 +40,13 @@ function countryName(code) {
   }
 }
 
-export function PhonePromptDialog({ phone, phoneValid, onPhoneChange, optIn, onOptInChange, error, saving, onSave, onDismiss }) {
+/**
+ * `whatsapp` — when WhatsApp is set up: `{ value, onChange }` for the two
+ * tick-boxes, which then replace the generic "alerts on this number" row.
+ * `confirmStep` — when set, the dialog shows it instead of the number form
+ * (the "send us one WhatsApp message" step after the number is saved).
+ */
+export function PhonePromptDialog({ phone, phoneValid, onPhoneChange, optIn, onOptInChange, error, saving, onSave, onDismiss, whatsapp = null, confirmStep = null }) {
   const reduce = useReducedMotion();
 
   // A phone "buzz": a quick shake burst, then a pause, on a loop. Held still for
@@ -135,6 +143,17 @@ export function PhonePromptDialog({ phone, phoneValid, onPhoneChange, optIn, onO
           </motion.div>
         </div>
 
+        {confirmStep ? (
+          <div className="px-6 pb-6 pt-1 sm:px-7">
+            <h2 id="phone-prompt-title" className="font-display text-[22px] font-bold leading-tight" style={{ color: 'var(--ink)' }}>
+              Confirm on WhatsApp
+            </h2>
+            <p className="mt-1.5 mb-4 text-[14px] leading-relaxed" style={{ color: 'var(--ink-3)' }}>
+              Your number is saved. Tap the button &mdash; WhatsApp opens with a short message ready. Press send, and that&rsquo;s it.
+            </p>
+            {confirmStep}
+          </div>
+        ) : (
         <div className="px-6 pb-6 pt-1 sm:px-7">
           <h2 id="phone-prompt-title" className="font-display text-[22px] font-bold leading-tight" style={{ color: 'var(--ink)' }}>
             Get alerts on your phone
@@ -158,7 +177,12 @@ export function PhonePromptDialog({ phone, phoneValid, onPhoneChange, optIn, onO
           </div>
           {error && <p className="mt-1.5 text-[13px] text-[var(--red)]">{error}</p>}
 
-          {/* opt-in — the whole row is the toggle, highlights when on */}
+          {whatsapp ? (
+            <div className="mt-3">
+              <WhatsappChoices value={whatsapp.value} onChange={whatsapp.onChange} />
+            </div>
+          ) : (
+          /* opt-in — the whole row is the toggle, highlights when on */
           <button
             type="button"
             onClick={() => onOptInChange(!optIn)}
@@ -188,6 +212,7 @@ export function PhonePromptDialog({ phone, phoneValid, onPhoneChange, optIn, onO
               </span>
             </span>
           </button>
+          )}
 
           <div className="mt-5 flex items-center gap-2">
             <button
@@ -219,6 +244,7 @@ export function PhonePromptDialog({ phone, phoneValid, onPhoneChange, optIn, onO
             We never call you or share your number.
           </p>
         </div>
+        )}
       </motion.div>
     </motion.div>
   );
@@ -244,6 +270,23 @@ export default function PhonePrompt() {
   const [optIn, setOptIn] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
+  // WhatsApp: both boxes start OFF. Asked only while the dialog is open, and
+  // shown only once the service says it is set up.
+  const [waChoices, setWaChoices] = useState({ alerts: false, marketing: false });
+  const [step, setStep] = useState('phone'); // phone → whatsapp (only if a box was ticked)
+  const wa = useWhatsapp({ accessToken: token, enabled: open });
+  const showWa = wa.available && wa.me?.status !== 'active';
+  // WhatsApp went away mid-step (503 NOT_CONFIGURED on connect): the number
+  // is saved, so just close rather than leave a button that can't work.
+  const waGone = step === 'whatsapp' && !wa.loading && !wa.available;
+  const waGoneToldRef = useRef(false);
+  useEffect(() => {
+    if (waGone && !waGoneToldRef.current) {
+      waGoneToldRef.current = true;
+      setOpen(false);
+      toast.success('Number saved', 'WhatsApp isn’t ready yet. You can turn it on later in Alerts.');
+    }
+  }, [waGone, toast]);
   const decidedRef = useRef(false); // per-session guard against a double-check
 
   // Decide whether to show it: one settings read once we have a session.
@@ -307,7 +350,8 @@ export default function PhonePrompt() {
   const dismiss = () => {
     if (saving) return;
     setOpen(false);
-    void markPrompted();
+    // The WhatsApp step comes after the save, which already marked it.
+    if (step !== 'whatsapp') void markPrompted();
   };
 
   const onPhoneChange = (e164, { valid, empty, country }) => {
@@ -330,14 +374,26 @@ export default function PhonePrompt() {
     }
     setSaving(true);
     setError('');
+    // With WhatsApp on offer, its alerts box replaces the generic opt-in row.
+    const alertsOn = showWa ? waChoices.alerts : optIn;
     try {
       await updateNotificationSettings({
         accessToken: token,
         phone, // already E.164 — the server re-validates it
-        mobileNotificationsEnabled: optIn,
+        mobileNotificationsEnabled: alertsOn,
         markPhonePrompted: true,
       });
+      if (showWa && (waChoices.alerts || waChoices.marketing)) {
+        // Not closed: next they confirm by sending us one WhatsApp message.
+        setSaving(false);
+        setStep('whatsapp');
+        return;
+      }
       setOpen(false);
+      if (showWa) {
+        toast.success('Number saved', 'You can turn on WhatsApp alerts anytime in Alerts.');
+        return;
+      }
       toast.success('Number saved', optIn ? 'Mobile alerts are on.' : 'You can turn on mobile alerts anytime in Settings.');
     } catch (e) {
       setError(e?.message?.includes('valid') ? 'Enter a valid mobile number.' : 'Could not save. Try again.');
@@ -358,6 +414,10 @@ export default function PhonePrompt() {
           saving={saving}
           onSave={save}
           onDismiss={dismiss}
+          whatsapp={showWa ? { value: waChoices, onChange: setWaChoices } : null}
+          confirmStep={step === 'whatsapp'
+            ? <WhatsappConfirmStep wa={wa} choices={waChoices} onDone={() => setOpen(false)} />
+            : null}
         />
       )}
     </AnimatePresence>,

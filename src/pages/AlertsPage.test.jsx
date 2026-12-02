@@ -12,6 +12,12 @@ const api = vi.hoisted(() => ({
   disconnectTelegram: vi.fn(),
 }));
 vi.mock('../api/notificationsApi', () => api);
+// WhatsApp not set up: its card stays hidden and makes no real request.
+vi.mock('../api/whatsappApi', () => ({
+  getMyWhatsapp: () => Promise.resolve({ configured: false }),
+  isWhatsappNotConfigured: () => false,
+  whatsappErrorCode: () => null,
+}));
 vi.mock('../context/AuthContext', () => ({
   useAuth: () => ({ user: { id: 'u1', email: 'a@b.c' }, session: { access_token: 't' } }),
 }));
