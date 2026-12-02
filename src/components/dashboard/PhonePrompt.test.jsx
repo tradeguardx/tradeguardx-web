@@ -90,13 +90,14 @@ describe('PhonePrompt', () => {
   describe('with WhatsApp set up', () => {
     const OFF = { configured: true, status: 'off', phone: null, alerts: false, marketing: false, pending: null };
 
-    it('boxes start unticked and the prompt completes without ticking', async () => {
+    it('alerts start ticked; unticking lets the prompt complete without WhatsApp', async () => {
       wa.connectWhatsapp.mockClear();
       api.updateNotificationSettings.mockClear();
       await open(OFF);
       const alerts = await screen.findByRole('checkbox', { name: /risk alerts to me on WhatsApp/i });
-      expect(alerts).toHaveAttribute('aria-checked', 'false');
+      expect(alerts).toHaveAttribute('aria-checked', 'true');
       expect(screen.getByRole('checkbox', { name: /offers and news/i })).toHaveAttribute('aria-checked', 'false');
+      fireEvent.click(alerts);
       // The generic row is replaced, not doubled up.
       expect(screen.queryByText('Send me risk alerts on this number')).not.toBeInTheDocument();
 
@@ -115,7 +116,8 @@ describe('PhonePrompt', () => {
       const tab = { closed: false, location: { href: '' }, close: vi.fn() };
       const spy = vi.spyOn(window, 'open').mockReturnValue(tab);
       await open(OFF);
-      fireEvent.click(await screen.findByRole('checkbox', { name: /risk alerts to me on WhatsApp/i }));
+      // Alerts are ticked by default: no click needed.
+      expect(await screen.findByRole('checkbox', { name: /risk alerts to me on WhatsApp/i })).toHaveAttribute('aria-checked', 'true');
       fireEvent.change(await screen.findByLabelText('Mobile number'), { target: { value: '9876543210' } });
       fireEvent.click(screen.getByRole('button', { name: /save & get alerts/i }));
 

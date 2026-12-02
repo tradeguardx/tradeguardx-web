@@ -272,7 +272,9 @@ export default function PhonePrompt() {
   const [error, setError] = useState('');
   // WhatsApp: both boxes start OFF. Asked only while the dialog is open, and
   // shown only once the service says it is set up.
-  const [waChoices, setWaChoices] = useState({ alerts: false, marketing: false });
+  // Alerts start ticked (owner, 2 Dec 2026): the WhatsApp message the user then
+  // sends is the consent itself. Offers stay unticked — promotions need a real yes.
+  const [waChoices, setWaChoices] = useState({ alerts: true, marketing: false });
   const [step, setStep] = useState('phone'); // phone → whatsapp (only if a box was ticked)
   const wa = useWhatsapp({ accessToken: token, enabled: open });
   const showWa = wa.available && wa.me?.status !== 'active';

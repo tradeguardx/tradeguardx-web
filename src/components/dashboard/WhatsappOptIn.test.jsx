@@ -49,15 +49,16 @@ describe('WhatsApp opt-in card', () => {
     expect(container).toBeEmptyDOMElement();
   });
 
-  it('both boxes start unticked, and connect sends exactly what was ticked', async () => {
+  it('alerts start ticked, offers unticked, and connect sends exactly what was ticked', async () => {
     api.getMyWhatsapp.mockResolvedValue(OFF);
     api.connectWhatsapp.mockResolvedValue({ code: 'TGX-AB12CD', link: LINK, expiresAt: new Date(Date.now() + 30 * 60e3).toISOString() });
     render(<WhatsappCard accessToken="t" />);
 
     const alerts = await screen.findByRole('checkbox', { name: /risk alerts to me on WhatsApp/i });
     const offers = screen.getByRole('checkbox', { name: /offers and news/i });
-    expect(alerts).toHaveAttribute('aria-checked', 'false');
+    expect(alerts).toHaveAttribute('aria-checked', 'true');
     expect(offers).toHaveAttribute('aria-checked', 'false');
+    fireEvent.click(alerts); // untick: nothing selected
     expect(screen.getByText(/Reply STOP anytime/)).toBeInTheDocument();
 
     // Nothing ticked: says so and does not call the service.
@@ -88,7 +89,7 @@ describe('WhatsApp opt-in card', () => {
     fireEvent.click(screen.getByRole('checkbox', { name: /offers and news/i }));
     fireEvent.click(screen.getByRole('button', { name: 'Confirm on WhatsApp' }));
     await flush();
-    expect(api.connectWhatsapp).toHaveBeenCalledWith(expect.objectContaining({ alerts: false, marketing: true }));
+    expect(api.connectWhatsapp).toHaveBeenCalledWith(expect.objectContaining({ alerts: true, marketing: true }));
     expect(api.getMyWhatsapp).toHaveBeenCalledTimes(1);
 
     api.getMyWhatsapp.mockResolvedValue({ ...OFF, status: 'pending' });
@@ -112,7 +113,7 @@ describe('WhatsApp opt-in card', () => {
     api.connectWhatsapp.mockResolvedValue({ code: 'TGX-AB12CD', link: LINK, expiresAt: Date.now() + 5000 });
     render(<WhatsappCard accessToken="t" />);
     await flush();
-    fireEvent.click(screen.getByRole('checkbox', { name: /risk alerts/i }));
+    // Alerts are ticked by default.
     fireEvent.click(screen.getByRole('button', { name: 'Confirm on WhatsApp' }));
     await flush();
 
@@ -128,7 +129,7 @@ describe('WhatsApp opt-in card', () => {
     api.getMyWhatsapp.mockResolvedValue(OFF);
     api.connectWhatsapp.mockRejectedValue({ status: 503, details: { error: { code: 'WHATSAPP_NOT_CONFIGURED' } } });
     const { container } = render(<WhatsappCard accessToken="t" />);
-    fireEvent.click(await screen.findByRole('checkbox', { name: /risk alerts/i }));
+    await screen.findByRole('checkbox', { name: /risk alerts/i }); // ticked by default
     fireEvent.click(screen.getByRole('button', { name: 'Confirm on WhatsApp' }));
     await flush();
     expect(fakeTab.close).toHaveBeenCalled();

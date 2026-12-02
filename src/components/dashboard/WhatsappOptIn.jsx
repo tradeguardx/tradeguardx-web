@@ -71,7 +71,7 @@ export const WA_ALERTS_LABEL = 'Send my risk alerts to me on WhatsApp — from T
 export const WA_MARKETING_LABEL = 'Send me TradeGuardX offers and news on WhatsApp';
 const SMALL_PRINT = 'You’ll confirm by sending us one WhatsApp message. Reply STOP anytime to turn it off.';
 
-/** The two tick-boxes (controlled). Both start unticked — the caller's state decides. */
+/** The two tick-boxes (controlled). Callers start alerts ticked, offers unticked. */
 export function WhatsappChoices({ value, onChange }) {
   return (
     <div style={sx('display:grid;gap:8px')}>
@@ -208,7 +208,7 @@ function SwitchRow({ label, note, on, onClick, disabled }) {
  */
 export function WhatsappCard({ accessToken }) {
   const wa = useWhatsapp({ accessToken });
-  const [choices, setChoices] = useState({ alerts: false, marketing: false });
+  const [choices, setChoices] = useState({ alerts: true, marketing: false });
   const [note, setNote] = useState(null); // { ok, text } after a test send
 
   if (!wa.available) return null;
