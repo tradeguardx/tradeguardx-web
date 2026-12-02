@@ -178,6 +178,23 @@ describe('WhatsApp opt-in card', () => {
     expect(screen.getByRole('button', { name: 'Send code' })).toBeInTheDocument();
   });
 
+  it('a send failure on our side (e.g. billing) is not blamed on the number', async () => {
+    api.getMyWhatsapp.mockResolvedValue(OFF);
+    render(<WhatsappCard accessToken="t" savedPhone={SAVED} />);
+    const send = await screen.findByRole('button', { name: 'Send code' });
+
+    vi.useFakeTimers({ shouldAdvanceTime: false });
+    api.sendWhatsappOtp.mockResolvedValue({ sentTo: SAVED, expiresAt: inMin(10), resendAfter: inMin(1) });
+    fireEvent.click(send);
+    await flush();
+
+    api.getMyWhatsapp.mockResolvedValue({ ...OFF, status: 'pending', otp: { phone: SAVED, expiresAt: inMin(10), undeliverable: false, sendFailed: true } });
+    await act(async () => { await vi.advanceTimersByTimeAsync(OTP_POLL_MS); });
+    expect(screen.getByText(/couldn’t send the code right now/)).toBeInTheDocument();
+    expect(screen.queryByText(/We couldn’t reach/)).not.toBeInTheDocument();
+    expect(screen.getByLabelText('6-digit code')).toBeInTheDocument();
+  });
+
   it('shows the undeliverable line on load too', async () => {
     api.getMyWhatsapp.mockResolvedValue({ ...OFF, otp: { phone: '+919800012345', expiresAt: inMin(5), undeliverable: true } });
     render(<WhatsappCard accessToken="t" savedPhone={SAVED} />);

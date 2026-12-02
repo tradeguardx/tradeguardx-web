@@ -161,6 +161,12 @@ export function useWhatsapp({ accessToken, enabled = true }) {
           setPhase('idle');
           return;
         }
+        // Delivery failed on our side (billing, account, Meta) — not the
+        // user's number. Say so plainly; Resend stays available.
+        if (r?.otp?.sendFailed) {
+          setCodeError('WhatsApp couldn’t send the code right now. Try again in a few minutes.');
+          return;
+        }
       } catch { /* try again */ }
       if (!stopped) timer = setTimeout(tick, OTP_POLL_MS);
     };
