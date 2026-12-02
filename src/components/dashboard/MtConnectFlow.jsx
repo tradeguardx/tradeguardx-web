@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { getMtConnectStatus, relinkMt, searchMtServers, startMtConnect } from '../../api/exchangeCredentialsApi';
+import { clearMtBrokerHint, peekMtBrokerHint } from '../../lib/mtBrokers';
 import { Link } from 'react-router-dom';
 import { sx } from './shell/sx';
 
@@ -72,7 +73,10 @@ function savePending(accountId, v) {
 export default function MtConnectFlow({ accountId, accessToken, onConnected, disabled = false, note = null }) {
   const pending0 = loadPending(accountId);
   const [platform, setPlatform] = useState(MT4_ENABLED ? (pending0?.platform ?? 'mt5') : 'mt5');
-  const [server, setServer] = useState(pending0?.server ?? '');
+  /* A broker picked in the venue picker ("XM") starts the server search
+     with its name, so its servers are listed at once (lib/mtBrokers.js). */
+  const [server, setServer] = useState(() => pending0?.server ?? peekMtBrokerHint());
+  useEffect(() => { clearMtBrokerHint(); }, []);
   const [pending, setPending] = useState(pending0); // { metaApiAccountId, link, platform, server, startedAt }
   const [phase, setPhase] = useState(pending0 ? 'awaiting_password' : 'form');
   const [busy, setBusy] = useState(false);

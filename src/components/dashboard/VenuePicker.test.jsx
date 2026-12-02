@@ -1,7 +1,10 @@
-import { describe, expect, it } from 'vitest';
-import { render } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
+const region = vi.hoisted(() => ({ now: 'global' }));
+vi.mock('../../lib/venueRegions', async (orig) => ({ ...(await orig()), useVisitorRegion: () => region.now }));
 import VenuePicker from './VenuePicker';
+import { peekMtBrokerHint } from '../../lib/mtBrokers';
 
 /* The Exness card says it is the web terminal, not MT5 (owner, 29 Nov 2026):
    Exness MT5 accounts belong on the MetaTrader card beside it. */
@@ -18,5 +21,24 @@ describe('VenuePicker', () => {
     expect(text).toContain('Exness(Web Terminal, not MT5)');
     expect(text.match(/Web Terminal/g)).toHaveLength(1);
     expect(text).toContain('MetaTrader (MT4/MT5)');
+  });
+});
+
+describe('VenuePicker: find your MetaTrader broker (2 Dec 2026)', () => {
+  it('outside India: picking XM opens MetaTrader with "XM" ready for the server search', () => {
+    region.now = 'global';
+    const onPick = vi.fn();
+    render(<MemoryRouter><VenuePicker venues={venues} loading={false} onPick={onPick} /></MemoryRouter>);
+    fireEvent.change(screen.getByLabelText(/Find your broker/), { target: { value: 'xm' } });
+    fireEvent.click(screen.getByRole('button', { name: 'XM' }));
+    expect(onPick).toHaveBeenCalledWith('mt');
+    expect(peekMtBrokerHint()).toBe('XM');
+  });
+
+  it('in India: no broker names', () => {
+    region.now = 'in';
+    const { container } = render(<MemoryRouter><VenuePicker venues={venues} loading={false} onPick={() => {}} /></MemoryRouter>);
+    expect(container.querySelector('[data-mt-broker-finder]')).toBeNull();
+    expect(container.textContent).not.toContain('Vantage');
   });
 });

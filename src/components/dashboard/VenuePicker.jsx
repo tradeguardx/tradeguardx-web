@@ -7,6 +7,7 @@ import { trackCtaClick } from '../../lib/analytics';
 import TutorialPlayer from '../tutorials/TutorialPlayer';
 import { sx } from './shell/sx';
 import { splitByRegion, useVisitorRegion } from '../../lib/venueRegions';
+import { MT_BROKERS_HEADLINE, mtBrokersFor, searchMtBrokers, setMtBrokerHint } from '../../lib/mtBrokers';
 
 /**
  * Choose the exchange. The first real decision in setup, and the only one in
@@ -108,9 +109,13 @@ export default function VenuePicker({ venues, loading, onPick, columns = 'repeat
     </div>
   );
 
+  const mt = [...here, ...elsewhere].find((v) => venueFor(v.brokerId)?.connectKind === 'mt' && v.status !== 'planned');
   return (
     <>
     {grid(here)}
+    {mt && region !== 'in' && (
+      <MtBrokerFinder region={region} onPick={(q) => { setMtBrokerHint(q); onPick(mt.brokerId); }} />
+    )}
     {elsewhere.length > 0 && (
       <div style={sx('margin-top:12px')}>
         <button
@@ -133,6 +138,46 @@ export default function VenuePicker({ venues, loading, onPick, columns = 'repeat
     </p>
     {playing && <TutorialPlayer list={[playing]} index={0} setIndex={() => {}} onClose={() => setPlaying(null)} />}
     </>
+  );
+}
+
+/**
+ * "Using MetaTrader? Find your broker" (owner, 2 Dec 2026). A trader who
+ * thinks "XM" rather than "MT5" sees their broker by name; picking it opens
+ * the MetaTrader connect form with the broker already typed into the server
+ * search. Any broker not listed still works through the MetaTrader card.
+ * Not shown in India (lib/mtBrokers.js says why).
+ */
+function MtBrokerFinder({ region, onPick }) {
+  const [q, setQ] = useState('');
+  const all = mtBrokersFor(region);
+  const shown = q.trim()
+    ? searchMtBrokers(q, region)
+    : all.filter((b) => MT_BROKERS_HEADLINE.includes(b.name));
+  const chip = 'padding:6px 11px;border:1px solid var(--line-strong);border-radius:999px;background:var(--surface);font-size:12.5px;font-weight:600;color:var(--ink);cursor:pointer';
+  return (
+    <div data-mt-broker-finder style={sx('margin-top:12px;padding:12px 13px;border:1px solid var(--line);border-radius:13px;background:var(--surface-2)')}>
+      <label htmlFor="mt-broker-find" style={sx('display:block;font-size:13px;font-weight:600')}>Trade on MetaTrader 4 or 5? Find your broker</label>
+      <input
+        id="mt-broker-find"
+        value={q}
+        onChange={(e) => setQ(e.target.value)}
+        placeholder="e.g. XM, Vantage, IC Markets"
+        autoComplete="off"
+        style={sx('display:block;width:100%;box-sizing:border-box;margin-top:8px;padding:9px 11px;border:1px solid var(--line-strong);border-radius:9px;background:var(--surface);color:var(--ink);font-size:14px')}
+      />
+      <div style={sx('display:flex;flex-wrap:wrap;gap:7px;margin-top:9px')}>
+        {shown.map((b) => (
+          <button key={b.name} type="button" onClick={() => { try { trackCtaClick(`setup_picker_mt_broker_${b.name}`); } catch { /* best-effort */ } onPick(b.q); }} style={sx(chip)}>
+            {b.name}
+          </button>
+        ))}
+        <button type="button" onClick={() => onPick(q.trim())} style={sx(chip, { color: 'var(--ink-2)', fontWeight: 500 })}>
+          {q.trim() && shown.length === 0 ? `Connect "${q.trim()}" via MetaTrader` : 'Another broker'}
+        </button>
+      </div>
+      <p style={sx('margin:8px 0 0;font-size:11.5px;color:var(--ink-3)')}>Works with any broker that gives you an MT4 or MT5 login.</p>
+    </div>
   );
 }
 

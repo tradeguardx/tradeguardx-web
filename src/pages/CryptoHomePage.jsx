@@ -10,6 +10,7 @@ import HeroLiveDemo from '../components/landing/HeroLiveDemo';
 import { LandingDivider, RawHtml } from '../landing/LandingParts';
 import { useLandingAnimations } from '../landing/useLandingAnimations';
 import { regionMarkup } from '../lib/venueRegions';
+import { MT_BROKERS_HEADLINE } from '../lib/mtBrokers';
 import '../landing/tgx.scoped.css';
 import rawBodyA from '../landing/tgx-body-a.html?raw';
 import rawBodyB from '../landing/tgx-body-b.html?raw';
@@ -46,7 +47,8 @@ const GLOBAL_ONLY_RE = /<!-- global-only -->[\s\S]*?<!-- \/global-only -->/g;
 function bodyForVariant(html, variant) {
   // Venue mentions carry data-venue; regionMarkup adds data-geo from
   // lib/venueRegions.js so each visitor sees only their region's exchanges.
-  return regionMarkup(variant === 'india' ? html.replace(GLOBAL_ONLY_RE, '') : html);
+  const named = html.replace('<!-- @mt-brokers -->', MT_BROKERS_HEADLINE.join(', '));
+  return regionMarkup(variant === 'india' ? named.replace(GLOBAL_ONLY_RE, '') : named);
 }
 const BODIES = Object.fromEntries(
   ['global', 'india'].map((variant) => [

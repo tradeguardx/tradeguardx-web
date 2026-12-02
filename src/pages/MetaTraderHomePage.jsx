@@ -8,6 +8,8 @@ import { ogImageFor } from '../lib/publicRoutes';
 import { bandSync, detectBand } from '../lib/priceBands';
 import { MT_PASS_PRICE, mtPricesFor, perMonth } from '../lib/mtPricing';
 import { MT_FAQ } from '../lib/mtFaq';
+import { mtBrokerPillsHtml } from '../lib/mtBrokers';
+import { useVisitorRegion } from '../lib/venueRegions';
 import { LandingDivider, RawHtml } from '../landing/LandingParts';
 import { useLandingAnimations } from '../landing/useLandingAnimations';
 import '../landing/tgx.scoped.css';
@@ -55,7 +57,7 @@ const FAQ_HTML = `<div class="faq-list">${MT_FAQ.map((f) => (
   `<details class="faq-item"><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`
 )).join('')}</div>`;
 
-const BODY = rawBody.replace('<!-- @faq -->', FAQ_HTML);
+const BODY = rawBody.replace('<!-- @faq -->', FAQ_HTML).replaceAll('<!-- @brokers -->', mtBrokerPillsHtml('global'));
 const PRICING_MARKER = '<!-- PRICING SPLIT -->';
 const _split = BODY.indexOf(PRICING_MARKER);
 const BODY_HEAD = _split >= 0 ? BODY.slice(0, _split) : BODY;   // hero → how it works
@@ -78,6 +80,7 @@ export default function MetaTraderHomePage() {
   const headRef = useRef(null);
   const tailRef = useRef(null);
   const band = useBand();
+  const region = useVisitorRegion();
 
   useSEO({
     title: TITLE,
@@ -145,9 +148,9 @@ export default function MetaTraderHomePage() {
         />,
         tutorialNode,
       )}
-      <RawHtml className="tgx-home" innerRef={headRef} html={BODY_HEAD} region="global" variant="metatrader" />
+      <RawHtml className="tgx-home" innerRef={headRef} html={BODY_HEAD} region={region ?? 'global'} variant="metatrader" />
       <LandingDivider />
-      <RawHtml className="tgx-home" innerRef={tailRef} html={BODY_TAIL} region="global" variant="metatrader" />
+      <RawHtml className="tgx-home" innerRef={tailRef} html={BODY_TAIL} region={region ?? 'global'} variant="metatrader" />
     </>
   );
 }

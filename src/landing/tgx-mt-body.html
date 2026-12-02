@@ -45,7 +45,7 @@
           <span class="accent-line mt-h1-line">for MT5 &amp; MT4.</span>
         </h1>
         <p class="hero-sub">
-          <strong>Set a daily loss limit once. When you cross it, we close your positions and lock the account</strong> &mdash; at any broker, on desktop, phone and web, whether your terminal is open or not.
+          <strong>Set a daily loss limit once. When you cross it, we close your positions and lock the account</strong> &mdash; at <span data-geo="global">XM, Vantage, IC Markets, Exness or </span>any <span data-geo="global">other </span>broker, on desktop, phone and web, whether your terminal is open or not.
         </p>
         <div class="hero-ctas">
           <a href="/signup" class="btn btn-primary btn-lg">
@@ -71,16 +71,17 @@
   </div>
 </section>
 
-<!-- BROKERS: every name checked against MetaApi's MT4/MT5 server catalogue
-     (28 Nov 2026). Brokers only, never prop firms (owner). Two copies of the
-     list so the scroll loops without a seam; the second is hidden from
+<!-- BROKERS: from lib/mtBrokers.js (the one list; MetaTraderHomePage fills
+     @brokers). Names are shown to traders outside India only (data-geo, see
+     that file for why); India sees the line without names. Two copies of
+     the list so the scroll loops without a seam; the second is hidden from
      screen readers. -->
 <section class="broker-marquee" aria-label="Works with every MT4 and MT5 broker">
   <div class="wrap">
   <p class="bm-eyebrow"><span class="bm-dot"></span>Works with every MT4 &amp; MT5 broker</p>
-  <div class="bm-viewport">
-    <ul class="bm-track"><li class="bm-pill">IC Markets</li><li class="bm-pill">Pepperstone</li><li class="bm-pill">Exness</li><li class="bm-pill">XM</li><li class="bm-pill">Tickmill</li><li class="bm-pill">Vantage</li><li class="bm-pill">FXTM</li><li class="bm-pill">FBS</li><li class="bm-pill">OANDA</li><li class="bm-pill">Fusion Markets</li><li class="bm-pill">Admirals</li><li class="bm-pill">RoboForex</li><li class="bm-pill">AvaTrade</li><li class="bm-pill">FP Markets</li><li class="bm-pill">Eightcap</li><li class="bm-pill">HFM</li><li class="bm-pill">Axi</li><li class="bm-pill">ThinkMarkets</li><li class="bm-pill">Octa</li><li class="bm-pill">Deriv</li><li class="bm-pill">BlackBull</li><li class="bm-pill">IG</li><li class="bm-pill">Swissquote</li><li class="bm-pill">Darwinex</li><li class="bm-pill">GO Markets</li><li class="bm-pill">Hantec</li><li class="bm-pill">JustMarkets</li><li class="bm-pill">Errante</li></ul>
-    <ul class="bm-track" aria-hidden="true"><li class="bm-pill">IC Markets</li><li class="bm-pill">Pepperstone</li><li class="bm-pill">Exness</li><li class="bm-pill">XM</li><li class="bm-pill">Tickmill</li><li class="bm-pill">Vantage</li><li class="bm-pill">FXTM</li><li class="bm-pill">FBS</li><li class="bm-pill">OANDA</li><li class="bm-pill">Fusion Markets</li><li class="bm-pill">Admirals</li><li class="bm-pill">RoboForex</li><li class="bm-pill">AvaTrade</li><li class="bm-pill">FP Markets</li><li class="bm-pill">Eightcap</li><li class="bm-pill">HFM</li><li class="bm-pill">Axi</li><li class="bm-pill">ThinkMarkets</li><li class="bm-pill">Octa</li><li class="bm-pill">Deriv</li><li class="bm-pill">BlackBull</li><li class="bm-pill">IG</li><li class="bm-pill">Swissquote</li><li class="bm-pill">Darwinex</li><li class="bm-pill">GO Markets</li><li class="bm-pill">Hantec</li><li class="bm-pill">JustMarkets</li><li class="bm-pill">Errante</li></ul>
+  <div class="bm-viewport" data-geo="global">
+    <ul class="bm-track"><!-- @brokers --></ul>
+    <ul class="bm-track" aria-hidden="true"><!-- @brokers --></ul>
   </div>
 </div>
 </section>
