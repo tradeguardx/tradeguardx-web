@@ -70,16 +70,21 @@ function Switch({ on, onClick, label, disabled }) {
   );
 }
 
-export const WA_ALERTS_LABEL = 'Send my risk alerts to me on WhatsApp — from TradeGuardX';
-export const WA_MARKETING_LABEL = 'Send me TradeGuardX offers and news on WhatsApp';
-const SMALL_PRINT = 'We’ll send a 6-digit code to your WhatsApp to confirm. Reply STOP anytime to turn it off.';
+/** One box for both (owner, 2 Dec 2026). Must name offers plainly: it is the marketing consent too. */
+export const WA_OPTIN_LABEL = 'Send me TradeGuardX risk alerts and occasional offers on WhatsApp';
+export const WA_ALERTS_LABEL = WA_OPTIN_LABEL;
+export const WA_MARKETING_LABEL = WA_OPTIN_LABEL;
+const SMALL_PRINT = 'We’ll send a 6-digit code to your WhatsApp to confirm. You can turn offers off any time in Alerts, or reply STOP to turn everything off.';
 
-/** The two tick-boxes (controlled). Callers start alerts ticked, offers unticked. */
+/** The single opt-in box (controlled): alerts + offers together, ticked by default. Settings keep separate switches. */
 export function WhatsappChoices({ value, onChange }) {
   return (
     <div style={sx('display:grid;gap:8px')}>
-      <CheckRow checked={Boolean(value.alerts)} onChange={(v) => onChange({ ...value, alerts: v })} label={WA_ALERTS_LABEL} />
-      <CheckRow checked={Boolean(value.marketing)} onChange={(v) => onChange({ ...value, marketing: v })} label={WA_MARKETING_LABEL} />
+      <CheckRow
+        checked={Boolean(value.alerts || value.marketing)}
+        onChange={(v) => onChange({ ...value, alerts: v, marketing: v })}
+        label={WA_OPTIN_LABEL}
+      />
       <p style={sx('margin:2px 2px 0;font-size:11.5px;line-height:1.5;color:var(--ink-3)')}>{SMALL_PRINT}</p>
     </div>
   );
@@ -375,7 +380,7 @@ function SwitchRow({ label, note, on, onClick, disabled }) {
  */
 export function WhatsappCard({ accessToken, savedPhone = null }) {
   const wa = useWhatsapp({ accessToken });
-  const [choices, setChoices] = useState({ alerts: true, marketing: false });
+  const [choices, setChoices] = useState({ alerts: true, marketing: true });
   const [note, setNote] = useState(null); // { ok, text } after a test send
   // null until the user edits the field: until then it shows the best known number.
   const [draft, setDraft] = useState(null); // { phone, valid, empty }

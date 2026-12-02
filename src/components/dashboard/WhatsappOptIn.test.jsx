@@ -62,16 +62,16 @@ describe('WhatsApp opt-in card', () => {
     api.verifyWhatsappOtp.mockResolvedValue({ ...ON });
     render(<WhatsappCard accessToken="t" savedPhone={SAVED} />);
 
-    const alerts = await screen.findByRole('checkbox', { name: /risk alerts to me on WhatsApp/i });
+    const alerts = await screen.findByRole('checkbox', { name: /risk alerts and occasional offers/i });
     expect(alerts).toHaveAttribute('aria-checked', 'true');
-    expect(screen.getByRole('checkbox', { name: /offers and news/i })).toHaveAttribute('aria-checked', 'false');
+    expect(screen.getAllByRole('checkbox')).toHaveLength(1); // one box covers alerts + offers
     expect(screen.getByText(/6-digit code to your WhatsApp to confirm/)).toBeInTheDocument();
     // The saved number is prefilled in the WhatsApp number field.
     expect(await screen.findByLabelText('WhatsApp number')).toHaveValue('98765 43210');
 
     fireEvent.click(screen.getByRole('button', { name: 'Send code' }));
     await flush();
-    expect(api.sendWhatsappOtp).toHaveBeenCalledWith(expect.objectContaining({ phone: SAVED, alerts: true, marketing: false }));
+    expect(api.sendWhatsappOtp).toHaveBeenCalledWith(expect.objectContaining({ phone: SAVED, alerts: true, marketing: true }));
     expect(screen.getByText(/We sent a 6-digit code to your WhatsApp/)).toBeInTheDocument();
     expect(screen.getByText(SAVED)).toBeInTheDocument();
     expect(screen.getByText('Waiting for code')).toBeInTheDocument();
@@ -92,7 +92,7 @@ describe('WhatsApp opt-in card', () => {
   it('nothing ticked: says so and sends no code', async () => {
     api.getMyWhatsapp.mockResolvedValue(OFF);
     render(<WhatsappCard accessToken="t" savedPhone={SAVED} />);
-    fireEvent.click(await screen.findByRole('checkbox', { name: /risk alerts to me on WhatsApp/i }));
+    fireEvent.click(await screen.findByRole('checkbox', { name: /risk alerts and occasional offers/i }));
     fireEvent.click(screen.getByRole('button', { name: 'Send code' }));
     expect(await screen.findByText('Pick at least one.')).toBeInTheDocument();
     expect(api.sendWhatsappOtp).not.toHaveBeenCalled();
@@ -229,7 +229,7 @@ describe('WhatsApp opt-in card', () => {
     await flush();
     fireEvent.click(screen.getByRole('button', { name: /Didn’t get a code\? Send us a WhatsApp message instead/ }));
     await flush();
-    expect(api.connectWhatsapp).toHaveBeenCalledWith(expect.objectContaining({ alerts: true, marketing: false }));
+    expect(api.connectWhatsapp).toHaveBeenCalledWith(expect.objectContaining({ alerts: true, marketing: true }));
     expect(tab.location.href).toBe(LINK);
     expect(screen.getByText(/Waiting for your WhatsApp message/)).toBeInTheDocument();
     expect(screen.getByText('TGX-AB12CD')).toBeInTheDocument();

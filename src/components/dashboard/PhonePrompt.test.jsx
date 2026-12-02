@@ -94,13 +94,13 @@ describe('PhonePrompt', () => {
   describe('with WhatsApp set up', () => {
     const OFF = { configured: true, status: 'off', phone: null, alerts: false, marketing: false, pending: null };
 
-    it('unticking both boxes completes the prompt with no code sent', async () => {
+    it('unticking the box completes the prompt with no code sent', async () => {
       wa.sendWhatsappOtp.mockClear();
       api.updateNotificationSettings.mockClear();
       await open(OFF);
-      const alerts = await screen.findByRole('checkbox', { name: /risk alerts to me on WhatsApp/i });
+      const alerts = await screen.findByRole('checkbox', { name: /risk alerts and occasional offers/i });
       expect(alerts).toHaveAttribute('aria-checked', 'true');
-      expect(screen.getByRole('checkbox', { name: /offers and news/i })).toHaveAttribute('aria-checked', 'false');
+      expect(screen.getAllByRole('checkbox')).toHaveLength(1); // one box covers alerts + offers
       fireEvent.click(alerts);
       // The generic row is replaced, not doubled up.
       expect(screen.queryByText('Send me risk alerts on this number')).not.toBeInTheDocument();
@@ -122,12 +122,12 @@ describe('PhonePrompt', () => {
       wa.verifyWhatsappOtp.mockResolvedValueOnce({ ...OFF, status: 'active', phone: '+919876543210', alerts: true });
       await open(OFF);
       // Alerts are ticked by default: no click needed.
-      expect(await screen.findByRole('checkbox', { name: /risk alerts to me on WhatsApp/i })).toHaveAttribute('aria-checked', 'true');
+      expect(await screen.findByRole('checkbox', { name: /risk alerts and occasional offers/i })).toHaveAttribute('aria-checked', 'true');
       fireEvent.change(await screen.findByLabelText('Mobile number'), { target: { value: '9876543210' } });
       fireEvent.click(screen.getByRole('button', { name: /save & get alerts/i }));
 
       await waitFor(() => expect(wa.sendWhatsappOtp).toHaveBeenCalledWith(
-        expect.objectContaining({ phone: '+919876543210', alerts: true, marketing: false }),
+        expect.objectContaining({ phone: '+919876543210', alerts: true, marketing: true }),
       ));
       expect(api.updateNotificationSettings).toHaveBeenCalledWith(expect.objectContaining({ phone: '+919876543210', mobileNotificationsEnabled: true }));
       expect(await screen.findByText(/We sent a 6-digit code to your WhatsApp/)).toBeInTheDocument();
