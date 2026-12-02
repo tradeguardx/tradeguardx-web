@@ -1,7 +1,7 @@
 import { useCallback, useMemo, useState } from 'react';
 import { fetchJournalTrades } from '../api/tradesApi';
 import { fetchBreaches } from '../api/breachesApi';
-import { buildTimeline, tradingDayOf } from '../lib/guardActivity';
+import { buildTimeline, carriedOver, tradingDayOf } from '../lib/guardActivity';
 import { nextResetAt } from '../lib/dailyReset';
 import { useLiveDrivenRefresh } from './useLiveDrivenRefresh';
 
@@ -77,7 +77,9 @@ export function useGuardActivity({ accessToken, tradingAccountId, currency = 'US
   const counts = useMemo(() => {
     const today = (items ?? []).filter((i) => tradingDayOf(i, dayStart) === 'today');
     const tr = today.filter((i) => i.kind === 'trade');
-    return { trades: tr.length, acted: tr.filter((i) => i.status.key !== 'clean').length, locks: today.filter((i) => i.kind === 'lock').length };
+    // A trade opened before the reset is listed under today (its P&L lands
+    // today) but is not in today's trade count, same as the engine.
+    return { trades: tr.filter((i) => !carriedOver(i, dayStart)).length, acted: tr.filter((i) => i.status.key !== 'clean').length, locks: today.filter((i) => i.kind === 'lock').length };
   }, [items, dayStart]);
 
   return { items, counts, dayStart, trades: data.fetchedTrades ?? null, refresh };

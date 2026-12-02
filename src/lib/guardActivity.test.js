@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildTimeline, ruleExplainers, tradingDayOf } from './guardActivity';
+import { buildTimeline, ruleExplainers, tradingDayOf, carriedOver } from './guardActivity';
 
 /*
  * The 27 Oct afternoon from a real account (anonymised): one losing trade that
@@ -103,8 +103,17 @@ describe('tradingDayOf: the day the trade limit counts', () => {
     expect(tradingDayOf(tr('2026-11-14T02:04:31Z', '2026-11-14T02:21:40Z'), dayStart)).toBe('today');
   });
 
-  it('counts a trade by when it opened, like the engine does', () => {
-    expect(tradingDayOf(tr('2026-11-13T23:50:00Z', '2026-11-14T00:10:00Z'), dayStart)).toBe('earlier');
+  it('a trade opened last night and closed this morning is today: its P&L is in today\'s total (2 Dec 2026)', () => {
+    const it = tr('2026-11-13T17:04:29Z', '2026-11-14T04:39:42Z');
+    expect(tradingDayOf(it, dayStart)).toBe('today');
+    expect(carriedOver(it, dayStart)).toBe(true);
+    expect(carriedOver(tr('2026-11-14T02:04:31Z', '2026-11-14T02:21:40Z'), dayStart)).toBe(false);
+  });
+
+  it('a trade still open from last night is today', () => {
+    const it = { kind: 'trade', t: Date.parse('2026-11-13T20:00:00Z'), trade: { openedAt: '2026-11-13T20:00:00Z', status: 'OPEN' } };
+    expect(tradingDayOf(it, dayStart)).toBe('today');
+    expect(carriedOver(it, dayStart)).toBe(true);
   });
 
   it('dates a lock by when it happened', () => {

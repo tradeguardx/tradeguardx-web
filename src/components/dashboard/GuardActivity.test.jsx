@@ -68,4 +68,15 @@ describe('ActivityButton', () => {
     expect(screen.getByText(/^Today · since/)).toBeTruthy();
     expect(screen.getByText(/^Previous day · before/)).toBeTruthy();
   });
+
+  it('a trade opened before the reset and closed after it sits under Today, with a note (2 Dec 2026)', () => {
+    const dayStart = Date.now() - 60 * 60_000;
+    const day = buildTimeline([
+      { tradeUid: 'c', symbol: 'P-BTC-57200', side: 'sell', status: 'CLOSED', openedAt: recent(600), closedAt: recent(30), pnl: 16.84, metadata: {} },
+    ], []);
+    render(<MemoryRouter><ActivityDrawer open onClose={vi.fn()} items={day} counts={{ trades: 0, acted: 0, locks: 0 }} dayStart={dayStart} rules={rules} /></MemoryRouter>);
+    expect(screen.getByText(/^Today · since/)).toBeTruthy();
+    expect(screen.queryByText(/^Previous day · before/)).toBeNull();
+    expect(screen.getByText(/not in today's trade count/)).toBeTruthy();
+  });
 });

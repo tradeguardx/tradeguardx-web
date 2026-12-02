@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ruleExplainers, tradingDayOf } from '../../lib/guardActivity';
+import { carriedOver, ruleExplainers, tradingDayOf } from '../../lib/guardActivity';
 import { fmtMoney } from '../../lib/session';
 import { symbolLabel } from '../../lib/labels';
 import { getUserZone } from '../../lib/userZone';
@@ -118,13 +118,17 @@ export function ActivityDrawer({ open, onClose, items, counts, dayStart = null, 
 function Timeline({ items, dayStart = null, currency, keyLive, onNavigate }) {
   const navigate = useNavigate();
   // Each item with its day label and whether it opens a new day group.
-  const rows = useMemo(
-    () => (items ?? []).map((it, i, all) => {
+  // Today's group first (a trade still open from last night is sorted by its
+  // open time but belongs to today), newest-first inside each group.
+  const rows = useMemo(() => {
+    const today = [];
+    const earlier = [];
+    for (const it of items ?? []) (tradingDayOf(it, dayStart) === 'today' ? today : earlier).push(it);
+    return [...today, ...earlier].map((it, i, all) => {
       const day = dayLabel(it, dayStart);
-      return { it, day, showDay: i === 0 || dayLabel(all[i - 1], dayStart) !== day };
-    }),
-    [items, dayStart],
-  );
+      return { it, day, carried: carriedOver(it, dayStart), showDay: i === 0 || dayLabel(all[i - 1], dayStart) !== day };
+    });
+  }, [items, dayStart]);
   if (items == null) {
     return [0, 1, 2, 3].map((i) => <div key={i} style={sx('height:64px;margin:12px 20px;border-radius:12px;background:var(--surface-2);animation:tgxPulse 1.4s ease-in-out infinite')} />);
   }
@@ -140,7 +144,7 @@ function Timeline({ items, dayStart = null, currency, keyLive, onNavigate }) {
   }
   return (
     <ol style={sx('list-style:none;margin:0;padding:0 20px')}>
-      {rows.map(({ it, day, showDay }, i) => {
+      {rows.map(({ it, day, carried, showDay }, i) => {
         const k = it.kind === 'lock' ? KIND.lock : KIND[it.status.key] ?? KIND.clean;
         const last = i === items.length - 1;
         return (
@@ -184,6 +188,11 @@ function Timeline({ items, dayStart = null, currency, keyLive, onNavigate }) {
                   <span style={sx('display:inline-block;margin-top:8px;font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px', CHIP[it.status.tone] ?? CHIP.neutral)}>{it.status.label}</span>
                   {it.status.detail && <span style={sx('display:inline-block;margin:8px 0 0 8px;font-size:11.5px;color:var(--ink-3)')}>{it.status.detail}</span>}
                   <p style={sx('margin:7px 0 0;font-size:12.5px;line-height:1.5;color:var(--ink-3)')}>{it.why}</p>
+                  {carried && (
+                    <p style={sx('margin:5px 0 0;font-size:12px;line-height:1.5;color:var(--ink-3)')}>
+                      Opened before {clock(dayStart)}, so it is not in today&apos;s trade count, and only what it made after {clock(dayStart)} is in today&apos;s P&amp;L.
+                    </p>
+                  )}
                 </button>
               )}
             </div>

@@ -147,15 +147,32 @@ export function buildTimeline(trades = [], breaches = [], { now = Date.now(), wi
 
 /**
  * Which trading day an item belongs to: 'today' (since the last daily reset)
- * or 'earlier'. A trade belongs to the day it was OPENED in — that is the day
- * the engine counts it against the trade limit — so a position opened before
- * the reset and closed after it still sits with the previous day. With no
- * reset known, everything is 'today' (the old behaviour).
+ * or 'earlier'. A closed trade belongs to the day it CLOSED in, because that
+ * is the day its P&L lands in the "Today" total; an open trade is always
+ * today. With no reset known, everything is 'today' (the old behaviour).
+ *
+ * 2 Dec 2026: two options opened at 22:34 IST and closed at 07:40 and 10:09
+ * IST sat under "Previous day" while their +$19.94 was inside the +$23.51
+ * headline, so the "Today" list added up to $4.94 and the trader thought the
+ * total was wrong. (14 Nov had grouped by open time to match the trade
+ * count; carriedOver() below keeps that fact visible on the row instead.)
  */
 export function tradingDayOf(item, dayStart) {
   if (dayStart == null) return 'today';
-  const at = item?.kind === 'trade' ? (ms(item.trade?.openedAt) ?? item.t) : item?.t;
+  if (item?.kind === 'trade' && !isClosed(item.trade)) return 'today';
+  const at = item?.t;
   return at != null && at < dayStart ? 'earlier' : 'today';
+}
+
+/**
+ * A trade opened before the reset that closed (or is still open) after it:
+ * its result counts in today's P&L, but only what it made after the reset,
+ * and it is not in today's trade count.
+ */
+export function carriedOver(item, dayStart) {
+  if (dayStart == null || item?.kind !== 'trade') return false;
+  const opened = ms(item.trade?.openedAt);
+  return opened != null && opened < dayStart && tradingDayOf(item, dayStart) === 'today';
 }
 
 /* ─────────────────────────── How your rules work ─────────────────────────── */
