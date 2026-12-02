@@ -400,13 +400,25 @@ function SwitchRow({ label, note, on, onClick, disabled }) {
  * `savedPhone` — the number from notification settings, used to prefill the
  * WhatsApp number field when WhatsApp itself has none yet.
  */
-export function WhatsappCard({ accessToken, savedPhone = null }) {
+/**
+ * `bare`: no header row, border or padding — for hosting inside a dialog
+ * (WhatsappPrompt) that has its own title. `onConnected` fires once when the
+ * code is verified.
+ */
+export function WhatsappCard({ accessToken, savedPhone = null, bare = false, onConnected = null }) {
   const wa = useWhatsapp({ accessToken });
   const [choices, setChoices] = useState({ alerts: true, marketing: true });
   const [note, setNote] = useState(null); // { ok, text } after a test send
   // null until the user edits the field: until then it shows the best known number.
   const [draft, setDraft] = useState(null); // { phone, valid, empty }
   const [phoneErr, setPhoneErr] = useState('');
+  const connectedRef = useRef(false);
+  useEffect(() => {
+    if (wa.phase === 'done' && !connectedRef.current) {
+      connectedRef.current = true;
+      onConnected?.();
+    }
+  }, [wa.phase, onConnected]);
 
   if (!wa.available) return null;
   const me = wa.me;
@@ -431,7 +443,8 @@ export function WhatsappCard({ accessToken, savedPhone = null }) {
   const runTest = async () => { setNote(null); setNote(await wa.test()); };
 
   return (
-    <div style={sx('padding:18px 21px;border-bottom:1px solid var(--line)')}>
+    <div style={bare ? undefined : sx('padding:18px 21px;border-bottom:1px solid var(--line)')}>
+      {!bare && (
       <div style={sx('display:flex;align-items:flex-start;gap:14px')}>
         <span style={sx('flex:none;width:34px;height:34px;border-radius:10px;background:var(--surface-2);border:1px solid var(--line);display:grid;place-items:center;color:var(--mint)')}>
           <WhatsappIcon />
@@ -450,9 +463,10 @@ export function WhatsappCard({ accessToken, savedPhone = null }) {
           </p>
         </div>
       </div>
+      )}
 
       {/* Indented under the title on wider screens; full width on a phone. */}
-      <div className="mt-3 sm:ml-12">
+      <div className={bare ? undefined : 'mt-3 sm:ml-12'}>
         {active ? (
           <>
             <SwitchRow
