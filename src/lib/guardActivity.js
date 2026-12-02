@@ -209,11 +209,11 @@ export function ruleExplainers(bundle, { currency = 'USD', equity = null, resetL
     } else if (slug === 'max-trades-day') {
       const n = Number(c.maxTrades);
       if (!(n > 0)) continue;
-      how = `Counts each new position you open from flat. A position opened while locked does not count, and a flip (long straight to short) counts as a new trade. Once you have taken ${n} and are flat again, the account locks until ${resetLabel}. It never closes an open trade just because of the count.`;
+      how = `Counts each new position you open from flat. A position opened while locked does not count, and a flip (long straight to short) counts as a new trade. Once you have taken ${n}, any further trade is closed straight away and does not count; the trades you already have open are never touched. When you are flat again, the account locks until ${resetLabel}.`;
       example =
         n === 1
           ? 'You take one trade and close it. You are at 1 of 1 and flat, so the account locks. Anything you open after that is closed straight away and does not count.'
-          : `You take trades 1 to ${n}, closing each one. When trade ${n} closes and you are flat, the account locks. Anything you open after that is closed straight away and does not count.`;
+          : `You take trades 1 to ${n}. Trade ${n} is still open when you open one more: that one is closed straight away and does not count, and trade ${n} stays open. When trade ${n} closes and you are flat, the account locks until ${resetLabel}.`;
     } else if (slug === 'daily-profit-target') {
       const target = c.mode === 'percent' || (c.dailyTargetAmount == null && c.dailyTargetPct != null) ? r2((base * Number(c.dailyTargetPct)) / 100) : Number(c.dailyTargetAmount);
       if (!(target > 0)) continue;

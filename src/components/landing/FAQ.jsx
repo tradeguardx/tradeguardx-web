@@ -13,7 +13,7 @@ export const faqs = [
   },
   {
     q: 'What exactly happens when I breach a rule?',
-    a: 'It depends on the rule. Daily-loss and consecutive-loss limits trigger a kill switch — we cancel your orders, close your positions, and lock the account until your cooldown ends (any new trade you open is closed on sight). Hitting your daily trade count locks you out once you’re flat. A stop set too wide for your risk-per-trade limit closes just that trade. Softer rules (drawdown, missing stop-loss) alert you. You configure which rules are on.',
+    a: 'It depends on the rule. Daily-loss and consecutive-loss limits trigger a kill switch — we cancel your orders, close your positions, and lock the account until your cooldown ends (any new trade you open is closed on sight). Once you hit your daily trade count, any extra trade is closed straight away, the trades you have open stay open, and the account locks once you’re flat. A stop set too wide for your risk-per-trade limit closes just that trade. Softer rules (drawdown, missing stop-loss) alert you. You configure which rules are on.',
   },
   {
     q: 'Where do I get notified?',
