@@ -160,7 +160,7 @@ export function AlertsSettings({ embedded = false }) {
         </div>
 
         {/* Renders nothing until the WhatsApp service says it is set up. */}
-        <WhatsappCard accessToken={accessToken} />
+        <WhatsappCard accessToken={accessToken} savedPhone={s?.phone ?? null} />
 
         <div style={sx('padding:18px 21px;border-bottom:1px solid var(--line)')}>
           <div style={sx('display:flex;align-items:flex-start;gap:14px')}>

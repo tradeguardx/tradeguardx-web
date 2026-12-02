@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import {
   connectWhatsapp, disconnectWhatsapp, getMyWhatsapp, isWhatsappNotConfigured,
-  sendWhatsappTest, updateWhatsapp, whatsappErrorCode,
+  sendWhatsappOtp, sendWhatsappTest, updateWhatsapp, verifyWhatsappOtp,
+  whatsappAttemptsLeft, whatsappErrorCode, whatsappRetryAfter,
 } from '../api/whatsappApi';
 
 /**
@@ -10,9 +11,12 @@ import {
  */
 
 export const POLL_MS = 3000;
+/** While a code is out we re-read GET /me to learn if WhatsApp couldn't deliver it. */
+export const OTP_POLL_MS = 5000;
+export const CODE_LENGTH = 6;
 
 /** expiresAt may arrive as ISO text, epoch ms or epoch seconds. */
-function toMs(expiresAt) {
+export function toMs(expiresAt) {
   if (expiresAt == null) return null;
   if (typeof expiresAt === 'number') return expiresAt < 1e12 ? expiresAt * 1000 : expiresAt;
   const n = Date.parse(expiresAt);
@@ -43,19 +47,41 @@ function isMobileDevice() {
   return typeof navigator !== 'undefined' && /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '');
 }
 
+/** "That code isn't right — 2 tries left". */
+export function badCodeText(left) {
+  if (left == null) return 'That code isn’t right. Check it and try again.';
+  if (left <= 0) return 'That code isn’t right, and there are no tries left. Send a new code.';
+  return `That code isn’t right — ${left} ${left === 1 ? 'try' : 'tries'} left.`;
+}
+
+/** A live code from GET /me (not undeliverable, not run out), else null. */
+function liveOtp(r) {
+  const o = r?.otp;
+  if (!o || o.undeliverable || r.status === 'active') return null;
+  if ((toMs(o.expiresAt) ?? Infinity) <= Date.now()) return null;
+  return { sentTo: o.phone ?? null, expiresAt: o.expiresAt ?? null, resendAfter: null };
+}
+
 /**
  * Data + flow for one WhatsApp surface.
  *
- * phase: idle → starting → waiting → done, or → expired. `available` is true
- * only once GET /me has answered `configured: true`.
+ * Main path (6-digit code):  idle → sending → code ⇄ verifying → done.
+ * Fallback (message us):     idle → starting → waiting → done, or → expired.
+ *
+ * `available` is true only once GET /me has answered `configured: true`.
+ * `undeliverable` is the number WhatsApp said it couldn't reach, else null.
  */
 export function useWhatsapp({ accessToken, enabled = true }) {
   const [me, setMe] = useState(null);
   const [loading, setLoading] = useState(true);
   const [notConfigured, setNotConfigured] = useState(false);
   const [phase, setPhase] = useState('idle');
-  const [pending, setPending] = useState(null); // { code, link, expiresAt }
+  const [pending, setPending] = useState(null); // fallback: { code, link, expiresAt }
+  const [otp, setOtp] = useState(null); // { sentTo, expiresAt, resendAfter }
+  const [lastSend, setLastSend] = useState(null); // { phone, alerts, marketing } for "Resend"
+  const [undeliverable, setUndeliverable] = useState(null);
   const [error, setError] = useState('');
+  const [codeError, setCodeError] = useState('');
   const [busy, setBusy] = useState(false);
 
   // One read when enabled. State is set only in the promise callbacks.
@@ -67,8 +93,16 @@ export function useWhatsapp({ accessToken, enabled = true }) {
         if (c.signal.aborted) return;
         if (!r || r.configured !== true) { setNotConfigured(true); return; }
         setMe(r);
-        // Reloaded the page mid-confirm: carry on waiting for the same code.
-        if (r.status === 'pending' && r.pending && (toMs(r.pending.expiresAt) ?? Infinity) > Date.now()) {
+        if (r.status === 'active') return;
+        // Reloaded the page with a code out: carry on at the code step.
+        const live = liveOtp(r);
+        if (live) {
+          setOtp(live);
+          setPhase('code');
+        } else if (r.otp?.undeliverable) {
+          setUndeliverable(r.otp.phone ?? '');
+        } else if (r.status === 'pending' && r.pending && (toMs(r.pending.expiresAt) ?? Infinity) > Date.now()) {
+          // Mid-way through the "message us" fallback.
           setPending(r.pending);
           setPhase('waiting');
         }
@@ -78,7 +112,7 @@ export function useWhatsapp({ accessToken, enabled = true }) {
     return () => c.abort();
   }, [enabled, accessToken]);
 
-  // Poll every 3 s while waiting; stop on active, on expiry, or on unmount.
+  // Fallback flow: poll every 3 s while waiting; stop on active, on expiry, or on unmount.
   useEffect(() => {
     if (phase !== 'waiting' || !pending) return undefined;
     let stopped = false;
@@ -100,20 +134,133 @@ export function useWhatsapp({ accessToken, enabled = true }) {
     return () => { stopped = true; clearTimeout(timer); };
   }, [phase, pending, accessToken]);
 
+  // Code step: re-read GET /me now and then, only to learn that WhatsApp
+  // couldn't deliver the code (number not on WhatsApp). Stops once the code
+  // has run out.
+  const otpExpires = otp ? toMs(otp.expiresAt) : null;
+  useEffect(() => {
+    if (phase !== 'code') return undefined;
+    let stopped = false;
+    let timer = null;
+    const tick = async () => {
+      if (stopped) return;
+      if (otpExpires != null && Date.now() >= otpExpires) {
+        setCodeError('That code expired. Send a new one.');
+        return;
+      }
+      try {
+        const r = await getMyWhatsapp({ accessToken });
+        if (stopped) return;
+        if (r?.configured === false) { setNotConfigured(true); return; }
+        if (r?.status === 'active') { setMe(r); setPhase('done'); setOtp(null); return; }
+        if (r?.otp?.undeliverable) {
+          setMe(r);
+          setUndeliverable(r.otp.phone ?? '');
+          setOtp(null);
+          setCodeError('');
+          setPhase('idle');
+          return;
+        }
+      } catch { /* try again */ }
+      if (!stopped) timer = setTimeout(tick, OTP_POLL_MS);
+    };
+    timer = setTimeout(tick, OTP_POLL_MS);
+    return () => { stopped = true; clearTimeout(timer); };
+  }, [phase, otpExpires, accessToken]);
+
   /**
-   * Start the confirm flow. Must be called straight from a click: a blank tab
-   * is opened before the request so the browser doesn't block it as a popup,
-   * then pointed at the wa.me link once we have it.
+   * Send a 6-digit code to `phone` on WhatsApp. Resolves true when the code
+   * step should show.
+   */
+  const sendCode = async ({ phone, alerts, marketing }) => {
+    if (!alerts && !marketing) { setError('Pick at least one.'); return false; }
+    if (!phone) { setError('Enter your WhatsApp number first.'); return false; }
+    const prev = phase;
+    setError('');
+    setCodeError('');
+    setUndeliverable(null);
+    setLastSend({ phone, alerts, marketing });
+    setPhase('sending');
+    try {
+      const r = await sendWhatsappOtp({ accessToken, phone, alerts, marketing });
+      setOtp({ sentTo: r?.sentTo ?? phone, expiresAt: r?.expiresAt ?? null, resendAfter: r?.resendAfter ?? null });
+      setMe((m) => (m ? { ...m, alerts: Boolean(alerts), marketing: Boolean(marketing) } : m));
+      setPhase('code');
+      return true;
+    } catch (e) {
+      const code = whatsappErrorCode(e);
+      if (isWhatsappNotConfigured(e)) { setNotConfigured(true); setPhase('idle'); return false; }
+      if (code === 'TOO_SOON') {
+        // A code went out moments ago: let them enter it, and count down to a new one.
+        const wait = whatsappRetryAfter(e) ?? 60;
+        const resendAfter = new Date(Date.now() + wait * 1000).toISOString();
+        setOtp((o) => ({ sentTo: o?.sentTo ?? phone, expiresAt: o?.expiresAt ?? null, resendAfter }));
+        setPhase('code');
+        if (prev === 'code') setCodeError(`Wait ${wait} seconds before asking for another code.`);
+        return true;
+      }
+      setPhase(prev === 'code' ? 'code' : 'idle');
+      const msg = code === 'NOTHING_SELECTED' ? 'Pick at least one.'
+        : code === 'BAD_PHONE' ? 'That doesn’t look like a WhatsApp number. Check it and try again.'
+          : code === 'SEND_FAILED' ? 'We couldn’t send the code. Check the number, or try again in a minute.'
+            : 'Could not send the code. Try again.';
+      if (prev === 'code') setCodeError(msg); else setError(msg);
+      return false;
+    }
+  };
+
+  const resend = () => (lastSend ? sendCode(lastSend) : Promise.resolve(false));
+
+  /** Check the 6-digit code. Resolves true when WhatsApp is now on. */
+  const verify = async (code) => {
+    const digits = String(code ?? '').replace(/\D/g, '');
+    if (digits.length !== CODE_LENGTH) { setCodeError('Enter the 6-digit code.'); return false; }
+    setCodeError('');
+    setPhase('verifying');
+    try {
+      const r = await verifyWhatsappOtp({ accessToken, code: digits });
+      if (r?.configured === false) { setNotConfigured(true); return false; }
+      setMe((m) => ({ ...(m ?? {}), ...(r ?? {}), status: 'active' }));
+      setOtp(null);
+      setPhase('done');
+      return true;
+    } catch (e) {
+      setPhase('code');
+      const c = whatsappErrorCode(e);
+      if (isWhatsappNotConfigured(e)) setNotConfigured(true);
+      else if (c === 'BAD_CODE') setCodeError(badCodeText(whatsappAttemptsLeft(e)));
+      else if (c === 'CODE_EXPIRED') setCodeError('That code expired. Send a new one.');
+      else if (c === 'TOO_MANY_ATTEMPTS') setCodeError('Too many wrong tries. Send a new code.');
+      else if (c === 'NO_CODE') setCodeError('There’s no code waiting. Send a new one.');
+      else setCodeError('Could not check the code. Try again.');
+      return false;
+    }
+  };
+
+  /** Back to the number + boxes (the "Change number" link). */
+  const changeNumber = () => {
+    setPhase('idle');
+    setOtp(null);
+    setCodeError('');
+    setError('');
+  };
+
+  /**
+   * Fallback: confirm by messaging us. Must be called straight from a click:
+   * a blank tab is opened before the request so the browser doesn't block it
+   * as a popup, then pointed at the wa.me link once we have it.
    */
   const connect = async ({ alerts, marketing }) => {
     if (!alerts && !marketing) { setError('Pick at least one.'); return false; }
     setError('');
+    setCodeError('');
     setPhase('starting');
     let pre = null;
     try { pre = window.open('', '_blank'); } catch { pre = null; }
     try {
       const r = await connectWhatsapp({ accessToken, alerts, marketing });
       setPending(r);
+      setOtp(null);
       setPhase('waiting');
       setMe((m) => (m ? { ...m, status: 'pending', alerts: Boolean(alerts), marketing: Boolean(marketing), pending: r } : m));
       if (pre && !pre.closed) {
@@ -155,7 +302,8 @@ export function useWhatsapp({ accessToken, enabled = true }) {
       await disconnectWhatsapp({ accessToken });
       setPhase('idle');
       setPending(null);
-      setMe((m) => (m ? { ...m, status: 'off', alerts: false, marketing: false, pending: null } : m));
+      setOtp(null);
+      setMe((m) => (m ? { ...m, status: 'off', alerts: false, marketing: false, pending: null, otp: null } : m));
     } catch {
       setError('Could not turn it off. Try again.');
     } finally { setBusy(false); }
@@ -176,5 +324,8 @@ export function useWhatsapp({ accessToken, enabled = true }) {
   };
 
   const available = enabled && !loading && !notConfigured && me?.configured === true;
-  return { available, loading, me, phase, pending, error, busy, connect, update, disconnect, test, setPhase };
+  return {
+    available, loading, me, phase, pending, otp, undeliverable, error, codeError, busy,
+    sendCode, resend, verify, changeNumber, connect, update, disconnect, test, setPhase,
+  };
 }

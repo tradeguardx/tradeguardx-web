@@ -14,11 +14,15 @@ vi.mock('../../api/notificationsApi', () => api);
 const wa = vi.hoisted(() => ({
   getMyWhatsapp: vi.fn(),
   connectWhatsapp: vi.fn(),
+  sendWhatsappOtp: vi.fn(),
+  verifyWhatsappOtp: vi.fn(),
   updateWhatsapp: vi.fn(),
   disconnectWhatsapp: vi.fn(),
   sendWhatsappTest: vi.fn(),
   isWhatsappNotConfigured: () => false,
-  whatsappErrorCode: () => null,
+  whatsappErrorCode: (e) => e?.details?.error?.code ?? null,
+  whatsappRetryAfter: () => null,
+  whatsappAttemptsLeft: (e) => e?.details?.error?.attemptsLeft ?? null,
 }));
 vi.mock('../../api/whatsappApi', () => wa);
 vi.mock('../../context/AuthContext', () => ({
@@ -90,8 +94,8 @@ describe('PhonePrompt', () => {
   describe('with WhatsApp set up', () => {
     const OFF = { configured: true, status: 'off', phone: null, alerts: false, marketing: false, pending: null };
 
-    it('alerts start ticked; unticking lets the prompt complete without WhatsApp', async () => {
-      wa.connectWhatsapp.mockClear();
+    it('unticking both boxes completes the prompt with no code sent', async () => {
+      wa.sendWhatsappOtp.mockClear();
       api.updateNotificationSettings.mockClear();
       await open(OFF);
       const alerts = await screen.findByRole('checkbox', { name: /risk alerts to me on WhatsApp/i });
@@ -107,30 +111,52 @@ describe('PhonePrompt', () => {
       expect(api.updateNotificationSettings).toHaveBeenCalledWith(
         expect.objectContaining({ phone: '+919876543210', mobileNotificationsEnabled: false, markPhonePrompted: true }),
       );
-      expect(wa.connectWhatsapp).not.toHaveBeenCalled();
+      expect(wa.sendWhatsappOtp).not.toHaveBeenCalled();
     });
 
-    it('ticking alerts leads to the confirm step and connects with the right flags', async () => {
-      wa.connectWhatsapp.mockReset();
-      wa.connectWhatsapp.mockResolvedValue({ code: 'TGX-AB12CD', link: 'https://wa.me/919800012345?text=Confirm%20TGX-AB12CD', expiresAt: Date.now() + 1800e3 });
-      const tab = { closed: false, location: { href: '' }, close: vi.fn() };
-      const spy = vi.spyOn(window, 'open').mockReturnValue(tab);
+    it('save sends a code to the typed number; the right code turns WhatsApp on', async () => {
+      wa.sendWhatsappOtp.mockReset();
+      wa.verifyWhatsappOtp.mockReset();
+      wa.sendWhatsappOtp.mockResolvedValue({ sentTo: '+919876543210', expiresAt: new Date(Date.now() + 600e3).toISOString(), resendAfter: new Date(Date.now() + 30e3).toISOString() });
+      wa.verifyWhatsappOtp.mockRejectedValueOnce({ status: 400, details: { error: { code: 'BAD_CODE', attemptsLeft: 1 } } });
+      wa.verifyWhatsappOtp.mockResolvedValueOnce({ ...OFF, status: 'active', phone: '+919876543210', alerts: true });
       await open(OFF);
       // Alerts are ticked by default: no click needed.
       expect(await screen.findByRole('checkbox', { name: /risk alerts to me on WhatsApp/i })).toHaveAttribute('aria-checked', 'true');
       fireEvent.change(await screen.findByLabelText('Mobile number'), { target: { value: '9876543210' } });
       fireEvent.click(screen.getByRole('button', { name: /save & get alerts/i }));
 
-      fireEvent.click(await screen.findByRole('button', { name: 'Confirm on WhatsApp' }));
-      await waitFor(() => expect(wa.connectWhatsapp).toHaveBeenCalledWith(expect.objectContaining({ alerts: true, marketing: false })));
-      expect(api.updateNotificationSettings).toHaveBeenCalledWith(expect.objectContaining({ mobileNotificationsEnabled: true }));
-      expect(await screen.findByText(/Waiting for your WhatsApp message/)).toBeInTheDocument();
-      expect(tab.location.href).toContain('wa.me/919800012345');
+      await waitFor(() => expect(wa.sendWhatsappOtp).toHaveBeenCalledWith(
+        expect.objectContaining({ phone: '+919876543210', alerts: true, marketing: false }),
+      ));
+      expect(api.updateNotificationSettings).toHaveBeenCalledWith(expect.objectContaining({ phone: '+919876543210', mobileNotificationsEnabled: true }));
+      expect(await screen.findByText(/We sent a 6-digit code to your WhatsApp/)).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: /Resend code in 0:/ })).toBeDisabled();
+      expect(screen.getByRole('button', { name: 'Skip for now' })).toBeInTheDocument();
 
-      // Skipping still closes cleanly.
-      fireEvent.click(screen.getByRole('button', { name: 'Skip for now' }));
+      const box = screen.getByLabelText('6-digit code');
+      fireEvent.change(box, { target: { value: '000000' } });
+      expect(await screen.findByText('That code isn’t right — 1 try left.')).toBeInTheDocument();
+
+      fireEvent.change(box, { target: { value: '123456' } });
+      expect(await screen.findByText(/WhatsApp alerts are on/)).toBeInTheDocument();
+      expect(wa.verifyWhatsappOtp).toHaveBeenLastCalledWith(expect.objectContaining({ code: '123456' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Done' }));
       await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
-      spy.mockRestore();
+    });
+
+    it('"Change number" goes back to the number form; Skip closes', async () => {
+      wa.sendWhatsappOtp.mockReset();
+      wa.sendWhatsappOtp.mockResolvedValue({ sentTo: '+919876543210', expiresAt: new Date(Date.now() + 600e3).toISOString(), resendAfter: null });
+      await open(OFF);
+      fireEvent.change(await screen.findByLabelText('Mobile number'), { target: { value: '9876543210' } });
+      fireEvent.click(screen.getByRole('button', { name: /save & get alerts/i }));
+      fireEvent.click(await screen.findByRole('button', { name: 'Change number' }));
+      expect(await screen.findByLabelText('Mobile number')).toBeInTheDocument();
+      fireEvent.click(screen.getByRole('button', { name: /save & get alerts/i }));
+      fireEvent.click(await screen.findByRole('button', { name: 'Skip for now' }));
+      await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+      expect(wa.sendWhatsappOtp).toHaveBeenCalledTimes(2);
     });
   });
 });

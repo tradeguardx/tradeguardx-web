@@ -15,8 +15,12 @@ vi.mock('../api/notificationsApi', () => api);
 // WhatsApp not set up: its card stays hidden and makes no real request.
 vi.mock('../api/whatsappApi', () => ({
   getMyWhatsapp: () => Promise.resolve({ configured: false }),
+  sendWhatsappOtp: () => Promise.reject(new Error('not used')),
+  verifyWhatsappOtp: () => Promise.reject(new Error('not used')),
   isWhatsappNotConfigured: () => false,
   whatsappErrorCode: () => null,
+  whatsappRetryAfter: () => null,
+  whatsappAttemptsLeft: () => null,
 }));
 vi.mock('../context/AuthContext', () => ({
   useAuth: () => ({ user: { id: 'u1', email: 'a@b.c' }, session: { access_token: 't' } }),

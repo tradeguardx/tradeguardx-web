@@ -44,9 +44,9 @@ function countryName(code) {
  * `whatsapp` — when WhatsApp is set up: `{ value, onChange }` for the two
  * tick-boxes, which then replace the generic "alerts on this number" row.
  * `confirmStep` — when set, the dialog shows it instead of the number form
- * (the "send us one WhatsApp message" step after the number is saved).
+ * (the WhatsApp code step after the number is saved), under `confirmTitle`.
  */
-export function PhonePromptDialog({ phone, phoneValid, onPhoneChange, optIn, onOptInChange, error, saving, onSave, onDismiss, whatsapp = null, confirmStep = null }) {
+export function PhonePromptDialog({ phone, phoneValid, onPhoneChange, optIn, onOptInChange, error, saving, onSave, onDismiss, whatsapp = null, confirmStep = null, confirmTitle = 'Check your WhatsApp' }) {
   const reduce = useReducedMotion();
 
   // A phone "buzz": a quick shake burst, then a pause, on a loop. Held still for
@@ -145,12 +145,9 @@ export function PhonePromptDialog({ phone, phoneValid, onPhoneChange, optIn, onO
 
         {confirmStep ? (
           <div className="px-6 pb-6 pt-1 sm:px-7">
-            <h2 id="phone-prompt-title" className="font-display text-[22px] font-bold leading-tight" style={{ color: 'var(--ink)' }}>
-              Confirm on WhatsApp
+            <h2 id="phone-prompt-title" className="mb-3 font-display text-[22px] font-bold leading-tight" style={{ color: 'var(--ink)' }}>
+              {confirmTitle}
             </h2>
-            <p className="mt-1.5 mb-4 text-[14px] leading-relaxed" style={{ color: 'var(--ink-3)' }}>
-              Your number is saved. Tap the button &mdash; WhatsApp opens with a short message ready. Press send, and that&rsquo;s it.
-            </p>
             {confirmStep}
           </div>
         ) : (
@@ -270,15 +267,15 @@ export default function PhonePrompt() {
   const [optIn, setOptIn] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
-  // WhatsApp: both boxes start OFF. Asked only while the dialog is open, and
-  // shown only once the service says it is set up.
-  // Alerts start ticked (owner, 2 Dec 2026): the WhatsApp message the user then
-  // sends is the consent itself. Offers stay unticked — promotions need a real yes.
+  // WhatsApp: asked only while the dialog is open, and shown only once the
+  // service says it is set up. Alerts start ticked (owner, 2 Dec 2026): the
+  // code the user then types back is the consent itself. Offers stay
+  // unticked — promotions need a real yes.
   const [waChoices, setWaChoices] = useState({ alerts: true, marketing: false });
   const [step, setStep] = useState('phone'); // phone → whatsapp (only if a box was ticked)
   const wa = useWhatsapp({ accessToken: token, enabled: open });
   const showWa = wa.available && wa.me?.status !== 'active';
-  // WhatsApp went away mid-step (503 NOT_CONFIGURED on connect): the number
+  // WhatsApp went away mid-step (503 NOT_CONFIGURED on send): the number
   // is saved, so just close rather than leave a button that can't work.
   const waGone = step === 'whatsapp' && !wa.loading && !wa.available;
   const waGoneToldRef = useRef(false);
@@ -386,9 +383,11 @@ export default function PhonePrompt() {
         markPhonePrompted: true,
       });
       if (showWa && (waChoices.alerts || waChoices.marketing)) {
-        // Not closed: next they confirm by sending us one WhatsApp message.
+        // Not closed: the number they just typed is their WhatsApp number.
+        // Send it a 6-digit code and ask for it on the next step.
         setSaving(false);
         setStep('whatsapp');
+        void wa.sendCode({ phone, ...waChoices });
         return;
       }
       setOpen(false);
@@ -418,8 +417,17 @@ export default function PhonePrompt() {
           onDismiss={dismiss}
           whatsapp={showWa ? { value: waChoices, onChange: setWaChoices } : null}
           confirmStep={step === 'whatsapp'
-            ? <WhatsappConfirmStep wa={wa} choices={waChoices} onDone={() => setOpen(false)} />
+            ? (
+              <WhatsappConfirmStep
+                wa={wa}
+                choices={waChoices}
+                phone={phone}
+                onDone={() => setOpen(false)}
+                onChangeNumber={() => { wa.changeNumber(); setStep('phone'); }}
+              />
+            )
             : null}
+          confirmTitle={wa.phase === 'done' ? 'You’re all set' : 'Check your WhatsApp'}
         />
       )}
     </AnimatePresence>,

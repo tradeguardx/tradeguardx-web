@@ -1,40 +1,47 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 
+vi.mock('../../lib/geo', () => ({
+  guessCountrySync: () => 'IN',
+  detectCountry: () => Promise.resolve(null),
+}));
 const api = vi.hoisted(() => ({
   getMyWhatsapp: vi.fn(),
   connectWhatsapp: vi.fn(),
+  sendWhatsappOtp: vi.fn(),
+  verifyWhatsappOtp: vi.fn(),
   updateWhatsapp: vi.fn(),
   disconnectWhatsapp: vi.fn(),
   sendWhatsappTest: vi.fn(),
   isWhatsappNotConfigured: (e) => e?.status === 503,
   whatsappErrorCode: (e) => e?.details?.error?.code ?? null,
+  whatsappRetryAfter: (e) => e?.details?.error?.retryAfter ?? null,
+  whatsappAttemptsLeft: (e) => e?.details?.error?.attemptsLeft ?? null,
 }));
 vi.mock('../../api/whatsappApi', () => api);
-const { numberFromLink, POLL_MS } = await import('../../hooks/useWhatsapp');
+const { numberFromLink, OTP_POLL_MS } = await import('../../hooks/useWhatsapp');
 
 const { WhatsappCard } = await import('./WhatsappOptIn');
 
-const OFF = { configured: true, status: 'off', phone: null, alerts: false, marketing: false, pending: null, confirmedAt: null };
+const OFF = { configured: true, status: 'off', phone: null, alerts: false, marketing: false, pending: null, otp: null, confirmedAt: null };
+const ON = { ...OFF, status: 'active', phone: '+919876543210', alerts: true, marketing: false };
+const SAVED = '+919876543210';
 const LINK = 'https://wa.me/919800012345?text=Confirm%20TGX-AB12CD';
+const inMin = (m) => new Date(Date.now() + m * 60e3).toISOString();
+const err = (status, code, extra = {}) => ({ status, details: { error: { code, ...extra } } });
 
-/** Let pending promises (mocked API calls) settle under fake timers. */
+/** Let pending promises (mocked API calls) settle. */
 async function flush() {
-  await act(async () => { await Promise.resolve(); await Promise.resolve(); });
+  await act(async () => { for (let i = 0; i < 5; i += 1) await Promise.resolve(); });
 }
 
 describe('WhatsApp opt-in card', () => {
-  let fakeTab;
-  beforeEach(() => {
-    vi.clearAllMocks();
-    fakeTab = { closed: false, opener: {}, location: { href: '' }, close: vi.fn() };
-    vi.spyOn(window, 'open').mockReturnValue(fakeTab);
-  });
+  beforeEach(() => { vi.clearAllMocks(); });
   afterEach(() => { vi.useRealTimers(); vi.restoreAllMocks(); });
 
   it('renders nothing when WhatsApp is not configured', async () => {
     api.getMyWhatsapp.mockResolvedValue({ configured: false });
-    const { container } = render(<WhatsappCard accessToken="t" />);
+    const { container } = render(<WhatsappCard accessToken="t" savedPhone={SAVED} />);
     await flush();
     expect(api.getMyWhatsapp).toHaveBeenCalled();
     expect(container).toBeEmptyDOMElement();
@@ -49,98 +56,172 @@ describe('WhatsApp opt-in card', () => {
     expect(container).toBeEmptyDOMElement();
   });
 
-  it('alerts start ticked, offers unticked, and connect sends exactly what was ticked', async () => {
+  it('send → code step → verify turns WhatsApp on', async () => {
     api.getMyWhatsapp.mockResolvedValue(OFF);
-    api.connectWhatsapp.mockResolvedValue({ code: 'TGX-AB12CD', link: LINK, expiresAt: new Date(Date.now() + 30 * 60e3).toISOString() });
-    render(<WhatsappCard accessToken="t" />);
+    api.sendWhatsappOtp.mockResolvedValue({ sentTo: SAVED, expiresAt: inMin(10), resendAfter: inMin(-1) });
+    api.verifyWhatsappOtp.mockResolvedValue({ ...ON });
+    render(<WhatsappCard accessToken="t" savedPhone={SAVED} />);
 
     const alerts = await screen.findByRole('checkbox', { name: /risk alerts to me on WhatsApp/i });
-    const offers = screen.getByRole('checkbox', { name: /offers and news/i });
     expect(alerts).toHaveAttribute('aria-checked', 'true');
-    expect(offers).toHaveAttribute('aria-checked', 'false');
-    fireEvent.click(alerts); // untick: nothing selected
-    expect(screen.getByText(/Reply STOP anytime/)).toBeInTheDocument();
+    expect(screen.getByRole('checkbox', { name: /offers and news/i })).toHaveAttribute('aria-checked', 'false');
+    expect(screen.getByText(/6-digit code to your WhatsApp to confirm/)).toBeInTheDocument();
+    // The saved number is prefilled in the WhatsApp number field.
+    expect(await screen.findByLabelText('WhatsApp number')).toHaveValue('98765 43210');
 
-    // Nothing ticked: says so and does not call the service.
-    fireEvent.click(screen.getByRole('button', { name: 'Confirm on WhatsApp' }));
-    expect(await screen.findByText('Pick at least one.')).toBeInTheDocument();
-    expect(api.connectWhatsapp).not.toHaveBeenCalled();
-
-    fireEvent.click(alerts);
-    fireEvent.click(screen.getByRole('button', { name: 'Confirm on WhatsApp' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Send code' }));
     await flush();
-    expect(api.connectWhatsapp).toHaveBeenCalledWith(expect.objectContaining({ alerts: true, marketing: false }));
-    // The pre-opened tab is pointed at the wa.me link.
-    expect(fakeTab.location.href).toBe(LINK);
+    expect(api.sendWhatsappOtp).toHaveBeenCalledWith(expect.objectContaining({ phone: SAVED, alerts: true, marketing: false }));
+    expect(screen.getByText(/We sent a 6-digit code to your WhatsApp/)).toBeInTheDocument();
+    expect(screen.getByText(SAVED)).toBeInTheDocument();
+    expect(screen.getByText('Waiting for code')).toBeInTheDocument();
 
-    expect(await screen.findByText(/Waiting for your WhatsApp message/)).toBeInTheDocument();
-    expect(screen.getByText('TGX-AB12CD')).toBeInTheDocument();
-    expect(screen.getByText('+919800012345')).toBeInTheDocument();
-    expect(screen.getByText('Confirm TGX-AB12CD')).toBeInTheDocument();
-  });
-
-  it('polls every 3 s while waiting and stops once active', async () => {
-    vi.useFakeTimers({ shouldAdvanceTime: false });
-    api.getMyWhatsapp.mockResolvedValueOnce(OFF);
-    api.connectWhatsapp.mockResolvedValue({ code: 'TGX-AB12CD', link: LINK, expiresAt: Date.now() + 30 * 60e3 });
-    render(<WhatsappCard accessToken="t" />);
+    const box = screen.getByLabelText('6-digit code');
+    expect(box).toHaveAttribute('inputmode', 'numeric');
+    expect(box).toHaveAttribute('autocomplete', 'one-time-code');
+    expect(box).toHaveAttribute('maxlength', '6');
+    // Six digits submit by themselves.
+    fireEvent.change(box, { target: { value: '123 456' } });
     await flush();
-
-    fireEvent.click(screen.getByRole('checkbox', { name: /offers and news/i }));
-    fireEvent.click(screen.getByRole('button', { name: 'Confirm on WhatsApp' }));
-    await flush();
-    expect(api.connectWhatsapp).toHaveBeenCalledWith(expect.objectContaining({ alerts: true, marketing: true }));
-    expect(api.getMyWhatsapp).toHaveBeenCalledTimes(1);
-
-    api.getMyWhatsapp.mockResolvedValue({ ...OFF, status: 'pending' });
-    await act(async () => { await vi.advanceTimersByTimeAsync(POLL_MS); });
-    expect(api.getMyWhatsapp).toHaveBeenCalledTimes(2);
-
-    api.getMyWhatsapp.mockResolvedValue({ ...OFF, status: 'active', phone: '+919800012345', marketing: true });
-    await act(async () => { await vi.advanceTimersByTimeAsync(POLL_MS); });
-    expect(api.getMyWhatsapp).toHaveBeenCalledTimes(3);
+    expect(api.verifyWhatsappOtp).toHaveBeenCalledWith(expect.objectContaining({ code: '123456' }));
     expect(screen.getByText('On')).toBeInTheDocument();
+    expect(screen.getByText(/WhatsApp alerts are on/)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Send test message' })).toBeInTheDocument();
-
-    // Stopped: no more polls.
-    await act(async () => { await vi.advanceTimersByTimeAsync(POLL_MS * 5); });
-    expect(api.getMyWhatsapp).toHaveBeenCalledTimes(3);
   });
 
-  it('stops polling when the code expires', async () => {
-    vi.useFakeTimers({ shouldAdvanceTime: false });
-    api.getMyWhatsapp.mockResolvedValueOnce(OFF);
-    api.connectWhatsapp.mockResolvedValue({ code: 'TGX-AB12CD', link: LINK, expiresAt: Date.now() + 5000 });
-    render(<WhatsappCard accessToken="t" />);
-    await flush();
-    // Alerts are ticked by default.
-    fireEvent.click(screen.getByRole('button', { name: 'Confirm on WhatsApp' }));
-    await flush();
-
-    api.getMyWhatsapp.mockResolvedValue({ ...OFF, status: 'pending' });
-    await act(async () => { await vi.advanceTimersByTimeAsync(POLL_MS * 4); });
-    const calls = api.getMyWhatsapp.mock.calls.length;
-    await act(async () => { await vi.advanceTimersByTimeAsync(POLL_MS * 4); });
-    expect(api.getMyWhatsapp).toHaveBeenCalledTimes(calls);
-    expect(screen.getByText(/That code ran out/)).toBeInTheDocument();
-  });
-
-  it('hides itself when connect answers 503 not configured', async () => {
+  it('nothing ticked: says so and sends no code', async () => {
     api.getMyWhatsapp.mockResolvedValue(OFF);
-    api.connectWhatsapp.mockRejectedValue({ status: 503, details: { error: { code: 'WHATSAPP_NOT_CONFIGURED' } } });
-    const { container } = render(<WhatsappCard accessToken="t" />);
-    await screen.findByRole('checkbox', { name: /risk alerts/i }); // ticked by default
-    fireEvent.click(screen.getByRole('button', { name: 'Confirm on WhatsApp' }));
+    render(<WhatsappCard accessToken="t" savedPhone={SAVED} />);
+    fireEvent.click(await screen.findByRole('checkbox', { name: /risk alerts to me on WhatsApp/i }));
+    fireEvent.click(screen.getByRole('button', { name: 'Send code' }));
+    expect(await screen.findByText('Pick at least one.')).toBeInTheDocument();
+    expect(api.sendWhatsappOtp).not.toHaveBeenCalled();
+  });
+
+  it('a wrong code says how many tries are left; an expired one says to send a new one', async () => {
+    api.getMyWhatsapp.mockResolvedValue(OFF);
+    api.sendWhatsappOtp.mockResolvedValue({ sentTo: SAVED, expiresAt: inMin(10), resendAfter: inMin(-1) });
+    api.verifyWhatsappOtp.mockRejectedValueOnce(err(400, 'BAD_CODE', { attemptsLeft: 2 }));
+    render(<WhatsappCard accessToken="t" savedPhone={SAVED} />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Send code' }));
     await flush();
-    expect(fakeTab.close).toHaveBeenCalled();
+
+    const box = screen.getByLabelText('6-digit code');
+    fireEvent.change(box, { target: { value: '111111' } });
+    await flush();
+    expect(screen.getByText('That code isn’t right — 2 tries left.')).toBeInTheDocument();
+    expect(box).toHaveValue(''); // cleared for the next try
+
+    api.verifyWhatsappOtp.mockRejectedValueOnce(err(410, 'CODE_EXPIRED'));
+    fireEvent.change(box, { target: { value: '222222' } });
+    await flush();
+    expect(screen.getByText('That code expired. Send a new one.')).toBeInTheDocument();
+
+    api.verifyWhatsappOtp.mockRejectedValueOnce(err(429, 'TOO_MANY_ATTEMPTS'));
+    fireEvent.change(box, { target: { value: '333333' } });
+    await flush();
+    expect(screen.getByText('Too many wrong tries. Send a new code.')).toBeInTheDocument();
+  });
+
+  it('Resend is held back with a countdown until resendAfter', async () => {
+    api.getMyWhatsapp.mockResolvedValue(OFF);
+    render(<WhatsappCard accessToken="t" savedPhone={SAVED} />);
+    const send = await screen.findByRole('button', { name: 'Send code' });
+
+    vi.useFakeTimers({ shouldAdvanceTime: false });
+    api.sendWhatsappOtp.mockResolvedValue({ sentTo: SAVED, expiresAt: inMin(10), resendAfter: new Date(Date.now() + 30e3).toISOString() });
+    fireEvent.click(send);
+    await flush();
+    const resend = screen.getByRole('button', { name: 'Resend code in 0:30' });
+    expect(resend).toBeDisabled();
+
+    await act(async () => { await vi.advanceTimersByTimeAsync(10e3); });
+    expect(screen.getByRole('button', { name: 'Resend code in 0:20' })).toBeDisabled();
+
+    await act(async () => { await vi.advanceTimersByTimeAsync(21e3); });
+    const ready = screen.getByRole('button', { name: 'Resend code' });
+    expect(ready).toBeEnabled();
+    fireEvent.click(ready);
+    await flush();
+    expect(api.sendWhatsappOtp).toHaveBeenCalledTimes(2);
+    expect(api.sendWhatsappOtp).toHaveBeenLastCalledWith(expect.objectContaining({ phone: SAVED, alerts: true }));
+  });
+
+  it('TOO_SOON on resend counts down from retryAfter', async () => {
+    api.getMyWhatsapp.mockResolvedValue(OFF);
+    api.sendWhatsappOtp.mockResolvedValueOnce({ sentTo: SAVED, expiresAt: inMin(10), resendAfter: inMin(-1) });
+    render(<WhatsappCard accessToken="t" savedPhone={SAVED} />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Send code' }));
+    await flush();
+    api.sendWhatsappOtp.mockRejectedValueOnce(err(429, 'TOO_SOON', { retryAfter: 45 }));
+    fireEvent.click(screen.getByRole('button', { name: 'Resend code' }));
+    await flush();
+    expect(screen.getByRole('button', { name: /Resend code in 0:4[45]/ })).toBeDisabled();
+    expect(screen.getByText(/Wait 45 seconds/)).toBeInTheDocument();
+  });
+
+  it('when WhatsApp cannot reach the number, says so and lets them change it', async () => {
+    api.getMyWhatsapp.mockResolvedValue(OFF);
+    render(<WhatsappCard accessToken="t" savedPhone={SAVED} />);
+    const send = await screen.findByRole('button', { name: 'Send code' });
+
+    vi.useFakeTimers({ shouldAdvanceTime: false });
+    api.sendWhatsappOtp.mockResolvedValue({ sentTo: SAVED, expiresAt: inMin(10), resendAfter: inMin(1) });
+    fireEvent.click(send);
+    await flush();
+    expect(screen.getByLabelText('6-digit code')).toBeInTheDocument();
+
+    api.getMyWhatsapp.mockResolvedValue({ ...OFF, status: 'pending', otp: { phone: SAVED, expiresAt: inMin(10), undeliverable: true } });
+    await act(async () => { await vi.advanceTimersByTimeAsync(OTP_POLL_MS); });
+    expect(screen.getByText(/We couldn’t reach/)).toHaveTextContent(`We couldn’t reach ${SAVED} on WhatsApp. Check the number or use another.`);
+    expect(screen.queryByLabelText('6-digit code')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Send code' })).toBeInTheDocument();
+  });
+
+  it('shows the undeliverable line on load too', async () => {
+    api.getMyWhatsapp.mockResolvedValue({ ...OFF, otp: { phone: '+919800012345', expiresAt: inMin(5), undeliverable: true } });
+    render(<WhatsappCard accessToken="t" savedPhone={SAVED} />);
+    expect(await screen.findByText(/We couldn’t reach/)).toHaveTextContent('+919800012345');
+  });
+
+  it('a reload with a code out goes straight to the code step', async () => {
+    api.getMyWhatsapp.mockResolvedValue({ ...OFF, status: 'pending', otp: { phone: SAVED, expiresAt: inMin(5), undeliverable: false } });
+    render(<WhatsappCard accessToken="t" />);
+    expect(await screen.findByLabelText('6-digit code')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Change number' }));
+    expect(screen.getByRole('button', { name: 'Send code' })).toBeInTheDocument();
+  });
+
+  it('hides itself when send answers 503 not configured', async () => {
+    api.getMyWhatsapp.mockResolvedValue(OFF);
+    api.sendWhatsappOtp.mockRejectedValue(err(503, 'WHATSAPP_NOT_CONFIGURED'));
+    const { container } = render(<WhatsappCard accessToken="t" savedPhone={SAVED} />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Send code' }));
+    await flush();
     expect(container).toBeEmptyDOMElement();
   });
 
+  it('"Didn’t get a code?" falls back to messaging us', async () => {
+    const tab = { closed: false, opener: {}, location: { href: '' }, close: vi.fn() };
+    vi.spyOn(window, 'open').mockReturnValue(tab);
+    api.getMyWhatsapp.mockResolvedValue(OFF);
+    api.sendWhatsappOtp.mockResolvedValue({ sentTo: SAVED, expiresAt: inMin(10), resendAfter: inMin(1) });
+    api.connectWhatsapp.mockResolvedValue({ code: 'TGX-AB12CD', link: LINK, expiresAt: inMin(30) });
+    render(<WhatsappCard accessToken="t" savedPhone={SAVED} />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Send code' }));
+    await flush();
+    fireEvent.click(screen.getByRole('button', { name: /Didn’t get a code\? Send us a WhatsApp message instead/ }));
+    await flush();
+    expect(api.connectWhatsapp).toHaveBeenCalledWith(expect.objectContaining({ alerts: true, marketing: false }));
+    expect(tab.location.href).toBe(LINK);
+    expect(screen.getByText(/Waiting for your WhatsApp message/)).toBeInTheDocument();
+    expect(screen.getByText('TGX-AB12CD')).toBeInTheDocument();
+  });
+
   it('when on: switches patch, test message and disconnect work', async () => {
-    const ON = { ...OFF, status: 'active', phone: '+919800012345', alerts: true, marketing: false };
     api.getMyWhatsapp.mockResolvedValue(ON);
     api.updateWhatsapp.mockResolvedValue({ ...ON, marketing: true });
-    api.sendWhatsappTest.mockRejectedValue({ status: 429, details: { error: { code: 'TOO_SOON' } } });
+    api.sendWhatsappTest.mockRejectedValue(err(429, 'TOO_SOON'));
     api.disconnectWhatsapp.mockResolvedValue({ status: 'off' });
     render(<WhatsappCard accessToken="t" />);
 
