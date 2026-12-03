@@ -33,13 +33,15 @@ const HOURLY_VIOLATIONS = [
 
 const MAX_N = Math.max(...HOURLY_VIOLATIONS.map((b) => b.n));
 
+/* Starts visible (owner, 3 Dec 2026): a fade from opacity 0 left a blank
+   screen above "Available on" until the reveal fired. A small slide only. */
 export default function StoryAIJournal() {
   return (
     <StorySection id="ai-journal" className="relative scroll-mt-24">
       <div className="section-shell">
         {/* Heading */}
         <motion.div
-          initial={{ opacity: 0, y: 16 }}
+          initial={{ opacity: 1, y: 16 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.5 }}
@@ -67,7 +69,7 @@ export default function StoryAIJournal() {
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:items-stretch">
           {/* === Journal entry === */}
           <motion.div
-            initial={{ opacity: 0, y: 24 }}
+            initial={{ opacity: 1, y: 24 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
@@ -215,7 +217,7 @@ function PnlCalendar() {
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 24 }}
+      initial={{ opacity: 1, y: 24 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
       transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
@@ -281,7 +283,7 @@ function PnlCalendar() {
           return (
             <motion.div
               key={c.d}
-              initial={{ opacity: 0, scale: 0.92 }}
+              initial={{ opacity: 1, scale: 0.92 }}
               whileInView={{ opacity: 1, scale: 1 }}
               viewport={{ once: true }}
               transition={{ delay: i * 0.012, duration: 0.3 }}

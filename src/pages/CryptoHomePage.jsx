@@ -10,7 +10,7 @@ import HeroLiveDemo from '../components/landing/HeroLiveDemo';
 import { LandingDivider, RawHtml } from '../landing/LandingParts';
 import { useLandingAnimations } from '../landing/useLandingAnimations';
 import { regionMarkup } from '../lib/venueRegions';
-import { MT_BROKERS_HEADLINE, exnessChipHtml, heroBrokerChipsHtml, heroMoreHtml } from '../lib/mtBrokers';
+import { MT_BROKERS_HEADLINE, exnessAndHtml, exnessCardHtml, exnessChipHtml, heroBrokerChipsHtml, heroMoreHtml } from '../lib/mtBrokers';
 import MtBrokerShowcase from '../components/landing/MtBrokerShowcase';
 import '../landing/tgx.scoped.css';
 import rawBodyA from '../landing/tgx-body-a.html?raw';
@@ -135,6 +135,16 @@ function CryptoHomeBody({ variant }) {
     jsonLd: FAQ_LD[variant],
   });
 
+  // "Available on": no Exness where Exness takes no retail clients (EU/EEA,
+  // UK, US, Canada), matching the hero row.
+  const exCountry = variant === 'india' ? 'IN' : money.country;
+  const bHeadHtml = useMemo(
+    () => BODIES[variant].bHead
+      .replace('<!-- @exness-card -->', exnessCardHtml(exCountry))
+      .replace('<!-- @exness-and -->', exnessAndHtml(exCountry)),
+    [variant, exCountry],
+  );
+
   // "Works with your broker" under the MetaTrader card (2 Dec 2026), portalled
   // into its placeholder the same way as the hero demo below.
   const [brokersNode, setBrokersNode] = useState(null);
@@ -238,7 +248,7 @@ function CryptoHomeBody({ variant }) {
       <RawHtml className="tgx-home" innerRef={a3Ref} html={BODIES[variant].aRules} region={region} variant={variant} />
       <StoryAIJournal />
       {/* Available on. */}
-      <RawHtml className="tgx-home" innerRef={bRef} html={BODIES[variant].bHead} region={region} variant={variant} />
+      <RawHtml className="tgx-home" innerRef={bRef} html={bHeadHtml} region={region} variant={variant} />
       <LandingDivider />
       {/* Pricing + FAQ. */}
       <RawHtml className="tgx-home" innerRef={bTailRef} html={BODIES[variant].bTail} region={region} variant={variant} />

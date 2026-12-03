@@ -145,6 +145,15 @@ const NO_EXNESS = new Set([...EU, 'GB', 'US', 'CA']);
 export function exnessOffered(country) {
   return !NO_EXNESS.has(String(country ?? '').toUpperCase());
 }
+/** "Available on": Exness's card and its words in the "Live on …" line. */
+export function exnessCardHtml(country) {
+  return exnessOffered(country)
+    ? '<div class="ex-lockup-card live">\n        <span class="ex-lockup-word" style="color:var(--text)">Exness</span>\n        <span class="ex-lockup-badge live">Live now</span>\n      </div>'
+    : '';
+}
+export function exnessAndHtml(country) {
+  return exnessOffered(country) ? 'Exness and ' : '';
+}
 export function exnessChipHtml(country) {
   return exnessOffered(country) ? '<span class="xb-next"><span class="xb-wordmark xb-exness">Exness</span></span>' : '';
 }
