@@ -26,7 +26,7 @@ import rawBody from '../landing/tgx-mt-body.html?raw';
 
 const URL = 'https://tradeguardx.com/metatrader';
 // "Kill switch" as two words: that is how people search it (SEO review, 28 Nov 2026).
-const TITLE = 'Trading Kill Switch for MT5 & MT4 | TradeGuardX';
+const TITLE = 'Trading Kill Switch for MT5 & MT4 — TradeGuardX';
 const DESCRIPTION =
   'A trading kill switch for MetaTrader 4 and 5 at any broker. Set a daily loss limit once; we close your positions and lock the account on desktop, phone and web.';
 

@@ -120,9 +120,9 @@ const FAQ = [
 
 export default function CryptoTaxIndiaPage() {
   useSEO({
-    title: 'Crypto Tax India — Futures vs VDA, 30%, 1% TDS and ITR',
+    title: 'Crypto Tax India: 30%, 1% TDS, Futures & ITR',
     description:
-      'How crypto is taxed in India: the flat 30% under Section 115BBH, why futures are treated as business income instead, 1% TDS under 194S, and which ITR to file. Built for Indian crypto futures traders.',
+      'How crypto is taxed in India: 30% under Section 115BBH, why futures are business income instead, 1% TDS under 194S, and which ITR to file.',
     url: 'https://tradeguardx.com/crypto-tax-india',
     image: ogImageFor('/crypto-tax-india'),
     imageAlt: 'Crypto tax in India — F&O and VDA, kept separate — TradeGuardX',

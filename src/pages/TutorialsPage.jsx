@@ -5,7 +5,7 @@ import { VIDEO_LESSONS, videoObjectFor } from '../content/tutorials';
 
 const SITE = 'https://tradeguardx.com';
 const URL = `${SITE}/tutorials`;
-const DESCRIPTION = 'Free videos: how to set up a crypto kill switch with a daily loss limit, how rule lock works, whether your API key is safe, and how to connect Exness, Shark Exchange and Bybit.';
+const DESCRIPTION = 'Short setup videos: daily loss limits, rule lock, API key safety, and connecting Delta, Shark, Exness and MetaTrader 5 at any broker.';
 
 /* The course as an ItemList of its videos. Each video is also marked up on
    the page that covers its topic (the API-key guides, /help, /security);
@@ -43,7 +43,7 @@ const jsonLd = {
  */
 export default function TutorialsPage() {
   useSEO({
-    title: 'Crypto Kill Switch Tutorials: Setup, Exness & Shark API Keys',
+    title: 'Kill Switch Tutorials: Setup Videos for Crypto & MT5',
     rawTitle: true,
     description: DESCRIPTION,
     url: URL,

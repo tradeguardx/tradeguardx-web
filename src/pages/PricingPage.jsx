@@ -282,8 +282,8 @@ const MT_BADGES = [
 
 export default function PricingPage() {
   useSEO({
-    title: 'Pricing: One Plan for Every Exchange',
-    description: 'One plan with every rule, every exchange and unlimited accounts: pay monthly, quarterly or yearly, in your local price. Try everything for 3 days with a one-time Trial Plan.',
+    title: 'Pricing: Crypto, Exness & MetaTrader Plans',
+    description: 'One plan with every rule for your crypto and Exness accounts; MetaTrader is per account. Monthly, quarterly or yearly, in your local price.',
     url: 'https://tradeguardx.com/pricing',
   });
   const [plans, setPlans] = useState([]);

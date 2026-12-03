@@ -185,7 +185,7 @@ export const HELP_ARTICLES = [
     slug: 'troubleshooting',
     navTitle: 'Troubleshooting',
     title: 'Why is my exchange API key not working?',
-    intro: 'The most common issues and how to fix them.',
+    intro: 'Why an exchange API key gets rejected or stops enforcing, and how to fix it: a region mismatch, a read-only key, a disconnected key or a delayed feed.',
     sections: [
       {
         list: [

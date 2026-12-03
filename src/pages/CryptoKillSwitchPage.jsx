@@ -286,7 +286,7 @@ export default function CryptoKillSwitchPage() {
     // this page's job. Live for traders in India only.
     title: 'Crypto Kill Switch for Delta, CoinDCX & Shark',
     description:
-      'A crypto kill switch for futures traders in India. Set a daily loss limit once; TradeGuardX closes your positions and locks the account on Delta Exchange, CoinDCX and Shark Exchange, with limits in rupees.',
+      'A crypto kill switch for Indian futures traders: set a daily loss limit once and TradeGuardX closes positions and locks your Delta, CoinDCX or Shark account.',
     url: 'https://tradeguardx.com/crypto-kill-switch',
     image: HERO,
     imageAlt: 'The crypto kill switch for Delta, CoinDCX and Shark — TradeGuardX',

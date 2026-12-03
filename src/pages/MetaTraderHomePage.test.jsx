@@ -25,7 +25,7 @@ describe('MetaTraderHomePage', () => {
   it('renders the H1 and sets the exact title, canonical and FAQ schema', () => {
     const { container } = renderPage();
     expect(container.querySelector('h1').textContent).toMatch(/kill switch\s*for MT5 & MT4/i);
-    expect(document.title).toBe('Trading Kill Switch for MT5 & MT4 | TradeGuardX');
+    expect(document.title).toBe('Trading Kill Switch for MT5 & MT4 — TradeGuardX');
     const desc = document.querySelector('meta[name="description"]')?.getAttribute('content');
     if (desc) expect(desc.length).toBeGreaterThanOrEqual(110);
     const graph = JSON.parse(document.getElementById('page-schema').textContent)['@graph'];

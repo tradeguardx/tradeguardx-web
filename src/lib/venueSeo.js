@@ -136,7 +136,7 @@ const VENUE_PAGES = {
     longName: 'Exness',
     status: 'live',
     beta: false,
-    title: 'Exness Daily Loss Limit & Kill Switch | TradeGuardX',
+    title: 'Exness Daily Loss Limit & Kill Switch — TradeGuardX',
     description:
       'Set a daily loss limit on your Exness account and have it enforced: TradeGuardX cancels orders, closes positions and locks the account from our servers.',
     h1: 'Daily loss limit and kill switch for Exness',
@@ -229,7 +229,7 @@ const VENUE_PAGES = {
     /* The venue page of the three MetaTrader pages (SEO review, 28 Nov 2026):
        which rules apply, which brokers, how to connect. /metatrader owns the
        product search, /metatrader-kill-switch the "what is" one. */
-    title: 'MetaTrader 4 & 5: Rules, Brokers & Setup | TradeGuardX',
+    title: 'MetaTrader 4 & 5: Rules, Brokers & Setup — TradeGuardX',
     description:
       'Which rules MetaTrader 4 and 5 enforce, which brokers work and how to connect: pick your server and log in securely. No Expert Advisor, nothing to install.',
     /* The /exchanges card. `description` above is this page's search snippet. */
@@ -328,7 +328,7 @@ const VENUE_PAGES = {
     longName: 'BloFin',
     status: 'live',
     beta: false,
-    title: 'BloFin Daily Loss Limit & Kill Switch | TradeGuardX',
+    title: 'BloFin Daily Loss Limit & Kill Switch — TradeGuardX',
     description:
       'Set a daily loss limit on your BloFin futures account and have it enforced: TradeGuardX cancels orders, closes positions and locks the account from our servers.',
     h1: 'Daily loss limit and kill switch for BloFin',
@@ -400,7 +400,7 @@ const VENUE_PAGES = {
     longName: 'Bybit',
     status: 'live',
     beta: false,
-    title: 'Bybit Daily Loss Limit & Kill Switch | TradeGuardX',
+    title: 'Bybit Daily Loss Limit & Kill Switch — TradeGuardX',
     description:
       'Set a daily loss limit on your Bybit futures account and have it enforced: TradeGuardX cancels orders, closes positions and locks the account from our servers.',
     h1: 'Daily loss limit and kill switch for Bybit',
@@ -470,9 +470,9 @@ const VENUE_PAGES = {
     longName: 'Shark Exchange',
     status: 'live',
     beta: false,
-    title: 'Shark Exchange Daily Loss Limit & Kill Switch | TradeGuardX',
+    title: 'Shark Exchange Daily Loss Limit & Kill Switch — TradeGuardX',
     description:
-      'Set a daily loss limit on Shark Exchange and have it enforced. TradeGuardX cancels your orders, closes your positions and locks the account from our servers, in rupees.',
+      'Set a daily loss limit on Shark Exchange, in rupees, and have it enforced: TradeGuardX cancels orders, closes positions and locks the account.',
     h1: 'Daily loss limit and kill switch for Shark Exchange',
     lede:
       'Connect a Shark Exchange API key with Trade Futures enabled, set your daily loss limit once, and our engine enforces it — cancelling orders, closing positions and locking the account without you having to be at the screen.',
@@ -540,7 +540,7 @@ const VENUE_PAGES = {
     longName: 'CoinDCX Futures',
     status: 'live',
     beta: false,
-    title: 'CoinDCX Daily Loss Limit & Kill Switch | TradeGuardX',
+    title: 'CoinDCX Daily Loss Limit & Kill Switch — TradeGuardX',
     description:
       'Set a daily loss limit on CoinDCX futures and have it enforced. TradeGuardX cancels your orders, closes your positions and locks the account from our servers.',
     h1: 'Daily loss limit and kill switch for CoinDCX',
@@ -611,9 +611,9 @@ const VENUE_PAGES = {
     longName: 'Delta Exchange',
     status: 'live',
     beta: false,
-    title: 'Delta Exchange Daily Loss Limit & Kill Switch | TradeGuardX',
+    title: 'Delta Exchange Daily Loss Limit & Kill Switch — TradeGuardX',
     description:
-      'Set a daily loss limit on Delta Exchange and have it enforced. TradeGuardX cancels your orders, closes your positions and locks the account from our servers, not your browser.',
+      'Set a daily loss limit on Delta Exchange and have it enforced: TradeGuardX cancels orders, closes positions and locks the account from our servers.',
     h1: 'Daily loss limit and kill switch for Delta Exchange',
     lede:
       'Connect a Delta Exchange Trading API key with our IP whitelisted, set your daily loss limit once, and our engine enforces it — cancelling orders, closing positions and locking the account whether your screen is on or not.',

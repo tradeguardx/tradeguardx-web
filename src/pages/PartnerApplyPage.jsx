@@ -36,6 +36,7 @@ const HOW_IT_WORKS = [
 export default function PartnerApplyPage() {
   useSEO({
     title: 'Partner with TradeGuardX',
+    rawTitle: true,
     description:
       'Refer paying customers to TradeGuardX and earn recurring commission. Apply to our partner program for trading creators and educators.',
     url: 'https://tradeguardx.com/partner-with-us',

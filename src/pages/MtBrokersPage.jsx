@@ -32,7 +32,7 @@ export default function MtBrokersPage() {
   useSEO({
     title: 'MT4 & MT5 Brokers That Work With TradeGuardX',
     rawTitle: true,
-    description: `Every MT4 and MT5 broker the TradeGuardX kill switch connects to${count ? `: ${count.toLocaleString('en-US')} broker companies` : ''}, with their server names. XM, Exness, Vantage, IC Markets, Pepperstone, HFM and more.`,
+    description: `Every MT4 & MT5 broker TradeGuardX works with${count ? `: ${count.toLocaleString('en-US')} brokers` : ''} and their server names, including XM, Exness, Vantage, IC Markets and HFM.`,
     url: URL,
     jsonLd: {
       '@context': 'https://schema.org',

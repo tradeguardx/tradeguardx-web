@@ -108,7 +108,7 @@ export default function RevengeLandingPage() {
 
   useSEO({
     // ≤60 characters, the keyword first, the brand last.
-    title: 'Revenge Trading Calculator: Free Report | TradeGuardX',
+    title: 'Revenge Trading Calculator: Free Report — TradeGuardX',
     rawTitle: true,
     // ≤155 characters.
     description:

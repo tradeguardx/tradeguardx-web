@@ -14,7 +14,7 @@ export default function BlogIndexPage() {
   const [lead, ...rest] = POSTS;
 
   useSEO({
-    title: 'Crypto & MetaTrader Risk Management Blog | TradeGuardX',
+    title: 'Crypto & MetaTrader Risk Management Blog — TradeGuardX',
     rawTitle: true,
     description:
       'Daily loss limits, overtrading, leverage and setup guides for crypto futures and MetaTrader traders. Calculators, worked examples, screenshots, no hype.',

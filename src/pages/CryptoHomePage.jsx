@@ -103,7 +103,7 @@ const SEO_BY_VARIANT = {
   // One homepage for every visitor (owner, 3 Dec 2026, "option B"): a neutral
   // title for both audiences. Crypto ranks through /crypto-kill-switch and the
   // exchange pages, MetaTrader through /metatrader and /metatrader/brokers.
-  global: { title: 'Trading Kill Switch for Crypto & MT5', url: 'https://tradeguardx.com', venues: 'Delta, CoinDCX and Shark in India; MetaTrader 4 & 5 at any broker and Exness worldwide.' },
+  global: { title: 'Trading Kill Switch for Crypto & MT5', url: 'https://tradeguardx.com', venues: 'Delta, CoinDCX, Shark, Exness and MT5 or MT4 at any broker.' },
   india: { title: "India's First Crypto Trading Kill Switch", url: 'https://tradeguardx.com/india', venues: 'Delta, Exness, CoinDCX, Shark and MetaTrader.' },
 };
 
@@ -129,7 +129,7 @@ function CryptoHomeBody({ variant }) {
   useSEO({
     title: SEO_BY_VARIANT[variant].title,
     description:
-      `Set a daily loss limit and trade cap once. Break one and TradeGuardX closes your positions and locks your account. ${SEO_BY_VARIANT[variant].venues}`,
+      `Set a daily loss limit once. Break it and TradeGuardX closes your positions and locks the account. ${SEO_BY_VARIANT[variant].venues}`,
     url: SEO_BY_VARIANT[variant].url,
     jsonLd: FAQ_LD[variant],
   });

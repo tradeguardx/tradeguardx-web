@@ -129,6 +129,8 @@ export default function MetaTraderKillSwitchPage() {
    */
   useSEO({
     title: 'What Is an MT5 Kill Switch? Daily Loss Limit Guide',
+    // 64 characters with " — TradeGuardX"; Google cuts at ~60.
+    rawTitle: true,
     description:
       'What an MT5 kill switch does, why MetaTrader has no daily loss limit of its own, and how it differs from an Expert Advisor. For MT4 and MT5 at any broker.',
     url: URL,
