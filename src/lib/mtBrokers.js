@@ -137,6 +137,18 @@ export function heroBrokersFor(country, region) {
   return names.filter((n) => n !== 'Exness' && MT_BROKERS.some((b) => b.name === n));
 }
 
+/**
+ * Countries where Exness takes no retail clients (EU/EEA, UK, US, Canada,
+ * 3 Dec 2026): no Exness chip there, and it is never a broker chip anyway.
+ */
+const NO_EXNESS = new Set([...EU, 'GB', 'US', 'CA']);
+export function exnessOffered(country) {
+  return !NO_EXNESS.has(String(country ?? '').toUpperCase());
+}
+export function exnessChipHtml(country) {
+  return exnessOffered(country) ? '<span class="xb-next"><span class="xb-wordmark xb-exness">Exness</span></span>' : '';
+}
+
 /** The hero chips as HTML, for the landing markup (CryptoHomePage). */
 export function heroBrokerChipsHtml(country, region) {
   const list = heroBrokersFor(country, region);

@@ -10,7 +10,7 @@ import HeroLiveDemo from '../components/landing/HeroLiveDemo';
 import { LandingDivider, RawHtml } from '../landing/LandingParts';
 import { useLandingAnimations } from '../landing/useLandingAnimations';
 import { regionMarkup } from '../lib/venueRegions';
-import { MT_BROKERS_HEADLINE, heroBrokerChipsHtml, heroMoreHtml } from '../lib/mtBrokers';
+import { MT_BROKERS_HEADLINE, exnessChipHtml, heroBrokerChipsHtml, heroMoreHtml } from '../lib/mtBrokers';
 import MtBrokerShowcase from '../components/landing/MtBrokerShowcase';
 import '../landing/tgx.scoped.css';
 import rawBodyA from '../landing/tgx-body-a.html?raw';
@@ -115,6 +115,7 @@ function CryptoHomeBody({ variant }) {
   const heroHtml = useMemo(
     () => BODIES[variant].aHero
       .replace('<!-- @hero-brokers -->', heroBrokerChipsHtml(money.country, variant === 'india' ? 'in' : region))
+      .replace('<!-- @exness -->', exnessChipHtml(variant === 'india' ? 'IN' : money.country))
       .replace('<!-- @hero-more -->', heroMoreHtml()),
     [variant, money.country, region],
   );

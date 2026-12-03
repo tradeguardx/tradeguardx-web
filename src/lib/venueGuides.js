@@ -603,7 +603,7 @@ export const VENUE_GUIDES = {
       title: 'How to create a Delta Exchange API key',
       seoTitle: 'Delta Exchange API Key Setup — TradeGuardX',
       description:
-        'Step by step: create a Delta Exchange Trading API key, whitelist our IP, and connect it to TradeGuardX. Works on Delta India and Delta Global. About five minutes.',
+        'Step by step: create a Delta Exchange Trading API key, whitelist our IP, and connect it to TradeGuardX. Works on Delta India and Delta Global.',
       intro:
         'Connect your Delta account and be protected in about five minutes. You create a Trading API key on Delta, whitelist our IP, and paste the key into TradeGuardX.',
       imagesFrom: 'delta',

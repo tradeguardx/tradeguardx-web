@@ -126,6 +126,8 @@ function HelpArticle({ article, activeSlug }) {
 
   useSEO({
     title: article.title,
+    // "How TradeGuardX watches your account — TradeGuardX" said the name twice.
+    rawTitle: /TradeGuardX/.test(article.title),
     description,
     url: pageUrl,
     jsonLd,
