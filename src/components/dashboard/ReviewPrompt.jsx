@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
+import ThemedPortal from '../common/ThemedPortal';
 import { useLocation } from 'react-router-dom';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { useAuth } from '../../context/AuthContext';
@@ -112,7 +112,8 @@ export default function ReviewPrompt() {
   }, [open, close]);
 
   if (typeof document === 'undefined') return null;
-  return createPortal(
+  return (
+    <ThemedPortal>
     <AnimatePresence>
       {open && me && (
         <ReviewPromptDialog
@@ -128,8 +129,8 @@ export default function ReviewPrompt() {
           onNever={() => close('never')}
         />
       )}
-    </AnimatePresence>,
-    document.body,
+    </AnimatePresence>
+    </ThemedPortal>
   );
 }
 
