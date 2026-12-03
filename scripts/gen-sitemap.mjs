@@ -242,7 +242,11 @@ async function main() {
   }).join('\n');
 
   // Every video page must be a submitted URL, or its video entry is lost.
+  // A page deliberately kept out (sitemap: false, e.g. Bybit's while it is off
+  // the public site) takes its video out with it; anything else is a mistake.
+  const heldBack = new Set(PUBLIC_ROUTES.filter((r) => r.sitemap === false).map((r) => r.path));
   for (const l of VIDEO_LESSONS) {
+    if (heldBack.has(l.guide)) continue;
     if (!SITEMAP_ROUTES.some((r) => r.path === l.guide)) {
       console.error(`\n✖ ${l.key}: its page ${l.guide} is not in the sitemap, so the video entry would be dropped.\n`);
       process.exit(1);
