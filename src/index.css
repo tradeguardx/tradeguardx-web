@@ -426,7 +426,7 @@
 /* ── Dashboard theme tokens ── */
 [data-dash-theme="dark"] {
   /* ── Redesign tokens (dark) ─────────────────────────────────────── */
-  --bg:#05070d; --bg-deep:#03050a; --bg-header:rgba(7,10,17,.78);
+  --bg:#05070d; --bg-deep:#03050a; --bg-header:rgba(7,10,17,.78); --bg-sidebar:var(--bg-deep);
   --surface:#0a0e18; --surface-2:#111828; --surface-3:#1b2334;
   --line:rgba(255,255,255,.065); --line-strong:rgba(255,255,255,.15); --line-input:rgba(255,255,255,.26);
   --ink:#eef2f8; --ink-2:#9dacc1; --ink-3:#8593a8; --ink-faint:#72829a;
@@ -512,6 +512,8 @@
 
   /* ── Redesign tokens (light) ────────────────────────────────────── */
   --bg:#eef1f6; --bg-deep:#e7ebf2; --bg-header:rgba(255,255,255,.8);
+  /* White like the top bar (owner, 3 Dec 2026); was --bg-deep, a shade darker. */
+  --bg-sidebar:#ffffff;
   --surface:#ffffff; --surface-2:#f4f6fa; --surface-3:#e9edf3;
   --line:rgba(15,23,42,.10); --line-strong:rgba(15,23,42,.19); --line-input:rgba(15,23,42,.32);
   --ink:#0a1120; --ink-2:#2f3d52; --ink-3:#47566c; --ink-faint:#5b6a80;
@@ -1062,7 +1064,7 @@
 
 /* §3.2 sidebar */
 .dsh-root{display:flex;min-height:100vh}
-.dsh-side{width:252px;flex:none;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;background:var(--bg-deep);border-right:1px solid var(--line)}
+.dsh-side{width:252px;flex:none;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;background:var(--bg-sidebar);border-right:1px solid var(--line)}
 [data-dash-theme="light"] .dsh-side{background:#070d18;border-right-color:rgba(255,255,255,.06)}
 .dsh-main{flex:1;min-width:0;display:flex;flex-direction:column;min-height:100vh}
 .dsb{display:flex;flex-direction:column;height:100%;color:#9fb0c4}
@@ -1916,3 +1918,19 @@
 .tgx-faq summary::-webkit-details-marker { display: none; }
 .tgx-faq[open] .tgx-faq__chev { transform: rotate(180deg); }
 .tgx-faq summary:hover { background: var(--surface-2); }
+
+/* Setup page "Need a hand?" cards (SetupVideoHelp / FounderHelp compact, 3 Dec 2026). */
+.nh{margin-top:28px}
+.nh-head{margin:0 0 10px;font:700 10.5px/1.2 'JetBrains Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2)}
+.nh-grid{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (max-width:720px){.nh-grid{grid-template-columns:1fr}}
+.nh-card{position:relative;display:flex;align-items:center;gap:13px;width:100%;min-height:74px;padding:14px 16px;border:1px solid var(--line);border-radius:15px;background:var(--surface);color:var(--ink);text-align:left;text-decoration:none;font:inherit;cursor:pointer;overflow:hidden;transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease}
+.nh-card:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--nh-accent) 45%,var(--line));box-shadow:0 14px 28px -18px color-mix(in srgb,var(--nh-accent) 70%,transparent)}
+.nh-card:focus-visible{outline:2px solid var(--nh-accent);outline-offset:2px}
+.nh-icon{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:color-mix(in srgb,var(--nh-accent) 13%,transparent);color:var(--nh-accent)}
+.nh-text{flex:1;min-width:0}
+.nh-title{display:block;font-size:14px;font-weight:650;line-height:1.25}
+.nh-desc{display:block;margin-top:4px;font-size:12px;line-height:1.4;color:var(--ink-3)}
+.nh-arrow{flex:none;color:var(--ink-3);transition:transform .16s ease,color .16s ease}
+.nh-card:hover .nh-arrow{transform:translateX(2px);color:var(--nh-accent)}
+@media (prefers-reduced-motion:reduce){.nh-card,.nh-arrow{transition:none}.nh-card:hover{transform:none}}

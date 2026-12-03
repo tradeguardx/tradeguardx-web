@@ -33,7 +33,7 @@ function rememberHidden(key) {
  * belongs; the general one would be an answer to a different question, so the
  * strip renders nothing instead.
  */
-export default function SetupVideoHelp({ top = 26, bottom = 0, hideKey = null, venue = null, venueOnly = false }) {
+export default function SetupVideoHelp({ top = 26, bottom = 0, hideKey = null, venue = null, venueOnly = false, compact = false }) {
   const own = venue?.slug ? dashVideoFor(venue.slug) : null;
   const video = own ?? HOW_TO_USE_VIDEO;
   const heading = own ? `How to connect ${venue.name}` : 'How to use TradeGuardX';
@@ -58,6 +58,24 @@ export default function SetupVideoHelp({ top = 26, bottom = 0, hideKey = null, v
     setHidden(true);
     try { trackCtaClick('setup_how_to_video_hidden'); } catch { /* best-effort */ }
   };
+
+  /* Compact (setup page, owner 3 Dec 2026): one calm card, the whole card is
+     the button; it sits beside the WhatsApp card under "Need a hand?". */
+  if (compact) {
+    return (
+      <>
+        <button type="button" className="nh-card" style={{ '--nh-accent': '#E11D2E' }} onClick={play}>
+          <span className="nh-icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z" /></svg></span>
+          <span className="nh-text">
+            <span className="nh-title">{own ? `How to connect ${venue.name}` : 'How TradeGuardX works'}</span>
+            <span className="nh-desc">{own ? blurb : '3-minute video: your rules, the lock, and a live trade closing itself'}</span>
+          </span>
+          <svg className="nh-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+        </button>
+        {open && <VideoLightbox video={video} onClose={close} />}
+      </>
+    );
+  }
 
   return (
     <>

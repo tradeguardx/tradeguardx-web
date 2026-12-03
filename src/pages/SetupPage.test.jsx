@@ -75,7 +75,7 @@ beforeEach(() => {
 describe('setup, as a page', () => {
   it('starts by asking which exchange', async () => {
     mount();
-    expect(await screen.findByText('Which exchange do you trade on?')).toBeTruthy();
+    expect(await screen.findByText('Where do you trade?')).toBeTruthy();
     expect(screen.queryByText(/connect-flow/)).toBeNull();
   });
 

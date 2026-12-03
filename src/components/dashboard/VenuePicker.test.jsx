@@ -15,12 +15,14 @@ const venues = [
 ];
 
 describe('VenuePicker', () => {
-  it('shows "(Web Terminal, not MT5)" on the Exness card only', () => {
+  it('two Exness cards: the web terminal, and Exness on MT5 & MT4 through MetaTrader (3 Dec 2026)', () => {
     const { container } = render(<MemoryRouter><VenuePicker venues={venues} loading={false} onPick={() => {}} /></MemoryRouter>);
     const text = container.textContent;
-    expect(text).toContain('Exness(Web Terminal, not MT5)');
-    expect(text.match(/Web Terminal/g)).toHaveLength(1);
-    expect(text).toContain('MetaTrader (MT4/MT5)');
+    expect(text).toContain('ExnessWeb');
+    expect(container.querySelector('[data-mt-broker-card="Exness"]').textContent).toContain('ExnessMT5 & MT4');
+    // "Another broker" is the search card's button, not a second card.
+    expect(container.querySelector('[data-mt-other]')).not.toBeNull();
+    expect(text).not.toMatch(/Watch setup video|Setup steps/);
   });
 });
 
@@ -29,7 +31,7 @@ describe('VenuePicker: find your MetaTrader broker (2 Dec 2026)', () => {
     region.now = 'global';
     const onPick = vi.fn();
     render(<MemoryRouter><VenuePicker venues={venues} loading={false} onPick={onPick} /></MemoryRouter>);
-    fireEvent.change(screen.getByLabelText(/Find your broker/), { target: { value: 'xm' } });
+    fireEvent.change(screen.getByLabelText(/Another MT4 or MT5 broker/), { target: { value: 'xm' } });
     fireEvent.click(await screen.findByRole('button', { name: 'XM' }, { timeout: 5000 }));
     expect(onPick).toHaveBeenCalledWith('mt');
     expect(peekMtBrokerHint()).toBe('XM');
@@ -40,5 +42,21 @@ describe('VenuePicker: find your MetaTrader broker (2 Dec 2026)', () => {
     const { container } = render(<MemoryRouter><VenuePicker venues={venues} loading={false} onPick={() => {}} /></MemoryRouter>);
     expect(container.querySelector('[data-mt-broker-finder]')).not.toBeNull();
     expect(container.textContent).toContain('Vantage');
+  });
+});
+
+describe("VenuePicker: the country's MetaTrader brokers as cards (3 Dec 2026)", () => {
+  it('a UAE visitor gets XM, Equiti, CFI… as cards; picking one opens MetaTrader with it typed in', () => {
+    region.now = 'global';
+    window.history.replaceState(null, '', '/?country=AE');
+    const onPick = vi.fn();
+    const { container } = render(<MemoryRouter><VenuePicker venues={venues} loading={false} onPick={onPick} /></MemoryRouter>);
+    const cards = [...container.querySelectorAll('[data-mt-broker-card]')].map((c) => c.dataset.mtBrokerCard);
+    // Exness on MetaTrader + the country's top four: two even rows with Exness (Web).
+    expect(cards).toEqual(['Exness', 'XM', 'Equiti', 'CFI', 'Vantage']);
+    fireEvent.click(container.querySelector('[data-mt-broker-card="Equiti"]'));
+    expect(onPick).toHaveBeenCalledWith('mt');
+    expect(peekMtBrokerHint()).toBe('Equiti');
+    window.history.replaceState(null, '', '/');
   });
 });

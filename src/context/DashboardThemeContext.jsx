@@ -3,7 +3,7 @@ import { createContext, useContext, useState, useCallback, useMemo } from 'react
 const STORAGE_KEY = 'tradeguardx-dash-theme';
 const DashboardThemeContext = createContext(null);
 
-// Dark is the default a new user lands on. Anyone who has toggled keeps their
+// Light is the default a new user lands on. Anyone who has toggled keeps their
 // choice — the stored value always wins.
 //
 // This used to say the same thing about light while being untrue in practice:
@@ -12,7 +12,8 @@ const DashboardThemeContext = createContext(null);
 // carrying a stored 'light' nobody had chosen. Changing this constant would
 // have reached new browsers only. The effect now writes on an explicit change,
 // and applyDefaultUpgradesOnce() in prefs.js clears the values already stored.
-const DEFAULT_THEME = 'dark';
+// Light again from 3 Dec 2026 (owner: "keep it light, not dark, for everyone").
+const DEFAULT_THEME = 'light';
 
 export function DashboardThemeProvider({ children }) {
   const [theme, setThemeRaw] = useState(() => {

@@ -98,11 +98,11 @@ export default function PreferencesPage() {
           </div>
           <div>
             <div style={sx(MONO)}>Accent</div>
-            <Options k="accent" value={prefs.accent} onPick={setPref} options={[{ v: 'mint', label: 'Mint', note: 'Green accent' }, { v: 'signal', label: 'Signal', note: 'Default' }, { v: 'ion', label: 'Ion', note: 'Blue accent' }]} />
+            <Options k="accent" value={prefs.accent} onPick={setPref} options={[{ v: 'mint', label: 'Mint', note: 'Default · green accent' }, { v: 'signal', label: 'Signal', note: 'Amber accent' }, { v: 'ion', label: 'Ion', note: 'Blue accent' }]} />
           </div>
           <div>
             <div style={sx(MONO)}>Chrome</div>
-            <Options k="chrome" value={prefs.chrome} onPick={setPref} options={[{ v: 'depth', label: 'Depth', note: 'Shadows and washes' }, { v: 'flat', label: 'Flat', note: 'Borders only' }, { v: 'print', label: 'Print', note: 'Default — hairlines, tight radii' }]} />
+            <Options k="chrome" value={prefs.chrome} onPick={setPref} options={[{ v: 'depth', label: 'Depth', note: 'Default · shadows and washes' }, { v: 'flat', label: 'Flat', note: 'Borders only' }, { v: 'print', label: 'Print', note: 'Hairlines, tight radii' }]} />
           </div>
         </div>
       </section>

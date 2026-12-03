@@ -14,7 +14,8 @@ export const DEFAULT_PREFS = {
   confirmBeforeClose: true,
   soundOnRuleFire: false,
   // §6 tweak props — root attributes with token overrides
-  accent: 'signal', // 'mint' | 'signal' | 'ion' — amber is the house default
+  // House look from 3 Dec 2026 (owner): light theme, Mint accent, Depth chrome.
+  accent: 'mint', // 'mint' | 'signal' | 'ion'
   /*
    * 'print' is the house chrome: hairlines and tight radii rather than shadows
    * and washes. It is the look the product is designed around, so it is what
@@ -27,7 +28,7 @@ export const DEFAULT_PREFS = {
    * one-time migration that overwrites a value some of them chose on purpose,
    * which is a different decision from changing the default.
    */
-  chrome: 'print', // 'depth' | 'flat' | 'print'
+  chrome: 'depth', // 'depth' | 'flat' | 'print'
   voice: 'coach', // 'coach' | 'clinical'
 };
 
@@ -68,23 +69,26 @@ export function writePrefs(next) {
  * Runs from main.jsx BEFORE React mounts, because both consumers read
  * localStorage in a useState initialiser — after mount would be too late.
  */
-const DEFAULTS_UPGRADE_KEY = 'tgx_defaults_upgraded_v1';
+/*
+ * v2 (owner, 3 Dec 2026): the house look is light + Mint + Depth, for
+ * everyone. v1 had moved stored browsers to dark + Print; this moves every
+ * browser once to the new look, behind its own marker so it never runs twice.
+ * Whatever someone picks after that sticks.
+ */
+const DEFAULTS_UPGRADE_KEY = 'tgx_defaults_upgraded_v2';
 const THEME_KEY = 'tradeguardx-dash-theme';
 
 export function applyDefaultUpgradesOnce() {
   try {
     if (localStorage.getItem(DEFAULTS_UPGRADE_KEY)) return;
 
-    // Each upgrade gets its own catch. They share nothing, and stored prefs can
-    // be any shape — an older version, a half-written value — so a JSON.parse
-    // throw on the first one used to take the second down with it and leave the
-    // theme on light. Two independent steps, failing independently.
+    // Independent steps, failing independently: stored prefs can be any shape.
     try {
       const raw = localStorage.getItem(KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
-        if (parsed && typeof parsed === 'object' && parsed.chrome === 'depth') {
-          localStorage.setItem(KEY, JSON.stringify({ ...parsed, chrome: 'print' }));
+        if (parsed && typeof parsed === 'object') {
+          localStorage.setItem(KEY, JSON.stringify({ ...parsed, chrome: 'depth', accent: 'mint' }));
         }
       }
     } catch {
@@ -92,16 +96,14 @@ export function applyDefaultUpgradesOnce() {
     }
 
     try {
-      if (localStorage.getItem(THEME_KEY) === 'light') {
-        localStorage.setItem(THEME_KEY, 'dark');
-      }
+      localStorage.setItem(THEME_KEY, 'light');
     } catch {
       /* noop */
     }
 
     localStorage.setItem(DEFAULTS_UPGRADE_KEY, '1');
   } catch {
-    /* private mode — the defaults below apply instead, which is the same result */
+    /* private mode — the defaults apply instead, which is the same result */
   }
 }
 

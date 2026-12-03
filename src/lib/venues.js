@@ -565,7 +565,7 @@ const VENUES = {
      * (owner, 29 Nov 2026): Exness MT5 accounts belong under MetaTrader, and
      * the card beside it already reads "MetaTrader (MT4/MT5)".
      */
-    pickerSub: '(Web Terminal, not MT5)',
+    pickerSub: '(Web)',
     platformNoteLead: 'Not for MT4, MT5 or indices.',
     /** Shown on the connect forms, before anyone makes a key. Indices: Exness
      *  answers every index close with 4000 MARKET_INSTRUMENT_NOT_FOUND (9 Nov 2026). */

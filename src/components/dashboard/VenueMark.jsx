@@ -55,11 +55,11 @@ export function VenueBetaBadge({ slug }) {
   );
 }
 
-export default function VenueMark({ slug, name, size = 38, radius = 11 }) {
+export default function VenueMark({ slug, name, size = 38, radius = 11, accent: accentOverride }) {
   const [imgFailed, setImgFailed] = useState(false);
   const venue = VENUES[familyOf(slug)] ?? null;
   const logo = venue?.logo && !imgFailed ? venue.logo : null;
-  const accent = venue?.accent ?? 'var(--ink-3)';
+  const accent = venue?.accent ?? accentOverride ?? 'var(--ink-3)';
   const initials = String(name || '').replace(/[^A-Za-z]/g, '').slice(0, 2).toUpperCase();
   const short = venue?.short ?? (initials || '·');
 

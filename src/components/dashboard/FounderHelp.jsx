@@ -11,10 +11,26 @@ import { sx } from './shell/sx';
  * configured), with a first line already typed that says where they are, so
  * the reply can start with the answer instead of "which step are you on?".
  */
-export default function FounderHelp({ step, top = 26 }) {
+export default function FounderHelp({ step, top = 26, compact = false }) {
   const prefill = `Hi! I'm setting up TradeGuardX${step ? ` (step: ${step})` : ''} and I have a question: `;
   const wa = founderWhatsAppUrl(prefill);
   const href = wa ?? founderTelegramUrl(prefill);
+
+  /* Compact (setup page, owner 3 Dec 2026): a card beside the video card. */
+  if (compact) {
+    return (
+      <a href={href} target="_blank" rel="noopener noreferrer" className="nh-card" style={{ '--nh-accent': wa ? '#25D366' : '#229ED9' }} onClick={() => trackCtaClick(wa ? 'setup_founder_whatsapp' : 'setup_founder_telegram')}>
+        <span className="nh-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 12a8.5 8.5 0 01-12.5 7.5L3 21l1.5-5.2A8.5 8.5 0 1121 12z" /><path d="M8.5 11h.01M12 11h.01M15.5 11h.01" /></svg>
+        </span>
+        <span className="nh-text">
+          <span className="nh-title">{wa ? 'Ask the founder on WhatsApp' : 'Ask the founder on Telegram'}</span>
+          <span className="nh-desc">Setup, keys or plans: a real person replies</span>
+        </span>
+        <svg className="nh-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+      </a>
+    );
+  }
 
   return (
     <aside className="founder-help" style={sx(`margin-top:${top}px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:14px 16px;border:1px solid var(--line);border-radius:16px;background:var(--surface-2)`)}>

@@ -2,89 +2,67 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { DEFAULT_PREFS, applyDefaultUpgradesOnce, readPrefs } from './prefs';
 
 /**
- * The house defaults are Print chrome and a dark dashboard.
+ * The house look is light + Mint + Depth, for everyone (owner, 3 Dec 2026).
  *
- * Changing the two constants was not enough, and the reason is worth pinning:
- * both values were already in every returning user's localStorage without
- * anyone having picked them. setPref writes the whole prefs object when any one
- * key changes, and the theme provider wrote itself to storage on every mount.
- * So the stored value — which always wins — was the app's own old default,
- * looking exactly like a deliberate choice.
- *
- * applyDefaultUpgradesOnce clears that, once. These tests cover the two ways a
- * one-shot migration goes wrong: running again on a later visit (which would
- * undo the user's own choice every time they load the page), and not running at
- * all.
+ * Stored values always win, and most browsers carry values the app wrote on
+ * its own (an earlier one-shot moved them to dark + Print). So the defaults
+ * alone reach almost nobody: applyDefaultUpgradesOnce moves every browser once,
+ * then whatever the person picks sticks. These tests cover both ways a
+ * one-shot goes wrong: running again later (undoing a real choice on every
+ * load), and not running at all.
  */
 
 const PREFS_KEY = 'tgx_prefs_v1';
 const THEME_KEY = 'tradeguardx-dash-theme';
-const MARKER = 'tgx_defaults_upgraded_v1';
+const MARKER = 'tgx_defaults_upgraded_v2';
 
 beforeEach(() => localStorage.clear());
 
 describe('the shipped defaults', () => {
-  it('are Print chrome and Signal accent', () => {
-    expect(DEFAULT_PREFS.chrome).toBe('print');
-    expect(DEFAULT_PREFS.accent).toBe('signal');
+  it('are Depth chrome and Mint accent', () => {
+    expect(DEFAULT_PREFS.chrome).toBe('depth');
+    expect(DEFAULT_PREFS.accent).toBe('mint');
   });
 
   it('apply to a browser that has never stored anything', () => {
-    expect(readPrefs().chrome).toBe('print');
+    expect(readPrefs().chrome).toBe('depth');
+    expect(readPrefs().accent).toBe('mint');
   });
 });
 
-describe('upgrading values the app stored on the user’s behalf', () => {
-  it('moves a stored depth chrome to print', () => {
-    localStorage.setItem(PREFS_KEY, JSON.stringify({ ...DEFAULT_PREFS, chrome: 'depth' }));
+describe('moving every browser to the house look, once', () => {
+  it('moves stored print/signal to depth/mint, and dark to light', () => {
+    localStorage.setItem(PREFS_KEY, JSON.stringify({ ...DEFAULT_PREFS, chrome: 'print', accent: 'signal' }));
+    localStorage.setItem(THEME_KEY, 'dark');
     applyDefaultUpgradesOnce();
-    expect(readPrefs().chrome).toBe('print');
-  });
-
-  it('moves a stored light theme to dark', () => {
-    localStorage.setItem(THEME_KEY, 'light');
-    applyDefaultUpgradesOnce();
-    expect(localStorage.getItem(THEME_KEY)).toBe('dark');
+    expect(readPrefs().chrome).toBe('depth');
+    expect(readPrefs().accent).toBe('mint');
+    expect(localStorage.getItem(THEME_KEY)).toBe('light');
   });
 
   it('leaves every other preference alone', () => {
-    const before = { ...DEFAULT_PREFS, chrome: 'depth', currency: 'INR', density: 'compact', landing: 'live' };
-    localStorage.setItem(PREFS_KEY, JSON.stringify(before));
+    localStorage.setItem(PREFS_KEY, JSON.stringify({ ...DEFAULT_PREFS, chrome: 'print', currency: 'INR', density: 'compact', landing: 'live' }));
     applyDefaultUpgradesOnce();
     const after = readPrefs();
     expect(after.currency).toBe('INR');
     expect(after.density).toBe('compact');
     expect(after.landing).toBe('live');
   });
-
-  it('does not touch a chrome the user moved to flat', () => {
-    // Only the OLD DEFAULT is upgraded. 'flat' can only be there because
-    // somebody picked it, and overwriting that would be taking a choice away.
-    localStorage.setItem(PREFS_KEY, JSON.stringify({ ...DEFAULT_PREFS, chrome: 'flat' }));
-    applyDefaultUpgradesOnce();
-    expect(readPrefs().chrome).toBe('flat');
-  });
 });
 
 describe('it runs exactly once', () => {
-  it('does not undo a later switch back to light', () => {
-    // The failure that would make this unusable: someone prefers light, sets
-    // it, and every subsequent page load drags them back to dark.
-    localStorage.setItem(THEME_KEY, 'light');
+  it('does not undo a later switch back to dark', () => {
     applyDefaultUpgradesOnce();
-    localStorage.setItem(THEME_KEY, 'light');
-
+    localStorage.setItem(THEME_KEY, 'dark');
     applyDefaultUpgradesOnce();
-    expect(localStorage.getItem(THEME_KEY)).toBe('light');
+    expect(localStorage.getItem(THEME_KEY)).toBe('dark');
   });
 
-  it('does not undo a later switch back to depth', () => {
-    localStorage.setItem(PREFS_KEY, JSON.stringify({ ...DEFAULT_PREFS, chrome: 'depth' }));
+  it('does not undo a later switch to print', () => {
     applyDefaultUpgradesOnce();
-    localStorage.setItem(PREFS_KEY, JSON.stringify({ ...DEFAULT_PREFS, chrome: 'depth' }));
-
+    localStorage.setItem(PREFS_KEY, JSON.stringify({ ...DEFAULT_PREFS, chrome: 'print' }));
     applyDefaultUpgradesOnce();
-    expect(readPrefs().chrome).toBe('depth');
+    expect(readPrefs().chrome).toBe('print');
   });
 
   it('leaves the marker behind so a later load skips the work', () => {
@@ -92,12 +70,18 @@ describe('it runs exactly once', () => {
     expect(localStorage.getItem(MARKER)).toBe('1');
   });
 
+  it('runs for a browser that already ran the old (v1) switch', () => {
+    localStorage.setItem('tgx_defaults_upgraded_v1', '1');
+    localStorage.setItem(THEME_KEY, 'dark');
+    applyDefaultUpgradesOnce();
+    expect(localStorage.getItem(THEME_KEY)).toBe('light');
+  });
+
   it('survives prefs that are not valid JSON', () => {
-    // Storage can hold anything — an older shape, a half-written value. A throw
-    // here runs before React mounts, so it would be a blank page, not a bad theme.
+    // Runs before React mounts: a throw here would be a blank page.
     localStorage.setItem(PREFS_KEY, '{not json');
-    localStorage.setItem(THEME_KEY, 'light');
+    localStorage.setItem(THEME_KEY, 'dark');
     expect(() => applyDefaultUpgradesOnce()).not.toThrow();
-    expect(localStorage.getItem(THEME_KEY)).toBe('dark');
+    expect(localStorage.getItem(THEME_KEY)).toBe('light');
   });
 });

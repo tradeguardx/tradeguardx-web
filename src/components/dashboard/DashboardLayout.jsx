@@ -174,7 +174,7 @@ function Shell() {
       style={sx('display:flex;min-height:100vh;font-size:14px;line-height:1.45;background:var(--bg);color:var(--ink)')}
     >
       {drawer && <div data-tgx-scrim="1" onClick={() => setDrawer(false)} style={sx('position:fixed;inset:0;z-index:85;background:rgba(3,5,10,.6);backdrop-filter:blur(3px)')} />}
-      <aside data-tgx-aside="1" data-open={drawer ? '1' : '0'} style={sx('flex:none;width:252px;border-right:1px solid var(--line);background:var(--bg-deep);display:flex;flex-direction:column;position:sticky;top:0;height:100vh')}>
+      <aside data-tgx-aside="1" data-open={drawer ? '1' : '0'} style={sx('flex:none;width:252px;border-right:1px solid var(--line);background:var(--bg-sidebar);display:flex;flex-direction:column;position:sticky;top:0;height:100vh')}>
         <Sidebar onNavigate={() => setDrawer(false)} />
       </aside>
 

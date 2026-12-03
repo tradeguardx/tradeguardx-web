@@ -66,7 +66,7 @@ import { isMtAccount, mtCovered, UNPROTECTED_STATES } from '../lib/lifecycle';
  * come last, after the key and the score.
  */
 const STEPS = [
-  { key: 'venue', label: 'Choose exchange', h: 'Which exchange do you trade on?', p: 'This is the account the guard will watch. You can add others later.' },
+  { key: 'venue', label: 'Choose exchange', h: 'Where do you trade?', p: 'This is the account the guard will watch. You can add others later.' },
   { key: 'name', label: 'Name account', h: 'Name the account', p: 'Just a label so you can tell this account from the others. Your plan comes next.' },
   { key: 'billing', label: 'Choose plan', h: 'Choose your plan', p: 'Choose Pro, or try everything for 3 days with a Trial Plan. The guard only runs once this is done.' },
   { key: 'key', label: 'Connect key', h: 'Connect the key', p: 'This is the step that makes your rules real. Until it is done the account is listed here but nothing is watching it.' },
@@ -530,8 +530,15 @@ export default function SetupPage() {
         </footer>
       )}
 
-      <SetupVideoHelp venue={venue ? { slug: venueSlug, name: venue.name } : null} />
-      <FounderHelp step={step?.label} top={12} />
+      {/* "Need a hand?" (owner, 3 Dec 2026): the video and WhatsApp side by
+          side as calm cards, so they help without outshouting the step. */}
+      <section className="nh" aria-label="Need a hand?">
+        <p className="nh-head">Need a hand?</p>
+        <div className="nh-grid">
+          <SetupVideoHelp compact venue={venue ? { slug: venueSlug, name: venue.name } : null} />
+          <FounderHelp compact step={step?.label} />
+        </div>
+      </section>
     </div>
   );
 }

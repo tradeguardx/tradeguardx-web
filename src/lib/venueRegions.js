@@ -73,6 +73,18 @@ export function regionMarkup(html) {
 
 const isPrerender = () => typeof navigator !== 'undefined' && navigator.webdriver === true;
 
+/** The visitor's country (ISO code): ?country= preview, a device guess at once, then /api/geo. */
+export function useVisitorCountry() {
+  const [country, setCountry] = useState(() => (isPrerender() ? null : countryOverride() ?? guessCountrySync()));
+  useEffect(() => {
+    if (isPrerender() || countryOverride()) return undefined;
+    let live = true;
+    detectCountry().then((c) => { if (live && c) setCountry(String(c).toUpperCase()); }).catch(() => {});
+    return () => { live = false; };
+  }, []);
+  return country;
+}
+
 /**
  * The visitor's region: a guess from the device at once, then /api/geo.
  * The prerenderer gets 'global', as the homepage does, so "/" is never
