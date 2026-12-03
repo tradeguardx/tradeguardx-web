@@ -8,7 +8,7 @@ import { ogImageFor } from '../lib/publicRoutes';
 import { bandSync, detectBand } from '../lib/priceBands';
 import { MT_PASS_PRICE, mtPricesFor, perMonth } from '../lib/mtPricing';
 import { MT_FAQ } from '../lib/mtFaq';
-import { mtBrokerPillsHtml } from '../lib/mtBrokers';
+import MtBrokerShowcase from '../components/landing/MtBrokerShowcase';
 import { useVisitorRegion } from '../lib/venueRegions';
 import { LandingDivider, RawHtml } from '../landing/LandingParts';
 import { useLandingAnimations } from '../landing/useLandingAnimations';
@@ -57,7 +57,7 @@ const FAQ_HTML = `<div class="faq-list">${MT_FAQ.map((f) => (
   `<details class="faq-item"><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`
 )).join('')}</div>`;
 
-const BODY = rawBody.replace('<!-- @faq -->', FAQ_HTML).replaceAll('<!-- @brokers -->', mtBrokerPillsHtml('global'));
+const BODY = rawBody.replace('<!-- @faq -->', FAQ_HTML);
 const PRICING_MARKER = '<!-- PRICING SPLIT -->';
 const _split = BODY.indexOf(PRICING_MARKER);
 const BODY_HEAD = _split >= 0 ? BODY.slice(0, _split) : BODY;   // hero → how it works
@@ -97,6 +97,7 @@ export default function MetaTraderHomePage() {
   const [heroDemoNode, setHeroDemoNode] = useState(null);
   // …and the MT5 setup video into its placeholder under the 4 steps.
   const [tutorialNode, setTutorialNode] = useState(null);
+  const [brokersNode, setBrokersNode] = useState(null);
   useEffect(() => {
     const root = headRef.current;
     if (!root) return undefined;
@@ -105,6 +106,8 @@ export default function MetaTraderHomePage() {
       setHeroDemoNode((prev) => (prev && prev.isConnected && prev === next ? prev : next));
       const tut = root.querySelector('#tgx-mt-tutorial') ?? null;
       setTutorialNode((prev) => (prev && prev.isConnected && prev === tut ? prev : tut));
+      const br = root.querySelector('#tgx-mt-brokers') ?? null;
+      setBrokersNode((prev) => (prev && prev.isConnected && prev === br ? prev : br));
     };
     acquire();
     const mo = new MutationObserver(acquire);
@@ -137,6 +140,7 @@ export default function MetaTraderHomePage() {
         <HeroLiveDemo instrument="EURUSD · MT5" instrumentShort="EURUSD" logo="/brokers/metatrader.png" enforceLine="Positions closed · new trades closed as they open." money={USD_DEMO} />,
         heroDemoNode,
       )}
+      {brokersNode && createPortal(<MtBrokerShowcase region={region ?? 'global'} />, brokersNode)}
       {tutorialNode && MT_LESSON?.video && createPortal(
         <FeatureVideo
           id={MT_LESSON.video.id}

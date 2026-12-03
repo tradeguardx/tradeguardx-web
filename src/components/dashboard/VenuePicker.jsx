@@ -7,7 +7,7 @@ import { trackCtaClick } from '../../lib/analytics';
 import TutorialPlayer from '../tutorials/TutorialPlayer';
 import { sx } from './shell/sx';
 import { splitByRegion, useVisitorRegion } from '../../lib/venueRegions';
-import { MT_BROKERS_HEADLINE, mtBrokersFor, searchMtBrokers, setMtBrokerHint } from '../../lib/mtBrokers';
+import { MT_BROKERS_HEADLINE, loadMtCatalogue, mtBrokersFor, searchMtCatalogue, setMtBrokerHint } from '../../lib/mtBrokers';
 
 /**
  * Choose the exchange. The first real decision in setup, and the only one in
@@ -113,7 +113,7 @@ export default function VenuePicker({ venues, loading, onPick, columns = 'repeat
   return (
     <>
     {grid(here)}
-    {mt && region !== 'in' && (
+    {mt && (
       <MtBrokerFinder region={region} onPick={(q) => { setMtBrokerHint(q); onPick(mt.brokerId); }} />
     )}
     {elsewhere.length > 0 && (
@@ -146,13 +146,16 @@ export default function VenuePicker({ venues, loading, onPick, columns = 'repeat
  * thinks "XM" rather than "MT5" sees their broker by name; picking it opens
  * the MetaTrader connect form with the broker already typed into the server
  * search. Any broker not listed still works through the MetaTrader card.
- * Not shown in India (lib/mtBrokers.js says why).
  */
 function MtBrokerFinder({ region, onPick }) {
   const [q, setQ] = useState('');
+  const [catalogue, setCatalogue] = useState(null);
+  /* Typing searches MetaApi's whole catalogue (every broker we can connect,
+     loaded on first focus); empty, it shows the best-known few. */
+  const load = () => { if (!catalogue) loadMtCatalogue().then(setCatalogue).catch(() => {}); };
   const all = mtBrokersFor(region);
   const shown = q.trim()
-    ? searchMtBrokers(q, region)
+    ? searchMtCatalogue(catalogue, q, 8).map((h) => ({ name: h.brand?.name ?? h.company, q: h.q, sub: h.brand ? h.company : null }))
     : all.filter((b) => MT_BROKERS_HEADLINE.includes(b.name));
   const chip = 'padding:6px 11px;border:1px solid var(--line-strong);border-radius:999px;background:var(--surface);font-size:12.5px;font-weight:600;color:var(--ink);cursor:pointer';
   return (
@@ -161,14 +164,15 @@ function MtBrokerFinder({ region, onPick }) {
       <input
         id="mt-broker-find"
         value={q}
-        onChange={(e) => setQ(e.target.value)}
+        onChange={(e) => { setQ(e.target.value); load(); }}
+        onFocus={load}
         placeholder="e.g. XM, Vantage, IC Markets"
         autoComplete="off"
         style={sx('display:block;width:100%;box-sizing:border-box;margin-top:8px;padding:9px 11px;border:1px solid var(--line-strong);border-radius:9px;background:var(--surface);color:var(--ink);font-size:14px')}
       />
       <div style={sx('display:flex;flex-wrap:wrap;gap:7px;margin-top:9px')}>
         {shown.map((b) => (
-          <button key={b.name} type="button" onClick={() => { try { trackCtaClick(`setup_picker_mt_broker_${b.name}`); } catch { /* best-effort */ } onPick(b.q); }} style={sx(chip)}>
+          <button key={`${b.name}|${b.sub ?? ''}`} type="button" title={b.sub ?? undefined} onClick={() => { try { trackCtaClick(`setup_picker_mt_broker_${b.name}`); } catch { /* best-effort */ } onPick(b.q); }} style={sx(chip)}>
             {b.name}
           </button>
         ))}

@@ -45,7 +45,7 @@
           <span class="accent-line mt-h1-line">for MT5 &amp; MT4.</span>
         </h1>
         <p class="hero-sub">
-          <strong>Set a daily loss limit once. When you cross it, we close your positions and lock the account</strong> &mdash; at <span data-geo="global">XM, Vantage, IC Markets, Exness or </span>any <span data-geo="global">other </span>broker, on desktop, phone and web, whether your terminal is open or not.
+          <strong>Set a daily loss limit once. When you cross it, we close your positions and lock the account</strong> &mdash; at XM, Vantage, IC Markets, Exness or any other broker, on desktop, phone and web, whether your terminal is open or not.
         </p>
         <div class="hero-ctas">
           <a href="/signup" class="btn btn-primary btn-lg">
@@ -71,19 +71,13 @@
   </div>
 </section>
 
-<!-- BROKERS: from lib/mtBrokers.js (the one list; MetaTraderHomePage fills
-     @brokers). Names are shown to traders outside India only (data-geo, see
-     that file for why); India sees the line without names. Two copies of
-     the list so the scroll loops without a seam; the second is hidden from
-     screen readers. -->
+<!-- BROKERS: "Works with your broker" strip + search (components/landing/
+     MtBrokerShowcase.jsx, list in lib/mtBrokers.js), portalled in by
+     MetaTraderHomePage. Shown everywhere, India included (owner, 2 Dec 2026). -->
 <section class="broker-marquee" aria-label="Works with every MT4 and MT5 broker">
   <div class="wrap">
-  <p class="bm-eyebrow"><span class="bm-dot"></span>Works with every MT4 &amp; MT5 broker</p>
-  <div class="bm-viewport" data-geo="global">
-    <ul class="bm-track"><!-- @brokers --></ul>
-    <ul class="bm-track" aria-hidden="true"><!-- @brokers --></ul>
+    <div id="tgx-mt-brokers"></div>
   </div>
-</div>
 </section>
 
 <!-- SEE IT WORK (owner, 29 Nov 2026): the MT5 setup video, big, right after

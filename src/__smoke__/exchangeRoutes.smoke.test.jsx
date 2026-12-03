@@ -50,9 +50,9 @@ describe('venue routing comes from the URL, not from state', () => {
     }
   });
 
-  it('the index links to every venue', () => {
+  it('the index links to every venue it offers (Bybit is off the public list for now, owner 3 Dec 2026)', () => {
     mountAt('/exchanges');
-    for (const slug of VENUE_ORDER) {
+    for (const slug of VENUE_ORDER.filter((s) => s !== 'bybit')) {
       expect(
         screen.getAllByRole('link').some((a) => a.getAttribute('href') === `/exchanges/${slug}`),
         slug,

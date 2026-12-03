@@ -67,6 +67,7 @@ import VerifyEmailPage from './pages/VerifyEmailPage';
 import CryptoKillSwitchPage from './pages/CryptoKillSwitchPage';
 import MetaTraderKillSwitchPage from './pages/MetaTraderKillSwitchPage';
 import MetaTraderHomePage from './pages/MetaTraderHomePage';
+import MtBrokersPage from './pages/MtBrokersPage';
 import TutorialsPage from './pages/TutorialsPage';
 import ResetPasswordPage from './pages/ResetPasswordPage';
 import RedirectWithSearch from './pages/RedirectWithSearch';
@@ -136,6 +137,7 @@ function App() {
                   <Route path="exchanges/:venue/:guide" element={<ExchangeGuidePage />} />
                   <Route path="crypto-kill-switch" element={<CryptoKillSwitchPage />} />
                   <Route path="metatrader" element={<MetaTraderHomePage />} />
+                  <Route path="metatrader/brokers" element={<MtBrokersPage />} />
                   <Route path="metatrader-kill-switch" element={<MetaTraderKillSwitchPage />} />
                   <Route path="crypto-tax-india" element={<CryptoTaxIndiaPage />} />
                   {/* The free revenge report, for someone not signed in. */}

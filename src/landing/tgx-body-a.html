@@ -17,7 +17,7 @@
              /india and for visitors in India. CryptoHomePage sets both. -->
         <img src="/flag-in.svg" alt="India" class="xb-flag" data-page="india">
         <span data-page="india">India's first crypto kill switch</span>
-        <span data-page="global">The crypto kill switch you can't bypass</span>
+        <span data-page="global">The trading kill switch you can't bypass</span>
         <i class="xb-div"></i>
         <span class="xb-accent">Now live on</span>
       </div>
@@ -27,7 +27,8 @@
            in public/brokers; the rest are set as type in their brand colour,
            because a hand-drawn copy of someone's logo is worse than their name. -->
       <div class="xbanner-lockup">
-        <span class="xb-partner">
+        <!-- Delta: India only (data-geo), first in the row. -->
+        <span class="xb-partner" data-geo="in">
           <img src="/brokers/delta-exchange.svg" alt="Delta Exchange">
           <span>Delta</span>
         </span>
@@ -42,19 +43,20 @@
         <span class="xb-next">
           <span class="xb-wordmark xb-exness">Exness</span>
         </span>
-        <!-- global-only -->
-        <!-- "/" only. CryptoHomePage cuts global-only blocks out of the
-             /india page entirely (not just hides them): Bybit is listed for
-             traders outside India. -->
-        <span class="xb-next" data-venue="bybit">
-          <span class="xb-wordmark xb-bybit-word">Bybit</span>
-        </span>
-        <!-- /global-only -->
-        <!-- MetaTrader: offered in India too, priced in US dollars (owner, 28 Nov 2026). -->
+        <!-- The visitor's country's main MetaTrader brokers + "check yours",
+             filled by CryptoHomePage from lib/mtBrokers.js. -->
+        <!-- @hero-brokers -->
+        <!-- No Delta outside India (owner, 3 Dec 2026): every Delta account we
+             protect is Delta India; outside India the row shows what those
+             traders use. Delta Global stays in the dashboard venue picker. -->
+        <!-- MetaTrader last, for everyone (owner, 2 Dec 2026). Offered in India
+             too, priced in US dollars (owner, 28 Nov 2026). -->
         <span class="xb-next">
           <img src="/brokers/metatrader.png" alt="" class="xb-logo" width="22" height="22">
           <span class="xb-wordmark xb-mt">MetaTrader <b>4 &amp; 5</b></span>
         </span>
+        <!-- "+ 1,000+ more · check yours", last for everyone (owner, 2 Dec 2026). -->
+        <!-- @hero-more -->
       </div>
 
       <div class="xbanner-feats">
@@ -128,10 +130,8 @@
         <span class="mt-promo-eyebrow"><i></i>New &middot; MetaTrader 4 &amp; 5</span>
         <h3>Now a kill switch for <span>MT5 &amp; MT4.</span></h3>
         <p>Set a daily loss limit once. Break it and we close your positions and lock the account, at any broker, on desktop, phone and web. Nothing to install, no Expert Advisor.</p>
-        <!-- Broker names, from lib/mtBrokers.js (CryptoHomePage fills
-             @mt-brokers). Outside India only: cut from /india's source,
-             hidden for visitors in India on "/" (see that file for why). -->
-        <!-- global-only --><p class="mt-promo-brokers" data-geo="global">Works with your account at <!-- @mt-brokers --> and every other MT4 or MT5 broker.</p><!-- /global-only -->
+        <!-- Broker names, from lib/mtBrokers.js (CryptoHomePage fills @mt-brokers). -->
+        <p class="mt-promo-brokers">Works with your account at <!-- @mt-brokers --> and every other MT4 or MT5 broker.</p>
         <span class="mt-promo-cta">See how it works <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg></span>
       </div>
       <div class="mt-promo-art" aria-hidden="true">
@@ -140,6 +140,9 @@
         <div class="mt-promo-lock"><b>Locked</b> positions closed &middot; any broker</div>
       </div>
     </a>
+    <!-- "Works with your broker" strip + search, portalled in by CryptoHomePage
+         (components/landing/MtBrokerShowcase.jsx). Every region, India included. -->
+    <div id="tgx-mt-brokers"></div>
   </div>
 </section>
 

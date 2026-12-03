@@ -47,7 +47,7 @@ describe('homepage variants', () => {
     expect(yearlyPerMonth(container)).toBe('$20.75');
     expect(yearlySave(container)).toBe('28');
     expect(container.querySelector('.tgx-home').dataset.region).toBe('global');
-    expect(document.title).toBe("Crypto Trading Kill Switch You Can't Bypass — TradeGuardX");
+    expect(document.title).toBe('Trading Kill Switch for Crypto & MT5 — TradeGuardX');
     // Example amounts become round local figures.
     expect(container.querySelector('[data-inr="25000"]').textContent).toBe('$275');
   });
@@ -83,8 +83,15 @@ describe('homepage variants', () => {
 
   it('lists only the live venues in the hero, untagged', () => {
     const { container } = renderPage();
-    const chips = [...container.querySelector('.xbanner-lockup').children].map((c) => c.textContent.trim());
-    expect(chips).toEqual(['Delta', 'CoinDCX', 'Shark', 'Exness', 'Bybit', 'MetaTrader 4 & 5']);
+    // What a visitor outside India sees: everything not tagged for India.
+    const chips = [...container.querySelector('.xbanner-lockup').children].filter((c) => c.dataset.geo !== 'in').map((c) => c.textContent.trim());
+    // Exness and the country's brokers, then MetaTrader and "check yours"
+    // last; no crypto outside India for now (owner, 2-3 Dec 2026).
+    expect(chips[0]).toBe('Exness');
+    expect(chips).not.toContain('Delta');
+    expect(chips).not.toContain('Bybit');
+    expect(chips.slice(-2)).toEqual(['MetaTrader 4 & 5', '+ 1,000+ more · check yours']);
+    expect(chips.length).toBeGreaterThan(6);
     expect(container.querySelector('.xbanner-lockup').textContent).not.toMatch(/Bitget|BloFin|Soon|Live/i);
     expect(container.querySelector('.xbanner-marquee')).toBeNull();
   });
@@ -103,8 +110,11 @@ describe('homepage variants', () => {
 
   it('keeps Bybit and BloFin out of the /india page source; MetaTrader is offered in India too', () => {
     const { container } = renderPage('india');
-    const chips = [...container.querySelector('.xbanner-lockup').children].map((c) => c.textContent.trim());
-    expect(chips).toEqual(['Delta', 'CoinDCX', 'Shark', 'Exness', 'MetaTrader 4 & 5']);
+    // What an Indian visitor sees: everything not tagged for outside India. Delta first.
+    const chips = [...container.querySelector('.xbanner-lockup').children].filter((c) => c.dataset.geo !== 'global').map((c) => c.textContent.trim());
+    expect(chips.slice(0, 4)).toEqual(['Delta', 'CoinDCX', 'Shark', 'Exness']);
+    expect(chips.slice(4, 8)).toEqual(['XM', 'Vantage', 'HFM', 'Octa']);
+    expect(chips.slice(-2)).toEqual(['MetaTrader 4 & 5', '+ 1,000+ more · check yours']);
     expect(container.innerHTML).not.toMatch(/blofin|bybit/i);
     expect(container.querySelector('.mt-promo')).not.toBeNull();
   });

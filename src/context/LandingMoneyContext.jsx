@@ -1,3 +1,4 @@
+import { countryOverride, regionOverride } from '../lib/venueRegions';
 import { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import { detectCountry, guessCountrySync, loadRates, makeMoney, ratesSync } from '../lib/geo';
 import { BAND_PRICES, bandForCountry, formatMoney, testerPriceFor } from '../lib/priceBands';
@@ -55,13 +56,13 @@ const isPrerender = () => typeof navigator !== 'undefined' && navigator.webdrive
  * is what the prerenderer (and so a crawler) sees on "/".
  */
 export function LandingMoneyProvider({ forceIndia = false, children }) {
-  const [country, setCountry] = useState(() => (forceIndia ? 'IN' : isPrerender() ? null : guessCountrySync()));
+  const [country, setCountry] = useState(() => (forceIndia ? 'IN' : isPrerender() ? null : countryOverride() ?? guessCountrySync()));
   const [rates, setRates] = useState(() => ratesSync());
 
   useEffect(() => {
     if (forceIndia || isPrerender()) return undefined;
     let live = true;
-    detectCountry().then((c) => { if (live && c) setCountry(c); });
+    if (!countryOverride()) detectCountry().then((c) => { if (live && c) setCountry(c); });
     loadRates().then((r) => { if (live) setRates(r); });
     return () => { live = false; };
   }, [forceIndia]);
@@ -70,7 +71,8 @@ export function LandingMoneyProvider({ forceIndia = false, children }) {
     const band = forceIndia ? 'in' : bandForCountry(country);
     return {
       country,
-      region: band === 'in' ? 'in' : 'global',
+      // ?region= previews the other region's copy (venueRegions.regionOverride).
+      region: (!forceIndia && !isPrerender() && regionOverride()) || (band === 'in' ? 'in' : 'global'),
       ...moneyFor(band, rates),
     };
   }, [forceIndia, country, rates]);

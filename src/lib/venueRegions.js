@@ -16,9 +16,16 @@ import { detectCountry, guessCountrySync } from './geo';
  * their own exchange. The /india page always shows India's list.
  */
 export const VENUE_REGIONS = {
+  // Crypto is for traders in India only for now (owner, 3 Dec 2026): Delta
+  // Global is not offered publicly outside India; dashboard pickers keep it
+  // under "Other regions".
+  delta: 'in',
   coindcx: 'in',
   shark: 'in',
-  bybit: 'global',
+  // Bybit: not shown publicly anywhere (owner, 3 Dec 2026: "no crypto outside
+  // India for now"). Dashboard pickers keep it under "Other regions", so an
+  // existing Bybit user can still reconnect.
+  bybit: 'none',
   blofin: 'global',
 };
 
@@ -39,6 +46,7 @@ export function venueRegion(slug) {
 /** Whether a venue is offered in a region. An unknown region sees everything. */
 export function venueOfferedIn(slug, region) {
   const r = venueRegion(slug);
+  if (r === 'none') return false;
   return !r || !region || r === region;
 }
 
@@ -70,10 +78,32 @@ const isPrerender = () => typeof navigator !== 'undefined' && navigator.webdrive
  * The prerenderer gets 'global', as the homepage does, so "/" is never
  * baked with one visitor's region.
  */
+/** ?region=in|global previews another region's page (owner, 2 Dec 2026). Display only. */
+/** ?country=AE previews a country's homepage (prices and brokers). Display only. */
+export function countryOverride() {
+  try {
+    const c = new URLSearchParams(window.location.search).get('country');
+    return c && /^[A-Za-z]{2}$/.test(c) ? c.toUpperCase() : null;
+  } catch {
+    return null;
+  }
+}
+
+export function regionOverride() {
+  try {
+    const r = new URLSearchParams(window.location.search).get('region');
+    if (r === 'in' || r === 'global') return r;
+    const c = countryOverride();
+    return c ? regionForCountry(c) : null;
+  } catch {
+    return null;
+  }
+}
+
 export function useVisitorRegion() {
-  const [region, setRegion] = useState(() => (isPrerender() ? 'global' : regionForCountry(guessCountrySync())));
+  const [region, setRegion] = useState(() => (isPrerender() ? 'global' : regionOverride() ?? regionForCountry(guessCountrySync())));
   useEffect(() => {
-    if (isPrerender()) return undefined;
+    if (isPrerender() || regionOverride()) return undefined;
     let live = true;
     detectCountry().then((c) => { if (live && c) setRegion(regionForCountry(c)); }).catch(() => {});
     return () => { live = false; };

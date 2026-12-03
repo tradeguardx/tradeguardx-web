@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 
 const SITE_NAME = 'TradeGuardX';
-const DEFAULT_TITLE = "Crypto Trading Kill Switch You Can't Bypass — TradeGuardX";
+const DEFAULT_TITLE = "Trading Kill Switch for Crypto & MT5 — TradeGuardX";
 const DEFAULT_DESC = "Set daily-loss, max-trades and cooldown rules once. TradeGuardX closes your positions and locks your account the moment you break one. Crypto and forex.";
 const DEFAULT_URL = 'https://tradeguardx.com';
 const DEFAULT_IMAGE = 'https://tradeguardx.com/og-image.png';

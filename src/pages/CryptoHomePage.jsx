@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useSEO } from '../hooks/useSEO';
 import { useAuth } from '../context/AuthContext';
@@ -10,7 +10,8 @@ import HeroLiveDemo from '../components/landing/HeroLiveDemo';
 import { LandingDivider, RawHtml } from '../landing/LandingParts';
 import { useLandingAnimations } from '../landing/useLandingAnimations';
 import { regionMarkup } from '../lib/venueRegions';
-import { MT_BROKERS_HEADLINE } from '../lib/mtBrokers';
+import { MT_BROKERS_HEADLINE, heroBrokerChipsHtml, heroMoreHtml } from '../lib/mtBrokers';
+import MtBrokerShowcase from '../components/landing/MtBrokerShowcase';
 import '../landing/tgx.scoped.css';
 import rawBodyA from '../landing/tgx-body-a.html?raw';
 import rawBodyB from '../landing/tgx-body-b.html?raw';
@@ -78,7 +79,7 @@ const faqLd = (variant) => ({
       ? 'Delta Exchange (India and Global), CoinDCX futures, Shark Exchange and Exness are live. One subscription covers every one — connect any or all. MetaTrader 4 and 5 accounts, at any broker, are live too, with their own plan for each MetaTrader account, billed in US dollars.'
       /* "/" as a crawler sees it (region global): CoinDCX and Shark are India
          only (lib/venueRegions.js), so they are not in this answer. */
-      : 'Delta Exchange (India and Global), Bybit and Exness are live. One subscription covers every one — connect any or all. MetaTrader 4 and 5 accounts, at any broker, are live too, with their own plan for each MetaTrader account, billed in US dollars.'],
+      : 'Exness is live, and MetaTrader 4 and 5 accounts at any broker, with their own plan for each MetaTrader account, billed in US dollars.'],
     ['Is TradeGuardX the same as TradeGuard?', 'No. TradeGuardX, with an X, is a separate company: a server-side kill switch for crypto and forex trading accounts. It is not connected to Nasdaq TradeGuard, TradeGuard (tradeguard.co) or TradeGuardHQ, which are different products.'],
   ].map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })),
 });
@@ -99,13 +100,24 @@ export default function CryptoHomePage({ variant = 'global' }) {
 }
 
 const SEO_BY_VARIANT = {
-  global: { title: "Crypto Trading Kill Switch You Can't Bypass", url: 'https://tradeguardx.com', venues: 'Delta, Bybit, Exness and MetaTrader.' },
+  // One homepage for every visitor (owner, 3 Dec 2026, "option B"): a neutral
+  // title for both audiences. Crypto ranks through /crypto-kill-switch and the
+  // exchange pages, MetaTrader through /metatrader and /metatrader/brokers.
+  global: { title: 'Trading Kill Switch for Crypto & MT5', url: 'https://tradeguardx.com', venues: 'Delta, CoinDCX and Shark in India; MetaTrader 4 & 5 at any broker and Exness worldwide.' },
   india: { title: "India's First Crypto Trading Kill Switch", url: 'https://tradeguardx.com/india', venues: 'Delta, Exness, CoinDCX, Shark and MetaTrader.' },
 };
 
 function CryptoHomeBody({ variant }) {
   const money = useLandingMoney();
   const region = money.region;
+  // "Now live on": the visitor's country's main MetaTrader brokers after the
+  // MetaTrader chip (lib/mtBrokers.js heroBrokersFor; none in India).
+  const heroHtml = useMemo(
+    () => BODIES[variant].aHero
+      .replace('<!-- @hero-brokers -->', heroBrokerChipsHtml(money.country, variant === 'india' ? 'in' : region))
+      .replace('<!-- @hero-more -->', heroMoreHtml()),
+    [variant, money.country, region],
+  );
   const aRef = useRef(null);
   const a2Ref = useRef(null);
   const a3Ref = useRef(null);
@@ -121,6 +133,22 @@ function CryptoHomeBody({ variant }) {
     url: SEO_BY_VARIANT[variant].url,
     jsonLd: FAQ_LD[variant],
   });
+
+  // "Works with your broker" under the MetaTrader card (2 Dec 2026), portalled
+  // into its placeholder the same way as the hero demo below.
+  const [brokersNode, setBrokersNode] = useState(null);
+  useEffect(() => {
+    const root = a2Ref.current;
+    if (!root) return undefined;
+    const acquire = () => {
+      const next = root.querySelector('#tgx-mt-brokers') ?? null;
+      setBrokersNode((prev) => (prev && prev.isConnected && prev === next ? prev : next));
+    };
+    acquire();
+    const mo = new MutationObserver(acquire);
+    mo.observe(root, { childList: true, subtree: true });
+    return () => mo.disconnect();
+  }, [variant]);
 
   // The hero is injected as raw HTML, so the animated device is portalled into a
   // placeholder inside it rather than rewriting the whole hero as JSX.
@@ -166,38 +194,10 @@ function CryptoHomeBody({ variant }) {
   }, [user]);
 
   /*
-   * Exchange chips on a phone (owner, 28 Nov 2026): two rows scrolling in
-   * opposite directions, instead of the chips stacking three rows deep.
-   * Built from copies of the real chips (aria-hidden; the original row stays
-   * for screen readers and wider screens), so any chip change or region tag
-   * lands here too. Chips alternate between the rows, so hiding a region's
-   * venues still leaves both rows filled. CSS shows this only on phones and
-   * keeps the plain row for reduced motion.
+   * Exchange chips on a phone: fixed, wrapped rows like every other width
+   * (owner, 3 Dec 2026). The two moving rows of 28 Nov are gone: with the
+   * country's brokers in the row, a moving strip read as "floating".
    */
-  useEffect(() => {
-    const lockup = aRef.current?.querySelector('.xbanner-lockup');
-    if (!lockup || lockup.nextElementSibling?.classList.contains('xb-marquee')) return;
-    const chips = [...lockup.children];
-    const rows = [chips.filter((_, i) => i % 2 === 0), chips.filter((_, i) => i % 2 === 1)];
-    const marquee = document.createElement('div');
-    marquee.className = 'xb-marquee';
-    marquee.setAttribute('aria-hidden', 'true');
-    rows.forEach((row, r) => {
-      const track = document.createElement('div');
-      track.className = r === 1 ? 'xb-track xb-track-rev' : 'xb-track';
-      // Four copies: two halves of two, so translateX(-50%) loops seamlessly
-      // even when a row holds only two short chips.
-      for (let n = 0; n < 4; n += 1) {
-        const group = document.createElement('div');
-        group.className = 'xb-group';
-        row.forEach((chip) => group.appendChild(chip.cloneNode(true)));
-        track.appendChild(group);
-      }
-      marquee.appendChild(track);
-    });
-    marquee.querySelectorAll('a, button').forEach((el) => el.setAttribute('tabindex', '-1'));
-    lockup.after(marquee);
-  }, [variant]);
 
   useLandingAnimations([aRef, a2Ref, a3Ref, bRef, bTailRef]);
 
@@ -225,13 +225,14 @@ function CryptoHomeBody({ variant }) {
       {/* Flat background: base colour and depth glows, no stars. */}
       <div className="landing-bg" aria-hidden />
 
-      <RawHtml className="tgx-home" innerRef={aRef} html={BODIES[variant].aHero} region={region} variant={variant} />
+      <RawHtml className="tgx-home" innerRef={aRef} html={heroHtml} region={region} variant={variant} />
       {/* Trading in Action — straight after the hero: see it work before reading how.
           The reels are Indian crypto sessions, so visitors outside India get
           the MT5 setup video in their place (owner, 30 Nov 2026). */}
       {region === 'in' ? <TradingInAction /> : <MtSetupVideoSection />}
       {/* A day in the life. */}
       <RawHtml className="tgx-home" innerRef={a2Ref} html={BODIES[variant].aDayInLife} region={region} variant={variant} />
+      {brokersNode && createPortal(<MtBrokerShowcase region={variant === 'india' ? 'in' : region} />, brokersNode)}
       {/* Rules. */}
       <RawHtml className="tgx-home" innerRef={a3Ref} html={BODIES[variant].aRules} region={region} variant={variant} />
       <StoryAIJournal />

@@ -33,7 +33,7 @@ export const faqs = [
   },
   {
     q: 'Which exchanges are supported?',
-    a: 'Delta Exchange (India and Global), Exness, CoinDCX futures, Bybit and Shark Exchange are live today. One plan covers every exchange you connect.',
+    a: 'Delta Exchange, CoinDCX futures, Shark Exchange and Exness are live today, and MetaTrader 4 and 5 at any broker. One plan covers every exchange you connect.',
   },
   {
     q: 'Is there a free plan?',
@@ -88,7 +88,7 @@ function FAQItem({ faq, isOpen, onToggle }) {
    region: the full list, as before. */
 const EXCHANGES_BY_REGION = {
   in: 'Delta Exchange (India and Global), CoinDCX futures, Shark Exchange and Exness are live today. One plan covers every exchange you connect.',
-  global: 'Delta Exchange (India and Global), Bybit and Exness are live today. One plan covers every exchange you connect.',
+  global: 'Exness is live today, and MetaTrader 4 and 5 at any broker, with its own plan for each MetaTrader account.',
 };
 
 export default function FAQ() {

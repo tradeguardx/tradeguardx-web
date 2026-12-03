@@ -1,3 +1,4 @@
+import { venueRegion } from '../../lib/venueRegions';
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useSEO } from '../../hooks/useSEO';
@@ -241,6 +242,8 @@ function GuideHead({ venue, guide, url, shots }) {
   useSEO({
     title: guide.seoTitle,
     rawTitle: true,
+    // Venues not offered publicly (Bybit for now): reachable, never indexed.
+    noindex: venueRegion(venue.slug) === 'none',
     description: guide.description,
     url,
     image: ogImageFor(`/exchanges/${venue.slug}/${guide.slug}`),

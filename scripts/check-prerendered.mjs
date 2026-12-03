@@ -24,7 +24,8 @@ import path from 'node:path';
 import { SITE, SITEMAP_ROUTES } from '../src/lib/publicRoutes.js';
 
 const DIST = path.resolve(import.meta.dirname, '../dist');
-const DEFAULT_TITLE = "Crypto Trading Kill Switch You Can't Bypass — TradeGuardX";
+// As it appears in the serialised HTML (& is written &amp;).
+const DEFAULT_TITLE = "Trading Kill Switch for Crypto &amp; MT5 — TradeGuardX";
 
 const pick = (html, re) => (html.match(re) || [])[1];
 

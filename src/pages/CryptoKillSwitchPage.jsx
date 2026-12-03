@@ -34,7 +34,7 @@ const FAQ = [
   },
   {
     q: 'Which exchanges does the TradeGuardX kill switch work with?',
-    a: 'For crypto futures: Delta Exchange (India or Global), CoinDCX futures and Shark Exchange in India, and Bybit for traders outside India. For forex and CFDs: Exness. One subscription covers every exchange you connect. Enforcement runs server-side through the exchange API rather than in your browser, so it applies whether you trade from the web, the mobile app, or a third-party client. Spot is not covered on any exchange — futures only.',
+    a: 'For crypto futures in India: Delta Exchange, CoinDCX futures and Shark Exchange. For forex and CFDs: Exness, and MetaTrader 4 and 5 at any broker. One subscription covers every exchange you connect. Enforcement runs server-side through the exchange API rather than in your browser, so it applies whether you trade from the web, the mobile app, or a third-party client. Spot is not covered on any exchange — futures only.',
   },
   {
     q: 'Does a kill switch need access to my funds?',
@@ -142,8 +142,8 @@ const SECTIONS = [
     // The per-exchange argument lives at /exchanges/<venue>, and repeating it
     // here would put two of our own pages in front of the same query.
     p: [
-      'Three Indian crypto futures exchanges are live today, plus Bybit for traders outside India, and one subscription covers every one you connect. Bybit and Exness (forex and CFDs) run on the same engine and have their own pages.',
-      'Delta Exchange came first, India or Global, whichever account you hold. It has the most granular and stable perpetuals API in the country, which matters more than it sounds: your protection is only ever as fast as the data feed behind it. It is also the one exchange of the three where you can create the API key on your phone.',
+      'Three Indian crypto futures exchanges are live today, and one subscription covers every one you connect. Exness (forex and CFDs) and MetaTrader 4 and 5 run on the same engine and have their own pages.',
+      'Delta Exchange came first. It has the most granular and stable perpetuals API in the country, which matters more than it sounds: your protection is only ever as fast as the data feed behind it. It is also the one exchange of the three where you can create the API key on your phone.',
       'CoinDCX futures followed. Its INR and USDT margin modes are one venue and two wallets, not two exchanges — the same instruments priced in USDT either way — so one key covers both and your rules apply across the pair. Its key form has no permission checkbox at all, which confuses people looking for one.',
       'Shark Exchange is the newest, and it settles in INR, so your limits are rupee amounts that reconcile to the paisa against Shark\'s own statement rather than surviving a conversion. It is also the one that most often goes wrong at setup: Shark issues every key Read-only, and the permission that lets anything be closed is edited after the secret is already on screen, which is exactly when people think they are finished.',
       'What does not differ is the guard. It is one engine, and the rules behave identically wherever your key points. What differs is the exchange underneath — and that is what the table shows.',
@@ -281,12 +281,15 @@ const HERO = ogImageFor('/crypto-kill-switch');
 
 export default function CryptoKillSwitchPage() {
   useSEO({
-    title: 'Crypto Kill Switch for Futures Traders',
+    // The page that ranks for crypto (owner, 3 Dec 2026): the homepage is one
+    // page for every visitor and its title is neutral, so crypto in India is
+    // this page's job. Live for traders in India only.
+    title: 'Crypto Kill Switch for Delta, CoinDCX & Shark',
     description:
-      'What a crypto kill switch is, how server-side enforcement differs from alerts, and what to look for in a killswitch app. For crypto futures traders on Delta Exchange, CoinDCX and more.',
+      'A crypto kill switch for futures traders in India. Set a daily loss limit once; TradeGuardX closes your positions and locks the account on Delta Exchange, CoinDCX and Shark Exchange, with limits in rupees.',
     url: 'https://tradeguardx.com/crypto-kill-switch',
     image: HERO,
-    imageAlt: 'The crypto kill switch for futures traders — TradeGuardX',
+    imageAlt: 'The crypto kill switch for Delta, CoinDCX and Shark — TradeGuardX',
     jsonLd: {
       '@context': 'https://schema.org',
       '@type': 'FAQPage',
@@ -309,9 +312,9 @@ export default function CryptoKillSwitchPage() {
 
       <div className="relative mx-auto max-w-3xl px-6 pb-24 pt-24">
         <header className={HERO ? 'mb-8' : 'mb-14'}>
-          <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-accent">Crypto kill switch</p>
+          <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-accent">Crypto kill switch · India</p>
           <h1 className="mt-3 font-display text-4xl font-bold leading-tight text-white md:text-5xl">
-            The crypto kill switch for futures traders
+            The crypto kill switch for Delta, CoinDCX and Shark
           </h1>
           <p className="mt-5 text-lg leading-relaxed text-slate-400">
             A kill switch caps the day, not the trade. Set your daily loss limit once — TradeGuardX

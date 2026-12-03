@@ -68,10 +68,12 @@ export const PUBLIC_ROUTES = [
   { path: '/exchanges/coindcx/margin', priority: '0.6', changefreq: 'monthly', og: null },
   { path: '/exchanges/shark', priority: '0.9', changefreq: 'weekly', og: 'https://pniimryjmmqykjmumpbe.supabase.co/storage/v1/object/public/media/killswitch-for-shark-exchange.png' },
   { path: '/exchanges/shark/api-key', priority: '0.7', changefreq: 'monthly', og: 'https://pniimryjmmqykjmumpbe.supabase.co/storage/v1/object/public/media/og-guide-shark.png' },
-  // Bybit: global go-live. These two lines (with vercel.json and the
-  // VENUE_ORDER entry in venueSeo.js) are what put Bybit's pages online.
-  { path: '/exchanges/bybit', priority: '0.9', changefreq: 'weekly', og: null },
-  { path: '/exchanges/bybit/api-key', priority: '0.7', changefreq: 'monthly', og: null },
+  // Bybit: off the public site for now (owner, 3 Dec 2026, "no crypto outside
+  // India"). The pages still load for anyone holding a link, but render
+  // noindex and are not submitted. Turning it back on: drop `sitemap: false`
+  // here and 'none' in lib/venueRegions.js.
+  { path: '/exchanges/bybit', priority: '0.9', changefreq: 'weekly', og: null, sitemap: false },
+  { path: '/exchanges/bybit/api-key', priority: '0.7', changefreq: 'monthly', og: null, sitemap: false },
   // BloFin: paused 9 Nov 2026 (owner). Its pages 301 to /exchanges in
   // vercel.json; restoring it is these two routes, VENUE_ORDER in venueSeo.js
   // and the prop_firms row back to 'active'.
@@ -81,6 +83,8 @@ export const PUBLIC_ROUTES = [
   { path: '/crypto-kill-switch', priority: '0.9', changefreq: 'monthly', og: 'crypto-kill-switch.png' },
   // The MetaTrader homepage (28 Nov 2026): where the homepage's MT card leads.
   { path: '/metatrader', priority: '0.9', changefreq: 'weekly', og: 'metatrader.png' },
+  // Every MT4/MT5 broker we connect to, on one readable page (3 Dec 2026).
+  { path: '/metatrader/brokers', priority: '0.8', changefreq: 'weekly', og: null },
   { path: '/metatrader-kill-switch', priority: '0.9', changefreq: 'monthly', og: 'metatrader.png' },
   { path: '/crypto-tax-india', priority: '0.8', changefreq: 'monthly', og: 'https://pniimryjmmqykjmumpbe.supabase.co/storage/v1/object/public/media/og-tax.png' },
   { path: '/revenge-report', priority: '0.9', changefreq: 'monthly', og: 'revenge-report.png' },

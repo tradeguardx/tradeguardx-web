@@ -92,6 +92,7 @@ const SOURCES = [
   ['/exchanges', [`${P}exchanges/ExchangeIndexPage.jsx`, 'src/lib/venueSeo.js', 'src/lib/venueGuides.js']],
   ['/crypto-kill-switch', [`${P}CryptoKillSwitchPage.jsx`]],
   ['/metatrader', [`${P}MetaTraderHomePage.jsx`, 'src/landing/tgx-mt-body.html', 'src/lib/mtFaq.js']],
+  ['/metatrader/brokers', [`${P}MtBrokersPage.jsx`, 'src/content/mtCatalogue.json', 'src/lib/mtBrokers.js']],
   ['/metatrader-kill-switch', [`${P}MetaTraderKillSwitchPage.jsx`]],
   ['/crypto-tax-india', [`${P}CryptoTaxIndiaPage.jsx`]],
   ['/revenge-report', [`${P}RevengeLandingPage.jsx`]],

@@ -6,9 +6,9 @@ import Footer from './Footer';
 /* Bybit is for traders outside India: the footer links its page everywhere
    except on India pages. */
 describe('footer Bybit link', () => {
-  it('is there on global pages', () => {
+  it('is gone from global pages too: no crypto outside India for now (owner, 3 Dec 2026)', () => {
     render(<MemoryRouter initialEntries={['/']}><Footer /></MemoryRouter>);
-    expect(screen.getByRole('link', { name: 'Bybit' })).toHaveAttribute('href', '/exchanges/bybit');
+    expect(screen.queryByRole('link', { name: 'Bybit' })).toBeNull();
   });
 
   it('is left out on India pages', () => {

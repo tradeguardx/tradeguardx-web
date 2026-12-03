@@ -5,10 +5,12 @@
     <div class="section-head" style="margin-bottom:0;">
       <span class="eyebrow">Available on</span>
       <h2 class="display h2" style="font-size:clamp(26px,3.4vw,40px);">Your exchange, covered.</h2>
-      <p>Live on Delta<span data-venue="coindcx">, CoinDCX</span><span data-venue="shark">, Shark</span>, Exness and MetaTrader 4 &amp; 5 (any broker)<!-- global-only --><span data-venue="bybit">, and on Bybit for traders outside India</span><!-- /global-only -->.</p>
+      <!-- Crypto (Delta, CoinDCX, Shark) is for traders in India only for now;
+           outside India it is Exness and MetaTrader (owner, 3 Dec 2026). -->
+      <p>Live on <span data-geo="in">Delta, CoinDCX, Shark, </span>Exness and MetaTrader 4 &amp; 5 (any broker).</p>
     </div>
     <div class="exchange-lockup">
-      <div class="ex-lockup-card live">
+      <div class="ex-lockup-card live" data-geo="in">
         <img src="/brokers/delta-exchange.svg" alt="Delta Exchange" class="ex-lockup-logo">
         <span class="ex-lockup-name">Delta</span>
         <span class="ex-lockup-badge live">Live now</span>
@@ -25,12 +27,6 @@
         <span class="ex-lockup-word" style="color:var(--text)">Exness</span>
         <span class="ex-lockup-badge live">Live now</span>
       </div>
-      <!-- global-only -->
-      <div class="ex-lockup-card live" data-venue="bybit">
-        <span class="ex-lockup-word" style="color:#f7a600">Bybit</span>
-        <span class="ex-lockup-badge live">Live now</span>
-      </div>
-      <!-- /global-only -->
       <a class="ex-lockup-card live" href="/metatrader" style="text-decoration:none">
         <img src="/brokers/metatrader.png" alt="MetaTrader" class="ex-lockup-logo">
         <span class="ex-lockup-name">MetaTrader 4 &amp; 5</span>
@@ -113,7 +109,7 @@
       </details>
       <details class="faq-item">
         <summary>Which exchanges can I connect?</summary>
-        <p>Delta Exchange (India and Global)<span data-venue="coindcx">, CoinDCX futures</span><span data-venue="shark">, Shark Exchange</span><!-- global-only --><span data-venue="bybit">, Bybit</span><!-- /global-only --> and Exness are live. One Pro subscription covers every one &mdash; connect any or all, no upgrade required. MetaTrader 4 and 5 accounts, at any broker, are live too, with their own plan for each MetaTrader account, billed in US dollars: <a href="/metatrader">see how it works</a>.</p>
+        <p><span data-geo="in">Delta Exchange, CoinDCX futures, Shark Exchange and </span>Exness <span data-geo="in">are</span><span data-geo="global">is</span> live. One Pro subscription covers every <span data-geo="in">one</span><span data-geo="global">Exness account</span> &mdash; connect any or all, no upgrade required. MetaTrader 4 and 5 accounts, at any broker, are live too, with their own plan for each MetaTrader account, billed in US dollars: <a href="/metatrader">see how it works</a>.</p>
       </details>
       <details class="faq-item">
         <summary>Is this regulated? Is it safe to give you API access?</summary>

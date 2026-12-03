@@ -189,17 +189,17 @@ const INCLUDED = [
     group: 'Tax & accounts',
     items: [
       ['Indian tax centre', 'Your financial year rebuilt from exchange fills, with the F&O and VDA readings side by side.'],
-      ['Unlimited trading accounts', 'Delta Exchange, CoinDCX, Shark, Bybit and Exness. One subscription covers them all.'],
+      ['Unlimited trading accounts', 'Delta Exchange, CoinDCX, Shark and Exness. One subscription covers them all.'],
       ['3 financial years of history', 'The current year and the two before, for your journal and your tax.'],
       ['Priority support', 'Replies from the people who build it.'],
     ],
   },
 ];
 
-/* The venues line by region (lib/venueRegions.js): CoinDCX and Shark are India only, Bybit outside India. */
+/* The venues line by region (lib/venueRegions.js): CoinDCX and Shark are India only; no crypto outside India for now (owner, 3 Dec 2026). */
 const ACCOUNTS_BY_REGION = {
   in: 'Delta Exchange, CoinDCX, Shark and Exness. One subscription covers them all.',
-  global: 'Delta Exchange, Bybit and Exness. One subscription covers them all.',
+  global: 'Exness. One subscription covers every Exness account you connect.',
 };
 
 function IncludedPanel({ checkColor, groups = INCLUDED, region }) {

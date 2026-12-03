@@ -4,7 +4,7 @@ import { useSEO } from '../../hooks/useSEO';
 import { SITE, ogImageFor } from '../../lib/publicRoutes';
 import { VENUE_PAGE_LIST } from '../../lib/venueSeo';
 import { guidesFor } from '../../lib/venueGuides';
-import { splitByRegion, useVisitorRegion } from '../../lib/venueRegions';
+import { splitByRegion, useVisitorRegion, venueRegion } from '../../lib/venueRegions';
 
 /**
  * /exchanges — the venue index.
@@ -23,10 +23,10 @@ const STATUS = {
 /* The intro by region (lib/venueRegions.js). Unknown region: everything. */
 const INTRO = {
   in: 'crypto futures on Delta Exchange, CoinDCX and Shark, forex and CFDs on Exness, and MetaTrader 4 and 5 at any broker.',
-  global: 'crypto futures on Delta Exchange and Bybit, forex and CFDs on Exness, and MetaTrader 4 and 5 at any broker.',
+  global: 'forex and CFDs on Exness, and MetaTrader 4 and 5 at any broker.',
 };
 const INTRO_ALL =
-  'crypto futures on Delta Exchange, CoinDCX and Shark, Bybit for traders outside India, forex and CFDs on Exness, and MetaTrader 4 and 5 at any broker.';
+  'crypto futures on Delta Exchange, CoinDCX and Shark for traders in India, forex and CFDs on Exness, and MetaTrader 4 and 5 at any broker.';
 const OTHER_REGION_LABEL = { in: 'For traders outside India', global: 'For traders in India' };
 
 export default function ExchangeIndexPage() {
@@ -34,14 +34,15 @@ export default function ExchangeIndexPage() {
   const region = useVisitorRegion();
   /* This region's venues as cards; the other region's as plain links below,
      so their pages are still reachable (and crawlable) but not offered. */
-  const [here, elsewhere] = splitByRegion(VENUE_PAGE_LIST, region);
+  // Venues offered in no region (Bybit for now) are not listed at all.
+  const [here, elsewhere] = splitByRegion(VENUE_PAGE_LIST.filter((v) => venueRegion(v.slug) !== 'none'), region);
   const live = here.filter((v) => v.status === 'live');
 
   useSEO({
     title: 'Supported Exchanges & Brokers — TradeGuardX Kill Switch',
     rawTitle: true,
     description:
-      'Daily loss limits enforced on Delta Exchange, Exness, CoinDCX, Shark, Bybit and MetaTrader 4 & 5. Pick your venue for setup steps and the rules it enforces.',
+      'Daily loss limits enforced on Delta Exchange, Exness, CoinDCX, Shark and MetaTrader 4 & 5. Pick your venue for setup steps and the rules it enforces.',
     url,
     image: ogImageFor('/exchanges'),
     imageAlt: 'Exchanges supported by TradeGuardX',

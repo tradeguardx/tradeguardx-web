@@ -25,20 +25,20 @@ describe('VenuePicker', () => {
 });
 
 describe('VenuePicker: find your MetaTrader broker (2 Dec 2026)', () => {
-  it('outside India: picking XM opens MetaTrader with "XM" ready for the server search', () => {
+  it('outside India: picking XM opens MetaTrader with "XM" ready for the server search', async () => {
     region.now = 'global';
     const onPick = vi.fn();
     render(<MemoryRouter><VenuePicker venues={venues} loading={false} onPick={onPick} /></MemoryRouter>);
     fireEvent.change(screen.getByLabelText(/Find your broker/), { target: { value: 'xm' } });
-    fireEvent.click(screen.getByRole('button', { name: 'XM' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'XM' }, { timeout: 5000 }));
     expect(onPick).toHaveBeenCalledWith('mt');
     expect(peekMtBrokerHint()).toBe('XM');
   });
 
-  it('in India: no broker names', () => {
+  it('in India too (owner, 2 Dec 2026)', () => {
     region.now = 'in';
     const { container } = render(<MemoryRouter><VenuePicker venues={venues} loading={false} onPick={() => {}} /></MemoryRouter>);
-    expect(container.querySelector('[data-mt-broker-finder]')).toBeNull();
-    expect(container.textContent).not.toContain('Vantage');
+    expect(container.querySelector('[data-mt-broker-finder]')).not.toBeNull();
+    expect(container.textContent).toContain('Vantage');
   });
 });
