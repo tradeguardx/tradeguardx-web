@@ -79,15 +79,41 @@ describe('setup, as a page', () => {
     expect(screen.queryByText(/connect-flow/)).toBeNull();
   });
 
-  /* Plan first (owner, 30 Nov 2026): exchange → name → plan → key → score → rules. */
-  it('goes venue → name → plan, and the plan step sends checkout back to setup', async () => {
+  /* Connect, then pay (owner, 4 Dec 2026): exchange → name → key → score → plan → rules. */
+  it('goes venue → name → key → revenge score → plan, and the plan step sends checkout back to setup', async () => {
     mount();
     fireEvent.click(await screen.findByText('Delta'));
     expect(await screen.findByText('create account')).toBeTruthy();
     fireEvent.click(screen.getByText('create account'));
+    expect(await screen.findByText('connect-flow embedded=true')).toBeTruthy();
+    expect(screen.queryByText('billing step')).toBeNull();
+    fireEvent.click(screen.getByText('connect'));
+    expect(await screen.findByText('revenge score step')).toBeTruthy();
+    fireEvent.click(screen.getByText('fix this — start free trial'));
     expect(await screen.findByText('billing step')).toBeTruthy();
     expect(screen.getByText('returnTo=setup')).toBeTruthy();
-    expect(screen.queryByText(/connect-flow/)).toBeNull();
+    // Back from the plan goes to the score they just saw.
+    fireEvent.click(screen.getByText('billing back'));
+    expect(await screen.findByText('revenge score step')).toBeTruthy();
+  });
+
+  it('"connect the key later" with no plan goes on to the plan, not out of setup', async () => {
+    mount();
+    fireEvent.click(await screen.findByText('Delta'));
+    fireEvent.click(await screen.findByText('create account'));
+    fireEvent.click(await screen.findByText("I'll connect the key later"));
+    expect(await screen.findByText('billing step')).toBeTruthy();
+  });
+
+  it('after the score, someone who already pays goes straight to the rules', async () => {
+    auth.user = { access: 'active', isTrial: false };
+    mount();
+    fireEvent.click(await screen.findByText('Delta'));
+    fireEvent.click(await screen.findByText('create account'));
+    fireEvent.click(await screen.findByText('connect'));
+    fireEvent.click(await screen.findByText('fix this — start free trial'));
+    expect(await screen.findByText('Set your rules', { selector: 'h2' })).toBeTruthy();
+    expect(screen.queryByText('billing step')).toBeNull();
   });
 
   it('back from checkout: key → revenge score → rules, then done', async () => {
@@ -106,7 +132,7 @@ describe('setup, as a page', () => {
     expect(screen.queryByText('billing step')).toBeNull();
   });
 
-  it('"connect the key later" ends setup — the plan is already chosen, and there is no score without a key', async () => {
+  it('"connect the key later" ends setup for someone who already pays — no score without a key', async () => {
     auth.user = { access: 'active', isTrial: false };
     guardCtx.refresh.mockClear();
     mount();
@@ -149,7 +175,7 @@ describe('setup, as a page', () => {
     expect(await screen.findByText('connect-flow embedded=true')).toBeTruthy();
     expect(screen.queryByText('billing step')).toBeNull();
     fireEvent.click(screen.getByText("I'll connect the key later"));
-    expect(toastInfo).toHaveBeenCalledWith('Account connected. Your guard is off until your plan is active.');
+    expect(toastInfo).toHaveBeenCalledWith('Your guard is off until your plan is active.');
   });
 
   /* A legacy no-card trial is not a payment method: they are asked. */
@@ -158,6 +184,8 @@ describe('setup, as a page', () => {
     mount();
     fireEvent.click(await screen.findByText('Delta'));
     fireEvent.click(await screen.findByText('create account'));
+    fireEvent.click(await screen.findByText('connect'));
+    fireEvent.click(await screen.findByText('fix this — start free trial'));
     expect(await screen.findByText('billing step')).toBeTruthy();
   });
 
@@ -190,8 +218,8 @@ describe('a second account', () => {
     /* The account exists but its key does not — the state this page is for. */
     guardCtx.selected = { gaps: [{ key: 'key' }] };
     mount('/dashboard/setup');
-    // No plan yet: the plan comes first now.
-    expect(await screen.findByText('billing step')).toBeTruthy();
+    // The key comes before the plan (4 Dec 2026).
+    expect(await screen.findByText('connect-flow embedded=true')).toBeTruthy();
   });
 
   it('with a plan, resuming lands on the key', async () => {
@@ -259,9 +287,9 @@ describe('going back over finished steps', () => {
     accountsCtx.selectedAccount = { id: 'acc-1', name: 'Exness-Demo' };
     guardCtx.selected = { gaps: [{ key: 'key' }] };
     mount();
-    // No plan yet, so they are on the plan step; its Back goes to the name.
-    await screen.findByText('billing step');
-    fireEvent.click(screen.getByText('billing back'));
+    // No key yet, so they are on the key step; its Back goes to the name.
+    await screen.findByText(/connect-flow/);
+    fireEvent.click(screen.getByText('Back'));
     expect(await screen.findByText('Exness-Demo')).toBeTruthy();
     expect(screen.queryByText('create account')).toBeNull();
     expect(screen.getByText('Add another account')).toBeTruthy();

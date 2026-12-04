@@ -101,7 +101,7 @@ export async function createCheckoutSession({ accessToken, planSlug, couponCode,
   const returnOrigin = typeof window !== 'undefined' ? window.location.origin : undefined;
   // tradingAccountId: MT seats only, the seat is for this MT account.
   const body = { planSlug, interval, ...(tradingAccountId ? { tradingAccountId } : {}), ...(couponCode ? { couponCode } : {}), ...(skipOffer ? { skipOffer: true } : {}), ...(skipReferral ? { skipReferral: true } : {}), ...(returnOrigin ? { returnOrigin } : {}), ...(returnTo === 'setup' ? { returnTo } : {}), ...(await geoFields()) };
-  // returnTo 'setup': setup takes the plan before the key, so checkout comes back there (30 Nov 2026).
+  // returnTo 'setup': checkout from setup's plan step comes back to setup (rules next).
   return unwrap(await apiPost(
     '/checkout/session',
     body,

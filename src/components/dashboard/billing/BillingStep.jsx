@@ -53,8 +53,8 @@ function Glyph({ d, size = 15, width = 2 }) {
   );
 }
 
-/* Setup's order since 30 Nov 2026: the plan comes before the key (SetupPage STEPS). */
-const STEP_NAMES = ['Choose exchange', 'Name account', 'Choose plan', 'Connect key', 'Your revenge score', 'Set your rules'];
+/* Setup's order since 4 Dec 2026: key and revenge score, then the plan (SetupPage STEPS). */
+const STEP_NAMES = ['Choose exchange', 'Name account', 'Connect key', 'Your revenge score', 'Choose plan', 'Set your rules'];
 const PLAN_STEP = STEP_NAMES.indexOf('Choose plan');
 
 /* Fallback only, when the pricing endpoint fails: the rupee plan, re-priced
@@ -987,7 +987,7 @@ export default function BillingStep({ onStarted, setupCta, stepsDone: stepsDoneI
                 ) : isPass ? (
                   <p data-pass-note="1" style={{ margin: '12px 0 0', fontSize: 11.5, lineHeight: 1.55, color: 'var(--ink-2)', textAlign: 'left' }}>
                     One payment{isInr ? '' : mt ? ' in US dollars, plus any tax your country charges' : ' in US dollars'}. No AutoPay and nothing renews. When the {TESTER_DAYS} days end, choose a plan to keep your guard on — your rules carry over.
-                    {mt ? ` The ${TESTER_DAYS} days start when your MetaTrader account connects. One pass per person.` : ` The ${TESTER_DAYS} days start when you pay. Connecting your key next takes about two minutes. Not for you? Email support@tradeguardx.com before the ${TESTER_DAYS} days end and we refund it in full.`}
+                    {mt ? ` The ${TESTER_DAYS} days start when your MetaTrader account connects. One pass per person.` : ` The ${TESTER_DAYS} days start when you pay${keyConnected ? ', and your key is already connected, so the guard is on straight away' : ', so connect your key first to get all of them'}. Not for you? Email support@tradeguardx.com before the ${TESTER_DAYS} days end and we refund it in full.`}
                   </p>
                 ) : (
                   /*

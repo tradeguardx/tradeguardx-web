@@ -107,11 +107,11 @@ describe('billing step', () => {
     // and it still sells: no detour back to setup before a key exists
     expect(screen.queryByRole('button', { name: 'Continue setup' })).toBeNull();
     expect(screen.queryByText(/Your key is connected/)).toBeNull();
-    // exchange and account ticked; the plan is the current step (3rd), before the key (30 Nov 2026)
+    // exchange and account ticked; the key is the next step (3rd), the plan comes after the score (4 Dec 2026)
     const current = document.querySelector('.steps-lg [aria-current="step"]');
     expect(current?.textContent).toBe('3');
     // and the phone bar says the same step
-    expect(document.querySelector('.steps-sm [aria-current="step"]')?.textContent).toMatch(/Choose plan/);
+    expect(document.querySelector('.steps-sm [aria-current="step"]')?.textContent).toMatch(/Connect key/);
   });
 
   it('says what the bank screen will show before it shows it (no refund promise)', async () => {

@@ -187,7 +187,7 @@ export function lifecycleView(id, ctx = {}) {
     case 's2':
       return {
         ...base,
-        /* Six steps since 30 Nov 2026: exchange, name, plan, key, score, rules. */
+        /* Six steps (4 Dec 2026): exchange, name, key, score, plan, rules. s2 is at the key, step 3. */
         pill: id === 's0' ? 'Set up · 0 of 6' : 'Not protected',
         tone: id === 's0' ? 'neutral' : 'red',
         plan: id === 's0' ? 'Setup · step 1 of 6' : 'Setup · step 3 of 6',
@@ -203,7 +203,7 @@ export function lifecycleView(id, ctx = {}) {
             ? 'This page fills in from your exchange. Finish setup and it comes alive.'
             : 'Nothing can show here until we can read your exchange. About two minutes on a laptop.',
           /* s2 is "no key yet", plan or not (a cancelled trial can be here):
-             setup opens at the first undone step, the plan if there is none. */
+             setup opens at the first undone step, the key (it comes before the plan). */
           cta: id === 's0' ? 'Continue setup' : 'Connect key',
           // Setup CTAs go to onboarding, which opens at the case's step.
           to: ONBOARDING,

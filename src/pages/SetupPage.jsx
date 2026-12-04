@@ -61,18 +61,21 @@ import { isMtAccount, mtCovered, UNPROTECTED_STATES } from '../lib/lifecycle';
  * who stops short of any of them is unprotected and does not know it.
  */
 /*
- * PLAN FIRST (owner, 30 Nov 2026): exchange → name → plan → key → revenge
- * score → rules, the same order MetaTrader already used. The plan used to
- * come last, after the key and the score.
+ * CONNECT, THEN PAY (owner, 4 Dec 2026): exchange → name → key → revenge
+ * score → plan → rules. The key and the free revenge score come before
+ * money, as they did before 30 Nov (plan first, 30 Nov–4 Dec). MetaTrader
+ * stays plan first: a MetaApi terminal costs money from the moment it is
+ * created (MT_STEPS).
  */
+const PLAN_STEP = { key: 'billing', label: 'Choose plan', h: 'Choose your plan', p: 'Choose Pro, or try everything for 3 days with a Trial Plan. The guard only runs once this is done.' };
 const STEPS = [
   { key: 'venue', label: 'Choose exchange', h: 'Where do you trade?', p: 'This is the account the guard will watch. You can add others later.' },
-  { key: 'name', label: 'Name account', h: 'Name the account', p: 'Just a label so you can tell this account from the others. Your plan comes next.' },
-  { key: 'billing', label: 'Choose plan', h: 'Choose your plan', p: 'Choose Pro, or try everything for 3 days with a Trial Plan. The guard only runs once this is done.' },
+  { key: 'name', label: 'Name account', h: 'Name the account', p: 'Just a label so you can tell this account from the others. The key comes next.' },
   { key: 'key', label: 'Connect key', h: 'Connect the key', p: 'This is the step that makes your rules real. Until it is done the account is listed here but nothing is watching it.' },
   /* The reward for connecting the key: their own last month read back to
-     them. Ticked the moment the key connects — it informs, never blocks. */
+     them, free. Ticked the moment the key connects — it informs, never blocks. */
   { key: 'report', label: 'Your revenge score', h: 'Your revenge score', p: 'Key connected. Before anything else, here is how you have been trading after a loss — read from your own trades.' },
+  PLAN_STEP,
   { key: 'rules', label: 'Set your rules', h: 'Set your rules', p: 'Your account is connected. Now choose the limits the guard enforces on it.' },
 ];
 
@@ -84,8 +87,8 @@ const STEPS = [
  */
 const MT_STEPS = [
   STEPS[0],
-  STEPS[1],
-  { ...STEPS[2], p: '' },
+  { ...STEPS[1], p: 'Just a label so you can tell this account from the others. Your plan comes next.' },
+  { ...PLAN_STEP, p: '' },
   { key: 'key', label: 'Connect MetaTrader', h: 'Connect MetaTrader', p: 'Your login goes to MetaApi’s secure page, never to us. Protection starts the moment it connects.' },
   { key: 'rules', label: 'Set your rules', h: 'Set your rules', p: 'MetaTrader is connected. Now choose the limits the guard enforces on this account.' },
 ];
@@ -228,10 +231,10 @@ export default function SetupPage() {
     return [
       Boolean(slug) || account,
       account,
-      // Back from checkout: paid, even if the plan has not reached us yet.
-      hasMandate || planOff || paidReturn,
       account && noGap('key'),
       account && noGap('key'), // the revenge score: there as soon as the key is
+      // Back from checkout: paid, even if the plan has not reached us yet.
+      hasMandate || planOff || paidReturn,
       account && noGap('rules'),
     ];
   }, [slug, hasAccount, hasMandate, planOff, fresh, createdHere, g, mtFlow, selectedAccount?.mtSeat, paidReturn]);
@@ -255,7 +258,9 @@ export default function SetupPage() {
    * nothing to start. Labelled "Start free trial" while ticked, it read as
    * though a trial had been started for them; it names what they actually have.
    */
-  const billingLabel = !done[2]
+  const billingIdx = steps.findIndex((s) => s.key === 'billing');
+  const rulesIdx = steps.findIndex((s) => s.key === 'rules');
+  const billingLabel = !done[billingIdx]
     ? 'Choose plan'
     : planOff
       ? 'Plan inactive'
@@ -301,14 +306,14 @@ export default function SetupPage() {
     await refreshTradingAccounts();
     if (created?.id) setSelectedTradingAccountId(created.id);
     setCreatedHere(true);
-    // A plan they already hold (or one that is off) has nothing to buy here.
-    go(!mtFlow && (hasMandate || planOff) ? 3 : 2);
+    // Next: the key (crypto, Exness) or the plan (MetaTrader). Step 3 either way.
+    go(2);
   };
 
   /*
    * Back from checkout: the payment lands a moment after the redirect, so read
    * the plan again now, at 5 s and at 15 s (as Plan & billing does). The flow
-   * already moved on to the key; this makes the rest of the app agree.
+   * already moved on to the rules; this makes the rest of the app agree.
    */
   useEffect(() => {
     if (!paidReturn || mtFlow) return undefined;
@@ -318,22 +323,25 @@ export default function SetupPage() {
     return () => { clearTimeout(t1); clearTimeout(t2); };
   }, [paidReturn, mtFlow, refetchSubscription]);
 
-  /* Someone who already has a method attached has nothing to buy, so billing
-     is skipped rather than shown and dismissed. With billing last, that means
-     they are done. A no-card trialist is NOT in that group. */
-  /* After the key (or after the revenge score): someone with a payment method
-     already, or whose plan is off, has nothing to start — they are done. */
+  /* "I'll connect the key later": the plan is still theirs to choose (the
+     guard starts once the key is in). Someone who already holds a plan, or
+     whose plan is off, has nothing to buy here, so setup ends. */
   const afterKey = () => {
     if (planOff) {
-      toast.info('Account connected. Your guard is off until your plan is active.');
+      toast.info('Your guard is off until your plan is active.');
       return finish();
     }
-    // The plan is already chosen (it comes first now), so the key is the last
-    // thing that must be done: skipping it ends setup.
-    return finish();
+    return hasMandate ? finish() : go(billingIdx);
   };
-  /* After the revenge score: rules, the step that gives the guard something to enforce. */
-  const afterReport = () => go(steps.findIndex((x) => x.key === 'rules'));
+  /* After the revenge score: the plan, unless they already hold one (or it is
+     off), then the rules. */
+  const afterReport = () => {
+    if (planOff) {
+      toast.info('Account connected. Your guard is off until your plan is active.');
+      return go(rulesIdx);
+    }
+    return go(done[billingIdx] ? rulesIdx : billingIdx);
+  };
 
   const finish = async () => {
     await refreshTradingAccounts();
@@ -376,12 +384,15 @@ export default function SetupPage() {
       <>
         <BillingStep
           onStarted={() => setPickedStep(at)}
-          onBack={mtFlow ? undefined : () => go(1)}
+          onBack={mtFlow ? undefined : () => go(steps.findIndex((s) => s.key === 'report'))}
+          /* Back to the score they just saw (crypto, Exness): the reason to pay, one tap away. */
+          revenge={!mtFlow && revengeHere?.report?.enoughData ? { ...revengeHere.report, months: revengeHere.months } : null}
           mt={mtFlow ? { accountId: selectedAccount?.id } : null}
           stepNames={labels}
           stepsDone={at}
           confirming={seatPending}
           returnTo={mtFlow ? undefined : 'setup'}
+          keyConnected={!mtFlow && done[2]}
         />
         <div style={sx('max-width:1220px;margin:-48px auto 40px')}><SetupVideoHelp venue={venue ? { slug: venueSlug, name: venue.name } : null} /><FounderHelp step="Choose plan" top={12} /></div>
       </>
