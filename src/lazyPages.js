@@ -1,5 +1,6 @@
 import { createElement, lazy } from 'react';
 import { preloadArticle } from './pages/blog/articles';
+import { pageFileFor } from './pageRoutes';
 
 /**
  * Pages that load only when someone opens them (owner, 29 Nov 2026). Before
@@ -34,6 +35,38 @@ function lazyPage(load) {
   Page.preload = preload;
   return Page;
 }
+
+// Every public page (4 Dec 2026): each downloads only when opened. Route
+// table: pageRoutes.js.
+export const CryptoHomePage = lazyPage(() => import('./pages/CryptoHomePage'));
+export const PricingPage = lazyPage(() => import('./pages/PricingPage'));
+export const LoginPage = lazyPage(() => import('./pages/LoginPage'));
+export const SignupPage = lazyPage(() => import('./pages/SignupPage'));
+export const ForgotPasswordPage = lazyPage(() => import('./pages/ForgotPasswordPage'));
+export const VerifyEmailPage = lazyPage(() => import('./pages/VerifyEmailPage'));
+export const ResetPasswordPage = lazyPage(() => import('./pages/ResetPasswordPage'));
+export const SupportPage = lazyPage(() => import('./pages/SupportPage'));
+export const PrivacyPolicyPage = lazyPage(() => import('./pages/PrivacyPolicyPage'));
+export const TermsPage = lazyPage(() => import('./pages/TermsPage'));
+export const RefundPolicyPage = lazyPage(() => import('./pages/RefundPolicyPage'));
+export const DataDeletionPage = lazyPage(() => import('./pages/DataDeletionPage'));
+export const RiskDisclosurePage = lazyPage(() => import('./pages/RiskDisclosurePage'));
+export const PartnerApplyPage = lazyPage(() => import('./pages/PartnerApplyPage'));
+export const DocsPage = lazyPage(() => import('./pages/DocsPage'));
+export const SecurityPage = lazyPage(() => import('./pages/SecurityPage'));
+export const AboutPage = lazyPage(() => import('./pages/AboutPage'));
+export const RoadmapPage = lazyPage(() => import('./pages/RoadmapPage'));
+export const ReviewsPage = lazyPage(() => import('./pages/reviews/ReviewsPage'));
+export const ReviewLinkPage = lazyPage(() => import('./pages/reviews/ReviewLinkPage'));
+export const BlogIndexPage = lazyPage(() => import('./pages/blog/BlogIndexPage'));
+export const BlogCategoryPage = lazyPage(() => import('./pages/blog/BlogCategoryPage'));
+export const CryptoTaxIndiaPage = lazyPage(() => import('./pages/CryptoTaxIndiaPage'));
+export const RevengeLandingPage = lazyPage(() => import('./pages/RevengeLandingPage'));
+export const CryptoKillSwitchPage = lazyPage(() => import('./pages/CryptoKillSwitchPage'));
+export const MetaTraderHomePage = lazyPage(() => import('./pages/MetaTraderHomePage'));
+export const MtBrokersPage = lazyPage(() => import('./pages/MtBrokersPage'));
+export const MetaTraderKillSwitchPage = lazyPage(() => import('./pages/MetaTraderKillSwitchPage'));
+export const TutorialsPage = lazyPage(() => import('./pages/TutorialsPage'));
 
 // Public pages that grow with content.
 export const ExchangeIndexPage = lazyPage(() => import('./pages/exchanges/ExchangeIndexPage'));
@@ -104,6 +137,44 @@ const DASHBOARD_PAGES = [
   [/^\/dashboard\/preferences$/, PreferencesPage],
 ];
 
+/** pageRoutes.js file → its lazy page. */
+const PAGE_BY_FILE = {
+  'src/pages/CryptoHomePage.jsx': CryptoHomePage,
+  'src/pages/PricingPage.jsx': PricingPage,
+  'src/pages/LoginPage.jsx': LoginPage,
+  'src/pages/SignupPage.jsx': SignupPage,
+  'src/pages/ForgotPasswordPage.jsx': ForgotPasswordPage,
+  'src/pages/VerifyEmailPage.jsx': VerifyEmailPage,
+  'src/pages/ResetPasswordPage.jsx': ResetPasswordPage,
+  'src/pages/SupportPage.jsx': SupportPage,
+  'src/pages/PrivacyPolicyPage.jsx': PrivacyPolicyPage,
+  'src/pages/TermsPage.jsx': TermsPage,
+  'src/pages/RefundPolicyPage.jsx': RefundPolicyPage,
+  'src/pages/DataDeletionPage.jsx': DataDeletionPage,
+  'src/pages/RiskDisclosurePage.jsx': RiskDisclosurePage,
+  'src/pages/PartnerApplyPage.jsx': PartnerApplyPage,
+  'src/pages/DocsPage.jsx': DocsPage,
+  'src/pages/SecurityPage.jsx': SecurityPage,
+  'src/pages/AboutPage.jsx': AboutPage,
+  'src/pages/RoadmapPage.jsx': RoadmapPage,
+  'src/pages/reviews/ReviewsPage.jsx': ReviewsPage,
+  'src/pages/reviews/ReviewLinkPage.jsx': ReviewLinkPage,
+  'src/pages/blog/BlogIndexPage.jsx': BlogIndexPage,
+  'src/pages/blog/BlogCategoryPage.jsx': BlogCategoryPage,
+  'src/pages/CryptoTaxIndiaPage.jsx': CryptoTaxIndiaPage,
+  'src/pages/RevengeLandingPage.jsx': RevengeLandingPage,
+  'src/pages/CryptoKillSwitchPage.jsx': CryptoKillSwitchPage,
+  'src/pages/MetaTraderHomePage.jsx': MetaTraderHomePage,
+  'src/pages/MtBrokersPage.jsx': MtBrokersPage,
+  'src/pages/MetaTraderKillSwitchPage.jsx': MetaTraderKillSwitchPage,
+  'src/pages/TutorialsPage.jsx': TutorialsPage,
+  'src/pages/exchanges/ExchangeIndexPage.jsx': ExchangeIndexPage,
+  'src/pages/exchanges/ExchangeHubPage.jsx': ExchangeHubPage,
+  'src/pages/exchanges/ExchangeGuidePage.jsx': ExchangeGuidePage,
+  'src/pages/blog/BlogPostPage.jsx': BlogPostPage,
+  'src/pages/HomePage.jsx': HomePage,
+};
+
 /** Pages a signed-in visitor opens first, in order: fetched before the rest. */
 const DASHBOARD_FIRST = [DashboardLayout, DashboardLanding, OverviewPage, LiveGuardPage, RulesTerminal];
 
@@ -157,17 +228,15 @@ export function preloadsFor(pathname) {
   const p = String(pathname || '/').replace(/\/+$/, '') || '/';
   const blog = /^\/blog\/(?!category\/)([^/]+)$/.exec(p);
   if (blog) return [BlogPostPage.preload(), preloadArticle(blog[1])];
-  if (p === '/exchanges') return [ExchangeIndexPage.preload()];
-  if (/^\/exchanges\/[^/]+$/.test(p)) return [ExchangeHubPage.preload()];
-  if (/^\/exchanges\/[^/]+\/[^/]+$/.test(p)) return [ExchangeGuidePage.preload()];
   if (p.startsWith('/dashboard')) {
     // Shell and page together, not one after the other.
     const page = DASHBOARD_PAGES.find(([re]) => re.test(p))?.[1];
     return page ? [DashboardLayout.preload(), page.preload()] : [DashboardLayout.preload()];
   }
   if (p.startsWith('/influencer')) return [InfluencerLayout.preload()];
-  if (p === '/home-classic') return [HomePage.preload()];
-  return [];
+  const file = pageFileFor(p);
+  const page = file && PAGE_BY_FILE[file];
+  return page ? [page.preload()] : [];
 }
 
 /**

@@ -8,7 +8,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "node scripts/gen-sitemap.mjs && vite build && node scripts/check-prerendered.mjs",
+    "build": "node scripts/gen-sitemap.mjs && vite build && node scripts/add-page-preloads.mjs && node scripts/check-prerendered.mjs",
     "lint": "eslint .",
     "preview": "vite preview",
     "test": "node scripts/check-no-tax-arithmetic.mjs && node scripts/gen-sitemap.mjs && vitest run",

@@ -21,10 +21,14 @@ describe('preloadsFor', () => {
     }
   });
 
-  it('waits for nothing on pages that are still in the main bundle', () => {
-    for (const p of ['/', '/pricing', '/blog', '/blog/category/setup-guides', '/metatrader']) {
-      expect(preloadsFor(p), p).toHaveLength(0);
-    }
+  it('every page Google sees waits for its own code (4 Dec 2026: all public pages split out)', async () => {
+    const { PRERENDER_ROUTES } = await import('./lib/publicRoutes.js');
+    const routes = PRERENDER_ROUTES;
+    for (const p of routes) expect(preloadsFor(p).length, p).toBeGreaterThan(0);
+  });
+
+  it('waits for nothing on an unknown public URL (the 404 page is in main)', () => {
+    expect(preloadsFor('/no-such-page/at-all/really')).toHaveLength(0);
   });
 });
 

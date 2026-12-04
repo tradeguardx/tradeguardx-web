@@ -38,38 +38,38 @@ import {
   InfluencerOverview,
   InfluencerCommissions,
   InfluencerPayouts,
+  CryptoHomePage,
+  PricingPage,
+  LoginPage,
+  SignupPage,
+  ForgotPasswordPage,
+  VerifyEmailPage,
+  ResetPasswordPage,
+  SupportPage,
+  PrivacyPolicyPage,
+  TermsPage,
+  RefundPolicyPage,
+  DataDeletionPage,
+  RiskDisclosurePage,
+  PartnerApplyPage,
+  DocsPage,
+  SecurityPage,
+  AboutPage,
+  RoadmapPage,
+  ReviewsPage,
+  ReviewLinkPage,
+  BlogIndexPage,
+  BlogCategoryPage,
+  CryptoTaxIndiaPage,
+  RevengeLandingPage,
+  CryptoKillSwitchPage,
+  MetaTraderHomePage,
+  MtBrokersPage,
+  MetaTraderKillSwitchPage,
+  TutorialsPage,
 } from './lazyPages';
-import CryptoHomePage from './pages/CryptoHomePage';
-import PricingPage from './pages/PricingPage';
-import LoginPage from './pages/LoginPage';
-import SignupPage from './pages/SignupPage';
-import SupportPage from './pages/SupportPage';
-import PrivacyPolicyPage from './pages/PrivacyPolicyPage';
-import TermsPage from './pages/TermsPage';
-import RefundPolicyPage from './pages/RefundPolicyPage';
-import DataDeletionPage from './pages/DataDeletionPage';
-import PartnerApplyPage from './pages/PartnerApplyPage';
-import DocsPage from './pages/DocsPage';
 import DocsSlugRedirect from './pages/DocsSlugRedirect';
-import SecurityPage from './pages/SecurityPage';
-import AboutPage from './pages/AboutPage';
-import RoadmapPage from './pages/RoadmapPage';
-import ReviewsPage from './pages/reviews/ReviewsPage';
-import ReviewLinkPage from './pages/reviews/ReviewLinkPage';
-import BlogIndexPage from './pages/blog/BlogIndexPage';
-import BlogCategoryPage from './pages/blog/BlogCategoryPage';
-import CryptoTaxIndiaPage from './pages/CryptoTaxIndiaPage';
-import RiskDisclosurePage from './pages/RiskDisclosurePage';
 import NotFoundPage from './pages/NotFoundPage';
-import RevengeLandingPage from './pages/RevengeLandingPage';
-import ForgotPasswordPage from './pages/ForgotPasswordPage';
-import VerifyEmailPage from './pages/VerifyEmailPage';
-import CryptoKillSwitchPage from './pages/CryptoKillSwitchPage';
-import MetaTraderKillSwitchPage from './pages/MetaTraderKillSwitchPage';
-import MetaTraderHomePage from './pages/MetaTraderHomePage';
-import MtBrokersPage from './pages/MtBrokersPage';
-import TutorialsPage from './pages/TutorialsPage';
-import ResetPasswordPage from './pages/ResetPasswordPage';
 import RedirectWithSearch from './pages/RedirectWithSearch';
 import ProtectedRoute from './components/common/ProtectedRoute';
 import ScrollToTop from './components/common/ScrollToTop';

@@ -34,6 +34,9 @@ export default defineConfig(async () => {
 
   return {
     build: {
+      // dist/.vite/manifest.json: scripts/add-page-preloads.mjs maps each
+      // prerendered page to its own code file (4 Dec 2026).
+      manifest: true,
       rollupOptions: {
         // app.html: the noindex shell vercel.json serves for login, the
         // dashboard and every other route that is not prerendered.
