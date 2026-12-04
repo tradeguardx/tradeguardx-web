@@ -147,7 +147,9 @@ describe('MtConnectFlow', () => {
     expect(screen.getByText(/app icon shows a 4 or a 5/)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Exness-MT5Real8' }));
     expect(screen.getByRole('button', { name: /Connect Exness-MT5Real8/ })).toBeTruthy();
-    expect(document.querySelector('[data-mt-servers-demo]').textContent).toMatch(/Exness-MT5Trial12/);
+    // Real servers only (owner, 5 Dec 2026): no demo chips.
+    expect(document.querySelector('[data-mt-servers-demo]')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Exness-MT5Trial12' })).toBeNull();
     expect(document.querySelector('[data-mt-trust]').textContent).toMatch(/never to us/);
   });
 

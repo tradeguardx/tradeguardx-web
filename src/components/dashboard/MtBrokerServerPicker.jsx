@@ -14,7 +14,8 @@ import { trackCtaClick } from '../../lib/analytics';
  *   1. Which broker?  The country's popular brokers as cards (same cards as
  *      the venue picker) + a search over every MetaApi broker.
  *   2. MT5 or MT4?    Two cards; MT5 pre-selected.
- *   3. Your server?   That broker's real servers as chips, Real and Demo,
+ *   3. Your server?   That broker's REAL servers as chips (no demo servers —
+ *                     owner, 5 Dec 2026; a demo account can still type it),
  *                     from MetaApi's live server search (the catalogue
  *                     misses some, e.g. Exness-MT5Real8) merged with the
  *                     catalogue. Typing stays as the fallback.
@@ -154,9 +155,8 @@ export default function MtBrokerServerPicker({ accessToken, accountId, platform,
   };
   const LIMIT = 8;
   const realShown = showAll ? servers.real : servers.real.slice(0, LIMIT);
-  const demoShown = showAll ? servers.demo : servers.demo.slice(0, 4);
-  const more = servers.real.length - realShown.length + servers.demo.length - demoShown.length;
-  const none = !loadingServers && servers.real.length + servers.demo.length === 0;
+  const more = servers.real.length - realShown.length;
+  const none = !loadingServers && servers.real.length === 0;
 
   return (
     <div data-mt-server-step>
@@ -191,19 +191,12 @@ export default function MtBrokerServerPicker({ accessToken, accountId, platform,
       {loadingServers && <p style={sx('margin:0;font-size:12.5px;color:var(--ink-3)')}>Finding {broker.name}&rsquo;s servers…</p>}
       {!loadingServers && servers.real.length > 0 && (
         <div data-mt-servers-real>
-          <span style={sx("display:block;margin-bottom:6px;font:600 10.5px 'JetBrains Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)")}>Real</span>
           <div style={sx('display:flex;flex-wrap:wrap;gap:6px')}>{realShown.map(chip)}</div>
-        </div>
-      )}
-      {!loadingServers && servers.demo.length > 0 && (
-        <div data-mt-servers-demo style={sx('margin-top:10px')}>
-          <span style={sx("display:block;margin-bottom:6px;font:600 10.5px 'JetBrains Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)")}>Demo</span>
-          <div style={sx('display:flex;flex-wrap:wrap;gap:6px')}>{demoShown.map(chip)}</div>
         </div>
       )}
       <div style={sx('display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;margin-top:10px')}>
         {!loadingServers && more > 0 && (
-          <button type="button" onClick={() => setShowAll(true)} style={sx('padding:0;border:0;background:none;color:var(--ink-2);font-size:12.5px;font-weight:700;text-decoration:underline;cursor:pointer')}>Show all {servers.real.length + servers.demo.length} servers</button>
+          <button type="button" onClick={() => setShowAll(true)} style={sx('padding:0;border:0;background:none;color:var(--ink-2);font-size:12.5px;font-weight:700;text-decoration:underline;cursor:pointer')}>Show all {servers.real.length} servers</button>
         )}
         {!(typing || none) && (
           <button type="button" onClick={() => setTyping(true)} style={sx('padding:0;border:0;background:none;color:var(--ink-3);font-size:12.5px;font-weight:600;text-decoration:underline;cursor:pointer')}>Don&rsquo;t see yours? Type it</button>
