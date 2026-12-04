@@ -4,6 +4,7 @@ import { clearMtBrokerHint, peekMtBrokerHint } from '../../lib/mtBrokers';
 import { Link } from 'react-router-dom';
 import { sx } from './shell/sx';
 import MtConnectedProof from './MtConnectedProof';
+import MtBrokerServerPicker from './MtBrokerServerPicker';
 
 /**
  * Connect a MetaTrader 4/5 account (MT_SPEC.md §2, owner decisions 28 Nov 2026).
@@ -77,12 +78,6 @@ function savePending(accountId, v) {
  * plan covers the account yet; the card then offers the plan
  * (`onChoosePlan`).
  */
-/* Real server names from MetaApi's known-servers list (checked 4 Dec 2026). */
-const SERVER_EXAMPLES = {
-  mt5: 'e.g. Exness-MT5Real8, ICMarketsGRP-MT5',
-  mt4: 'e.g. ExnessBV-Real8, ICMarketsGRP-Live01',
-};
-
 export default function MtConnectFlow({ accountId, accessToken, onConnected, onPreview, onChoosePlan, preview: preview0 = null, disabled = false, note = null }) {
   const [previewData, setPreviewData] = useState(preview0);
   const pending0 = loadPending(accountId);
@@ -279,8 +274,6 @@ export default function MtConnectFlow({ accountId, accessToken, onConnected, onP
   };
 
   const card = sx('border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:16px 18px');
-  const label = sx('display:block;font-size:11.5px;font-weight:600;color:var(--ink-2);margin-bottom:6px');
-  const input = sx("width:100%;padding:11px 13px;border-radius:10px;background:var(--surface-2);color:var(--ink);border:1px solid var(--line-strong);font:400 13px/1.3 'JetBrains Mono',monospace");
   const primary = (on) => sx('padding:11px 16px;border-radius:10px;font-size:13px;font-weight:700', { border: `1px solid ${on ? 'var(--ink)' : 'var(--surface-3)'}`, background: on ? 'var(--ink)' : 'var(--surface-3)', color: on ? 'var(--surface)' : 'var(--ink-3)', cursor: on ? 'pointer' : 'default' });
   const ghost = sx('padding:9px 13px;border:1px solid var(--line-strong);border-radius:9px;background:var(--surface-2);color:var(--ink);font-size:12.5px;font-weight:700;cursor:pointer');
 
@@ -338,29 +331,25 @@ export default function MtConnectFlow({ accountId, accessToken, onConnected, onP
       {stepCard(1, 'Choose your platform and broker server', (
         <>
           {note}
-          {MT4_ENABLED && (<>
-          <span style={sx(label, 'margin-top:12px')}>Platform</span>
-          <div style={sx('display:flex;gap:8px;margin-bottom:14px')}>
-            {['mt5', 'mt4'].map((p) => (
-              <button key={p} type="button" onClick={() => setPlatform(p)} disabled={disabled}
-                style={sx('flex:1;padding:10px 12px;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer', platform === p ? { border: '1.5px solid var(--ink)', background: 'var(--surface-2)', color: 'var(--ink)' } : { border: '1px solid var(--line)', background: 'var(--surface)', color: 'var(--ink-3)' })}>
-                {p.toUpperCase()}
-              </button>
-            ))}
-          </div>
-          </>)}
-          {/* Names the platform (and the broker, when picked) so nobody pastes
-              an MT4 server into an MT5 connection (owner, 4 Dec 2026).
-              Examples are real names from MetaApi's server list. */}
-          <label htmlFor="mt-server" style={label}>{`${brokerHint || 'Broker'} ${platform.toUpperCase()} server`}</label>
-          <input id="mt-server" value={server} onChange={(e) => setServer(e.target.value)} disabled={disabled} autoComplete="off" spellCheck={false} placeholder={brokerHint ? `Your ${brokerHint} ${platform.toUpperCase()} server, exactly as MetaTrader shows it` : SERVER_EXAMPLES[platform] ?? SERVER_EXAMPLES.mt5} style={input} />
-          <p style={sx('margin:7px 0 0;font-size:12px;line-height:1.55;color:var(--ink-3)')}>
-            Copy it exactly as {platform === 'mt4' ? 'MetaTrader 4' : 'MetaTrader 5'} shows it: on the login screen, or under File → Login to Trade Account (phone: Settings → your account). {platform === 'mt4' ? 'MT4' : 'MT5'} server names are different from {platform === 'mt4' ? 'MT5' : 'MT4'} ones.
-          </p>
-          <div style={sx('margin-top:14px')}>
+          {/* Broker → MT5/MT4 → server, as cards and chips (owner, 4 Dec 2026). */}
+          <MtBrokerServerPicker
+            accessToken={accessToken}
+            accountId={accountId}
+            platform={platform}
+            setPlatform={setPlatform}
+            server={server}
+            setServer={setServer}
+            brokerHint={brokerHint}
+            mt4Enabled={MT4_ENABLED}
+            disabled={disabled}
+          />
+          <div style={sx('display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:16px')}>
             <button type="button" onClick={onConnect} disabled={busy || disabled || !server.trim()} style={primary(!busy && !disabled && !!server.trim())}>
-              {busy ? 'Starting…' : 'Connect with MetaTrader →'}
+              {busy ? 'Starting…' : server.trim() ? `Connect ${server.trim()} →` : 'Pick your server to connect'}
             </button>
+            <span data-mt-trust style={sx('font-size:12px;line-height:1.5;color:var(--ink-3)')}>
+              🔒 Your password goes to MetaApi, never to us · A trading password can&rsquo;t withdraw · Disconnect anytime
+            </span>
           </div>
         </>
       ))}
