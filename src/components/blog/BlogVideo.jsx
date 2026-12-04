@@ -34,7 +34,7 @@ export default function BlogVideo({ id, seconds, title, lead }) {
           </button>
         )}
       </div>
-      <figcaption className="mt-2 text-[13px] text-slate-500">
+      <figcaption className="mt-2 text-[13px] text-slate-400">
         <span className="font-semibold text-slate-300">▶ {formatLength(seconds)}</span> · {lead ? <><b className="font-semibold text-accent">{lead}</b> </> : null}{title}
       </figcaption>
     </figure>

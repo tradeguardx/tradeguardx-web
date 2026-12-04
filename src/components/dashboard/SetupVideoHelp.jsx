@@ -105,7 +105,7 @@ export default function SetupVideoHelp({ top = 26, bottom = 0, hideKey = null, v
           type="button"
           className="svh-watch"
           onClick={play}
-          style={sx('flex:none;display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:10px 16px;border:0;border-radius:12px;background:#FF0000;color:#fff;font-size:13.5px;font-weight:800;white-space:nowrap;cursor:pointer')}
+          style={sx('flex:none;display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:10px 16px;border:0;border-radius:12px;background:#CC0000;color:#fff;font-size:13.5px;font-weight:800;white-space:nowrap;cursor:pointer')}
         >
           <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" /></svg>
           Watch video

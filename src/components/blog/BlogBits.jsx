@@ -1,3 +1,4 @@
+import { createElement } from 'react';
 import { Link } from 'react-router-dom';
 import { CATEGORIES, categoryFor, categoryPath, postPath, postsIn } from '../../content/blog/posts';
 import { fmtDate } from './visuals/format';
@@ -125,11 +126,11 @@ export function PostCard({ post, big = false }) {
       <CardArt category={post.category} big={big} />
       <div className={big ? 'p-6 md:p-8' : 'p-5'}>
         <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-accent">{cat?.name}</p>
-        <h3 className={`mt-2 font-display font-bold leading-snug text-white group-hover:text-accent ${big ? 'text-2xl md:text-3xl' : 'text-[18px]'}`}>
-          {post.title}
-        </h3>
+        {/* The featured card sits straight under the page's h1, so it is an h2
+            (heading order, PageSpeed accessibility); grid cards stay h3. */}
+        {createElement(big ? 'h2' : 'h3', { className: `mt-2 font-display font-bold leading-snug text-white group-hover:text-accent ${big ? 'text-2xl md:text-3xl' : 'text-[18px]'}` }, post.title)}
         <p className={`mt-3 leading-relaxed text-slate-400 ${big ? 'text-[15px]' : 'line-clamp-3 text-[14px]'}`}>{post.dek}</p>
-        <p className="mt-4 text-[12px] text-slate-500">
+        <p className="mt-4 text-[12px] text-slate-400">
           {fmtDate(post.updated)} · {post.readMins} min read
         </p>
       </div>
@@ -142,7 +143,7 @@ export function PlannedCard({ item }) {
   const cat = categoryFor(item.category);
   return (
     <div className="rounded-2xl border border-dashed px-5 py-4" style={{ borderColor: 'rgba(255,255,255,0.1)' }}>
-      <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-slate-500">
+      <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-slate-400">
         {cat?.name} · <span className="text-amber-400/80">In the works</span>
       </p>
       <p className="mt-1.5 text-[15px] font-semibold leading-snug text-slate-300">{item.title}</p>

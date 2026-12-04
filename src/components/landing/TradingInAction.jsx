@@ -291,7 +291,7 @@ function ChannelCard() {
       <YouTubeMark className="h-[34px] w-[48px] transition-transform duration-200 group-hover:scale-110" />
       <span className="font-display text-[15px] font-bold text-white">@TradeGuardX</span>
       <span className="text-[12px] leading-snug text-slate-400">Live kill switch tests, setups and real trading days.</span>
-      <span className="mt-1 rounded-full px-4 py-2 text-[12.5px] font-bold text-white" style={{ backgroundColor: '#FF0000' }}>
+      <span className="mt-1 rounded-full px-4 py-2 text-[12.5px] font-bold text-white" style={{ backgroundColor: '#CC0000' }}>
         Watch on YouTube
       </span>
     </a>

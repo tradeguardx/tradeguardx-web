@@ -41,7 +41,7 @@ export function MtPricingCards({ band, signedIn }) {
                 <p className="text-[12.5px] leading-relaxed min-h-[20px]" style={{ color: '#94a3b8' }}>
                   {l.interval === 'monthly' ? 'Most flexible. Cancel any month.' : `That's ${l.perMonth}/mo, ${l.savingsPct}% less than monthly.`}
                 </p>
-                <p className="text-[11px] font-medium mt-1" style={{ color: '#475569' }}>Per MT account · billed {l.interval} in {mtCurrency(band)} · {mtTaxText(band)}</p>
+                <p className="text-[11px] font-medium mt-1" style={{ color: '#7a8aa1' }}>Per MT account · billed {l.interval} in {mtCurrency(band)} · {mtTaxText(band)}</p>
                 <div className="mt-auto pt-7">
                   <Link
                     to={cta}

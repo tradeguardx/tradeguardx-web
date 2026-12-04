@@ -174,7 +174,7 @@ export function Figure({ src, alt, width = 1600, height = 900, caption, eager = 
         className="block h-auto w-full rounded-xl border"
         style={{ borderColor: 'rgba(255,255,255,.08)', background: 'rgba(255,255,255,.02)' }}
       />
-      {caption && <figcaption className="mt-2 text-center text-[13px] text-slate-500">{caption}</figcaption>}
+      {caption && <figcaption className="mt-2 text-center text-[13px] text-slate-400">{caption}</figcaption>}
     </figure>
   );
 }

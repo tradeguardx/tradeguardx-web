@@ -14,7 +14,7 @@
     --border-bright: #353d4f;
     --text: #f1f5f9;
     --text-2: #94a3b8;
-    --text-3: #64748b;
+    --text-3: #7a8aa1; /* was #64748b: 3.5–4.0:1 on our panels, below WCAG AA 4.5 (PageSpeed, 4 Dec 2026) */
     --accent: #00d4aa;
     --accent-2: #00b896;
     --accent-glow: rgba(0, 212, 170, 0.18);
@@ -624,6 +624,7 @@
   }
   .tgx-home .rs-item b{ font-size: 15.5px; font-weight: 700; color: var(--text); letter-spacing: -0.01em; }
   .tgx-home .rs-item span{ font-size: 13.5px; line-height: 1.55; color: var(--text-3); }
+  .tgx-home .rules-note a{ text-decoration: underline; text-underline-offset: 3px; }
   .tgx-home .rules-note{
     margin-top: 18px; text-align: center; font-size: 13.5px; color: var(--text-3);
   }
@@ -651,7 +652,7 @@
   .tgx-home .key-ic-teal{ background: rgba(var(--accent-rgb), 0.12); color: var(--accent); }
   .tgx-home .key-ic-blue{ background: rgba(96,165,250,0.12); color: #60a5fa; }
   .tgx-home .key-ic-slate{ background: rgba(148,163,184,0.12); color: #94a3b8; }
-  .tgx-home .key-card h4{ font-size: 17px; font-weight: 700; color: var(--text); letter-spacing: -0.01em; margin-bottom: 8px; }
+  .tgx-home .key-card h4, .tgx-home .key-card h3{ font-size: 17px; font-weight: 700; color: var(--text); letter-spacing: -0.01em; margin-bottom: 8px; }
   .tgx-home .key-card p{ font-size: 14px; line-height: 1.6; color: var(--text-2); }
   .tgx-home .key-card b{ color: var(--text); font-weight: 700; }
   @media (max-width: 640px){
@@ -978,7 +979,7 @@
     font-family: var(--mono); font-size: 12.5px; letter-spacing: 0.16em;
     color: var(--accent); margin-bottom: 28px;
   }
-  .tgx-home .step-card h4{ font-size: 22px; font-weight: 600; margin-bottom: 10px; letter-spacing: -0.01em; }
+  .tgx-home .step-card h4, .tgx-home .step-card h3{ font-size: 22px; font-weight: 600; margin-bottom: 10px; letter-spacing: -0.01em; }
   .tgx-home .step-card p{ font-size: 14px; color: var(--text-2); line-height: 1.6; margin-bottom: 24px; }
   .tgx-home .step-card .step-meta{
     font-family: var(--mono); font-size: 11px; color: var(--text-2);
@@ -1653,9 +1654,9 @@
   }
   .tgx-home .scenario-card.escalate-1 .scenario-stage{ color: var(--warn); }
   .tgx-home .scenario-card.escalate-1 .scenario-stage::before{ background: var(--warn); box-shadow: 0 0 0 3px rgba(180,83,9,0.15); }
-  .tgx-home .scenario-card.escalate-2 .scenario-stage{ color: #c2410c; }
+  .tgx-home .scenario-card.escalate-2 .scenario-stage{ color: #fb923c; }
   .tgx-home .scenario-card.escalate-2 .scenario-stage::before{ background: #c2410c; box-shadow: 0 0 0 3px rgba(194,65,12,0.15); }
-  .tgx-home .scenario-card.escalate-3 .scenario-stage{ color: #7c3aed; }
+  .tgx-home .scenario-card.escalate-3 .scenario-stage{ color: #a78bfa; }
   .tgx-home .scenario-card.escalate-3 .scenario-stage::before{ background: #7c3aed; box-shadow: 0 0 0 3px rgba(124,58,237,0.15); }
   .tgx-home .scenario-card.escalate-4 .scenario-stage{ color: var(--danger); }
   .tgx-home .scenario-card.escalate-4 .scenario-stage::before{ background: var(--danger); box-shadow: 0 0 0 3px rgba(220,38,38,0.15); animation: liveBlink 1.5s ease-in-out infinite; }
@@ -1806,7 +1807,7 @@
   /* Scenario 2 shows a position that FILLED and was then closed — the engine
      can't veto an order before it executes, so the visual mustn't imply it. */
   .tgx-home .sv2-place-btn.sv2-closed{
-    background: var(--danger-glow); border-color: rgba(239, 68, 68, 0.45); color: var(--danger);
+    background: var(--danger-glow); border-color: rgba(239, 68, 68, 0.45); color: #f87171;
   }
   .tgx-home .sv2-stamp{
     position: absolute; top: 50%; left: 50%;
@@ -2326,7 +2327,7 @@
   .tgx-home .key-ic-teal{ background: rgba(var(--accent-rgb), 0.12); color: var(--accent); }
   .tgx-home .key-ic-blue{ background: rgba(96,165,250,0.12); color: #60a5fa; }
   .tgx-home .key-ic-slate{ background: rgba(148,163,184,0.12); color: #94a3b8; }
-  .tgx-home .key-card h4{ font-size: 17px; font-weight: 700; color: var(--text); letter-spacing: -0.01em; margin-bottom: 8px; }
+  .tgx-home .key-card h4, .tgx-home .key-card h3{ font-size: 17px; font-weight: 700; color: var(--text); letter-spacing: -0.01em; margin-bottom: 8px; }
   .tgx-home .key-card p{ font-size: 14px; line-height: 1.6; color: var(--text-2); }
   .tgx-home .key-card b{ color: var(--text); font-weight: 700; }
   @media (max-width: 640px){
@@ -2493,7 +2494,7 @@
     display: inline-block; font-family: var(--mono); font-size: 11px; font-weight: 600;
     letter-spacing: 0.12em; text-transform: uppercase; color: var(--danger); margin-bottom: 6px;
   }
-  .tgx-home .mks-points h4{ font-size: 18px; font-weight: 700; letter-spacing: -0.01em; color: var(--text); margin-bottom: 6px; }
+  .tgx-home .mks-points h4, .tgx-home .mks-points h3{ font-size: 18px; font-weight: 700; letter-spacing: -0.01em; color: var(--text); margin-bottom: 6px; }
   .tgx-home .mks-points p{ font-size: 14.5px; line-height: 1.6; color: var(--text-2); }
 
   .tgx-home .mks-demo{ display: grid; gap: 14px; }
@@ -2515,7 +2516,7 @@
   .tgx-home .mks-warn b{ color: var(--text); }
   .tgx-home .mks-btn{
     display: block; text-align: center; padding: 12px; border-radius: 11px;
-    background: var(--danger); color: #fff; font-weight: 700; font-size: 14px;
+    background: #dc2626; color: #fff; font-weight: 700; font-size: 14px;
   }
   .tgx-home .mks-locked{
     display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px;
@@ -2526,14 +2527,14 @@
     width: 8px; height: 8px; border-radius: 50%; background: var(--danger); align-self: center;
     box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.6); animation: mks-pulse 2s ease-out infinite;
   }
-  .tgx-home .mks-l1{ font-family: var(--mono); font-size: 11px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--danger); }
+  .tgx-home .mks-l1{ font-family: var(--mono); font-size: 11px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #f87171; }
   .tgx-home .mks-clock{ font-family: var(--serif); font-size: 26px; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
   .tgx-home .mks-l2{ font-size: 12.5px; color: var(--text-2); }
   @keyframes mks-pulse{ 0%{ box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.55); } 100%{ box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); } }
   @media (prefers-reduced-motion: reduce){ .tgx-home .mks-dot{ animation: none; } }
   @media (max-width: 860px){
     .tgx-home .mks-grid{ grid-template-columns: 1fr; gap: 36px; }
-    .tgx-home .mks-points h4{ font-size: 17px; }
+    .tgx-home .mks-points h4, .tgx-home .mks-points h3{ font-size: 17px; }
   }
 
   /* Two audiences, one page. data-region is set by CryptoHomePage: "in" on
@@ -2559,7 +2560,7 @@
      three-step grid is untouched. */
   .tgx-home .steps.steps-4{ grid-template-columns: repeat(4, 1fr); }
   .tgx-home .steps.steps-4 .step-card{ padding: 26px; }
-  .tgx-home .steps.steps-4 .step-card h4{ font-size: 19px; }
+  .tgx-home .steps.steps-4 .step-card h4, .tgx-home .steps.steps-4 .step-card h3{ font-size: 19px; }
   @media (max-width: 1100px){
     .tgx-home .steps.steps-4{ grid-template-columns: repeat(2, 1fr); }
   }
@@ -2624,7 +2625,7 @@
    balanced lines instead of leaving one word alone, and the rules video sits
    closer to its heading and note (its frame has empty space top and bottom). */
 .tgx-home[data-variant="metatrader"] .mt-h1-line { display: block; text-wrap: balance; }
-.tgx-home[data-variant="metatrader"] .display, .tgx-home[data-variant="metatrader"] h4 { text-wrap: balance; }
+.tgx-home[data-variant="metatrader"] .display, .tgx-home[data-variant="metatrader"] h4, .tgx-home[data-variant="metatrader"] .step-card h3, .tgx-home[data-variant="metatrader"] .key-card h3, .tgx-home[data-variant="metatrader"] .mks-points h3 { text-wrap: balance; }
 .tgx-home[data-variant="metatrader"] .mtr-video { margin-top: -56px; margin-bottom: -8px; }
 .tgx-home .mtr-video video { aspect-ratio: 16 / 9; background: url("https://tradeguardx.com/media/2026/11/tgx-seven-rules-poster-start-899cf246.jpg") center / cover no-repeat; }
 @media (max-width: 720px) {

@@ -96,7 +96,7 @@ function PostView({ post, mod }) {
       <ReadingProgress />
       <div className="mx-auto max-w-6xl px-6 pb-24 pt-24 xl:grid xl:grid-cols-[minmax(0,1fr)_220px] xl:gap-14">
         <article className="mx-auto min-w-0 max-w-3xl">
-          <nav aria-label="Breadcrumb" className="text-[13px] text-slate-500">
+          <nav aria-label="Breadcrumb" className="text-[13px] text-slate-400">
             <Link to="/blog" className="hover:text-slate-300">Blog</Link>
             <span className="mx-2">/</span>
             <Link to={categoryPath(post.category)} className="hover:text-slate-300">{cat?.name}</Link>
@@ -111,7 +111,7 @@ function PostView({ post, mod }) {
             </Link>
             <h1 className="mt-4 font-display text-[34px] font-bold leading-[1.12] text-white md:text-5xl">{post.title}</h1>
             <p className="mt-5 text-lg leading-relaxed text-slate-400">{post.dek}</p>
-            <p className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-slate-500">
+            <p className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-slate-400">
               <span className="font-semibold text-slate-300">
                 {post.author ? `${post.author.name}${post.author.role ? `, ${post.author.role}` : ''}` : 'TradeGuardX Research'}
               </span>
@@ -125,7 +125,7 @@ function PostView({ post, mod }) {
           {toc.length > 0 && (
             <details className="mt-8 rounded-xl border px-5 py-4 xl:hidden" style={{ borderColor: 'rgba(255,255,255,.08)', background: 'rgba(255,255,255,.02)' }}>
               <summary className="cursor-pointer list-none text-[14px] font-semibold text-slate-200 marker:hidden">
-                In this article <span className="text-slate-500">({toc.length})</span>
+                In this article <span className="text-slate-400">({toc.length})</span>
               </summary>
               <TocList toc={toc} />
             </details>
@@ -133,7 +133,7 @@ function PostView({ post, mod }) {
 
           <div className="mt-8">
             <Article />
-            <p className="mt-10 text-[13px] leading-relaxed text-slate-500">
+            <p className="mt-10 text-[13px] leading-relaxed text-slate-400">
               {post.disclaimer ?? 'General education about risk limits. Not trading or investment advice, and not a suggestion to make any trade.'}
             </p>
           </div>
@@ -199,7 +199,7 @@ function PostView({ post, mod }) {
         {toc.length > 0 && (
           <aside className="hidden xl:block">
             <div className="sticky top-28">
-              <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-slate-500">In this article</p>
+              <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-slate-400">In this article</p>
               <TocList toc={toc} />
             </div>
           </aside>

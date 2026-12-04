@@ -82,7 +82,7 @@ export default function BlogIndexPage() {
                 >
                   <p className="flex items-center justify-between">
                     <span className="font-display text-[17px] font-bold text-white group-hover:text-accent">{c.name}</span>
-                    <span className="text-[12px] text-slate-500">{n ? `${n} article${n > 1 ? 's' : ''}` : 'Coming soon'}</span>
+                    <span className="text-[12px] text-slate-400">{n ? `${n} article${n > 1 ? 's' : ''}` : 'Coming soon'}</span>
                   </p>
                   <p className="mt-2 text-[14px] leading-relaxed text-slate-400">{c.blurb}</p>
                 </Link>

@@ -32,7 +32,7 @@ function CategoryView({ cat }) {
   return (
     <BlogBackdrop>
       <div className="mx-auto max-w-6xl px-6 pb-24 pt-24">
-        <nav aria-label="Breadcrumb" className="text-[13px] text-slate-500">
+        <nav aria-label="Breadcrumb" className="text-[13px] text-slate-400">
           <Link to="/blog" className="hover:text-slate-300">Blog</Link>
           <span className="mx-2">/</span>
           <span className="text-slate-400">{cat.name}</span>

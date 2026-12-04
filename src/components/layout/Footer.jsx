@@ -170,7 +170,7 @@ export default function Footer() {
                 <path fill="#fff" d="M22.67 20H17v-6h5.67a3 3 0 0 1 0 6Zm0-10H13v20h4v-6h5.67a7 7 0 0 0 0-14Z" />
               </svg>
               <span className="leading-tight">
-                <span className="block text-[9px] font-bold uppercase tracking-[0.16em] text-slate-500">Find us on</span>
+                <span className="block text-[9px] font-bold uppercase tracking-[0.16em] text-slate-400">Find us on</span>
                 <span className="block text-sm font-bold text-white">Product Hunt</span>
               </span>
             </a>
@@ -217,16 +217,16 @@ export default function Footer() {
         {/* Bottom bar — copy left, social right */}
         <div className="mt-16 flex flex-col items-start gap-6 border-t border-white/[0.05] pt-8 md:flex-row md:items-center md:justify-between md:gap-4">
           <div>
-            <p className="font-mono text-xs text-slate-500">
+            <p className="font-mono text-xs text-slate-400">
               &copy; {new Date().getFullYear()} TradeGuardX. All rights reserved.
             </p>
-            <p className="mt-1 text-[11px] text-slate-600">
+            <p className="mt-1 text-[11px] text-slate-400">
               TradeGuardX is not affiliated with any exchange or broker. Trading
               involves risk — use at your own discretion.
             </p>
             <nav aria-label="Legal" className="mt-4 flex flex-wrap gap-x-5 gap-y-2">
               {legal.items.map((l) => (
-                <Link key={l.label} to={l.to} className="text-xs text-slate-500 transition-colors hover:text-white">
+                <Link key={l.label} to={l.to} className="text-xs text-slate-400 transition-colors hover:text-white">
                   {l.label}
                 </Link>
               ))}

@@ -102,7 +102,7 @@ export default function ReviewsPage() {
                     <span className="font-display text-5xl font-bold text-white">{stats.average ?? '–'}</span>
                     <div className="pb-1.5">
                       {stats.average ? <StarRow value={Math.round(stats.average)} size={18} /> : null}
-                      <p className="mt-1 text-[12.5px] text-slate-500">
+                      <p className="mt-1 text-[12.5px] text-slate-400">
                         {stats.count} review{stats.count === 1 ? '' : 's'}
                       </p>
                     </div>
@@ -123,25 +123,25 @@ export default function ReviewsPage() {
                           <span className="h-2 rounded-full bg-white/[0.06]">
                             {c > 0 && <span className="rvw-bar block" style={{ width: `${(c / max) * 100}%`, '--d': `${i * 0.08}s` }} />}
                           </span>
-                          <span className="text-right text-slate-500">{c}</span>
+                          <span className="text-right text-slate-400">{c}</span>
                         </button>
                       );
                     })}
                   </div>
                   {stats.hidden > 0 && (
-                    <p className="mt-4 text-[12.5px] text-slate-500">
+                    <p className="mt-4 text-[12.5px] text-slate-400">
                       {stats.hidden} hidden, each with its reason shown below. Not counted in the average.
                     </p>
                   )}
                 </>
               ) : (
-                <p className="text-[13px] text-slate-500">{error || 'Loading…'}</p>
+                <p className="text-[13px] text-slate-400">{error || 'Loading…'}</p>
               )}
             </div>
 
             {data?.exchanges?.length > 1 && (
               <div>
-                <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.16em] text-slate-500">Exchange</p>
+                <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.16em] text-slate-400">Exchange</p>
                 <div className="flex flex-wrap gap-2">
                   {[{ name: '', count: null }, ...data.exchanges].map((e) => (
                     <button
@@ -235,9 +235,9 @@ export default function ReviewsPage() {
                   </details>
                 ))}
               </div>
-              <p className="mt-5 text-[12.5px] text-slate-500">
+              <p className="mt-5 text-[12.5px] text-slate-400">
                 Think a review shouldn’t be here, or that we got one wrong? Email{' '}
-                <a href="mailto:support@tradeguardx.com" className="text-accent hover:underline">support@tradeguardx.com</a>.
+                <a href="mailto:support@tradeguardx.com" className="text-accent underline underline-offset-2">support@tradeguardx.com</a>.
               </p>
             </div>
           </section>
