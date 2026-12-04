@@ -330,6 +330,37 @@ export default function MtConnectFlow({ accountId, accessToken, onConnected, onP
     );
   };
 
+  /* Shown under the Connect button while on step 1 (owner, 5 Dec 2026: a
+     refused Connect looked like nothing happened — the message was below
+     steps 2 and 3), and at the bottom once a connection is under way. */
+  const errorBox = (
+    <>
+      {error?.code === 'MT_SEAT_REQUIRED' && (
+      /* Connect first is one free connection per person (4 Dec 2026): a
+         second MetaTrader account, or connect-first switched off, needs
+         its plan first. */
+      <div role="alert" style={sx('padding:12px 14px;border:1px solid var(--line-strong);border-radius:10px;background:var(--surface-2);font-size:12.5px;line-height:1.55;color:var(--ink-2)')}>
+        This MetaTrader account needs a plan before it can connect. {onChoosePlan ? (
+          <button type="button" onClick={onChoosePlan} style={sx('padding:0;border:0;background:none;color:var(--ink);font-weight:700;text-decoration:underline;cursor:pointer')}>Choose a plan</button>
+        ) : <Link to="/dashboard/setup" style={sx('color:var(--ink);font-weight:700')}>Choose a plan</Link>}
+      </div>
+    )}
+
+    {error && error.code !== 'MT_SEAT_REQUIRED' && (
+      <div role="alert" style={sx('padding:12px 14px;border:1px solid var(--red-line);border-radius:10px;background:var(--red-tint);font-size:12.5px;line-height:1.55;color:var(--ink-2)')}>
+        {error.message}
+        {error.suggestions?.length ? (
+          <div style={sx('display:flex;flex-wrap:wrap;gap:6px;margin-top:8px')}>
+            {error.suggestions.map((s) => (
+              <button key={s} type="button" onClick={() => { setServer(s); setError(null); }} style={sx("padding:5px 9px;border:1px solid var(--line-strong);border-radius:7px;background:var(--surface);font:500 12px 'JetBrains Mono',monospace;cursor:pointer")}>{s}</button>
+            ))}
+          </div>
+        ) : null}
+      </div>
+    )}
+    </>
+  );
+
   return (
     <div style={sx('display:flex;flex-direction:column;gap:9px')}>
       {stepCard(1, 'Choose your platform and broker server', (
@@ -355,6 +386,7 @@ export default function MtConnectFlow({ accountId, accessToken, onConnected, onP
               🔒 Your password goes to MetaApi, never to us · A trading password can&rsquo;t withdraw · Disconnect anytime
             </span>
           </div>
+          {!pending && error && <div style={sx('margin-top:12px')}>{errorBox}</div>}
         </>
       ))}
 
@@ -420,29 +452,7 @@ export default function MtConnectFlow({ accountId, accessToken, onConnected, onP
         </>
       ))}
 
-      {error?.code === 'MT_SEAT_REQUIRED' && (
-        /* Connect first is one free connection per person (4 Dec 2026): a
-           second MetaTrader account, or connect-first switched off, needs
-           its plan first. */
-        <div role="alert" style={sx('padding:12px 14px;border:1px solid var(--line-strong);border-radius:10px;background:var(--surface-2);font-size:12.5px;line-height:1.55;color:var(--ink-2)')}>
-          This MetaTrader account needs a plan before it can connect. {onChoosePlan ? (
-            <button type="button" onClick={onChoosePlan} style={sx('padding:0;border:0;background:none;color:var(--ink);font-weight:700;text-decoration:underline;cursor:pointer')}>Choose a plan</button>
-          ) : <Link to="/dashboard/setup" style={sx('color:var(--ink);font-weight:700')}>Choose a plan</Link>}
-        </div>
-      )}
-
-      {error && error.code !== 'MT_SEAT_REQUIRED' && (
-        <div role="alert" style={sx('padding:12px 14px;border:1px solid var(--red-line);border-radius:10px;background:var(--red-tint);font-size:12.5px;line-height:1.55;color:var(--ink-2)')}>
-          {error.message}
-          {error.suggestions?.length ? (
-            <div style={sx('display:flex;flex-wrap:wrap;gap:6px;margin-top:8px')}>
-              {error.suggestions.map((s) => (
-                <button key={s} type="button" onClick={() => { setServer(s); setError(null); }} style={sx("padding:5px 9px;border:1px solid var(--line-strong);border-radius:7px;background:var(--surface);font:500 12px 'JetBrains Mono',monospace;cursor:pointer")}>{s}</button>
-              ))}
-            </div>
-          ) : null}
-        </div>
-      )}
+      {pending && errorBox}
     </div>
   );
 }

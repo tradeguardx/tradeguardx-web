@@ -153,4 +153,19 @@ describe('MtConnectFlow', () => {
     expect(document.querySelector('[data-mt-trust]').textContent).toMatch(/never to us/);
   });
 
+
+  it('a refused Connect says why, right under the button (5 Dec 2026)', async () => {
+    api.startMtConnect.mockRejectedValue(Object.assign(new Error('Each MetaTrader account needs its own plan.'), { status: 402, details: { error: { code: 'MT_SEAT_REQUIRED' } } }));
+    const onChoosePlan = vi.fn();
+    render(<MtConnectFlow accountId="ta-1" accessToken="t" onChoosePlan={onChoosePlan} />);
+    await typeServer('VantageMarkets-Live 15');
+    fireEvent.click(screen.getByRole('button', { name: /^Connect / }));
+    await flush();
+    const alert = screen.getByRole('alert');
+    expect(alert.textContent).toMatch(/needs a plan before it can connect/);
+    // inside step 1, above the step 2 card
+    expect(alert.compareDocumentPosition(screen.getByText('Log in on MetaApi’s secure page')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Choose a plan' }));
+    expect(onChoosePlan).toHaveBeenCalled();
+  });
 });
