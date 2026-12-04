@@ -9,12 +9,12 @@ describe('mtBilling', () => {
 
   it('prices: pass $5, seats by band, nothing invented without a band', () => {
     expect(mtPriceText('pass', null)).toBe('$5');
-    expect(mtPriceText('monthly', 'b')).toBe('$29/month');
-    expect(mtPriceText('yearly', 'a')).toBe('$349/year');
+    expect(mtPriceText('monthly', 'b')).toBe('$24/month');
+    expect(mtPriceText('yearly', 'a')).toBe('$279/year');
     expect(mtPriceText('monthly', null)).toBeNull();
     // India's rupee seats (4 Dec 2026).
-    expect(mtPriceText('monthly', 'in')).toBe('₹2,499/month');
-    expect(mtPriceText('yearly', 'in')).toBe('₹21,999/year');
+    expect(mtPriceText('monthly', 'in')).toBe('₹1,999/month');
+    expect(mtPriceText('yearly', 'in')).toBe('₹19,999/year');
     expect(mtPriceText('pass', 'in')).toBe('₹399');
     expect(mtPriceText('pass', 'b')).toBe('$5');
   });
@@ -33,7 +33,7 @@ describe('mtBilling', () => {
 
   it('monthly renews and is managed in the portal; cancelled says it ends', () => {
     const end = new Date(Date.UTC(2026, 11, 29, 13)).toISOString();
-    expect(mtPlanView({ state: 'active', periodEnd: end, interval: 'monthly', band: 'b' })).toMatchObject({ title: 'Monthly · $29/month', when: 'Renews 29 Dec 2026', action: 'manage' });
+    expect(mtPlanView({ state: 'active', periodEnd: end, interval: 'monthly', band: 'b' })).toMatchObject({ title: 'Monthly · $24/month', when: 'Renews 29 Dec 2026', action: 'manage' });
     expect(mtPlanView({ state: 'ending', periodEnd: end, interval: 'monthly', band: 'b' })).toMatchObject({ chip: 'ENDING', action: 'manage' });
     expect(mtPlanView({ state: 'ending', periodEnd: end, interval: 'monthly', band: 'b' }).when).toMatch(/^Ends 29 Dec 2026/);
   });

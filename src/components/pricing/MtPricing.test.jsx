@@ -7,17 +7,17 @@ import { mtLines, MT_INCLUDED } from '../../lib/mtPricingContent';
 const renderCards = (props) => render(<MemoryRouter><MtPricingCards {...props} /></MemoryRouter>);
 
 describe('MetaTrader pricing on /pricing', () => {
-  it('band A: $39 / $99 / $349 with savings against monthly', () => {
-    expect(mtLines('a').map((l) => [l.price, l.savingsPct])).toEqual([[39, 0], [99, 15], [349, 25]]);
+  it('band A: $29 / $79 / $279 with savings against monthly', () => {
+    expect(mtLines('a').map((l) => [l.price, l.savingsPct])).toEqual([[29, 0], [79, 9], [279, 20]]);
   });
 
-  it('India pays in rupees: ₹2,499 / ₹6,499 / ₹21,999 (owner, 4 Dec 2026)', () => {
-    expect(mtLines('in').map((l) => [l.price, l.perMonth, l.savingsPct])).toEqual([[2499, '₹2,499', 0], [6499, '₹2,166', 13], [21999, '₹1,833', 27]]);
+  it('India pays in rupees: ₹1,999 / ₹5,499 / ₹19,999 (owner, 4 Dec 2026)', () => {
+    expect(mtLines('in').map((l) => [l.price, l.perMonth, l.savingsPct])).toEqual([[1999, '₹1,999', 0], [5499, '₹1,833', 8], [19999, '₹1,667', 17]]);
   });
 
   it('India cards and trial strip are in rupees', () => {
     const { container } = renderCards({ band: 'in', signedIn: true });
-    expect(container.textContent).toContain('₹21,999');
+    expect(container.textContent).toContain('₹19,999');
     expect(container.textContent).toContain('billed yearly in INR');
     expect(container.textContent).not.toContain('$');
     const strip = render(<MemoryRouter><MtTrialStrip band="in" signedIn /></MemoryRouter>).container;
@@ -27,7 +27,7 @@ describe('MetaTrader pricing on /pricing', () => {
   it('cards show dollar prices and start the MetaTrader setup when signed in', () => {
     const { container } = renderCards({ band: 'a', signedIn: true });
     expect(container.querySelectorAll('[data-mt-card]')).toHaveLength(3);
-    expect(container.textContent).toContain('$349');
+    expect(container.textContent).toContain('$279');
     for (const a of container.querySelectorAll('a')) expect(a.getAttribute('href')).toBe('/dashboard/setup?new=1&venue=mt');
   });
 

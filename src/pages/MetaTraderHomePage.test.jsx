@@ -59,27 +59,27 @@ describe('MetaTraderHomePage', () => {
   it('band A (US): list prices', async () => {
     const { container } = renderPage();
     await new Promise((r) => setTimeout(r, 0));
-    expect(price(container, 'monthly')).toBe('$39');
-    expect(price(container, 'yearly')).toBe('$349');
+    expect(price(container, 'monthly')).toBe('$29');
+    expect(price(container, 'yearly')).toBe('$279');
   });
 
-  it('band B (Thailand): $29 / $75 / $249', async () => {
+  it('band B (Thailand): $24 / $65 / $239', async () => {
     country = 'TH';
     const { container } = renderPage();
-    await waitFor(() => expect(price(container, 'monthly')).toBe('$29'));
-    expect(price(container, 'quarterly')).toBe('$75');
-    expect(price(container, 'yearly')).toBe('$249');
-    expect(container.querySelector('[data-mt-plan="yearly"][data-field="perMonth"]').textContent).toBe('$20.75');
-    expect(container.querySelector('[data-mt-save="yearly"]').textContent).toBe('28');
+    await waitFor(() => expect(price(container, 'monthly')).toBe('$24'));
+    expect(price(container, 'quarterly')).toBe('$65');
+    expect(price(container, 'yearly')).toBe('$239');
+    expect(container.querySelector('[data-mt-plan="yearly"][data-field="perMonth"]').textContent).toBe('$19.92');
+    expect(container.querySelector('[data-mt-save="yearly"]').textContent).toBe('17');
   });
 
   it('India pays in rupees (owner, 4 Dec 2026)', async () => {
     country = 'IN';
     const { container } = renderPage();
-    await waitFor(() => expect(price(container, 'monthly')).toBe('₹2,499'));
-    expect(price(container, 'quarterly')).toBe('₹6,499');
-    expect(price(container, 'yearly')).toBe('₹21,999');
-    expect(container.querySelector('[data-mt-plan="yearly"][data-field="perMonth"]').textContent).toBe('₹1,833');
+    await waitFor(() => expect(price(container, 'monthly')).toBe('₹1,999'));
+    expect(price(container, 'quarterly')).toBe('₹5,499');
+    expect(price(container, 'yearly')).toBe('₹19,999');
+    expect(container.querySelector('[data-mt-plan="yearly"][data-field="perMonth"]').textContent).toBe('₹1,667');
     expect([...container.querySelectorAll('[data-mt-pass]')].every((el) => el.textContent === '₹399')).toBe(true);
     expect(container.querySelector('[data-mt-currency]').textContent).toBe('rupees');
   });
