@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { coverFor, fallbackCoverFor, formatLength } from '../../content/tutorials';
+import { coverFor, coverSrcSet, fallbackCoverFor, formatLength } from '../../content/tutorials';
 
 /**
  * A large "see it work" player for a landing page (owner, 29 Nov 2026): the
@@ -25,7 +25,7 @@ export default function FeatureVideo({ id, seconds, chip, caption, steps, title 
           />
         ) : (
           <button type="button" className="fv-poster" onClick={() => setPlaying(true)} aria-label={`Play: ${title}`}>
-            <img className="fv-media" src={cover} alt="" loading="lazy" onError={() => setCover(fallbackCoverFor(id))} />
+            <img className="fv-media" src={cover} srcSet={cover === coverFor(id) ? coverSrcSet(id) : undefined} sizes="(max-width: 760px) 92vw, 720px" width="1280" height="720" alt="" loading="lazy" decoding="async" onError={() => setCover(fallbackCoverFor(id))} />
             <span className="fv-shade" aria-hidden="true" />
             <span className="fv-play" aria-hidden="true">
               <svg viewBox="0 0 24 24" width="30" height="30"><path d="M8 5.5v13l11-6.5z" fill="currentColor" /></svg>

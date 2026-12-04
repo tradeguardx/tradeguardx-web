@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { coverFor, fallbackCoverFor, formatLength } from '../../content/tutorials';
+import { coverFor, coverSrcSet, fallbackCoverFor, formatLength } from '../../content/tutorials';
 
 /**
  * A YouTube video inside an article. The thumbnail is a button; YouTube is
@@ -22,7 +22,7 @@ export default function BlogVideo({ id, seconds, title, lead }) {
           />
         ) : (
           <button type="button" onClick={() => setPlaying(true)} aria-label={`Play: ${title}`} className="group absolute inset-0 h-full w-full">
-            <img src={cover} alt="" loading="lazy" decoding="async" onError={() => setCover(fallbackCoverFor(id))} className="h-full w-full object-cover" />
+            <img src={cover} srcSet={cover === coverFor(id) ? coverSrcSet(id) : undefined} sizes="(max-width: 760px) 92vw, 720px" width="1280" height="720" alt="" loading="lazy" decoding="async" onError={() => setCover(fallbackCoverFor(id))} className="h-full w-full object-cover" />
             <span className="absolute inset-0 bg-black/20 transition-colors group-hover:bg-black/10" aria-hidden />
             <span
               className="absolute left-1/2 top-1/2 flex h-16 w-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full text-surface-950 shadow-xl transition-transform group-hover:scale-105"

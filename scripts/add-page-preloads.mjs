@@ -45,6 +45,11 @@ for (const file of htmlFiles(DIST)) {
     continue;
   }
   let html = fs.readFileSync(file, 'utf8');
+  // The prerender snapshot is taken after the font stylesheet's onload has
+  // run, which turned rel="preload" into rel="stylesheet" (render-blocking
+  // again). Put the non-blocking form back.
+  html = html.replace(/<link rel="stylesheet"( as="style" href="https:\/\/fonts\.googleapis\.com\/[^"]+" onload=)/g, '<link rel="preload"$1');
+  fs.writeFileSync(file, html);
   const links = [...new Set(filesFor(src))]
     .filter((f) => !html.includes(`href="/${f}"`))
     .map((f) => `<link rel="modulepreload" as="script" crossorigin="" href="/${f}">`);
