@@ -38,6 +38,7 @@ export default function MtBrokerServerPicker({ accessToken, accountId, platform,
   const [find, setFind] = useState('');
   const [live, setLive] = useState({ key: '', list: null });
   const [openGroups, setOpenGroups] = useState([]);
+  const [allGroups, setAllGroups] = useState(false);
 
   useEffect(() => { loadMtCatalogue().then(setCatalogue).catch(() => {}); }, []);
 
@@ -65,7 +66,9 @@ export default function MtBrokerServerPicker({ accessToken, accountId, platform,
     const fromCatalogue = (catalogue?.brokers ?? [])
       .filter((e) => (brand ? [e.company, ...e.mt4, ...e.mt5].some((h) => brand.m.test(h)) : norm(e.company).includes(norm(broker.q))))
       .flatMap((e) => (platform === 'mt4' ? e.mt4 : e.mt5));
-    const keep = (s) => (brand ? brand.m.test(s) || fromLive.includes(s) : true);
+    // A known brand keeps only its own servers: MetaApi's search for "XM"
+    // also returns CXMDirect and BCMMarkets (5 Dec 2026).
+    const keep = (s) => (brand ? brand.m.test(s) : true);
     const all = [...new Set([...fromLive, ...fromCatalogue])].filter(keep);
     // Plain names first ("Exness-MT5Real8" before "ExnessVG-MT5Real8"), then by number.
     all.sort((a, b) => (a.split('-')[0].length - b.split('-')[0].length) || a.localeCompare(b, undefined, { numeric: true }));
@@ -78,6 +81,7 @@ export default function MtBrokerServerPicker({ accessToken, accountId, platform,
     setBroker(b);
     setServer('');
     setOpenGroups([]);
+    setAllGroups(false);
     setFind('');
   };
 
@@ -156,11 +160,16 @@ export default function MtBrokerServerPicker({ accessToken, accountId, platform,
     const dash = x.indexOf('-');
     const key = dash > 0 ? x.slice(0, dash) : broker.name;
     let g = groups.find((y) => y.key === key);
-    if (!g) groups.push((g = { key, title: key.replace(/([a-z])([A-Z])/g, '$1 $2'), items: [] }));
+    // Spelled exactly as MetaTrader shows it ("XMGlobal-"), so it matches by eye.
+    if (!g) groups.push((g = { key, title: `${key}-`, items: [] }));
     g.items.push({ server: x, label: dash > 0 ? x.slice(dash + 1) : x });
   }
-  groups.sort((a, b) => a.key.length - b.key.length || b.items.length - a.items.length || a.key.localeCompare(b.key));
+  groups.sort((a, b) => b.items.length - a.items.length || a.key.length - b.key.length || a.key.localeCompare(b.key));
   const PER_GROUP = 6;
+  /* The three biggest groups first; the rest fold away (search finds them). */
+  const GROUPS_SHOWN = 3;
+  const groupsShown = q || allGroups ? groups : groups.slice(0, GROUPS_SHOWN);
+  const groupsHidden = groups.length - groupsShown.length;
   const none = !loadingServers && servers.real.length === 0;
   const chip = ({ server: x, label }) => {
     const on = x === typed;
@@ -189,7 +198,7 @@ export default function MtBrokerServerPicker({ accessToken, accountId, platform,
             {[['mt5', 'MetaTrader 5', 'Most accounts today'], ['mt4', 'MetaTrader 4', 'Older accounts']].map(([p, title, desc]) => {
               const on = platform === p;
               return (
-                <button key={p} type="button" role="radio" aria-checked={on} disabled={disabled} onClick={() => { setPlatform(p); setServer(''); setOpenGroups([]); }}
+                <button key={p} type="button" role="radio" aria-checked={on} disabled={disabled} onClick={() => { setPlatform(p); setServer(''); setOpenGroups([]); setAllGroups(false); }}
                   style={sx('display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:12px 14px;border-radius:12px;text-align:left;cursor:pointer', on
                     ? { border: '1.5px solid var(--ink)', background: 'var(--surface)', boxShadow: '0 0 0 3px var(--mint-tint)' }
                     : { border: '1px solid var(--line)', background: 'var(--surface-2)' })}>
@@ -214,13 +223,13 @@ export default function MtBrokerServerPicker({ accessToken, accountId, platform,
       {loadingServers && <p style={sx('margin:12px 0 0;font-size:12.5px;color:var(--ink-3)')}>Finding {broker.name}&rsquo;s servers…</p>}
       {!loadingServers && groups.length > 0 && (
         <div data-mt-servers-real style={sx('display:flex;flex-direction:column;gap:14px;margin-top:14px')}>
-          {groups.map((g) => {
+          {groupsShown.map((g) => {
             const open = Boolean(q) || openGroups.includes(g.key) || g.items.length <= PER_GROUP + 1;
             const shown = open ? g.items : g.items.slice(0, PER_GROUP);
             return (
               <div key={g.key}>
                 {groups.length > 1 && (
-                  <span style={sx("display:block;margin-bottom:7px;font:600 10.5px 'JetBrains Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)")}>{g.title}</span>
+                  <span style={sx("display:block;margin-bottom:7px;font:600 12px 'JetBrains Mono',monospace;color:var(--ink-3)")}>{g.title}</span>
                 )}
                 <div style={sx('display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:6px')}>
                   {shown.map(chip)}
@@ -235,6 +244,11 @@ export default function MtBrokerServerPicker({ accessToken, accountId, platform,
             );
           })}
         </div>
+      )}
+      {!loadingServers && groupsHidden > 0 && (
+        <button type="button" onClick={() => setAllGroups(true)} style={sx('margin-top:12px;padding:0;border:0;background:none;color:var(--ink-2);font-size:12.5px;font-weight:700;text-decoration:underline;cursor:pointer')}>
+          Show {groupsHidden} more {broker.name} server group{groupsHidden === 1 ? '' : 's'}
+        </button>
       )}
       {!loadingServers && typed && !exact && visible.length === 0 && !none && (
         <p style={sx('margin:12px 0 0;font-size:12.5px;line-height:1.55;color:var(--ink-2)')}>
