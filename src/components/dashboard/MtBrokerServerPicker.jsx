@@ -30,6 +30,22 @@ function brandFor(name) {
   return MT_BROKERS.find((b) => norm(b.name) === norm(name)) ?? null;
 }
 
+/* Selection in the mint accent, on theme tokens, so it reads in light and
+   dark (owner, 5 Dec 2026: the white-on-dark selection looked harsh). */
+const MTP_CSS = `
+.mtp-plat{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:12px;text-align:left;cursor:pointer;border:1px solid var(--line);background:var(--surface-2);transition:border-color .15s ease,background .15s ease}
+.mtp-plat:hover{border-color:var(--line-strong)}
+.mtp-plat-on,.mtp-plat-on:hover{border-color:var(--mint-solid);background:var(--mint-tint)}
+.mtp-radio{flex:none;width:18px;height:18px;border-radius:50%;border:2px solid var(--line-strong);display:grid;place-items:center}
+.mtp-plat-on .mtp-radio{border-color:var(--mint-solid)}
+.mtp-plat-on .mtp-radio::after{content:'';width:8px;height:8px;border-radius:50%;background:var(--mint-solid)}
+.mtp-chip{display:flex;align-items:center;justify-content:center;gap:6px;min-height:38px;padding:7px 10px;border-radius:10px;font:600 12.5px/1.2 'JetBrains Mono',monospace;cursor:pointer;text-align:center;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);transition:border-color .15s ease,background .15s ease}
+.mtp-chip:hover{border-color:var(--mint-solid)}
+.mtp-chip-on,.mtp-chip-on:hover{border-color:var(--mint-solid);background:var(--mint-solid);color:var(--on-mint)}
+.mtp-chip-on::before{content:'\\2713';font-weight:800}
+.mtp-chip:focus-visible,.mtp-plat:focus-visible{outline:2px solid var(--mint-solid);outline-offset:2px}
+`;
+
 export default function MtBrokerServerPicker({ accessToken, accountId, platform, setPlatform, server, setServer, brokerHint, mt4Enabled = true, disabled = false }) {
   const country = useVisitorCountry();
   const region = useVisitorRegion();
@@ -175,17 +191,15 @@ export default function MtBrokerServerPicker({ accessToken, accountId, platform,
     const on = x === typed;
     return (
       <button key={x} type="button" disabled={disabled} data-mt-server-chip={x} aria-pressed={on} title={x} aria-label={x} onClick={() => setServer(x)}
-        style={sx("display:flex;align-items:center;justify-content:center;gap:6px;min-height:38px;padding:7px 10px;border-radius:10px;font:600 12.5px/1.2 'JetBrains Mono',monospace;cursor:pointer;text-align:center;transition:border-color .15s ease,background .15s ease", on
-          ? { border: '1.5px solid var(--ink)', background: 'var(--ink)', color: 'var(--surface)' }
-          : { border: '1px solid var(--line-strong)', background: 'var(--surface)', color: 'var(--ink)' })}>
-        {on && <span aria-hidden>✓</span>}{label}
+        className={on ? 'mtp-chip mtp-chip-on' : 'mtp-chip'}>
+        {label}
       </button>
     );
   };
 
   return (
     <div data-mt-server-step>
-      <style>{VP_CSS}</style>
+      <style>{VP_CSS}{MTP_CSS}</style>
       <div style={sx('display:flex;align-items:center;gap:12px;margin:12px 0 14px')}>
         <VenueMark slug={broker.name === 'Exness' ? 'exness' : `broker-${broker.name}`} name={broker.name} size={36} radius={10} accent={broker.name === 'Exness' ? undefined : accent} />
         <strong style={sx('font-size:15px;color:var(--ink)')}>{broker.name}</strong>
@@ -199,11 +213,12 @@ export default function MtBrokerServerPicker({ accessToken, accountId, platform,
               const on = platform === p;
               return (
                 <button key={p} type="button" role="radio" aria-checked={on} disabled={disabled} onClick={() => { setPlatform(p); setServer(''); setOpenGroups([]); setAllGroups(false); }}
-                  style={sx('display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:12px 14px;border-radius:12px;text-align:left;cursor:pointer', on
-                    ? { border: '1.5px solid var(--ink)', background: 'var(--surface)', boxShadow: '0 0 0 3px var(--mint-tint)' }
-                    : { border: '1px solid var(--line)', background: 'var(--surface-2)' })}>
-                  <span style={sx("font:700 14px 'Space Grotesk',sans-serif;color:var(--ink)")}>{on ? '● ' : '○ '}{p.toUpperCase()}</span>
-                  <span style={sx('font-size:12px;color:var(--ink-3)')}>{title} · {desc}</span>
+                  className={on ? 'mtp-plat mtp-plat-on' : 'mtp-plat'}>
+                  <span className="mtp-radio" aria-hidden="true" />
+                  <span style={sx('display:flex;flex-direction:column;gap:2px;min-width:0')}>
+                    <span style={sx("font:700 14.5px 'Space Grotesk',sans-serif;color:var(--ink)")}>{p.toUpperCase()}</span>
+                    <span style={sx('font-size:12px;color:var(--ink-3)')}>{title} · {desc}</span>
+                  </span>
                 </button>
               );
             })}
