@@ -1,3 +1,4 @@
+import { MT_SOFTWARE_LD } from '../../lib/mtSchema';
 import { venueRegion } from '../../lib/venueRegions';
 import { Link, useParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
@@ -289,6 +290,7 @@ function VenueHead({ venue, url }) {
     jsonLd: {
       '@context': 'https://schema.org',
       '@graph': [
+        ...(venue.slug === 'metatrader' ? [MT_SOFTWARE_LD] : []),
         {
           '@type': 'WebPage',
           name: venue.h1,

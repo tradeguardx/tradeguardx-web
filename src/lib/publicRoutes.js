@@ -52,7 +52,8 @@ export const PUBLIC_ROUTES = [
   // Core
   { path: '/', priority: '1.0', changefreq: 'weekly', og: null },
   { path: '/pricing', priority: '0.9', changefreq: 'weekly', og: null },
-  { path: '/signup', priority: '0.8', changefreq: 'monthly', og: null },
+  // Not submitted (4 Dec 2026): a sign-up form is not a search result. Still prerendered and indexable.
+  { path: '/signup', priority: '0.8', changefreq: 'monthly', og: null, sitemap: false },
 
   // Venue pages — the reason this file exists. Every venue is reachable by URL
   // with no JS state involved in routing.

@@ -1,3 +1,4 @@
+import { MT_SOFTWARE_LD } from '../lib/mtSchema';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import HeroLiveDemo from '../components/landing/HeroLiveDemo';
@@ -39,7 +40,7 @@ const MT_LESSON = lessonFor('metatrader');
 const MT_VIDEO_LD = videoObjectFor('metatrader');
 const FAQ_LD = {
   '@context': 'https://schema.org',
-  '@graph': [FAQ_PAGE, ...(MT_VIDEO_LD ? [MT_VIDEO_LD] : [])],
+  '@graph': [MT_SOFTWARE_LD, FAQ_PAGE, ...(MT_VIDEO_LD ? [MT_VIDEO_LD] : [])],
 };
 
 /* The hero demo's money: US dollars, the crypto demo's rupee figures scaled to

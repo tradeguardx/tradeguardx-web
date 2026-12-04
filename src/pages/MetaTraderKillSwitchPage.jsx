@@ -1,3 +1,4 @@
+import { MT_SOFTWARE_LD } from '../lib/mtSchema';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
@@ -142,8 +143,10 @@ export default function MetaTraderKillSwitchPage() {
     imageAlt: 'The trading kill switch for MT5 & MT4 — TradeGuardX',
     jsonLd: {
       '@context': 'https://schema.org',
-      '@type': 'FAQPage',
-      mainEntity: FAQ.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+      '@graph': [
+        MT_SOFTWARE_LD,
+        { '@type': 'FAQPage', mainEntity: FAQ.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
+      ],
     },
   });
 
