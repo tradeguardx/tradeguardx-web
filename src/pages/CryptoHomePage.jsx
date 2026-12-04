@@ -182,7 +182,7 @@ function CryptoHomeBody({ variant }) {
     return () => mo.disconnect();
   }, []);
 
-  // Both primary signup CTAs (hero "Start your 3-day trial", pricing "Try
+  // Both primary signup CTAs (hero "Create free account", pricing "Try
   // 3 days") are baked into the raw HTML pointing at /signup — correct for the
   // prerendered/anonymous default, which is who Google and most visitors are.
   // Swap each for a returning, already-logged-in visitor so they're never told
