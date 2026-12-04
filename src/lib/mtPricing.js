@@ -4,7 +4,7 @@
  *
  *   band A (the 48 listed in priceBands.js): $29 / $79 / $279, pass $5
  *   band B (everyone else, LATAM included):  $24 / $65 / $239, pass $5
- *   India, in rupees:                        ₹1,999 / ₹5,499 / ₹19,999, pass ₹399
+ *   India, in rupees:                        ₹1,999 / ₹5,499 / ₹19,999, pass ₹499
  *
  * Lowered 4 Dec 2026 (owner; were $39/$99/$349, $29/$75/$249, ₹2,499/₹6,499/
  * ₹21,999, pass $7/₹599). Floor: MetaApi costs $10–12 per account a month, so
@@ -18,7 +18,7 @@ export const MT_SEAT_PRICES = {
   b: { monthly: 24, quarterly: 65, yearly: 239 },
   in: { monthly: 1999, quarterly: 5499, yearly: 19999 },
 };
-const PASS = { a: 5, b: 5, in: 399 };
+const PASS = { a: 5, b: 5, in: 499 }; // India pass ₹499 since 4 Dec 2026 (owner; was ₹399)
 /** USD pass price (bands A and B). Use mtPassPrice(band) wherever the band is known. */
 export const MT_PASS_PRICE = 5;
 

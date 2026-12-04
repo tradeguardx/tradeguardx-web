@@ -80,7 +80,7 @@ describe('MetaTraderHomePage', () => {
     expect(price(container, 'quarterly')).toBe('₹5,499');
     expect(price(container, 'yearly')).toBe('₹19,999');
     expect(container.querySelector('[data-mt-plan="yearly"][data-field="perMonth"]').textContent).toBe('₹1,667');
-    expect([...container.querySelectorAll('[data-mt-pass]')].every((el) => el.textContent === '₹399')).toBe(true);
+    expect([...container.querySelectorAll('[data-mt-pass]')].every((el) => el.textContent === '₹499')).toBe(true);
     expect(container.querySelector('[data-mt-currency]').textContent).toBe('rupees');
   });
 });

@@ -15,7 +15,7 @@ describe('mtBilling', () => {
     // India's rupee seats (4 Dec 2026).
     expect(mtPriceText('monthly', 'in')).toBe('₹1,999/month');
     expect(mtPriceText('yearly', 'in')).toBe('₹19,999/year');
-    expect(mtPriceText('pass', 'in')).toBe('₹399');
+    expect(mtPriceText('pass', 'in')).toBe('₹499');
     expect(mtPriceText('pass', 'b')).toBe('$5');
   });
 

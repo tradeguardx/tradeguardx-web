@@ -21,7 +21,7 @@ describe('MetaTrader pricing on /pricing', () => {
     expect(container.textContent).toContain('billed yearly in INR · incl. GST');
     expect(container.textContent).not.toContain('$');
     const strip = render(<MemoryRouter><MtTrialStrip band="in" signedIn /></MemoryRouter>).container;
-    expect(strip.textContent).toContain('₹399 for 3 days of everything');
+    expect(strip.textContent).toContain('₹499 for 3 days of everything');
   });
 
   it('cards show dollar prices and start the MetaTrader setup when signed in', () => {
