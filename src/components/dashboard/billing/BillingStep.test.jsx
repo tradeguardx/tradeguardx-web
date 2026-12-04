@@ -760,12 +760,12 @@ describe('billing step — a friend\'s referral, shown', () => {
 
 
 describe('MetaTrader mode (same page, MT seat)', () => {
-  it('USD seat prices and the $7 pass, MT protections, coupon box, setup rail, checkout per MT account', async () => {
+  it('USD seat prices and the $5 pass, MT protections, coupon box, setup rail, checkout per MT account', async () => {
     render(<BillingStep mt={{ accountId: 'ta-mt' }} stepNames={['Choose exchange', 'Name account', 'Choose plan', 'Connect MetaTrader', 'Set your rules']} stepsDone={2} />);
     await waitFor(() => expect(screen.getAllByText('$29').length).toBeGreaterThan(0));
     expect(screen.getByText('$75')).toBeTruthy();
     expect(screen.getByText('$249')).toBeTruthy();
-    expect(screen.getAllByText('$7').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('$5').length).toBeGreaterThan(0);
     expect(screen.getByText('Every device, every terminal')).toBeTruthy();
     expect(screen.queryByText('Tax management')).toBeNull();
     expect(screen.getByLabelText(/Coupon code/)).toBeTruthy();

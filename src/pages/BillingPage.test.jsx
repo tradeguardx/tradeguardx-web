@@ -63,7 +63,7 @@ describe('Plan & billing with a MetaTrader account (30 Nov 2026)', () => {
   const davis = { id: 'd', name: 'Davis', propFirmSlug: 'exness' };
   const meta5 = { id: 'm', name: 'Meta 5', propFirmSlug: 'mt', mtSeat: { state: 'pass', periodEnd: null, interval: 'pass', band: 'b' } };
 
-  it('MetaTrader account selected: the Pro page layout with its own plan ($7 pass), never Pro', async () => {
+  it('MetaTrader account selected: the Pro page layout with its own plan ($5 pass), never Pro', async () => {
     accts.list = [davis, meta5];
     accts.selected = meta5;
     show('p', { user: { access: 'active' } });
@@ -73,7 +73,7 @@ describe('Plan & billing with a MetaTrader account (30 Nov 2026)', () => {
     for (const t of ['NEXT PAYMENT', 'What your plan is protecting', 'Billing details', 'Choose a plan for this account']) expect(screen.getByText(t)).toBeTruthy();
     expect(document.body.textContent).not.toMatch(/Pro · Monthly|18% GST/);
     // The pass shows the money it was bought in (band B, dollars).
-    expect(document.body.textContent).toContain('$7 one-time');
+    expect(document.body.textContent).toContain('$5 one-time');
     expect(document.body.textContent).toMatch(/Your Pro plan covers your other account/);
     // Buying here goes through the MetaTrader checkout for this one account.
     fireEvent.click(document.querySelector('[data-mt-upgrade="yearly"]'));

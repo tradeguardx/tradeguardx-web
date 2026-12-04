@@ -21,7 +21,7 @@ describe('MetaTrader pricing on /pricing', () => {
     expect(container.textContent).toContain('billed yearly in INR');
     expect(container.textContent).not.toContain('$');
     const strip = render(<MemoryRouter><MtTrialStrip band="in" signedIn /></MemoryRouter>).container;
-    expect(strip.textContent).toContain('₹599 for 3 days of everything');
+    expect(strip.textContent).toContain('₹399 for 3 days of everything');
   });
 
   it('cards show dollar prices and start the MetaTrader setup when signed in', () => {
@@ -31,9 +31,9 @@ describe('MetaTrader pricing on /pricing', () => {
     for (const a of container.querySelectorAll('a')) expect(a.getAttribute('href')).toBe('/dashboard/setup?new=1&venue=mt');
   });
 
-  it('trial strip: $7 for 3 days, starts the MetaTrader setup', () => {
+  it('trial strip: $5 for 3 days, starts the MetaTrader setup', () => {
     const { container } = render(<MemoryRouter><MtTrialStrip signedIn /></MemoryRouter>);
-    expect(container.textContent).toContain('$7 for 3 days of everything');
+    expect(container.textContent).toContain('$5 for 3 days of everything');
     expect(container.querySelector('[data-mt-trial-strip] a').getAttribute('href')).toBe('/dashboard/setup?new=1&venue=mt');
   });
 

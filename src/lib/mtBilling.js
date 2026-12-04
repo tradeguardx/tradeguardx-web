@@ -20,7 +20,7 @@ export const MT_INTERVAL_NAME = { pass: '3-day pass', monthly: 'Monthly', quarte
 const PER = { monthly: '/month', quarterly: '/quarter', yearly: '/year' };
 export const MT_UPGRADES = ['monthly', 'quarterly', 'yearly'];
 
-/** "$29/month", "₹2,499/month", "$7", or null when the price is not known (no band from an older API). */
+/** "$29/month", "₹2,499/month", "$5", or null when the price is not known (no band from an older API). */
 export function mtPriceText(interval, band) {
   if (interval === 'pass') return mtMoney(mtPassPrice(band), band);
   if (!PER[interval] || !band) return null;
@@ -37,7 +37,7 @@ function dateOnly(iso) {
  * Everything the plan card needs, from the seat alone. Pure, so it is tested
  * on its own (mtBilling.test.js).
  *   tone    'mint' covered and renewing · 'amber' ending/pass · 'red' none/ended
- *   title   "3-day pass · $7" / "Monthly · $29/month" / "No plan yet"
+ *   title   "3-day pass · $5" / "Monthly · $29/month" / "No plan yet"
  *   when    "Ends tomorrow at 14:12 IST" / "Renews 29 Dec 2026" / …
  *   action  'upgrade' (offer the three plans) | 'manage' (billing portal)
  */

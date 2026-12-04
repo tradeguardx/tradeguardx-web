@@ -7,22 +7,22 @@ import { setUserZone } from './userZone';
 describe('mtBilling', () => {
   afterEach(() => setUserZone(null, { persist: false }));
 
-  it('prices: pass $7, seats by band, nothing invented without a band', () => {
-    expect(mtPriceText('pass', null)).toBe('$7');
+  it('prices: pass $5, seats by band, nothing invented without a band', () => {
+    expect(mtPriceText('pass', null)).toBe('$5');
     expect(mtPriceText('monthly', 'b')).toBe('$29/month');
     expect(mtPriceText('yearly', 'a')).toBe('$349/year');
     expect(mtPriceText('monthly', null)).toBeNull();
     // India's rupee seats (4 Dec 2026).
     expect(mtPriceText('monthly', 'in')).toBe('₹2,499/month');
     expect(mtPriceText('yearly', 'in')).toBe('₹21,999/year');
-    expect(mtPriceText('pass', 'in')).toBe('₹599');
-    expect(mtPriceText('pass', 'b')).toBe('$7');
+    expect(mtPriceText('pass', 'in')).toBe('₹399');
+    expect(mtPriceText('pass', 'b')).toBe('$5');
   });
 
-  it('a running pass: "3-day pass · $7", when it ends, offer the plans', () => {
+  it('a running pass: "3-day pass · $5", when it ends, offer the plans', () => {
     setUserZone('Asia/Kolkata', { persist: false });
     const v = mtPlanView({ state: 'pass', periodEnd: new Date(Date.now() + 2 * 86400_000).toISOString(), interval: 'pass', band: 'b' });
-    expect(v.title).toBe('3-day pass · $7');
+    expect(v.title).toBe('3-day pass · $5');
     expect(v.when).toMatch(/^Ends .+ at \d\d:\d\d IST$/);
     expect(v.action).toBe('upgrade');
   });
@@ -49,6 +49,6 @@ describe('mtBilling', () => {
 
   it('an older API without interval/band still reads sensibly', () => {
     expect(mtPlanView({ state: 'active', periodEnd: null }).title).toBe('MetaTrader plan');
-    expect(mtPlanView({ state: 'pass', periodEnd: null }).title).toBe('3-day pass · $7');
+    expect(mtPlanView({ state: 'pass', periodEnd: null }).title).toBe('3-day pass · $5');
   });
 });
