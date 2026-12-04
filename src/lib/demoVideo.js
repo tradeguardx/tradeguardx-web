@@ -166,7 +166,7 @@ export function demoVideoSchema() {
     description:
       'Step-by-step setup: create a trading account, generate a Delta Exchange API key with trade-only permissions, set your daily loss limit and risk rules, and see the kill switch cancel orders and close positions when a limit is crossed.',
     thumbnailUrl: [demoVideoPoster('maxres')],
-    uploadDate: '2026-07-17',
+    uploadDate: '2026-07-17T12:00:00+05:30',
     embedUrl: demoVideoEmbedUrl(),
     contentUrl: DEMO_VIDEO_URL,
     publisher: {

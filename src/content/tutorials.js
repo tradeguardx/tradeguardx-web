@@ -289,7 +289,8 @@ export function videoObjectFor(key) {
     name: l.seoTitle ?? l.title,
     description: l.desc,
     thumbnailUrl: [coverFor(v.id), fallbackCoverFor(v.id)],
-    uploadDate: v.uploaded,
+    // Google wants a full datetime with a timezone (Search Console, 4 Dec 2026).
+    uploadDate: v.uploaded.includes('T') ? v.uploaded : `${v.uploaded}T12:00:00+05:30`,
     duration: isoDuration(v.seconds),
     embedUrl: `https://www.youtube-nocookie.com/embed/${v.id}`,
     contentUrl: watch,
