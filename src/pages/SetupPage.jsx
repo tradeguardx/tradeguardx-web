@@ -1,9 +1,10 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useGuard } from '../context/GuardContext';
 import { useTradingAccounts } from '../context/TradingAccountContext';
 import { fetchSupportedProps } from '../api/tradingAccountsApi';
+import { activateMt } from '../api/exchangeCredentialsApi';
 import { AddAccountForm } from './TradingAccountsPage';
 import { ConnectKeyFlow } from './ConnectKeyPage';
 import BillingStep from '../components/dashboard/billing/BillingStep';
@@ -80,16 +81,17 @@ const STEPS = [
 ];
 
 /*
- * MetaTrader runs the same flow with the order swapped (owner, 28 Nov 2026):
- * pay first, then connect, then rules. A MetaApi terminal costs money by the
- * hour, so nothing is created before the plan; and there is no revenge-score
- * step (no history until it connects).
+ * MetaTrader: CONNECT FIRST, then pay (owner, 4 Dec 2026; MT_CONNECT_FIRST.md).
+ * They connect, see their real balance and positions (MtConnectedProof), then
+ * choose a plan; the plan switches protection on. One free connection per
+ * person (the server says MT_SEAT_REQUIRED otherwise, and the plan step is
+ * offered). No revenge-score step for MetaTrader.
  */
 const MT_STEPS = [
   STEPS[0],
-  { ...STEPS[1], p: 'Just a label so you can tell this account from the others. Your plan comes next.' },
+  { ...STEPS[1], p: 'Just a label so you can tell this account from the others. Connecting comes next.' },
+  { key: 'key', label: 'Connect MetaTrader', h: 'Connect MetaTrader', p: 'Your login goes to MetaApi’s secure page, never to us. We show you it is connected; protection switches on with your plan.' },
   { ...PLAN_STEP, p: '' },
-  { key: 'key', label: 'Connect MetaTrader', h: 'Connect MetaTrader', p: 'Your login goes to MetaApi’s secure page, never to us. Protection starts the moment it connects.' },
   { key: 'rules', label: 'Set your rules', h: 'Set your rules', p: 'MetaTrader is connected. Now choose the limits the guard enforces on this account.' },
 ];
 
@@ -223,8 +225,8 @@ export default function SetupPage() {
       return [
         Boolean(slug) || account,
         account,
-        account && mtCovered(selectedAccount?.mtSeat),
         account && noGap('key'),
+        account && mtCovered(selectedAccount?.mtSeat),
         account && noGap('rules'),
       ];
     }
@@ -295,6 +297,19 @@ export default function SetupPage() {
 
   const mtPaidReturn = params.get('mt') === 'paid';
   const seatPending = mtFlow && mtPaidReturn && !mtCovered(selectedAccount?.mtSeat);
+  /* Back from the MetaTrader checkout on a connected-first account: start its
+     terminal now (bind the plan, deploy) rather than at the next 15-minute
+     sweep. Once per account, after the seat is visible. */
+  const activatedFor = useRef(null);
+  useEffect(() => {
+    const id = selectedAccount?.id;
+    if (!mtFlow || !mtPaidReturn || !id || !selectedAccount?.mtPreview || !mtCovered(selectedAccount?.mtSeat)) return;
+    if (activatedFor.current === id) return;
+    activatedFor.current = id;
+    activateMt({ accessToken, accountId: id })
+      .catch(() => { /* the sweep starts it within 15 minutes */ })
+      .finally(() => { refreshTradingAccounts(); guard.refresh?.(); });
+  }, [mtFlow, mtPaidReturn, selectedAccount?.id, selectedAccount?.mtPreview, selectedAccount?.mtSeat, accessToken, refreshTradingAccounts, guard]);
   useEffect(() => {
     if (!seatPending) return undefined;
     let n = 0;
@@ -387,7 +402,7 @@ export default function SetupPage() {
           onBack={mtFlow ? undefined : () => go(steps.findIndex((s) => s.key === 'report'))}
           /* Back to the score they just saw (crypto, Exness): the reason to pay, one tap away. */
           revenge={!mtFlow && revengeHere?.report?.enoughData ? { ...revengeHere.report, months: revengeHere.months } : null}
-          mt={mtFlow ? { accountId: selectedAccount?.id } : null}
+          mt={mtFlow ? { accountId: selectedAccount?.id, preview: selectedAccount?.mtPreview ?? null } : null}
           stepNames={labels}
           stepsDone={at}
           confirming={seatPending}
@@ -477,7 +492,7 @@ export default function SetupPage() {
         />
       )}
 
-      {stepKey === 'key' && <ConnectKeyFlow embedded onConnected={() => go(at + 1)} />}
+      {stepKey === 'key' && <ConnectKeyFlow embedded onConnected={() => go(at + 1)} onChoosePlan={() => go(billingIdx)} />}
 
       {stepKey === 'rules' && (
         <div style={sx('display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:16px 18px;border:1px solid var(--mint-line);border-radius:14px;background:var(--mint-tint);font-size:13.5px;color:var(--ink-2)')}>

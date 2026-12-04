@@ -1,3 +1,4 @@
+import MtConnectedProof from '../MtConnectedProof';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../../context/AuthContext';
@@ -540,6 +541,13 @@ export default function BillingStep({ onStarted, setupCta, stepsDone: stepsDoneI
         </div>
       )}
 
+      {/* Connect first (4 Dec 2026): the proof they just saw, above the price. */}
+      {mt?.preview && (
+        <div style={{ maxWidth: 1220, margin: '0 auto', paddingTop: 22 }}>
+          <MtConnectedProof preview={mt.preview} compact />
+        </div>
+      )}
+
       <div style={{ maxWidth: 1220, margin: '0 auto', padding: '26px 0 80px' }}>
         <StepsBar names={names} at={Math.min(stepsDone, last)} done={names.map((_, i) => i < Math.min(stepsDone, last))} style={{ margin: 0 }} />
         <ol className="steps-lg" style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', margin: 0, padding: 0, listStyle: 'none' }}>
@@ -607,7 +615,7 @@ export default function BillingStep({ onStarted, setupCta, stepsDone: stepsDoneI
               {charged ? (
                 <>
                   Try everything for {TESTER_DAYS} days with a{' '}
-                  <b style={{ color: 'var(--ink)' }}>{money(testerPrice)} Trial Plan</b>, or {mt ? 'choose a plan. Each plan covers one MetaTrader account; you connect it right after paying.' : 'start Pro. Nothing renews unless you choose a plan.'}
+                  <b style={{ color: 'var(--ink)' }}>{money(testerPrice)} Trial Plan</b>, or {mt ? (mt.preview ? 'choose a plan. Your MetaTrader account is already connected, so protection switches on as soon as you pay.' : 'choose a plan. Each plan covers one MetaTrader account; you connect it right after paying.') : 'start Pro. Nothing renews unless you choose a plan.'}
                 </>
               ) : (
                 <>
@@ -987,7 +995,7 @@ export default function BillingStep({ onStarted, setupCta, stepsDone: stepsDoneI
                 ) : isPass ? (
                   <p data-pass-note="1" style={{ margin: '12px 0 0', fontSize: 11.5, lineHeight: 1.55, color: 'var(--ink-2)', textAlign: 'left' }}>
                     One payment{isInr ? '' : mt ? ' in US dollars, plus any tax your country charges' : ' in US dollars'}. No AutoPay and nothing renews. When the {TESTER_DAYS} days end, choose a plan to keep your guard on — your rules carry over.
-                    {mt ? ` The ${TESTER_DAYS} days start when your MetaTrader account connects. One pass per person.` : ` The ${TESTER_DAYS} days start when you pay${keyConnected ? ', and your key is already connected, so the guard is on straight away' : ', so connect your key first to get all of them'}. Not for you? Email support@tradeguardx.com before the ${TESTER_DAYS} days end and we refund it in full.`}
+                    {mt ? (mt.preview ? ` The ${TESTER_DAYS} days start when you pay, and protection switches on straight away. One pass per person.` : ` The ${TESTER_DAYS} days start when your MetaTrader account connects. One pass per person.`) : ` The ${TESTER_DAYS} days start when you pay${keyConnected ? ', and your key is already connected, so the guard is on straight away' : ', so connect your key first to get all of them'}. Not for you? Email support@tradeguardx.com before the ${TESTER_DAYS} days end and we refund it in full.`}
                   </p>
                 ) : (
                   /*

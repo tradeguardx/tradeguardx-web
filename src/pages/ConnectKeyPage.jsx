@@ -44,7 +44,7 @@ import { SecretTextarea, VenueExtraFields, VenuePlatformNote } from '../componen
  * is already saying where you are. `onConnected` lets the wizard advance once
  * the key verifies; the standalone page passes neither and behaves as before.
  */
-export function ConnectKeyFlow({ embedded = false, onConnected }) {
+export function ConnectKeyFlow({ embedded = false, onConnected, onChoosePlan }) {
   const { session } = useAuth();
   const { selectedAccount, refreshTradingAccounts } = useTradingAccounts();
   const { selected: g, refresh } = useGuard();
@@ -92,7 +92,11 @@ export function ConnectKeyFlow({ embedded = false, onConnected }) {
   const exchangeSlug = selectedAccount ? exchangeFromBrokerSlug(selectedAccount.propFirmSlug) : null;
   const v = venueFor(exchangeSlug) ?? venueFor('delta_india');
   /* An MT account with a known seat that does not cover it: plan first. */
-  const mtUnpaid = isMtVenue(v) && !!selectedAccount?.mtSeat && !mtCovered(selectedAccount.mtSeat);
+  /* MetaTrader is connect first (owner, 4 Dec 2026): the form is offered
+     without a plan and the server decides (one free connection per person;
+     a second account answers MT_SEAT_REQUIRED). This wall now shows only
+     when connect-first cannot apply: the account had a plan that ended. */
+  const mtUnpaid = isMtVenue(v) && selectedAccount?.mtSeat?.state === 'ended' && !selectedAccount?.mtPreview;
   const ready = !cooled && keyVal.trim().length > 4 && secretVal.trim().length > 4 && !!exchangeSlug && (!v.hasPassphrase || passVal.trim().length > 0) && extraFieldsReady(v, extraVals);
   const secretField = secretFieldFor(v);
   // This account's exchange setup video, if it has one (Exness, Shark).
@@ -222,7 +226,10 @@ export function ConnectKeyFlow({ embedded = false, onConnected }) {
   // A key that is in place and can act. A read-only key counts as connected
   // to the exchange and NOT as protection, so it does not hide the guide.
   const connected = g.connection?.status === 'active' && !g.readOnly;
-  const showGuide = !connected || replacing;
+  /* A MetaTrader preview (connected, no plan yet) keeps its "connected ✓,
+     choose a plan" card here rather than the "protection is on" panel. */
+  const mtPreviewing = isMtVenue(v) && Boolean(selectedAccount?.mtPreview) && !mtCovered(selectedAccount?.mtSeat);
+  const showGuide = !connected || replacing || mtPreviewing;
 
   // Dot rail: the paste step while pasting, one past the last step when the
   // key is in, 1 until a key exists. Derived from the list so a venue with
@@ -366,6 +373,9 @@ export function ConnectKeyFlow({ embedded = false, onConnected }) {
             accessToken={accessToken}
             note={<VenuePlatformNote venue={v} variant="connect" />}
             disabled={cooled}
+            preview={selectedAccount.mtPreview && !mtCovered(selectedAccount.mtSeat) ? selectedAccount.mtPreview : null}
+            onPreview={async () => { await refreshTradingAccounts?.(); await refresh(); }}
+            onChoosePlan={onChoosePlan ?? (() => navigate('/dashboard/setup'))}
             onConnected={async (summary) => {
               triggerHistoryBackfill({ accessToken, tradingAccountId: selectedAccount.id }).catch(() => {});
               onConnected?.(summary);

@@ -3,6 +3,7 @@ import { getMtConnectStatus, relinkMt, startMtConnect } from '../../api/exchange
 import { clearMtBrokerHint, peekMtBrokerHint } from '../../lib/mtBrokers';
 import { Link } from 'react-router-dom';
 import { sx } from './shell/sx';
+import MtConnectedProof from './MtConnectedProof';
 
 /**
  * Connect a MetaTrader 4/5 account (MT_SPEC.md §2, owner decisions 28 Nov 2026).
@@ -70,7 +71,14 @@ function savePending(accountId, v) {
 }
 
 
-export default function MtConnectFlow({ accountId, accessToken, onConnected, disabled = false, note = null }) {
+/*
+ * `preview` (connect first, owner 4 Dec 2026): the account already connected
+ * without a plan. `onPreview(preview)` is called when the login works and no
+ * plan covers the account yet; the card then offers the plan
+ * (`onChoosePlan`).
+ */
+export default function MtConnectFlow({ accountId, accessToken, onConnected, onPreview, onChoosePlan, preview: preview0 = null, disabled = false, note = null }) {
+  const [previewData, setPreviewData] = useState(preview0);
   const pending0 = loadPending(accountId);
   const [platform, setPlatform] = useState(MT4_ENABLED ? (pending0?.platform ?? 'mt5') : 'mt5');
   const [server, setServer] = useState(pending0?.server ?? '');
@@ -80,7 +88,7 @@ export default function MtConnectFlow({ accountId, accessToken, onConnected, dis
   const [brokerHint] = useState(() => peekMtBrokerHint());
   useEffect(() => { clearMtBrokerHint(); }, []);
   const [pending, setPending] = useState(pending0); // { metaApiAccountId, link, platform, server, startedAt }
-  const [phase, setPhase] = useState(pending0 ? 'awaiting_password' : 'form');
+  const [phase, setPhase] = useState(preview0 ? 'preview' : pending0 ? 'awaiting_password' : 'form');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null); // { message, suggestions? , code? }
   const timer = useRef(null);
@@ -127,6 +135,15 @@ export default function MtConnectFlow({ accountId, accessToken, onConnected, dis
         onConnected?.(s.connection);
         return;
       }
+      if (s.state === 'preview') {
+        // The login works; no plan yet, so the terminal is stopped again.
+        setPreviewData(s.preview);
+        setPhase('preview');
+        savePending(accountId, null);
+        setPending(null);
+        onPreview?.(s.preview);
+        return;
+      }
       if (s.state === 'broker_login_failed' || s.state === 'failed') {
         setPhase(s.state);
         setError({ message: s.message });
@@ -149,7 +166,7 @@ export default function MtConnectFlow({ accountId, accessToken, onConnected, dis
       /* transient: keep polling */
     }
     timer.current = setTimeout(() => pollRef.current?.(p), pollDelay(p));
-  }, [accessToken, accountId, onConnected]);
+  }, [accessToken, accountId, onConnected, onPreview]);
   useEffect(() => { pollRef.current = poll; }, [poll]);
 
   // Back to the tab: check at once rather than waiting out the background delay.
@@ -260,6 +277,17 @@ export default function MtConnectFlow({ accountId, accessToken, onConnected, dis
   const input = sx("width:100%;padding:11px 13px;border-radius:10px;background:var(--surface-2);color:var(--ink);border:1px solid var(--line-strong);font:400 13px/1.3 'JetBrains Mono',monospace");
   const primary = (on) => sx('padding:11px 16px;border-radius:10px;font-size:13px;font-weight:700', { border: `1px solid ${on ? 'var(--ink)' : 'var(--surface-3)'}`, background: on ? 'var(--ink)' : 'var(--surface-3)', color: on ? 'var(--surface)' : 'var(--ink-3)', cursor: on ? 'pointer' : 'default' });
   const ghost = sx('padding:9px 13px;border:1px solid var(--line-strong);border-radius:9px;background:var(--surface-2);color:var(--ink);font-size:12.5px;font-weight:700;cursor:pointer');
+
+  if (phase === 'preview') {
+    return (
+      <MtConnectedProof
+        preview={previewData}
+        action={onChoosePlan ? (
+          <button type="button" onClick={onChoosePlan} style={primary(true)}>Choose your plan →</button>
+        ) : null}
+      />
+    );
+  }
 
   if (phase === 'connected') {
     return (
@@ -391,9 +419,13 @@ export default function MtConnectFlow({ accountId, accessToken, onConnected, dis
       ))}
 
       {error?.code === 'MT_SEAT_REQUIRED' && (
-        /* Pay first: the plan step of setup comes before this one. */
+        /* Connect first is one free connection per person (4 Dec 2026): a
+           second MetaTrader account, or connect-first switched off, needs
+           its plan first. */
         <div role="alert" style={sx('padding:12px 14px;border:1px solid var(--line-strong);border-radius:10px;background:var(--surface-2);font-size:12.5px;line-height:1.55;color:var(--ink-2)')}>
-          This MetaTrader account needs a plan before it can connect. <Link to="/dashboard/setup" style={sx('color:var(--ink);font-weight:700')}>Choose a plan</Link>
+          This MetaTrader account needs a plan before it can connect. {onChoosePlan ? (
+            <button type="button" onClick={onChoosePlan} style={sx('padding:0;border:0;background:none;color:var(--ink);font-weight:700;text-decoration:underline;cursor:pointer')}>Choose a plan</button>
+          ) : <Link to="/dashboard/setup" style={sx('color:var(--ink);font-weight:700')}>Choose a plan</Link>}
         </div>
       )}
 

@@ -23,19 +23,21 @@ const { ConnectKeyFlow } = await import('./ConnectKeyPage');
 const renderFlow = () => render(<MemoryRouter><ConnectKeyFlow /></MemoryRouter>);
 
 describe('Connect key for a MetaTrader account', () => {
-  it('no plan: only "Choose a plan", no connect form, no API-key wording', () => {
+  /* Connect first (owner, 4 Dec 2026): no plan yet still offers the connect
+     form; the server allows one free connection per person. */
+  it('no plan yet: the connect form (connect first), no API-key wording', () => {
     account = { id: 'm1', name: 'Meta', propFirmSlug: 'mt', mtSeat: { state: 'none' } };
     renderFlow();
-    expect(screen.queryByTestId('mt-connect-form')).toBeNull();
-    expect(screen.getByRole('button', { name: /Choose a plan/ })).toBeInTheDocument();
+    expect(screen.getByTestId('mt-connect-form')).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Connect MetaTrader');
     expect(screen.queryByText('Exchange API key')).toBeNull();
   });
 
-  it('an ended plan is not a plan either', () => {
+  it('a plan that ended: only "Choose a plan", no connect form', () => {
     account = { id: 'm1', name: 'Meta', propFirmSlug: 'mt', mtSeat: { state: 'ended' } };
     renderFlow();
     expect(screen.queryByTestId('mt-connect-form')).toBeNull();
+    expect(screen.getByRole('button', { name: /Choose a plan/ })).toBeInTheDocument();
   });
 
   it.each(['active', 'ending', 'pass'])('a %s plan shows the connect form', (state) => {

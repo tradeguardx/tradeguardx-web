@@ -115,7 +115,7 @@ export async function startMtConnect({ accessToken, accountId, platform, server,
   return unwrap(payload);
 }
 
-/** → { state: 'awaiting_password'|'starting'|'broker_login_failed'|'failed'|'connected', message?, connection? } */
+/** → { state: 'awaiting_password'|'starting'|'broker_login_failed'|'failed'|'connected'|'preview', message?, connection?, preview? } */
 export async function getMtConnectStatus({ accessToken, accountId, metaApiAccountId, signal } = {}) {
   const payload = await apiGet(
     `/trading-accounts/${encodeURIComponent(accountId)}/mt/status?id=${encodeURIComponent(metaApiAccountId)}`,
@@ -140,5 +140,15 @@ export async function relinkMt({ accessToken, accountId, metaApiAccountId, signa
     { metaApiAccountId },
     { signal, ...mtAuth(accessToken) },
   );
+  return unwrap(payload);
+}
+
+/**
+ * Connect first (4 Dec 2026): right after the MetaTrader checkout, start the
+ * previewed terminal so protection begins now, not at the next sweep.
+ * → { state: 'starting'|'covered'|'no_plan' }
+ */
+export async function activateMt({ accessToken, accountId, signal } = {}) {
+  const payload = await apiPost(`/trading-accounts/${encodeURIComponent(accountId)}/mt/activate`, {}, { signal, ...mtAuth(accessToken) });
   return unwrap(payload);
 }
