@@ -109,7 +109,7 @@ export const MT_BROKERS = [
  */
 const EU = ['AT', 'BE', 'BG', 'HR', 'CY', 'CZ', 'DK', 'EE', 'FI', 'FR', 'DE', 'GR', 'HU', 'IE', 'IT', 'LV', 'LT', 'LU', 'MT', 'NL', 'PL', 'PT', 'RO', 'SK', 'SI', 'ES', 'SE', 'IS', 'LI', 'NO'];
 const HERO_GROUPS = [
-  { countries: EU, brokers: ['IC Markets', 'Pepperstone', 'XM', 'Admirals', 'ActivTrades'] },
+  { countries: EU, brokers: ['IC Markets', 'Pepperstone', 'XM', 'Admirals', 'ActivTrades', 'Libertex'] },
   { countries: ['GB'], brokers: ['IG', 'Pepperstone', 'CMC Markets', 'City Index', 'FXCM'] },
   { countries: ['US'], brokers: ['OANDA', 'FOREX.com'] },
   { countries: ['CA'], brokers: ['OANDA', 'FOREX.com'] },
