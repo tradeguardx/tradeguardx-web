@@ -39,7 +39,7 @@ describe('MtConnectFlow', () => {
     render(<MtConnectFlow accountId="ta-1" accessToken="t" onConnected={onConnected} />);
 
     expect(screen.getByText('Choose your platform and broker server')).toBeTruthy();
-    fireEvent.change(screen.getByLabelText('Broker server'), { target: { value: 'ICMarketsSC-MT5' } });
+    fireEvent.change(screen.getByLabelText(/MT5 server/), { target: { value: 'ICMarketsSC-MT5' } });
     fireEvent.click(screen.getByRole('button', { name: /Connect with MetaTrader/ }));
     await flush();
     expect(window.open).not.toHaveBeenCalled(); // never leaves our page
@@ -65,11 +65,11 @@ describe('MtConnectFlow', () => {
     });
     api.startMtConnect.mockRejectedValue(err);
     render(<MtConnectFlow accountId="ta-1" accessToken="t" />);
-    fireEvent.change(screen.getByLabelText('Broker server'), { target: { value: 'ICMarkets' } });
+    fireEvent.change(screen.getByLabelText(/MT5 server/), { target: { value: 'ICMarkets' } });
     fireEvent.click(screen.getByRole('button', { name: /Connect with MetaTrader/ }));
     await flush();
     fireEvent.click(screen.getByRole('button', { name: 'ICMarketsSC-Demo' }));
-    expect(screen.getByLabelText('Broker server').value).toBe('ICMarketsSC-Demo');
+    expect(screen.getByLabelText(/MT5 server/).value).toBe('ICMarketsSC-Demo');
   });
 
   it('broker rejected the login → "Enter login again" gets a fresh secure link', async () => {
@@ -77,7 +77,7 @@ describe('MtConnectFlow', () => {
     api.getMtConnectStatus.mockResolvedValue({ state: 'broker_login_failed', message: 'Your broker did not accept the login.' });
     api.relinkMt.mockResolvedValue({ configurationLink: `${LINK}2` });
     render(<MtConnectFlow accountId="ta-1" accessToken="t" />);
-    fireEvent.change(screen.getByLabelText('Broker server'), { target: { value: 'Exness-MT5Real8' } });
+    fireEvent.change(screen.getByLabelText(/MT5 server/), { target: { value: 'Exness-MT5Real8' } });
     fireEvent.click(screen.getByRole('button', { name: /Connect with MetaTrader/ }));
     await flush();
     await flush(4000);
@@ -93,7 +93,7 @@ describe('MtConnectFlow', () => {
     api.getMtConnectStatus.mockResolvedValueOnce({ state: 'starting' }).mockResolvedValueOnce({ state: 'connected', connection: { id: 'c7' } });
     const onConnected = vi.fn();
     render(<MtConnectFlow accountId="ta-1" accessToken="t" onConnected={onConnected} />);
-    fireEvent.change(screen.getByLabelText('Broker server'), { target: { value: 'Exness-MT5Trial7' } });
+    fireEvent.change(screen.getByLabelText(/MT5 server/), { target: { value: 'Exness-MT5Trial7' } });
     fireEvent.click(screen.getByRole('button', { name: /Connect with MetaTrader/ }));
     await flush();
     expect(screen.queryByTitle('MetaApi secure login')).toBeNull();
@@ -126,5 +126,15 @@ describe('MtConnectFlow', () => {
     expect(api.getMtConnectStatus).toHaveBeenCalledWith(expect.objectContaining({ metaApiAccountId: 'acc-9' }));
     expect(api.startMtConnect).not.toHaveBeenCalled();
     expect(screen.getByText(/logging in to your broker/)).toBeTruthy();
+  });
+
+  it('names the platform in the server label and swaps the examples for MT4 (4 Dec 2026)', () => {
+    render(<MtConnectFlow accountId="acc-1" accessToken="t" />);
+    expect(screen.getByLabelText('Broker MT5 server').getAttribute('placeholder')).toMatch(/Exness-MT5Real8/);
+    const mt4 = screen.queryByRole('button', { name: 'MT4' });
+    if (mt4) {
+      fireEvent.click(mt4);
+      expect(screen.getByLabelText('Broker MT4 server').getAttribute('placeholder')).toMatch(/ExnessBV-Real8/);
+    }
   });
 });

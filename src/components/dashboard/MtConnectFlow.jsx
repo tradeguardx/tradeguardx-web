@@ -77,6 +77,12 @@ function savePending(accountId, v) {
  * plan covers the account yet; the card then offers the plan
  * (`onChoosePlan`).
  */
+/* Real server names from MetaApi's known-servers list (checked 4 Dec 2026). */
+const SERVER_EXAMPLES = {
+  mt5: 'e.g. Exness-MT5Real8, ICMarketsGRP-MT5',
+  mt4: 'e.g. ExnessBV-Real8, ICMarketsGRP-Live01',
+};
+
 export default function MtConnectFlow({ accountId, accessToken, onConnected, onPreview, onChoosePlan, preview: preview0 = null, disabled = false, note = null }) {
   const [previewData, setPreviewData] = useState(preview0);
   const pending0 = loadPending(accountId);
@@ -343,10 +349,13 @@ export default function MtConnectFlow({ accountId, accessToken, onConnected, onP
             ))}
           </div>
           </>)}
-          <label htmlFor="mt-server" style={label}>Broker server</label>
-          <input id="mt-server" value={server} onChange={(e) => setServer(e.target.value)} disabled={disabled} autoComplete="off" spellCheck={false} placeholder={brokerHint ? `Your ${brokerHint} server, exactly as MetaTrader shows it` : 'e.g. Exness-MT5Real8, ICMarketsSC-MT5'} style={input} />
+          {/* Names the platform (and the broker, when picked) so nobody pastes
+              an MT4 server into an MT5 connection (owner, 4 Dec 2026).
+              Examples are real names from MetaApi's server list. */}
+          <label htmlFor="mt-server" style={label}>{`${brokerHint || 'Broker'} ${platform.toUpperCase()} server`}</label>
+          <input id="mt-server" value={server} onChange={(e) => setServer(e.target.value)} disabled={disabled} autoComplete="off" spellCheck={false} placeholder={brokerHint ? `Your ${brokerHint} ${platform.toUpperCase()} server, exactly as MetaTrader shows it` : SERVER_EXAMPLES[platform] ?? SERVER_EXAMPLES.mt5} style={input} />
           <p style={sx('margin:7px 0 0;font-size:12px;line-height:1.55;color:var(--ink-3)')}>
-            Copy it exactly as MetaTrader shows it: on the login screen, or in MetaTrader under File → Login to Trade Account (phone: Settings → your account).
+            Copy it exactly as {platform === 'mt4' ? 'MetaTrader 4' : 'MetaTrader 5'} shows it: on the login screen, or under File → Login to Trade Account (phone: Settings → your account). {platform === 'mt4' ? 'MT4' : 'MT5'} server names are different from {platform === 'mt4' ? 'MT5' : 'MT4'} ones.
           </p>
           <div style={sx('margin-top:14px')}>
             <button type="button" onClick={onConnect} disabled={busy || disabled || !server.trim()} style={primary(!busy && !disabled && !!server.trim())}>
