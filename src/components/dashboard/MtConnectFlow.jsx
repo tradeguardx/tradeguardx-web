@@ -86,8 +86,10 @@ export default function MtConnectFlow({ accountId, accessToken, onConnected, onP
   /* A broker picked in the venue picker ("Exness") names the broker in the
      placeholder. It is not typed into the box: with no server list (owner,
      3 Dec 2026) the box must hold the exact server, never just a brand. */
+  /* The broker picked on the first screen (owner, 5 Dec 2026: never ask
+     twice). Kept until the account connects, so a reload or Back/Next
+     still opens on that broker's servers. */
   const [brokerHint] = useState(() => peekMtBrokerHint());
-  useEffect(() => { clearMtBrokerHint(); }, []);
   const [pending, setPending] = useState(pending0); // { metaApiAccountId, link, platform, server, startedAt }
   const [phase, setPhase] = useState(preview0 ? 'preview' : pending0 ? 'awaiting_password' : 'form');
   const [busy, setBusy] = useState(false);
@@ -130,6 +132,7 @@ export default function MtConnectFlow({ accountId, accessToken, onConnected, onP
       const s = await getMtConnectStatus({ accessToken, accountId, metaApiAccountId: p.metaApiAccountId });
       if (!alive.current) return;
       if (s.state === 'connected') {
+        clearMtBrokerHint();
         setPhase('connected');
         savePending(accountId, null);
         setPending(null);
@@ -137,6 +140,7 @@ export default function MtConnectFlow({ accountId, accessToken, onConnected, onP
         return;
       }
       if (s.state === 'preview') {
+        clearMtBrokerHint();
         // The login works; no plan yet, so the terminal is stopped again.
         setPreviewData(s.preview);
         setPhase('preview');
