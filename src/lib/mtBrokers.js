@@ -138,12 +138,15 @@ export function heroBrokersFor(country, region) {
 }
 
 /**
- * Countries where Exness takes no retail clients (EU/EEA, UK, US, Canada,
- * 3 Dec 2026): no Exness chip there, and it is never a broker chip anyway.
+ * Exness is shown in every country (owner, 4 Dec 2026: "old traders are
+ * already there … we are only a risk engine"). Exness stopped onboarding new
+ * retail clients in the EU/UK in 2019, but people who already hold an Exness
+ * account there still need the kill switch. Same rule for any broker: if
+ * traders have used it, we show it. Kept as a function so a real restriction
+ * can be added per country later.
  */
-const NO_EXNESS = new Set([...EU, 'GB', 'US', 'CA']);
-export function exnessOffered(country) {
-  return !NO_EXNESS.has(String(country ?? '').toUpperCase());
+export function exnessOffered() {
+  return true;
 }
 /** "Available on": Exness's card and its words in the "Live on …" line. */
 export function exnessCardHtml(country) {

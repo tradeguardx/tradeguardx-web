@@ -87,11 +87,9 @@ describe('every hero group names only featured brands in the catalogue', () => {
 
 import { exnessChipHtml, exnessOffered } from './mtBrokers';
 
-describe('Exness chip by country (3 Dec 2026)', () => {
-  it('hidden where Exness takes no retail clients, shown elsewhere', () => {
-    for (const c of ['ES', 'DE', 'FR', 'GB', 'US', 'CA']) expect(exnessOffered(c), c).toBe(false);
-    for (const c of ['IN', 'AE', 'NG', 'BR', null]) expect(exnessOffered(c), String(c)).toBe(true);
-    expect(exnessChipHtml('ES')).toBe('');
-    expect(exnessChipHtml('AE')).toContain('Exness');
+describe('Exness chip in every country (owner, 4 Dec 2026)', () => {
+  it('shown everywhere: existing Exness traders need the kill switch too', () => {
+    for (const c of ['ES', 'DE', 'GB', 'US', 'CA', 'IN', 'AE', 'BR', null]) expect(exnessOffered(c), String(c)).toBe(true);
+    expect(exnessChipHtml('ES')).toContain('Exness');
   });
 });
