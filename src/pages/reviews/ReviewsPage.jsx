@@ -5,7 +5,7 @@ import { listPublicReviews } from '../../api/reviewsApi';
 import ReviewCard from '../../components/reviews/ReviewCard';
 import { StarRow } from '../../components/reviews/Stars';
 import '../../components/reviews/reviews.css';
-import { REVIEW_FAQ, buildReviewsSchema } from './reviewsSchema';
+import { MIN_FOR_RATING, REVIEW_FAQ, buildReviewsSchema } from './reviewsSchema';
 
 /**
  * /reviews — every review, as written.
@@ -26,11 +26,19 @@ export default function ReviewsPage() {
   const [baseline, setBaseline] = useState(null);
   const jsonLd = useMemo(() => buildReviewsSchema(baseline), [baseline]);
 
+  /* The title carries the live rating once there is one (owner wants this page
+     to rank for "TradeGuardX reviews"). It comes from the same unfiltered
+     stats as the rating markup, so the two always agree; the prerender
+     snapshots it at build time. */
+  const bs = baseline?.stats;
+  const rated = bs && bs.count >= MIN_FOR_RATING && bs.average;
   useSEO({
-    title: 'TradeGuardX Reviews from Verified Crypto Traders',
+    title: rated
+      ? `TradeGuardX Reviews: Rated ${Number(bs.average).toFixed(1)}/5 by ${bs.count} Traders`
+      : 'TradeGuardX Reviews from Verified Traders',
     rawTitle: true,
     description:
-      'Is TradeGuardX legit? Read unfiltered reviews from traders who connected Delta Exchange, CoinDCX or Shark Exchange. Every review published as written.',
+      'Is TradeGuardX legit? Read unfiltered reviews from traders on Delta Exchange, CoinDCX, Shark, Exness and MetaTrader. Every review is published as written.',
     url: 'https://tradeguardx.com/reviews',
     jsonLd,
   });
@@ -77,9 +85,9 @@ export default function ReviewsPage() {
       <div className="relative mx-auto max-w-5xl px-4 pb-24 pt-24 sm:px-6">
         <header className="max-w-3xl">
           <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-accent">Reviews</p>
-          <h1 className="mt-3 font-display text-4xl font-bold leading-tight text-white md:text-5xl">What traders say, unfiltered</h1>
+          <h1 className="mt-3 font-display text-4xl font-bold leading-tight text-white md:text-5xl">TradeGuardX reviews: what traders say, unfiltered</h1>
           <p className="mt-4 text-lg leading-relaxed text-slate-400">
-            Every review here is from someone who connected a real exchange account, and every one is published as
+            Every review here is from someone who connected a real exchange or MetaTrader account, and every one is published as
             they wrote it. Including the ones we don’t enjoy reading.
           </p>
         </header>

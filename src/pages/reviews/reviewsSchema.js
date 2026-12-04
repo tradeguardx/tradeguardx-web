@@ -17,7 +17,7 @@ const MAX_REVIEWS_IN_SCHEMA = 10;
 export const REVIEW_FAQ = [
   {
     q: 'Are TradeGuardX reviews real?',
-    a: 'Yes. You can only leave a review after connecting an exchange account to TradeGuardX, and every review shows which exchange that person trades on. Reviews go live the moment they are posted, with no approval step.',
+    a: 'Yes. You can only leave a review after connecting an exchange or MetaTrader account to TradeGuardX, and every review shows where that person trades. Reviews go live the moment they are posted, with no approval step.',
   },
   {
     q: 'Can TradeGuardX delete negative reviews?',
@@ -29,11 +29,11 @@ export const REVIEW_FAQ = [
   },
   {
     q: 'Who can leave a review?',
-    a: 'Anyone who has connected an exchange key to TradeGuardX, including people who have since stopped using it. Their reviews are the ones a new trader most needs to read.',
+    a: 'Anyone who has connected an exchange or MetaTrader account to TradeGuardX, including people who have since stopped using it. Their reviews are the ones a new trader most needs to read.',
   },
   {
     q: 'Is TradeGuardX safe to connect to my exchange?',
-    a: 'TradeGuardX uses an API key that can read and trade but cannot withdraw, so your funds stay in your own exchange wallet. On exchanges that support it, the key is locked to our server’s fixed IP address, and it is encrypted before it is stored.',
+    a: 'TradeGuardX uses an API key that can read and trade but cannot withdraw, so your funds stay in your own exchange wallet. On exchanges that support it, the key is locked to our server’s fixed IP address, and it is encrypted before it is stored. For MetaTrader you log in on our connection partner’s secure page, so we never see your password, and a MetaTrader trading password cannot withdraw.',
   },
 ];
 
@@ -48,7 +48,7 @@ export function buildReviewsSchema(data) {
       isPartOf: { '@id': `${SITE}/#website` },
       about: { '@id': `${SITE}/#software` },
       breadcrumb: { '@id': `${url}#breadcrumb` },
-      inLanguage: 'en-IN',
+      inLanguage: 'en',
     },
     {
       '@type': 'BreadcrumbList',
