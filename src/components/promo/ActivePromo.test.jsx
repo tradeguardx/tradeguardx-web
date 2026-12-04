@@ -70,3 +70,36 @@ describe('ActivePromo', () => {
     expect(again.container.querySelector('[data-diwali-sky]')).toBeNull();
   });
 });
+
+describe('no layout shift (4 Dec 2026): the space index.html reserves', () => {
+  const html = document.documentElement;
+  beforeEach(() => {
+    localStorage.clear();
+    html.style.setProperty('--tg-promo-h', '76px');
+    html.classList.add('tg-promo-space');
+  });
+
+  it('is left alone while the offer is still loading', () => {
+    renderStrip();
+    expect(html.classList.contains('tg-promo-space')).toBe(true);
+    expect(html.style.getPropertyValue('--tg-promo-h')).toBe('76px');
+  });
+
+  it('is given back when there is no offer, and not reserved next visit', () => {
+    state.value = { ready: true, offer: null, band: 'in' };
+    renderStrip();
+    expect(html.classList.contains('tg-promo-space')).toBe(false);
+    expect(localStorage.getItem('tgx_promo_h')).toBe('0');
+  });
+
+  it('is set to the real strip height and remembered while it shows', () => {
+    const spy = vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(68);
+    state.value = { ready: true, offer: DIWALI, band: 'in' };
+    renderStrip();
+    expect(screen.getByRole('region', { name: /promotion/i })).toBeTruthy();
+    expect(html.classList.contains('tg-promo-space')).toBe(true);
+    expect(html.style.getPropertyValue('--tg-promo-h')).toBe('68px');
+    expect(localStorage.getItem('tgx_promo_h')).toBe('68');
+    spy.mockRestore();
+  });
+});

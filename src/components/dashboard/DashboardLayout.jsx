@@ -133,6 +133,7 @@ function Shell() {
   useEffect(() => {
     document.body.style.paddingTop = '';
     document.documentElement.style.removeProperty('--tg-promo-h');
+    document.documentElement.classList.remove('tg-promo-space');
   }, []);
 
   /*

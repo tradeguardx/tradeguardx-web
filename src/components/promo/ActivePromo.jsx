@@ -348,6 +348,26 @@ function LaunchOfferContent({ founding, promo }) {
  * `body.padding-top` (so page content doesn't slide under the strip). Cleans
  * up both on dismiss/expiry/program-end.
  */
+/* The strip's last height, read by the inline script in index.html. */
+const PROMO_H_KEY = 'tgx_promo_h';
+function setPromoSpace(h) {
+  const d = document.documentElement;
+  d.style.setProperty('--tg-promo-h', `${h}px`);
+  d.classList.toggle('tg-promo-space', h > 0);
+}
+export function clearPromoSpace() {
+  const d = document.documentElement;
+  d.style.removeProperty('--tg-promo-h');
+  d.classList.remove('tg-promo-space');
+}
+function rememberPromoHeight(h) {
+  try {
+    localStorage.setItem(PROMO_H_KEY, String(Math.round(h)));
+  } catch {
+    /* storage blocked: the next visit uses the default height */
+  }
+}
+
 export default function ActivePromo() {
   const foundingCfg = useMemo(() => getFoundingMemberConfig(), []);
   /* The offer from the admin panel (payments-service). `ready` is false until
@@ -403,34 +423,47 @@ export default function ActivePromo() {
   const audienceOk = mode === 'code' ? true : band === 'in';
   const visible = Boolean(mode) && !dismissed && !codeExpired && audienceOk;
 
-  // Publish height as CSS var so the fixed Navbar can offset its `top`,
-  // and pad the body so page content doesn't slide under the strip.
+  /*
+   * Publish height as CSS var so the fixed Navbar can offset its `top`, and
+   * pad the body (html.tg-promo-space, index.html) so page content doesn't
+   * slide under the strip.
+   *
+   * NO LAYOUT SHIFT (4 Dec 2026, PageSpeed "layout shift culprits"): the strip
+   * used to appear 1–3 s after the page and push everything down (CLS 0.2 on
+   * a phone). An inline script in index.html now reserves its space before
+   * the first paint, from the height remembered here. Until the offer has
+   * answered (`ready`), that reservation is left exactly as it is.
+   */
   useLayoutEffect(() => {
+    if (!ready) return undefined;
     if (!visible || !ref.current) {
-      document.documentElement.style.removeProperty('--tg-promo-h');
-      document.body.style.paddingTop = '';
-      return;
+      clearPromoSpace();
+      rememberPromoHeight(0);
+      return undefined;
     }
     const apply = () => {
       const h = ref.current?.offsetHeight ?? 0;
-      document.documentElement.style.setProperty('--tg-promo-h', `${h}px`);
-      document.body.style.paddingTop = `${h}px`;
+      setPromoSpace(h);
+      rememberPromoHeight(h);
     };
     apply();
     const observer = new ResizeObserver(apply);
     observer.observe(ref.current);
     return () => {
       observer.disconnect();
-      document.documentElement.style.removeProperty('--tg-promo-h');
-      document.body.style.paddingTop = '';
+      clearPromoSpace();
     };
-  }, [visible]);
+  }, [visible, ready]);
+
+  // Leaving the homepage or pricing (the strip unmounts): give the space back.
+  useLayoutEffect(() => () => clearPromoSpace(), []);
 
   if (!visible) return null;
 
   const handleDismiss = () => {
     try {
       if (dismissKey) sessionStorage.setItem(SESSION_KEY, dismissKey);
+      sessionStorage.setItem(PROMO_H_KEY, '0'); // no reserved space for the rest of this visit
     } catch {
       /* ignore */
     }

@@ -1,6 +1,31 @@
 <!doctype html>
 <html lang="en">
   <head>
+    <!-- Room for the offer strip before the first paint (4 Dec 2026). The strip
+         (ActivePromo.jsx, homepage and pricing only) appears once the offer API
+         answers, 1–3 s in on a phone, and used to push the whole page down
+         (PageSpeed CLS 0.2). Its height from the last visit is reused; a first
+         visit gets the usual height for the screen width. Not for the
+         prerenderer, so the saved HTML never carries the space. -->
+    <style>html.tg-promo-space body{padding-top:var(--tg-promo-h)}</style>
+    <script>
+      (function () {
+        try {
+          if (navigator.webdriver) return;
+          // Exactly the paths Layout.jsx mounts the strip on.
+          var p = location.pathname;
+          if (p !== '/' && p !== '/pricing') return;
+          var h = null, v;
+          try { v = sessionStorage.getItem('tgx_promo_h'); if (v != null) h = +v; } catch (e) {}
+          if (h == null) { try { v = localStorage.getItem('tgx_promo_h'); if (v != null) h = +v; } catch (e) {} }
+          if (h == null) { var w = window.innerWidth; h = w >= 1024 ? 48 : w >= 640 ? 78 : 76; }
+          if (!(h > 0)) return;
+          var d = document.documentElement;
+          d.style.setProperty('--tg-promo-h', h + 'px');
+          d.classList.add('tg-promo-space');
+        } catch (e) {}
+      })();
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <!-- Every web font in one request (4 Dec 2026): Inter and Fraunces used to come

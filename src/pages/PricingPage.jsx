@@ -3,7 +3,7 @@ import { useSEO } from '../hooks/useSEO';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Link, useNavigate } from 'react-router-dom';
 import FAQ from '../components/landing/FAQ';
-import { getPricingPlans } from '../api/pricingApi';
+import { cachedPricingPlans, getPricingPlans } from '../api/pricingApi';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../components/common/ToastProvider';
 import { createCheckoutSession } from '../api/paymentsApi';
@@ -280,13 +280,31 @@ const MT_BADGES = [
   { icon: TRUST_BADGES[2].icon, label: 'Per MetaTrader account' },
 ];
 
+/**
+ * Plans as the page lists them. Force canonical Free → Pro → Pro+ order
+ * regardless of API/DB sortOrder; anything unknown lands at the end. There is
+ * one plan: the API still returns the legacy Free row for old accounts, but
+ * showing it here contradicted every other page ("One plan") and promised a
+ * card-free tier that no longer exists.
+ */
+function listedPlans(apiPlans) {
+  const ORDER = { free: 0, pro: 1, proplus: 2 };
+  const normalized = apiPlans.map(normalizePlan).filter((p) => p.key !== 'free');
+  normalized.sort((a, b) => (ORDER[a.key] ?? 99) - (ORDER[b.key] ?? 99));
+  return normalized;
+}
+
 export default function PricingPage() {
   useSEO({
     title: 'Pricing: Crypto, Exness & MetaTrader Plans',
     description: 'One plan with every rule for your crypto and Exness accounts; MetaTrader is per account. Monthly, quarterly or yearly, in your local price.',
     url: 'https://tradeguardx.com/pricing',
   });
-  const [plans, setPlans] = useState([]);
+  /* The list this browser saw last, at once (4 Dec 2026): starting from []
+     made the first render drop every card, pull the FAQ up into view and
+     push it back down when the API answered (PageSpeed CLS 0.3 on pricing).
+     The fresh list from the API still replaces it. */
+  const [plans, setPlans] = useState(() => listedPlans(cachedPricingPlans() ?? []));
   /* Rupees in India, US dollars elsewhere (lib/priceBands). Until the plans
      load, the best guess from this device, so a ₹/$ flip never shows. */
   const currency = plans[0]?.currency ?? currencyForBand(bandSync());
@@ -296,7 +314,7 @@ export default function PricingPage() {
   /* The Trial Plan price for this visitor's band (lib/priceBands). */
   const passBand = isInr ? 'in' : plans[0]?.band ?? (bandSync() === 'in' ? 'a' : bandSync());
   const testerPrice = testerPriceFor(passBand).price;
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(() => plans.length === 0);
   const [loadError, setLoadError] = useState('');
   const [checkoutKey, setCheckoutKey] = useState(null);
   /**
@@ -451,21 +469,11 @@ export default function PricingPage() {
     let cancelled = false;
     const controller = new AbortController();
     async function loadPlans() {
-      setIsLoading(true); setLoadError('');
+      setLoadError('');
       try {
         const apiPlans = await getPricingPlans({ signal: controller.signal });
         if (apiPlans.length === 0) throw new Error('Pricing API returned invalid plan data');
-        if (!cancelled) {
-          // Force canonical Free → Pro → Pro+ order regardless of API/DB sortOrder.
-          // Anything unknown lands at the end.
-          const ORDER = { free: 0, pro: 1, proplus: 2 };
-          // There is one plan. The API still returns the legacy Free row for
-          // old accounts, but showing it here contradicted every other page
-          // ("One plan") and promised a card-free tier that no longer exists.
-          const normalized = apiPlans.map(normalizePlan).filter((p) => p.key !== 'free');
-          normalized.sort((a, b) => (ORDER[a.key] ?? 99) - (ORDER[b.key] ?? 99));
-          setPlans(normalized);
-        }
+        if (!cancelled) setPlans(listedPlans(apiPlans));
       } catch (error) {
         if (!cancelled) { setLoadError('Pricing is temporarily unavailable. Please try again shortly.'); setPlans([]); }
       } finally {
@@ -663,6 +671,12 @@ export default function PricingPage() {
             </div>
           )}
         </motion.header>
+
+        {/* First visit, plans still loading: hold more than a screen of space
+            where the cards go, so the FAQ below is never pulled up into view
+            and pushed back down (layout shift). Below the fold, the exact
+            height does not matter. */}
+        {!isMt && isLoading && plans.length === 0 && <div aria-hidden style={{ minHeight: 1300 }} />}
 
         {/* ── Billing interval ─────────────────────────────────────────────── */}
         {isMt && <MtPricingCards band={isInr ? 'in' : plans[0]?.band ?? bandSync()} signedIn={Boolean(session?.access_token)} />}

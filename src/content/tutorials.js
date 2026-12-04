@@ -270,10 +270,11 @@ export function connectTutorialFor(slug) {
  *  cover sits mid-frame, so object-fit: cover crops a tall box to it). */
 export const coverFor = (id) => `https://i.ytimg.com/vi/${id}/maxresdefault.jpg`;
 export const fallbackCoverFor = (id) => `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
-/** A phone gets the 640px cover (~40 KB) instead of the 1280px one (~146 KB):
+/** WebP covers, 640px or 1280px by screen (26 KB / 58 KB, against 146 KB for
+ *  the 1280px JPEG):
  *  PageSpeed "Improve image delivery", 4 Dec 2026. sddefault is 4:3 with black
  *  bars; object-fit: cover crops them off in the 16:9 card. */
-export const coverSrcSet = (id) => `https://i.ytimg.com/vi/${id}/sddefault.jpg 640w, https://i.ytimg.com/vi/${id}/maxresdefault.jpg 1280w`;
+export const coverSrcSet = (id) => `https://i.ytimg.com/vi_webp/${id}/sddefault.webp 640w, https://i.ytimg.com/vi_webp/${id}/maxresdefault.webp 1280w`;
 
 /** A lesson's video as the card the content pages play (WatchDemoCard), or null. */
 export function videoCardFor(key) {

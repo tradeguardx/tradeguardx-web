@@ -1,9 +1,9 @@
-import { Suspense } from 'react';
+import { Suspense, useLayoutEffect } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import Navbar from './Navbar';
 import Footer from './Footer';
 import ReadingProgress from '../common/ReadingProgress';
-import ActivePromo from '../promo/ActivePromo';
+import ActivePromo, { clearPromoSpace } from '../promo/ActivePromo';
 
 export default function Layout() {
   const location = useLocation();
@@ -12,6 +12,11 @@ export default function Layout() {
   // shows on the homepage and the pricing page only. It renders nothing until
   // the offer API and the visitor's band have both answered.
   const showPromo = location.pathname === '/' || location.pathname === '/pricing';
+  // index.html may have reserved the strip's space before the first paint;
+  // anywhere the strip is not mounted, give it back.
+  useLayoutEffect(() => {
+    if (!showPromo) clearPromoSpace();
+  }, [showPromo]);
 
   return (
     // bg-surface-950 lives on <body> already (index.css). Repeating it here

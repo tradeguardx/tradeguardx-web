@@ -8,7 +8,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "node scripts/gen-sitemap.mjs && vite build && node scripts/add-page-preloads.mjs && node scripts/check-prerendered.mjs",
+    "build": "node scripts/gen-sitemap.mjs && vite build && node scripts/add-page-preloads.mjs && node scripts/inline-critical-css.mjs && node scripts/check-prerendered.mjs",
     "lint": "eslint .",
     "preview": "vite preview",
     "test": "node scripts/check-no-tax-arithmetic.mjs && node scripts/gen-sitemap.mjs && vitest run",
@@ -41,6 +41,7 @@
     "@types/react-dom": "^19.2.3",
     "@vitejs/plugin-react": "^5.1.1",
     "autoprefixer": "^10.4.27",
+    "beasties": "0.5.5",
     "eslint": "^9.39.1",
     "eslint-plugin-react-hooks": "^7.0.1",
     "eslint-plugin-react-refresh": "^0.4.24",
