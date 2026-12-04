@@ -36,9 +36,8 @@ export default function MtBrokerServerPicker({ accessToken, accountId, platform,
   const [broker, setBroker] = useState(() => (brokerHint ? { name: brandFor(brokerHint)?.name ?? brokerHint, q: brokerHint } : null));
   const [catalogue, setCatalogue] = useState(null);
   const [find, setFind] = useState('');
-  const [typing, setTyping] = useState(false);
   const [live, setLive] = useState({ key: '', list: null });
-  const [showAll, setShowAll] = useState(false);
+  const [openGroups, setOpenGroups] = useState([]);
 
   useEffect(() => { loadMtCatalogue().then(setCatalogue).catch(() => {}); }, []);
 
@@ -78,8 +77,7 @@ export default function MtBrokerServerPicker({ accessToken, accountId, platform,
     try { trackCtaClick(`mt_connect_broker_${b.name}`); } catch { /* best-effort */ }
     setBroker(b);
     setServer('');
-    setTyping(false);
-    setShowAll(false);
+    setOpenGroups([]);
     setFind('');
   };
 
@@ -142,21 +140,39 @@ export default function MtBrokerServerPicker({ accessToken, accountId, platform,
 
   /* ── 2 + 3. Platform and server ───────────────────────────────────── */
   const accent = broker.name === 'Exness' ? '#E6B800' : accentFor(broker.name);
-  const chip = (s) => {
-    const on = s === server;
+  /*
+   * One box for the server (owner, 5 Dec 2026: "make it look good" — 50
+   * Vantage chips were a wall). What they type IS the server, and it narrows
+   * the chips; tapping a chip fills it. Chips are grouped by the broker's
+   * entity ("VantageInternational") and show only the part after the dash
+   * ("Live 3"), in number order; each group shows six until opened.
+   */
+  const typed = server.trim();
+  const exact = servers.real.includes(typed);
+  const q = exact ? '' : norm(typed);
+  const visible = q ? servers.real.filter((x) => norm(x).includes(q)) : servers.real;
+  const groups = [];
+  for (const x of visible) {
+    const dash = x.indexOf('-');
+    const key = dash > 0 ? x.slice(0, dash) : broker.name;
+    let g = groups.find((y) => y.key === key);
+    if (!g) groups.push((g = { key, title: key.replace(/([a-z])([A-Z])/g, '$1 $2'), items: [] }));
+    g.items.push({ server: x, label: dash > 0 ? x.slice(dash + 1) : x });
+  }
+  groups.sort((a, b) => a.key.length - b.key.length || b.items.length - a.items.length || a.key.localeCompare(b.key));
+  const PER_GROUP = 6;
+  const none = !loadingServers && servers.real.length === 0;
+  const chip = ({ server: x, label }) => {
+    const on = x === typed;
     return (
-      <button key={s} type="button" disabled={disabled} data-mt-server-chip={s} aria-pressed={on} onClick={() => { setServer(s); setTyping(false); }}
-        style={sx("padding:7px 11px;border-radius:9px;font:600 12.5px/1.2 'JetBrains Mono',monospace;cursor:pointer;transition:border-color .15s ease", on
+      <button key={x} type="button" disabled={disabled} data-mt-server-chip={x} aria-pressed={on} title={x} aria-label={x} onClick={() => setServer(x)}
+        style={sx("display:flex;align-items:center;justify-content:center;gap:6px;min-height:38px;padding:7px 10px;border-radius:10px;font:600 12.5px/1.2 'JetBrains Mono',monospace;cursor:pointer;text-align:center;transition:border-color .15s ease,background .15s ease", on
           ? { border: '1.5px solid var(--ink)', background: 'var(--ink)', color: 'var(--surface)' }
           : { border: '1px solid var(--line-strong)', background: 'var(--surface)', color: 'var(--ink)' })}>
-        {on ? '✓ ' : ''}{s}
+        {on && <span aria-hidden>✓</span>}{label}
       </button>
     );
   };
-  const LIMIT = 8;
-  const realShown = showAll ? servers.real : servers.real.slice(0, LIMIT);
-  const more = servers.real.length - realShown.length;
-  const none = !loadingServers && servers.real.length === 0;
 
   return (
     <div data-mt-server-step>
@@ -173,7 +189,7 @@ export default function MtBrokerServerPicker({ accessToken, accountId, platform,
             {[['mt5', 'MetaTrader 5', 'Most accounts today'], ['mt4', 'MetaTrader 4', 'Older accounts']].map(([p, title, desc]) => {
               const on = platform === p;
               return (
-                <button key={p} type="button" role="radio" aria-checked={on} disabled={disabled} onClick={() => { setPlatform(p); setServer(''); setShowAll(false); }}
+                <button key={p} type="button" role="radio" aria-checked={on} disabled={disabled} onClick={() => { setPlatform(p); setServer(''); setOpenGroups([]); }}
                   style={sx('display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:12px 14px;border-radius:12px;text-align:left;cursor:pointer', on
                     ? { border: '1.5px solid var(--ink)', background: 'var(--surface)', boxShadow: '0 0 0 3px var(--mint-tint)' }
                     : { border: '1px solid var(--line)', background: 'var(--surface-2)' })}>
@@ -187,29 +203,43 @@ export default function MtBrokerServerPicker({ accessToken, accountId, platform,
         </>
       )}
 
-      <p style={sx('margin:16px 0 8px;font-size:12.5px;font-weight:700;color:var(--ink-2)')}>{`Your ${broker.name} ${platform.toUpperCase()} server`}</p>
-      {loadingServers && <p style={sx('margin:0;font-size:12.5px;color:var(--ink-3)')}>Finding {broker.name}&rsquo;s servers…</p>}
-      {!loadingServers && servers.real.length > 0 && (
-        <div data-mt-servers-real>
-          <div style={sx('display:flex;flex-wrap:wrap;gap:6px')}>{realShown.map(chip)}</div>
-        </div>
-      )}
-      <div style={sx('display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;margin-top:10px')}>
-        {!loadingServers && more > 0 && (
-          <button type="button" onClick={() => setShowAll(true)} style={sx('padding:0;border:0;background:none;color:var(--ink-2);font-size:12.5px;font-weight:700;text-decoration:underline;cursor:pointer')}>Show all {servers.real.length} servers</button>
-        )}
-        {!(typing || none) && (
-          <button type="button" onClick={() => setTyping(true)} style={sx('padding:0;border:0;background:none;color:var(--ink-3);font-size:12.5px;font-weight:600;text-decoration:underline;cursor:pointer')}>Don&rsquo;t see yours? Type it</button>
-        )}
+      <label htmlFor="mt-server" style={sx('display:block;margin:18px 0 8px;font-size:12.5px;font-weight:700;color:var(--ink-2)')}>{`Your ${broker.name} ${platform.toUpperCase()} server`}</label>
+      <div style={sx('position:relative')}>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true" style={sx('position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--ink-3)')}><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
+        <input id="mt-server" value={server} onChange={(e) => setServer(e.target.value)} disabled={disabled} autoComplete="off" spellCheck={false}
+          placeholder={none ? `Exactly as ${platform === 'mt4' ? 'MetaTrader 4' : 'MetaTrader 5'} shows it` : 'Tap yours below, or type to find it'}
+          style={sx("width:100%;padding:11px 13px 11px 36px;border-radius:11px;background:var(--surface-2);color:var(--ink);border:1px solid var(--line-strong);font:500 13px/1.3 'JetBrains Mono',monospace")} />
       </div>
 
-      {(typing || none) && (
-        <div style={sx('margin-top:12px')}>
-          <label htmlFor="mt-server" style={sx('display:block;font-size:11.5px;font-weight:600;color:var(--ink-2);margin-bottom:6px')}>{`${broker.name} ${platform.toUpperCase()} server`}</label>
-          <input id="mt-server" value={server} onChange={(e) => setServer(e.target.value)} disabled={disabled} autoComplete="off" spellCheck={false} autoFocus={typing}
-            placeholder={`Exactly as ${platform === 'mt4' ? 'MetaTrader 4' : 'MetaTrader 5'} shows it`}
-            style={sx("width:100%;padding:11px 13px;border-radius:10px;background:var(--surface-2);color:var(--ink);border:1px solid var(--line-strong);font:400 13px/1.3 'JetBrains Mono',monospace")} />
+      {loadingServers && <p style={sx('margin:12px 0 0;font-size:12.5px;color:var(--ink-3)')}>Finding {broker.name}&rsquo;s servers…</p>}
+      {!loadingServers && groups.length > 0 && (
+        <div data-mt-servers-real style={sx('display:flex;flex-direction:column;gap:14px;margin-top:14px')}>
+          {groups.map((g) => {
+            const open = Boolean(q) || openGroups.includes(g.key) || g.items.length <= PER_GROUP + 1;
+            const shown = open ? g.items : g.items.slice(0, PER_GROUP);
+            return (
+              <div key={g.key}>
+                {groups.length > 1 && (
+                  <span style={sx("display:block;margin-bottom:7px;font:600 10.5px 'JetBrains Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)")}>{g.title}</span>
+                )}
+                <div style={sx('display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:6px')}>
+                  {shown.map(chip)}
+                  {!open && (
+                    <button type="button" onClick={() => setOpenGroups((o) => [...o, g.key])}
+                      style={sx('min-height:38px;padding:7px 10px;border-radius:10px;border:1px dashed var(--line-strong);background:transparent;color:var(--ink-2);font-size:12.5px;font-weight:700;cursor:pointer')}>
+                      +{g.items.length - shown.length} more
+                    </button>
+                  )}
+                </div>
+              </div>
+            );
+          })}
         </div>
+      )}
+      {!loadingServers && typed && !exact && visible.length === 0 && !none && (
+        <p style={sx('margin:12px 0 0;font-size:12.5px;line-height:1.55;color:var(--ink-2)')}>
+          None of {broker.name}&rsquo;s servers match. We&rsquo;ll use <strong style={sx("font-family:'JetBrains Mono',monospace;color:var(--ink)")}>{typed}</strong> — check it matches MetaTrader exactly.
+        </p>
       )}
       <p style={sx('margin:8px 0 0;font-size:12px;line-height:1.55;color:var(--ink-3)')}>
         Your server is on the MetaTrader login screen, or under File → Login to Trade Account (phone: Settings → your account).
