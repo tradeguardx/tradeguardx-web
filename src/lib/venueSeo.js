@@ -310,7 +310,7 @@ const VENUE_PAGES = {
       },
       {
         q: 'How much does it cost?',
-        a: 'Each MetaTrader account has its own plan: from $24 a month, or less on a quarterly or yearly plan, and the price and currency at checkout depend on your country. There is also a one-time pass for 3 days ($5 in US dollars), which starts when your account connects.',
+        a: 'Each MetaTrader account has its own plan: from $24 a month plus tax, or less on a quarterly or yearly plan, and the price and currency at checkout depend on your country. There is also a one-time pass for 3 days ($5 in US dollars), which starts when your account connects.',
       },
       {
         q: 'Can I lock my own MetaTrader account before a bad session starts?',

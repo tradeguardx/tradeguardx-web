@@ -768,7 +768,7 @@ describe('MetaTrader mode (same page, MT seat)', () => {
     expect(screen.getAllByText('$5').length).toBeGreaterThan(0);
     expect(screen.getByText('Every device, every terminal')).toBeTruthy();
     expect(screen.queryByText('Tax management')).toBeNull();
-    expect(screen.getByLabelText(/Coupon code/)).toBeTruthy();
+    expect(screen.queryByLabelText(/Coupon code/)).toBeNull();
     expect(screen.getAllByText('Connect MetaTrader').length).toBeGreaterThan(0);
     expect(screen.getAllByText(/Step 3 of 5/).length).toBeGreaterThan(0);
 
@@ -778,13 +778,13 @@ describe('MetaTrader mode (same page, MT seat)', () => {
     expect(validate).not.toHaveBeenCalled();
   });
 
-  it('a coupon is checked against the MT product and sent with the MT checkout', async () => {
+  it('no codes or offers on MetaTrader (owner, 4 Dec 2026): no box, nothing sent', async () => {
     render(<BillingStep mt={{ accountId: 'ta-mt' }} />);
-    fireEvent.change(screen.getByLabelText(/Coupon code/), { target: { value: 'save15' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Apply' }));
-    await waitFor(() => expect(validate).toHaveBeenCalledWith(expect.objectContaining({ code: 'SAVE15', planSlug: 'mt' })));
+    expect(screen.queryByLabelText(/Coupon code/)).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: /Subscribe · Monthly/ }));
-    await waitFor(() => expect(checkout).toHaveBeenCalledWith(expect.objectContaining({ planSlug: 'mt', couponCode: 'SAVE15' })));
+    await waitFor(() => expect(checkout).toHaveBeenCalled());
+    expect(checkout.mock.calls.at(-1)[0].couponCode).toBeUndefined();
+    expect(validate).not.toHaveBeenCalled();
   });
 
   it('the Trial Plan row buys the MT pass', async () => {

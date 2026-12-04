@@ -118,7 +118,7 @@ function Prices({ band }) {
         Or try it first: a one-time <b className="text-white">{mtMoney(mtPassPrice(band), band)} pass for 3 days</b>, which starts when your account connects. Nothing renews.
       </p>
       <p className="mt-2 text-[13px] leading-relaxed text-slate-500">
-        Prices are per MetaTrader account, in {mtCurrency(band) === 'INR' ? 'rupees' : 'US dollars'}, and depend on your country. Every protection comes with every plan.
+        Prices are per MetaTrader account, in {mtCurrency(band) === 'INR' ? 'rupees' : 'US dollars'}, and depend on your country.{mtCurrency(band) === 'INR' ? ' They include GST.' : ' Any sales tax or VAT your country charges is added at checkout.'} Every protection comes with every plan.
       </p>
     </div>
   );

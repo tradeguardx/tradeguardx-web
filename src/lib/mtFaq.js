@@ -31,6 +31,6 @@ export const MT_FAQ = [
   },
   {
     q: 'How much does it cost?',
-    a: `Each MetaTrader account has its own plan, monthly, quarterly or yearly. The price and the currency you pay in depend on your country. To try it first, a one-time pass covers 3 days from when your account connects, and nothing renews.`,
+    a: `Each MetaTrader account has its own plan, monthly, quarterly or yearly. The price and the currency you pay in depend on your country, and any sales tax or VAT your country charges is shown at checkout. To try it first, a one-time pass covers 3 days from when your account connects, and nothing renews.`,
   },
 ];

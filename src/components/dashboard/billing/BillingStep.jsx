@@ -234,7 +234,10 @@ export default function BillingStep({ onStarted, setupCta, stepsDone: stepsDoneI
    * setup lost the attribution silently: they paid full price and the
    * referrer was never credited for a sale they made.
    */
-  const typed = coupon.trim().toUpperCase();
+  /* No codes or offers on MetaTrader (owner, 4 Dec 2026): each account
+     costs us a MetaApi fee every month. The box is hidden and payments
+     ignores any code it is sent. */
+  const typed = mt ? '' : coupon.trim().toUpperCase();
 
   /*
    * THE SITE OFFER, OFFERED — AND CHECKED BEFORE IT IS SHOWN.
@@ -249,7 +252,7 @@ export default function BillingStep({ onStarted, setupCta, stepsDone: stepsDoneI
    */
   const { offer } = useActiveOffer();
   const offerCode =
-    !typed && offer && options.some((o) => offerCoversInterval(offer, o.id)) ? offer.code : null;
+    !mt && !typed && offer && options.some((o) => offerCoversInterval(offer, o.id)) ? offer.code : null;
   const [offerCheck, setOfferCheck] = useState(null);
   const intervalKey = options.map((o) => o.id).join(',');
   const token = session?.access_token;
@@ -870,6 +873,7 @@ export default function BillingStep({ onStarted, setupCta, stepsDone: stepsDoneI
                 {/* Codes are offered on every option but only ever reach a paid
                     plan: a discount on the Trial Plan would be the free trial
                     again by another name (payments refuses them too). */}
+                {!mt && (
                 <div style={{ marginTop: 14 }}>
                   {isPass && (
                     <p data-pass-coupon-note style={{ margin: '0 0 8px', fontSize: 11.5, lineHeight: 1.45, color: 'var(--ink-faint)' }}>
@@ -943,6 +947,7 @@ export default function BillingStep({ onStarted, setupCta, stepsDone: stepsDoneI
                       )}
                     </div>
                 </div>
+                )}
 
                 <div style={{ marginTop: 18, display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 10 }}>
                   <span style={{ fontSize: 13, color: 'var(--ink-2)' }}>Due today</span>
@@ -981,7 +986,7 @@ export default function BillingStep({ onStarted, setupCta, stepsDone: stepsDoneI
                   </p>
                 ) : isPass ? (
                   <p data-pass-note="1" style={{ margin: '12px 0 0', fontSize: 11.5, lineHeight: 1.55, color: 'var(--ink-2)', textAlign: 'left' }}>
-                    One payment{isInr ? '' : ' in US dollars'}. No AutoPay and nothing renews. When the {TESTER_DAYS} days end, choose a plan to keep your guard on — your rules carry over.
+                    One payment{isInr ? '' : mt ? ' in US dollars, plus any tax your country charges' : ' in US dollars'}. No AutoPay and nothing renews. When the {TESTER_DAYS} days end, choose a plan to keep your guard on — your rules carry over.
                     {mt ? ` The ${TESTER_DAYS} days start when your MetaTrader account connects. One pass per person.` : ` The ${TESTER_DAYS} days start when you pay. Connecting your key next takes about two minutes. Not for you? Email support@tradeguardx.com before the ${TESTER_DAYS} days end and we refund it in full.`}
                   </p>
                 ) : (
@@ -1006,7 +1011,7 @@ export default function BillingStep({ onStarted, setupCta, stepsDone: stepsDoneI
                       </>
                     ) : (
                       <>
-                        Charged in US dollars: {money(payable)} {cur.per}.
+                        Charged in US dollars: {money(payable)} {cur.per}{mt ? ', plus any sales tax or VAT your country charges, shown at checkout' : ''}.
                         {!charged && freeDays != null ? ` First charge ${fmtDay(chargeOn)}.` : ''} Cancel any time in Plan &amp; billing.
                       </>
                     )}

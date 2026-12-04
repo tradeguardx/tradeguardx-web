@@ -90,7 +90,7 @@ export function mtPlanView(seat) {
         chip: 'NO PLAN',
         title: 'No plan yet',
         when: 'Not protected',
-        note: 'Each plan covers this one MetaTrader account, billed in US dollars.',
+        note: 'Each plan covers this one MetaTrader account.',
         action: 'upgrade',
       };
   }
