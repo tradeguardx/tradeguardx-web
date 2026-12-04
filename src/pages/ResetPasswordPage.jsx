@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { useSEO } from '../hooks/useSEO';
-import { supabase } from '../lib/supabaseClient';
+import { loadSupabase } from '../lib/supabaseLazy';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../components/common/ToastProvider';
 import PasswordField from '../components/common/PasswordField';
@@ -48,20 +48,26 @@ export default function ResetPasswordPage() {
       return undefined;
     }
 
-    const { data: listener } = supabase.auth.onAuthStateChange((event, session) => {
-      if (event === 'PASSWORD_RECOVERY' || session) done('ready');
+    let listener = null;
+    let alive = true;
+    // Nothing after a beat means no usable token. Started once the client is
+    // here (it loads on demand), so a slow download is not read as a bad link.
+    let timer;
+    loadSupabase().then((supabase) => {
+      if (!alive) return;
+      ({ data: listener } = supabase.auth.onAuthStateChange((event, session) => {
+        if (event === 'PASSWORD_RECOVERY' || session) done('ready');
+      }));
+      // The listener covers the token exchange racing ahead of this mount;
+      // this covers it having already finished.
+      supabase.auth.getSession().then(({ data }) => {
+        if (data?.session) done('ready');
+      });
+      timer = window.setTimeout(() => done('invalid'), 4000);
     });
-
-    // The listener covers the token exchange racing ahead of this mount; this
-    // covers it having already finished.
-    supabase.auth.getSession().then(({ data }) => {
-      if (data?.session) done('ready');
-    });
-
-    // Nothing after a beat means no usable token.
-    const timer = window.setTimeout(() => done('invalid'), 4000);
 
     return () => {
+      alive = false;
       listener?.subscription?.unsubscribe();
       window.clearTimeout(timer);
     };

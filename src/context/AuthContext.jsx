@@ -2,7 +2,7 @@ import { createContext, useContext, useState, useCallback, useEffect, useRef } f
 import { adoptMirrorFromUrl, isMirroring, mirrorInfo, mirrorSession } from '../lib/mirror';
 import { setMirrorCountry } from '../lib/geo';
 import { zoneCountryCode } from '../lib/userZone';
-import { supabase } from '../lib/supabaseClient';
+import { loadSupabase, supabaseNeededNow, whenSupabaseLoaded } from '../lib/supabaseLazy';
 import { getUserTimezone, initUserProfile } from '../api/userApi';
 import { getCurrentSubscription } from '../api/subscriptionApi';
 import { identifySentryUser, clearSentryUser } from '../sentry.js';
@@ -415,7 +415,7 @@ export function AuthProvider({ children }) {
       };
     }
 
-    async function loadSession() {
+    async function loadSession(supabase) {
       const { data } = await supabase.auth.getSession();
       if (!mounted) return;
 
@@ -430,9 +430,30 @@ export function AuthProvider({ children }) {
       }
     }
 
-    loadSession();
+    /*
+     * The client loads on demand (lib/supabaseLazy.js). With no stored
+     * session the visitor is signed out, so say so now instead of waiting
+     * for ~750 KB of auth library on a public page; the client follows when
+     * the browser is idle (or at once if a sign-in button gets there first),
+     * and the listener below picks up whatever happens after that.
+     */
+    let listener = null;
+    whenSupabaseLoaded().then((supabase) => {
+      if (!mounted) return;
+      loadSession(supabase);
+      ({ data: listener } = supabase.auth.onAuthStateChange(onAuthChange));
+    });
+    if (supabaseNeededNow()) {
+      loadSupabase();
+    } else {
+      setSession(null);
+      setUser((prev) => keepKnownPlan(prev, null));
+      setAuthReady(true);
+      const idle = window.requestIdleCallback ?? ((fn) => setTimeout(fn, 2000));
+      idle(() => loadSupabase(), { timeout: 4000 });
+    }
 
-    const { data: listener } = supabase.auth.onAuthStateChange(async (_event, nextSession) => {
+    async function onAuthChange(_event, nextSession) {
       setSession(nextSession ?? null);
       setUser((prev) => keepKnownPlan(prev, nextSession?.user ?? null));
       setAuthReady(true);
@@ -456,7 +477,7 @@ export function AuthProvider({ children }) {
         setUserZone(null);
         initializedProfilesRef.current = new Set();
       }
-    });
+    }
 
     return () => {
       mounted = false;
@@ -506,6 +527,7 @@ export function AuthProvider({ children }) {
 
   const login = useCallback(
     async (email, password) => {
+      const supabase = await loadSupabase();
       const { data, error } = await supabase.auth.signInWithPassword({ email, password });
       if (error) throw error;
 
@@ -526,6 +548,7 @@ export function AuthProvider({ children }) {
       // Mark BEFORE the call: Supabase fires SIGNED_IN on a successful signup,
       // and that listener must not double-count it as a login.
       suppressLoginEventRef.current = true;
+      const supabase = await loadSupabase();
       const { data, error } = await supabase.auth.signUp({
         email,
         password,
@@ -563,6 +586,7 @@ export function AuthProvider({ children }) {
   const loginWithGoogle = useCallback(async (redirectPath = '/dashboard') => {
     const path = redirectPath.startsWith('/') ? redirectPath : `/${redirectPath}`;
     const redirectTo = `${window.location.origin}${path}`;
+    const supabase = await loadSupabase();
     const { error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
       options: { redirectTo },
@@ -577,6 +601,7 @@ export function AuthProvider({ children }) {
    * oracle for anyone who wants to enumerate our users.
    */
   const requestPasswordReset = useCallback(async (email) => {
+    const supabase = await loadSupabase();
     const { error } = await supabase.auth.resetPasswordForEmail(email, {
       redirectTo: `${window.location.origin}/reset-password`,
     });
@@ -589,6 +614,7 @@ export function AuthProvider({ children }) {
    * signed-in "change password" form in account settings.
    */
   const updatePassword = useCallback(async (newPassword) => {
+    const supabase = await loadSupabase();
     const { error } = await supabase.auth.updateUser({ password: newPassword });
     if (error) throw error;
   }, []);
@@ -601,6 +627,7 @@ export function AuthProvider({ children }) {
    * it first.
    */
   const verifyPassword = useCallback(async (email, password) => {
+    const supabase = await loadSupabase();
     const { error } = await supabase.auth.signInWithPassword({ email, password });
     return !error;
   }, []);
@@ -610,6 +637,7 @@ export function AuthProvider({ children }) {
    * so the UI must treat a failure as "wait a moment", not "something is broken".
    */
   const resendVerificationEmail = useCallback(async (email) => {
+    const supabase = await loadSupabase();
     const { error } = await supabase.auth.resend({
       type: 'signup',
       email,
@@ -619,7 +647,7 @@ export function AuthProvider({ children }) {
   }, []);
 
   const logout = useCallback(() => {
-    supabase.auth.signOut();
+    loadSupabase().then((supabase) => supabase.auth.signOut());
     clearSubRetry();
     subSeqRef.current += 1;
     setUser(null);

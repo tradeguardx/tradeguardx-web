@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { fetchTradingAccounts } from '../api/tradingAccountsApi';
 import { fetchLive, rowFromLive } from '../api/liveApi';
 import { LIVE_POLL_BACKGROUND_FLAT_MS, LIVE_POLL_BACKGROUND_OPEN_MS, LIVE_POLL_FLAT_MS, LIVE_POLL_OPEN_MS, LIVE_POLL_UNWATCHED_MS, liveTransport } from '../lib/liveTransport';
-import { supabase } from '../lib/supabaseClient';
+import { loadSupabase } from '../lib/supabaseLazy';
 
 const FALLBACK_POLL_MS = 30_000;
 /*
@@ -226,7 +226,14 @@ export function useLiveAccount({ accessToken, tradingAccountId, initial, onList,
       timer = setInterval(snapshot, pollMs);
     };
     snapshot();
-    const channel = supabase
+    // The client loads on demand (lib/supabaseLazy.js); the poll covers the
+    // moment before the push channel is up.
+    let supabase = null;
+    let channel = null;
+    loadSupabase().then((client) => {
+      if (cancelled) return;
+      supabase = client;
+      channel = client
       .channel(`live-account-${tradingAccountId}-${topic.current}`)
       .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'trading_accounts', filter: `id=eq.${tradingAccountId}` }, (p) => apply(p.new, 'push'))
       .subscribe((status) => {
@@ -243,8 +250,9 @@ export function useLiveAccount({ accessToken, tradingAccountId, initial, onList,
           pollMs = FALLBACK_POLL_MS; schedule(); snapshot();
         }
       });
+    });
     schedule();
-    return () => { cancelled = true; clearInterval(timer); supabase.removeChannel(channel); };
+    return () => { cancelled = true; clearInterval(timer); if (supabase && channel) supabase.removeChannel(channel); };
   }, [accessToken, tradingAccountId]);
 
   return current.row;
