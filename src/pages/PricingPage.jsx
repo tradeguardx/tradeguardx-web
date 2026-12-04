@@ -17,7 +17,7 @@ import { bandSync, currencyForBand, formatMoney, testerPriceFor, TESTER_DAYS } f
 import { paidCheckoutEligibility, isPaidPlan } from '../lib/planLimits';
 import { MtPricingCards, MtTrialStrip } from '../components/pricing/MtPricing';
 import { MT_INCLUDED } from '../lib/mtPricingContent';
-import { MT_PASS_PRICE } from '../lib/mtPricing';
+import { mtMoney, mtPassPrice } from '../lib/mtPricing';
 
 /**
  * The code to send to checkout.
@@ -275,7 +275,7 @@ const TRUST_BADGES = [
 ];
 
 const MT_BADGES = [
-  { icon: TRUST_BADGES[0].icon, label: `$${MT_PASS_PRICE} for a 3-day pass` },
+  { icon: TRUST_BADGES[0].icon, label: ({ isInr }) => `${mtMoney(mtPassPrice(isInr ? 'in' : 'a'), isInr ? 'in' : 'a')} for a 3-day pass` },
   { icon: TRUST_BADGES[1].icon, label: 'Cancel any time' },
   { icon: TRUST_BADGES[2].icon, label: 'Per MetaTrader account' },
 ];
@@ -671,7 +671,7 @@ export default function PricingPage() {
             <div className="max-w-5xl mx-auto mt-6">
               <IncludedPanel checkColor="#00d4aa" groups={MT_INCLUDED} />
             </div>
-            <MtTrialStrip signedIn={Boolean(session?.access_token)} />
+            <MtTrialStrip band={isInr ? 'in' : plans[0]?.band ?? bandSync()} signedIn={Boolean(session?.access_token)} />
           </>
         )}
 

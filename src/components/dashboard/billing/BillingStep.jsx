@@ -8,7 +8,7 @@ import { usePricingPlans } from '../../../api/pricingApi';
 const NO_PLANS = [];
 import { getInvitedBy } from '../../../api/referralApi';
 import { bandOfPlan, bandSync, detectBand, formatMoney, planForBand, testerPriceFor, TESTER_DAYS } from '../../../lib/priceBands';
-import { MT_PASS_PRICE, mtPricesFor } from '../../../lib/mtPricing';
+import { mtCurrency, mtPassPrice, mtPricesFor } from '../../../lib/mtPricing';
 import { trackBilling } from '../../../lib/analytics';
 import { useActiveOffer } from '../../../hooks/useActiveOffer';
 import { offerCoversInterval, offerLabel, discountWording, offerPrice } from '../../../lib/siteOffer';
@@ -96,8 +96,8 @@ const fmtDay = (d) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'sh
  */
 /*
  * `mt` = { accountId }: the same page for a MetaTrader account (owner,
- * 28 Nov 2026). USD seat prices for the visitor's band (India → band B), the
- * $7 MT pass in the Trial Plan row, the MT protections, no setup steps, no
+ * 28 Nov 2026). Seat prices for the visitor's band (rupees in India since
+ * 4 Dec 2026, US dollars elsewhere), the MT pass in the Trial Plan row, the MT protections, no setup steps, no
  * coupons or offers (MT checkout takes none), checkout per MT account.
  */
 export default function BillingStep({ onStarted, setupCta, stepsDone: stepsDoneIn, onBack, revenge, passUntil = null, mt = null, stepNames = STEP_NAMES, confirming = false, returnTo, keyConnected = false }) {
@@ -178,7 +178,7 @@ export default function BillingStep({ onStarted, setupCta, stepsDone: stepsDoneI
       const p = mtPricesFor(mtBand);
       const monthly = p.monthly;
       return {
-        currency: 'USD',
+        currency: mtCurrency(mtBand),
         intervals: ['monthly', 'quarterly', 'yearly'].map((interval) => {
           const perMonth = p[interval] / MONTHS[interval];
           return { interval, price: p[interval], perMonth, savingsPct: interval === 'monthly' ? 0 : (1 - perMonth / monthly) * 100 };
@@ -223,7 +223,7 @@ export default function BillingStep({ onStarted, setupCta, stepsDone: stepsDoneI
   /* The Trial Plan (9 Nov 2026): one payment, 3 days, nothing renews. Kept
      out of `options` so coupons, offers and savings stay about Pro alone. */
   const isPass = plan === 'tester';
-  const testerPrice = mt ? MT_PASS_PRICE : testerPriceFor(bandOfPlan(proPlan)).price;
+  const testerPrice = mt ? mtPassPrice(mtBand) : testerPriceFor(bandOfPlan(proPlan)).price;
 
   /*
    * A code they typed beats the one we carry for them.

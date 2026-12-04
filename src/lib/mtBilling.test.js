@@ -12,6 +12,11 @@ describe('mtBilling', () => {
     expect(mtPriceText('monthly', 'b')).toBe('$29/month');
     expect(mtPriceText('yearly', 'a')).toBe('$349/year');
     expect(mtPriceText('monthly', null)).toBeNull();
+    // India's rupee seats (4 Dec 2026).
+    expect(mtPriceText('monthly', 'in')).toBe('₹2,499/month');
+    expect(mtPriceText('yearly', 'in')).toBe('₹21,999/year');
+    expect(mtPriceText('pass', 'in')).toBe('₹599');
+    expect(mtPriceText('pass', 'b')).toBe('$7');
   });
 
   it('a running pass: "3-day pass · $7", when it ends, offer the plans', () => {

@@ -73,9 +73,14 @@ describe('MetaTraderHomePage', () => {
     expect(container.querySelector('[data-mt-save="yearly"]').textContent).toBe('28');
   });
 
-  it('India pays band B, in dollars', async () => {
+  it('India pays in rupees (owner, 4 Dec 2026)', async () => {
     country = 'IN';
     const { container } = renderPage();
-    await waitFor(() => expect(price(container, 'monthly')).toBe('$29'));
+    await waitFor(() => expect(price(container, 'monthly')).toBe('₹2,499'));
+    expect(price(container, 'quarterly')).toBe('₹6,499');
+    expect(price(container, 'yearly')).toBe('₹21,999');
+    expect(container.querySelector('[data-mt-plan="yearly"][data-field="perMonth"]').textContent).toBe('₹1,833');
+    expect([...container.querySelectorAll('[data-mt-pass]')].every((el) => el.textContent === '₹599')).toBe(true);
+    expect(container.querySelector('[data-mt-currency]').textContent).toBe('rupees');
   });
 });

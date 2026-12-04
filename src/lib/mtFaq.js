@@ -1,5 +1,3 @@
-import { MT_PASS_PRICE } from './mtPricing';
-
 /* The FAQ, as the page shows it. The same list feeds the FAQPage JSON-LD, so
    the two cannot drift. Plain text only: it is escaped into the HTML. */
 export const MT_FAQ = [
@@ -33,6 +31,6 @@ export const MT_FAQ = [
   },
   {
     q: 'How much does it cost?',
-    a: `Each MetaTrader account has its own plan, monthly, quarterly or yearly, in US dollars. Prices depend on your country. To try it first, a one-time $${MT_PASS_PRICE} pass covers 3 days from when your account connects, and nothing renews.`,
+    a: `Each MetaTrader account has its own plan, monthly, quarterly or yearly. The price and the currency you pay in depend on your country. To try it first, a one-time pass covers 3 days from when your account connects, and nothing renews.`,
   },
 ];

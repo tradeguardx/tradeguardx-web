@@ -6,7 +6,7 @@ import { lessonFor, videoObjectFor } from '../content/tutorials';
 import { useSEO } from '../hooks/useSEO';
 import { ogImageFor } from '../lib/publicRoutes';
 import { bandSync, detectBand } from '../lib/priceBands';
-import { MT_PASS_PRICE, mtPricesFor, perMonth } from '../lib/mtPricing';
+import { mtCurrency, mtMoney, mtPassPrice, mtPricesFor, perMonth } from '../lib/mtPricing';
 import { MT_FAQ } from '../lib/mtFaq';
 import MtBrokerShowcase from '../components/landing/MtBrokerShowcase';
 import { useVisitorRegion } from '../lib/venueRegions';
@@ -124,13 +124,14 @@ export default function MetaTraderHomePage() {
       const plan = el.dataset.mtPlan;
       const total = p[plan];
       if (!Number.isFinite(total)) return;
-      el.textContent = el.dataset.field === 'perMonth' ? perMonth(total, MONTHS[plan]) : `$${total}`;
+      el.textContent = el.dataset.field === 'perMonth' ? perMonth(total, MONTHS[plan], band) : mtMoney(total, band);
     });
     all('[data-mt-save]').forEach((el) => {
       const plan = el.dataset.mtSave;
       el.textContent = String(Math.max(0, Math.round((1 - p[plan] / (p.monthly * MONTHS[plan])) * 100)));
     });
-    all('[data-mt-pass]').forEach((el) => { el.textContent = String(MT_PASS_PRICE); });
+    all('[data-mt-pass]').forEach((el) => { el.textContent = mtMoney(mtPassPrice(band), band); });
+    all('[data-mt-currency]').forEach((el) => { el.textContent = mtCurrency(band) === 'INR' ? 'rupees' : 'US dollars'; });
   }, [band]);
 
   return (

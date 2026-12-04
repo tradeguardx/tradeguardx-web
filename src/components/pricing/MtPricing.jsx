@@ -1,19 +1,18 @@
 import { Link } from 'react-router-dom';
-import { MT_PASS_PRICE } from '../../lib/mtPricing';
+import { mtCurrency, mtMoney, mtPassPrice } from '../../lib/mtPricing';
 import { mtLines } from '../../lib/mtPricingContent';
 
 /**
  * /pricing with the MetaTrader toggle on (owner, 28 Nov 2026).
  *
  * Same card look as the crypto interval cards. An MT plan is a seat on ONE
- * MetaTrader account, billed in US dollars at the visitor's band, separate
+ * MetaTrader account, billed at the visitor's band (rupees in India), separate
  * from the crypto plan. Checkout needs that account, so every CTA starts the
  * setup flow with MetaTrader picked (Choose plan comes before Connect there).
  */
 
 const NAME = { monthly: 'Monthly', quarterly: 'Quarterly', yearly: 'Yearly' };
 const PER = { monthly: '/mo', quarterly: '/qtr', yearly: '/yr' };
-const usd = (n) => `$${n}`;
 
 export function MtPricingCards({ band, signedIn }) {
   const lines = mtLines(band);
@@ -36,13 +35,13 @@ export function MtPricingCards({ band, signedIn }) {
                   ) : null}
                 </div>
                 <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1 mb-1.5">
-                  <span className="font-display text-[44px] leading-none font-black text-white tracking-tight">{usd(l.price)}</span>
+                  <span className="font-display text-[44px] leading-none font-black text-white tracking-tight">{mtMoney(l.price, band)}</span>
                   <span className="text-sm font-medium" style={{ color: '#64748b' }}>{PER[l.interval]}</span>
                 </div>
                 <p className="text-[12.5px] leading-relaxed min-h-[20px]" style={{ color: '#94a3b8' }}>
                   {l.interval === 'monthly' ? 'Most flexible. Cancel any month.' : `That's ${l.perMonth}/mo, ${l.savingsPct}% less than monthly.`}
                 </p>
-                <p className="text-[11px] font-medium mt-1" style={{ color: '#475569' }}>Per MT account · billed {l.interval} in USD</p>
+                <p className="text-[11px] font-medium mt-1" style={{ color: '#475569' }}>Per MT account · billed {l.interval} in {mtCurrency(band)}</p>
                 <div className="mt-auto pt-7">
                   <Link
                     to={cta}
@@ -54,7 +53,7 @@ export function MtPricingCards({ band, signedIn }) {
                     Protect my MT account
                   </Link>
                   <p className="mt-2 text-center text-[11.5px] leading-relaxed" style={{ color: 'rgba(226,232,240,0.6)' }}>
-                    {usd(l.price)} today · renews until you cancel
+                    {mtMoney(l.price, band)} today · renews until you cancel
                   </p>
                 </div>
               </div>
@@ -67,7 +66,8 @@ export function MtPricingCards({ band, signedIn }) {
 }
 
 /** The MetaTrader 3-day pass, in the crypto Trial Plan strip's look, plus the refund line. */
-export function MtTrialStrip({ signedIn }) {
+export function MtTrialStrip({ band, signedIn }) {
+  const pass = mtMoney(mtPassPrice(band), band);
   const cta = signedIn ? '/dashboard/setup?new=1&venue=mt' : '/signup';
   return (
     <>
@@ -75,7 +75,7 @@ export function MtTrialStrip({ signedIn }) {
         <div className="flex-1 min-w-0">
           <p className="text-[11px] font-bold tracking-[0.18em] uppercase" style={{ color: '#00d4aa' }}>Trial Plan</p>
           <p className="mt-1.5 font-display text-xl font-bold text-white tracking-tight">
-            {usd(MT_PASS_PRICE)} for 3 days of everything
+            {pass} for 3 days of everything
           </p>
           <p className="mt-1 text-[13px] leading-relaxed" style={{ color: '#94a3b8' }}>
             One payment, nothing renews. The 3 days start when your MetaTrader account connects. When it ends, choose a plan — your rules carry over.
@@ -86,7 +86,7 @@ export function MtTrialStrip({ signedIn }) {
           className="shrink-0 rounded-xl px-6 py-3 text-center text-sm font-bold"
           style={{ backgroundColor: 'rgba(255,255,255,0.06)', color: '#e2e8f0', border: '1px solid rgba(255,255,255,0.12)' }}
         >
-          Try 3 days · {usd(MT_PASS_PRICE)}
+          Try 3 days · {pass}
         </Link>
       </div>
       <p className="mx-auto mb-12 mt-8 max-w-xl text-center text-[12.5px] leading-relaxed" style={{ color: '#64748b' }}>

@@ -10,7 +10,7 @@ export function mtLines(band) {
   return ['monthly', 'quarterly', 'yearly'].map((iv) => ({
     interval: iv,
     price: p[iv],
-    perMonth: perMonth(p[iv], MONTHS[iv]),
+    perMonth: perMonth(p[iv], MONTHS[iv], band),
     savingsPct: iv === 'monthly' ? 0 : Math.round((1 - p[iv] / (p.monthly * MONTHS[iv])) * 100),
   }));
 }

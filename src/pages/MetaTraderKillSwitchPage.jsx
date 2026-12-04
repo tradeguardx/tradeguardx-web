@@ -5,7 +5,7 @@ import { useSEO } from '../hooks/useSEO';
 import { ogImageFor } from '../lib/publicRoutes';
 import { RulesTable } from './CryptoKillSwitchPage';
 import { bandSync, detectBand } from '../lib/priceBands';
-import { MT_PASS_PRICE, mtPricesFor, perMonth } from '../lib/mtPricing';
+import { mtCurrency, mtMoney, mtPassPrice, mtPricesFor, perMonth } from '../lib/mtPricing';
 
 /**
  * Head-term page for MetaTrader: "MT5 kill switch", "MT4 daily loss limit",
@@ -86,18 +86,22 @@ const SECTIONS = [
   },
 ];
 
-function Prices() {
+function useBand() {
   const [band, setBand] = useState(() => bandSync());
   useEffect(() => {
     let on = true;
     detectBand().then((b) => on && setBand(b)).catch(() => {});
     return () => { on = false; };
   }, []);
+  return band;
+}
+
+function Prices({ band }) {
   const p = mtPricesFor(band);
   const rows = [
-    { name: 'Monthly', price: `$${p.monthly}`, sub: 'per month' },
-    { name: 'Quarterly', price: `$${p.quarterly}`, sub: `${perMonth(p.quarterly, 3)}/mo, billed every 3 months` },
-    { name: 'Yearly', price: `$${p.yearly}`, sub: `${perMonth(p.yearly, 12)}/mo, billed once a year` },
+    { name: 'Monthly', price: mtMoney(p.monthly, band), sub: 'per month' },
+    { name: 'Quarterly', price: mtMoney(p.quarterly, band), sub: `${perMonth(p.quarterly, 3, band)}/mo, billed every 3 months` },
+    { name: 'Yearly', price: mtMoney(p.yearly, band), sub: `${perMonth(p.yearly, 12, band)}/mo, billed once a year` },
   ];
   return (
     <div className="mt-6">
@@ -111,10 +115,10 @@ function Prices() {
         ))}
       </div>
       <p className="mt-4 text-[14px] leading-relaxed text-slate-300">
-        Or try it first: a one-time <b className="text-white">${MT_PASS_PRICE} pass for 3 days</b>, which starts when your account connects. Nothing renews.
+        Or try it first: a one-time <b className="text-white">{mtMoney(mtPassPrice(band), band)} pass for 3 days</b>, which starts when your account connects. Nothing renews.
       </p>
       <p className="mt-2 text-[13px] leading-relaxed text-slate-500">
-        Prices are per MetaTrader account, in US dollars, and depend on your country. Every protection comes with every plan.
+        Prices are per MetaTrader account, in {mtCurrency(band) === 'INR' ? 'rupees' : 'US dollars'}, and depend on your country. Every protection comes with every plan.
       </p>
     </div>
   );
@@ -143,6 +147,8 @@ export default function MetaTraderKillSwitchPage() {
     },
   });
 
+  const band = useBand();
+
   return (
     <div className="relative min-h-screen overflow-hidden" style={{ backgroundColor: '#07090f' }}>
       <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden>
@@ -167,7 +173,7 @@ export default function MetaTraderKillSwitchPage() {
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Link to="/signup" className="rounded-xl bg-accent px-6 py-3.5 text-[15px] font-bold text-surface-950 transition-transform hover:scale-[1.02]">
-              Get a 3-day pass · ${MT_PASS_PRICE}
+              Get a 3-day pass · {mtMoney(mtPassPrice(band), band)}
             </Link>
             <Link to="/exchanges/metatrader/connect" className="rounded-xl border border-white/10 px-6 py-3.5 text-[15px] font-semibold text-slate-200 transition-colors hover:border-white/20">
               How connecting works
@@ -197,7 +203,7 @@ export default function MetaTraderKillSwitchPage() {
             <p className="text-[15px] leading-relaxed text-slate-300">
               Each MetaTrader account has its own plan, because each one runs its own secure terminal in the cloud.
             </p>
-            <Prices />
+            <Prices band={band} />
           </section>
         </div>
 

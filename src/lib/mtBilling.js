@@ -1,4 +1,4 @@
-import { MT_PASS_PRICE, mtPricesFor } from './mtPricing';
+import { mtMoney, mtPassPrice, mtPricesFor } from './mtPricing';
 import { formatResumes } from '../components/dashboard/shell/format';
 import { getUserZone } from './userZone';
 
@@ -11,20 +11,21 @@ import { getUserZone } from './userZone';
  * Billing used to show the Pro plan whatever account was selected, so a
  * customer on a $7 pass saw "Pro · $15/month" on their MetaTrader account.
  *
- * Prices are always US dollars (MT plans are billed in USD everywhere), and
- * come from the display table in mtPricing.js; Dodo decides the charge.
+ * Prices are in the seat's own currency (rupees for India's 'in' band since
+ * 4 Dec 2026, US dollars otherwise), from the display table in mtPricing.js;
+ * Dodo decides the charge.
  */
 
 export const MT_INTERVAL_NAME = { pass: '3-day pass', monthly: 'Monthly', quarterly: 'Quarterly', yearly: 'Yearly' };
 const PER = { monthly: '/month', quarterly: '/quarter', yearly: '/year' };
 export const MT_UPGRADES = ['monthly', 'quarterly', 'yearly'];
 
-/** "$29/month", "$7", or null when the price is not known (no band from an older API). */
+/** "$29/month", "₹2,499/month", "$7", or null when the price is not known (no band from an older API). */
 export function mtPriceText(interval, band) {
-  if (interval === 'pass') return `$${MT_PASS_PRICE}`;
+  if (interval === 'pass') return mtMoney(mtPassPrice(band), band);
   if (!PER[interval] || !band) return null;
   const n = mtPricesFor(band)?.[interval];
-  return Number.isFinite(n) ? `$${n}${PER[interval]}` : null;
+  return Number.isFinite(n) ? `${mtMoney(n, band)}${PER[interval]}` : null;
 }
 
 function dateOnly(iso) {

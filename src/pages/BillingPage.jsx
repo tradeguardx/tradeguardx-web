@@ -35,8 +35,8 @@ import BillingStep from '../components/dashboard/billing/BillingStep';
 import DashboardSkeleton from '../components/dashboard/shell/DashboardSkeleton';
 import { MtPlansList } from '../components/dashboard/billing/MtBilling';
 import { MT_INTERVAL_NAME, MT_UPGRADES } from '../lib/mtBilling';
-import { MT_PASS_PRICE, mtPricesFor } from '../lib/mtPricing';
-import { bandSync } from '../lib/priceBands';
+import { mtCurrency, mtMoney, mtPassPrice, mtPricesFor } from '../lib/mtPricing';
+import { bandSync, detectBand } from '../lib/priceBands';
 import { formatResumes } from '../components/dashboard/shell/format';
 import { isMtAccount } from '../lib/lifecycle';
 import { getUserZone } from '../lib/userZone';
@@ -1052,7 +1052,7 @@ export default function BillingPage() {
  * next payment and payment method, "What your plan is protecting", "Billing
  * details", period cards), filled with the account's own MetaTrader plan
  * (mtSeat: state, periodEnd, interval, band, cancelAtPeriodEnd). MetaTrader
- * is billed in US dollars, one plan per MT account.
+ * is billed in rupees in India, US dollars elsewhere, one plan per MT account.
  *
  * Changing an active MT plan's period has no API yet (Pro's change-plan is
  * Pro only, and the provider's portal has no switcher), so those cards ask
@@ -1066,7 +1066,6 @@ const MT_LOOK = {
   ended: { skin: 'ended', chip: STATE_CHIP.ended, next: 'NEXT PAYMENT' },
   none: { skin: 'ended', chip: { ...STATE_CHIP.ended, label: 'NO PLAN' }, next: 'NEXT PAYMENT' },
 };
-const usd = (n) => (Number.isInteger(n) ? `$${n}` : `$${Number(n).toFixed(2)}`);
 
 function MtBillingView({ account, accessToken, email, rulesOn, rulesTotal, now, busy, setBusy, portal, navigate, proActive, otherAccounts, onShowOthers }) {
   const [error, setError] = useState('');
@@ -1075,8 +1074,20 @@ function MtBillingView({ account, accessToken, email, rulesOn, rulesTotal, now, 
   const look = MT_LOOK[st] ?? MT_LOOK.none;
   const skin = STATE_SKIN[look.skin] ?? STATE_SKIN.active;
   const interval = seat?.interval ?? (st === 'pass' ? 'pass' : null);
-  const prices = mtPricesFor(seat?.band ?? bandSync());
-  const curPrice = interval === 'pass' ? MT_PASS_PRICE : prices[interval] ?? null;
+  /* The seat shows the money it was bought in (an Indian seat bought before
+     4 Dec is in dollars); new plans show what checkout charges today: the
+     visitor's band, rupees in India. */
+  const [buyBand, setBuyBand] = useState(() => bandSync());
+  useEffect(() => {
+    let on = true;
+    detectBand().then((b) => on && setBuyBand(b)).catch(() => {});
+    return () => { on = false; };
+  }, []);
+  const seatBand = seat?.band ?? buyBand;
+  const seatMoney = (n) => mtMoney(n, seatBand);
+  const buyMoney = (n) => mtMoney(n, buyBand);
+  const prices = mtPricesFor(buyBand);
+  const curPrice = interval === 'pass' ? mtPassPrice(seatBand) : mtPricesFor(seatBand)[interval] ?? null;
   const end = seat?.periodEnd ? new Date(seat.periodEnd) : null;
   const endDate = end ? fmtDate(end) : null;
   const buying = st === 'pass' || st === 'ended' || st === 'none';
@@ -1099,8 +1110,8 @@ function MtBillingView({ account, accessToken, email, rulesOn, rulesTotal, now, 
 
   const title = interval ? `MetaTrader · ${MT_INTERVAL_NAME[interval]}` : 'MetaTrader';
   const priceLine = st === 'ending' ? `Ends ${endDate ?? 'soon'}`
-    : st === 'pass' ? `${usd(MT_PASS_PRICE)} one-time`
-      : st === 'active' && curPrice != null ? `${usd(curPrice)} ${PER[interval]}` : '';
+    : st === 'pass' ? `${seatMoney(curPrice)} one-time`
+      : st === 'active' && curPrice != null ? `${seatMoney(curPrice)} ${PER[interval]}` : '';
   const body = st === 'active' ? `Paid and protected. ${account?.name ?? 'This account'} is guarded on our servers whether or not the app is open.`
     : st === 'ending' ? `Cancelled. ${account?.name ?? 'This account'} stays protected until ${endDate ?? 'the end of the period'}, then the guard switches off.`
       : st === 'pass' ? (end ? `Your 3-day pass is running. Choose a plan below to keep ${account?.name ?? 'this account'} protected after it ends.` : 'Your 3-day pass starts when MetaTrader connects.')
@@ -1126,7 +1137,7 @@ function MtBillingView({ account, accessToken, email, rulesOn, rulesTotal, now, 
     <div data-mt-billing style={sxw('max-width:1120px;margin:0 auto;padding-bottom:40px')}>
       <div>
         <h1 style={sxw("margin:0;font:600 28px/1.1 'Space Grotesk',sans-serif;letter-spacing:-.035em")}>Plan &amp; billing</h1>
-        <p style={sxw('margin:6px 0 0;font-size:13.5px;color:var(--ink-3)')}>MetaTrader plans are billed in US dollars, one plan per MetaTrader account.</p>
+        <p style={sxw('margin:6px 0 0;font-size:13.5px;color:var(--ink-3)')}>MetaTrader plans are billed in {mtCurrency(buyBand) === 'INR' ? 'rupees' : 'US dollars'}, one plan per MetaTrader account.</p>
       </div>
 
       <section style={sxw(`position:relative;overflow:hidden;margin-top:20px;border-radius:22px;background:var(--surface);box-shadow:inset 0 0 0 1px ${skin.line}`)}>
@@ -1184,7 +1195,7 @@ function MtBillingView({ account, accessToken, email, rulesOn, rulesTotal, now, 
             <div>
               <div style={sxw(KICKER)}>{look.next}</div>
               <div style={sxw(`margin-top:9px;font:700 30px/1 'Space Grotesk',sans-serif;letter-spacing:-.03em;color:${st === 'active' ? 'var(--ink)' : 'var(--ink-faint)'}`)}>
-                {st === 'active' && curPrice != null ? usd(curPrice) : 'None'}
+                {st === 'active' && curPrice != null ? seatMoney(curPrice) : 'None'}
               </div>
               <div style={sxw('margin-top:6px;font-size:12.5px;color:var(--ink-2)')}>
                 {st === 'active' ? `on ${endDate ?? '—'} · auto-renews`
@@ -1241,7 +1252,7 @@ function MtBillingView({ account, accessToken, email, rulesOn, rulesTotal, now, 
           <div style={sxw('margin-top:12px;display:grid')}>
             <Detail k="Invoice email" v={email ?? '—'} />
             <Detail k="Plan" v={interval ? `${title}${st === 'ending' ? ` · ends ${endDate ?? 'soon'}` : ''}` : 'None yet'} />
-            <Detail k="Currency" v="US dollars" />
+            <Detail k="Currency" v={mtCurrency(st === 'none' ? buyBand : seatBand) === 'INR' ? 'Indian rupees' : 'US dollars'} />
             <Detail k="Name & address" v="Managed in the billing portal" muted />
           </div>
           {proActive && otherAccounts > 0 && (
@@ -1264,22 +1275,22 @@ function MtBillingView({ account, accessToken, email, rulesOn, rulesTotal, now, 
             const months = MT_MONTHS[iv];
             const saving = prices.monthly * months - price;
             const isCur = !buying && iv === interval;
-            const note = iv === 'monthly' ? 'Most flexible. Cancel any month.' : `${usd(Math.round((price / months) * 100) / 100)} a month. Billed ${iv === 'yearly' ? 'once a year' : 'every 3 months'}.`;
+            const note = iv === 'monthly' ? 'Most flexible. Cancel any month.' : `${buyMoney(Math.round((price / months) * 100) / 100)} a month. Billed ${iv === 'yearly' ? 'once a year' : 'every 3 months'}.`;
             return (
               <div key={iv} data-mt-option={iv} style={sxw(`display:flex;flex-direction:column;gap:10px;padding:15px;border-radius:15px;background:${isCur ? 'color-mix(in srgb, var(--mint-solid) 6%, transparent)' : 'var(--surface-2)'};box-shadow:${isCur ? 'inset 0 0 0 1.5px var(--mint-solid)' : 'inset 0 0 0 1px var(--line-strong)'}`)}>
                 <div style={sxw('display:flex;align-items:center;gap:8px;flex-wrap:wrap')}>
                   <span style={sxw('font-size:14px;font-weight:700')}>{MT_INTERVAL_NAME[iv]}</span>
                   {isCur && <span style={sxw("font:700 9px/1 'JetBrains Mono',monospace;letter-spacing:.08em;padding:4px 6px;border-radius:5px;background:var(--mint-tint);color:var(--mint)")}>{st === 'ending' ? 'ENDING' : 'CURRENT'}</span>}
-                  {!isCur && saving > 0 && <span style={sxw("font:700 9px/1 'JetBrains Mono',monospace;letter-spacing:.08em;padding:4px 6px;border-radius:5px;background:var(--amber-tint);color:var(--amber)")}>{`SAVE ${usd(saving)}`}</span>}
+                  {!isCur && saving > 0 && <span style={sxw("font:700 9px/1 'JetBrains Mono',monospace;letter-spacing:.08em;padding:4px 6px;border-radius:5px;background:var(--amber-tint);color:var(--amber)")}>{`SAVE ${buyMoney(saving)}`}</span>}
                 </div>
                 <div>
-                  <span style={sxw("font:700 22px/1 'Space Grotesk',sans-serif;letter-spacing:-.025em")}>{usd(price)}</span>{' '}
+                  <span style={sxw("font:700 22px/1 'Space Grotesk',sans-serif;letter-spacing:-.025em")}>{buyMoney(price)}</span>{' '}
                   <span style={sxw('font-size:12px;color:var(--ink-3)')}>{PER[iv]}</span>
                 </div>
                 <div style={sxw('font-size:12px;line-height:1.45;color:var(--ink-2);min-height:34px')}>{note}</div>
                 {buying ? (
                   <button type="button" data-mt-upgrade={iv} disabled={busy.startsWith('mt:')} onClick={() => checkout(iv)} style={sxw('min-height:42px;padding:10px;border:0;border-radius:10px;background:var(--mint-solid);color:var(--on-mint);font-size:13px;font-weight:700')}>
-                    {busy === `mt:${iv}` ? 'Opening checkout…' : `Choose ${MT_INTERVAL_NAME[iv]} · ${usd(price)}`}
+                    {busy === `mt:${iv}` ? 'Opening checkout…' : `Choose ${MT_INTERVAL_NAME[iv]} · ${buyMoney(price)}`}
                   </button>
                 ) : isCur ? (
                   <button type="button" disabled style={sxw('min-height:42px;padding:10px;border:0;border-radius:10px;background:transparent;color:var(--ink-faint);font-size:13px;font-weight:700;cursor:default')}>Your plan</button>

@@ -71,7 +71,9 @@ describe('Plan & billing with a MetaTrader account (30 Nov 2026)', () => {
     expect(screen.getByText('3-DAY PASS')).toBeTruthy();
     // Same sections as Pro: next payment, what it protects, billing details, plan cards.
     for (const t of ['NEXT PAYMENT', 'What your plan is protecting', 'Billing details', 'Choose a plan for this account']) expect(screen.getByText(t)).toBeTruthy();
-    expect(document.body.textContent).not.toMatch(/Pro · Monthly|18% GST|₹/);
+    expect(document.body.textContent).not.toMatch(/Pro · Monthly|18% GST/);
+    // The pass shows the money it was bought in (band B, dollars).
+    expect(document.body.textContent).toContain('$7 one-time');
     expect(document.body.textContent).toMatch(/Your Pro plan covers your other account/);
     // Buying here goes through the MetaTrader checkout for this one account.
     fireEvent.click(document.querySelector('[data-mt-upgrade="yearly"]'));
