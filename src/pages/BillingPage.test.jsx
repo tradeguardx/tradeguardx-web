@@ -85,7 +85,7 @@ describe('Plan & billing with a MetaTrader account (30 Nov 2026)', () => {
     accts.selected = { ...meta5, mtSeat: { state: 'active', periodEnd: '2026-12-28T00:00:00Z', interval: 'monthly', band: 'b', cancelAtPeriodEnd: false } };
     show('p', { user: { access: 'active' } });
     expect((await screen.findAllByText('MetaTrader · Monthly')).length).toBeGreaterThan(0);
-    expect(screen.getByText('$24 per month')).toBeTruthy();
+    expect(screen.getByText('$25 per month')).toBeTruthy();
     expect(screen.getByText('Download last invoice')).toBeTruthy();
     expect(screen.getByText('Your plan')).toBeTruthy();
     expect(screen.getByText('Ask to switch to Yearly')).toBeTruthy();

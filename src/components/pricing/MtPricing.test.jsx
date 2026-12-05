@@ -7,8 +7,8 @@ import { mtLines, MT_INCLUDED } from '../../lib/mtPricingContent';
 const renderCards = (props) => render(<MemoryRouter><MtPricingCards {...props} /></MemoryRouter>);
 
 describe('MetaTrader pricing on /pricing', () => {
-  it('band A: $29 / $79 / $279 with savings against monthly', () => {
-    expect(mtLines('a').map((l) => [l.price, l.savingsPct])).toEqual([[29, 0], [79, 9], [279, 20]]);
+  it('band A: $30 / $79 / $279 with savings against monthly', () => {
+    expect(mtLines('a').map((l) => [l.price, l.savingsPct])).toEqual([[30, 0], [79, 12], [279, 22]]);
   });
 
   it('India pays in rupees: ₹1,999 / ₹5,499 / ₹19,999 (owner, 4 Dec 2026)', () => {

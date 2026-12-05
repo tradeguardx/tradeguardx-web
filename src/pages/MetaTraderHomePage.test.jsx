@@ -59,18 +59,18 @@ describe('MetaTraderHomePage', () => {
   it('band A (US): list prices', async () => {
     const { container } = renderPage();
     await new Promise((r) => setTimeout(r, 0));
-    expect(price(container, 'monthly')).toBe('$29');
+    expect(price(container, 'monthly')).toBe('$30');
     expect(price(container, 'yearly')).toBe('$279');
   });
 
-  it('band B (Thailand): $24 / $65 / $239', async () => {
+  it('band B (Thailand): $25 / $65 / $239', async () => {
     country = 'TH';
     const { container } = renderPage();
-    await waitFor(() => expect(price(container, 'monthly')).toBe('$24'));
+    await waitFor(() => expect(price(container, 'monthly')).toBe('$25'));
     expect(price(container, 'quarterly')).toBe('$65');
     expect(price(container, 'yearly')).toBe('$239');
     expect(container.querySelector('[data-mt-plan="yearly"][data-field="perMonth"]').textContent).toBe('$19.92');
-    expect(container.querySelector('[data-mt-save="yearly"]').textContent).toBe('17');
+    expect(container.querySelector('[data-mt-save="yearly"]').textContent).toBe('20');
   });
 
   it('India pays in rupees (owner, 4 Dec 2026)', async () => {
