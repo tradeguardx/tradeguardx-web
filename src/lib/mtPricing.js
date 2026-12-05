@@ -2,21 +2,22 @@
  * MetaTrader seat prices, per MT account (owner). A DISPLAY copy: the Dodo
  * products in payments-service config/mtProducts.ts decide what is charged.
  *
- *   band A (the 48 listed in priceBands.js): $30 / $79 / $279, pass $5
- *   band B (everyone else, LATAM included):  $25 / $65 / $239, pass $5
- *   India, in rupees:                        ₹1,999 / ₹5,499 / ₹19,999, pass ₹499
+ *   band A (the 48 listed in priceBands.js): $39 / $99 / $349, pass $5
+ *   band B (everyone else, LATAM included):  $29 / $75 / $249, pass $5
+ *   India, in rupees, GST included:          ₹2,499 / ₹6,499 / ₹21,999, pass ₹499
  *
- * Monthly $30 (A) / $25 (B) since 5 Dec 2026 (owner; were $29 / $24). Lowered 4 Dec 2026 (owner; were $39/$99/$349, $29/$75/$249, ₹2,499/₹6,499/
- * ₹21,999, pass $7/₹599). Floor: MetaApi costs $10–12 per account a month, so
+ * Back to these on 5 Dec 2026 (owner: "go back to original pricing ... just
+ * amend the Indian pricing"), after a day at $30/$79/$279, $25/$65/$239,
+ * ₹1,999/₹5,499/₹19,999 plus GST. The pass stays $5 / ₹499 (was $7 / ₹599). Floor: MetaApi costs $10–12 per account a month, so
  * every plan, yearly included, keeps about $4–5 a month after tax and fees.
  *
  * Every MT price on the site goes through mtMoney / mtPassPrice / perMonth
  * here, so a band never shows one currency's number with the other's sign.
  */
 export const MT_SEAT_PRICES = {
-  a: { monthly: 30, quarterly: 79, yearly: 279 },
-  b: { monthly: 25, quarterly: 65, yearly: 239 },
-  in: { monthly: 1999, quarterly: 5499, yearly: 19999 },
+  a: { monthly: 39, quarterly: 99, yearly: 349 },
+  b: { monthly: 29, quarterly: 75, yearly: 249 },
+  in: { monthly: 2499, quarterly: 6499, yearly: 21999 },
 };
 const PASS = { a: 5, b: 5, in: 499 }; // India pass ₹499 since 4 Dec 2026 (owner; was ₹399)
 /** USD pass price (bands A and B). Use mtPassPrice(band) wherever the band is known. */
@@ -42,12 +43,11 @@ export function mtCurrency(band) {
 /**
  * Tax (owner, 4 Dec 2026): dollar prices are BEFORE tax, so Dodo adds any
  * sales tax or VAT the buyer's country charges at checkout (the USD products
- * are tax_inclusive: false). Since 5 Dec 2026 rupee prices are before GST
- * too (owner: "exclude tax for MT5 for india also"): Dodo adds 18% GST at
- * checkout and shows the total before payment.
+ * are tax_inclusive: false). Rupee prices include 18% GST, as Indian
+ * consumer prices must.
  */
 export function mtTaxText(band) {
-  return mtBandKey(band) === 'in' ? 'plus GST' : 'plus tax';
+  return mtBandKey(band) === 'in' ? 'incl. GST' : 'plus tax';
 }
 
 /** "₹2,499" / "$29" / "$29.08". */

@@ -8,7 +8,7 @@ import { BAND_A_COUNTRIES } from './priceBands';
  *
  * Same rules as the Pro markup: band A in US dollars (eligibleRegion = band A),
  * India in rupees, band B not marked up, so a US searcher never sees the
- * lower price. Every price is before tax (Dodo adds tax or GST at checkout).
+ * lower price. Dollar prices are before tax (Dodo adds it); rupees include GST.
  */
 const SITE = 'https://tradeguardx.com';
 const TERMS = [
@@ -32,7 +32,7 @@ function offer(band, [iv, duration, label]) {
       price,
       priceCurrency: currency,
       billingDuration: duration,
-      valueAddedTaxIncluded: false,
+      valueAddedTaxIncluded: inr,
     },
     eligibleRegion: inr ? ['IN'] : [...BAND_A_COUNTRIES].sort(),
   };
