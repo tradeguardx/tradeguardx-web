@@ -21,7 +21,6 @@ const sameName = (typed, name) => {
   return norm(typed) !== '' && norm(typed) === norm(name);
 };
 import { sx } from '../components/dashboard/shell/sx';
-import SetupVideoHelp from '../components/dashboard/SetupVideoHelp';
 import { getUserZone } from '../lib/userZone';
 
 /**
@@ -284,14 +283,8 @@ export default function AccountsPage() {
               </button>
             </div>
 
-            {/* No key yet (24 Nov 2026): that exchange's own setup video, on
-                the card itself, not behind the chevron. Only once the key
-                status has loaded, and only for exchanges that have a video. */}
-            {st.loaded && !hasKey && !locked && (
-              <div style={sx('padding:0 19px 16px')}>
-                <SetupVideoHelp top={0} venue={{ slug: a.propFirmSlug, name: venue }} venueOnly />
-              </div>
-            )}
+            {/* The per-card setup video was removed (owner, 5 Dec 2026): the list
+                stays a list. The video is on the connect and setup pages. */}
 
             {openId === a.id && (
             <div style={sx('padding:16px 19px 18px;border-top:1px solid var(--line);background:var(--surface-2)')}>
