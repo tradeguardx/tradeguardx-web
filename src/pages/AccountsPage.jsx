@@ -188,12 +188,14 @@ export default function AccountsPage() {
         : st.describe;
     const broken = st.connection?.status === 'failed' || /ended|expired|lapsed|payment|failed|declined|on hold/i.test(String(d.label ?? ''));
     const setup = d.tone === 'red' && !broken && !st.describe.loading;
+    // Not fetched yet: say so, never an empty pill or an empty button.
+    if (st.describe.loading) return { st, d, tone: 'wait', label: 'Checking…', protectedNow: false, loading: true };
     return { st, d, tone: setup ? 'amber' : d.tone, label: setup ? 'Setup needed' : d.label, protectedNow: d.tone === 'mint' };
   };
   const ordered = [...accounts].sort((x, y) => Number(displayOf(y).protectedNow) - Number(displayOf(x).protectedNow));
   const protectedCount = ordered.filter((a) => displayOf(a).protectedNow).length;
   const groupHead = (text, n) => (
-    <p style={sx("margin:18px 0 8px;font:600 10.5px 'JetBrains Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3)")}>{text} · {n}</p>
+    <p style={sx("margin:20px 0 8px;font:600 10.5px 'JetBrains Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3)")}>{text} · {n}</p>
   );
 
   return (
@@ -203,13 +205,15 @@ export default function AccountsPage() {
         <p style={sx('margin:6px 0 0;font-size:13.5px;color:var(--ink-3)')}>Each account has its own rules, its own guard state and its own history. Nothing is shared between them.</p>
       </div>
 
+      {/* Phone: name and chevron on top, rules and the action under the name. */}
+      <style>{`@media (max-width:640px){.acct-row{grid-template-columns:auto minmax(0,1fr) auto !important;row-gap:10px !important}.acct-row>.acct-card__chevron{grid-column:3;grid-row:1}.acct-row__rules{grid-column:2;grid-row:2;text-align:left !important}.acct-row__rules:empty,.acct-row__go:empty{display:none}.acct-row__go{grid-column:2/4;grid-row:3;justify-self:start;padding:6px 11px !important;font-size:12px !important}}`}</style>
       {accountsLoading && accounts.length === 0 && <p style={sx('font-size:12.5px;color:var(--ink-3)')}>Loading…</p>}
 
       {ordered.map((a, i) => {
         /* With no active plan every account inherits the plan's label — the
            key is not the problem, so "Watching only" would send them to fix
            the wrong thing (displayOf). */
-        const { st, d, tone, label } = displayOf(a);
+        const { st, d, tone, label, loading } = displayOf(a);
         const head = protectedCount > 0 && i === 0
           ? groupHead('Protected', protectedCount)
           : i === protectedCount && accounts.length - protectedCount > 0
@@ -255,45 +259,75 @@ export default function AccountsPage() {
         const key = !st.loaded
           ? { has: false, badge: 'Checking…', fg: 'var(--ink-3)', bg: 'var(--surface-3)', scope: 'Reading this account’s key status', note: '' }
           : !hasKey
-          ? { has: false, badge: 'Not connected', fg: 'var(--red)', bg: 'var(--red-tint)', scope: 'No key — nothing is being enforced on this account', note: '' }
+          ? { has: false, badge: 'Not connected', fg: 'var(--ink-2)', bg: 'var(--surface-3)', scope: isMtVenue(venueFor(a.propFirmSlug)) ? 'No MetaTrader login yet — nothing is enforced on this account.' : 'No API key yet — nothing is enforced on this account.', note: '' }
           : conn.enforcementCapable === false || (st.enforcement === 'watching' && !life?.unprotected)
             ? { has: true, badge: 'Read-only', fg: 'var(--amber)', bg: 'var(--amber-tint)', scope: 'Read-only — we can see your trades but cannot close them', note: locked ? 'Key changes are blocked while the kill switch runs.' : 'Make a new key with trading turned on and we start watching from your next trade.' }
             : { has: true, badge: 'Connected', fg: 'var(--mint)', bg: 'var(--mint-tint)', scope: 'This key can cancel orders and close positions', note: locked ? 'Key changes are blocked while the kill switch runs. That is deliberate: swapping the key would be a way to switch the lockout off.' : '' };
         const action = d.action;
         const to = d.to;
+        const mt = isMtVenue(venueFor(a.propFirmSlug));
+        const failedKey = st.loaded && conn?.status === 'failed';
+        const actionText = failedKey
+          ? (mt ? 'Reconnect MetaTrader' : 'Replace key')
+          : mt && /connect key/i.test(String(action)) ? 'Connect MetaTrader' : action;
+        const inSetup = i >= protectedCount;
+        const firstInGroup = i === 0 || i === protectedCount;
+        const lastInGroup = i === protectedCount - 1 || i === accounts.length - 1;
+        /* One quiet line says what is missing; the group heading already
+           says "needs setup", so the row does not shout it again. */
+        const hint = loading
+          ? 'Checking…'
+          : failedKey
+            ? (mt ? 'MetaTrader login stopped working' : 'API key stopped working')
+            : tone === 'red'
+              ? label
+            : inSetup && !hasKey
+              ? (mt ? 'No MetaTrader login yet' : 'No API key yet')
+              : inSetup && st.rulesOn === 0
+                ? 'No rules switched on'
+                : null;
+        const showRules = !loading && !locked && hasKey;
         return (
           <div key={a.id}>
           {head}
-          <section style={sx('margin-bottom:8px;border-radius:14px;background:var(--surface);border:1px solid var(--line);overflow:hidden')}>
-            <div style={sx('display:flex;align-items:center;gap:12px;padding:12px 16px;flex-wrap:wrap')}>
-              <VenueMark slug={a.propFirmSlug} name={a.name} size={36} radius={10} />
-              <span style={sx('flex:1;min-width:min(200px,100%)')}>
-                <span style={sx('display:flex;align-items:center;gap:9px;flex-wrap:wrap')}>
-                  <span style={sx('font-size:15px;font-weight:600;letter-spacing:-.006em')}>{a.name}</span>
-                  <span style={sx("display:inline-flex;align-items:center;gap:6px;font:700 9.5px/1 'JetBrains Mono',monospace;letter-spacing:.12em;text-transform:uppercase;padding:4px 8px;border-radius:999px", tone === 'amber' ? { background: 'rgba(245,158,11,.12)', color: '#b45309' } : { background: `var(--${tone}-tint)`, color: `var(--${tone})` })}>
-                    <span aria-hidden style={sx('width:6px;height:6px;border-radius:50%', { background: tone === 'amber' ? '#f59e0b' : `var(--${tone}-solid)` })} />
-                    {label}
-                  </span>
+          <section style={sx('background:var(--surface);border:1px solid var(--line);overflow:hidden', {
+            borderTopWidth: firstInGroup ? 1 : 0,
+            boxShadow: firstInGroup ? 'none' : 'inset 0 1px 0 var(--line)',
+            marginBottom: lastInGroup ? 10 : 0,
+            borderRadius: `${firstInGroup ? 14 : 0}px ${firstInGroup ? 14 : 0}px ${lastInGroup ? 14 : 0}px ${lastInGroup ? 14 : 0}px`,
+          })}>
+            <div className="acct-row" style={sx('display:grid;grid-template-columns:auto minmax(0,1fr) auto auto auto;align-items:center;gap:14px;padding:14px 16px')}>
+              <VenueMark slug={a.propFirmSlug} name={a.name} size={34} radius={10} />
+              <span className="acct-row__name" style={sx('min-width:0')}>
+                <span style={sx('display:flex;align-items:center;gap:8px;flex-wrap:wrap')}>
+                  <span style={sx('font-size:14.5px;font-weight:600;letter-spacing:-.006em')}>{a.name}</span>
+                  {(tone === 'mint' || tone === 'red') && (
+                    <span style={sx("display:inline-flex;align-items:center;gap:5px;font:700 9px/1 'JetBrains Mono',monospace;letter-spacing:.12em;text-transform:uppercase;padding:4px 7px;border-radius:999px", { background: `var(--${tone}-tint)`, color: `var(--${tone})` })}>
+                      <span aria-hidden style={sx('width:5px;height:5px;border-radius:50%', { background: `var(--${tone}-solid)` })} />
+                      {tone === 'mint' ? 'Protected' : 'Action needed'}
+                    </span>
+                  )}
                 </span>
-                <span style={sx('display:flex;align-items:center;gap:7px;margin-top:4px;font-size:12.5px;color:var(--ink-3);flex-wrap:wrap')}>
+                <span style={sx('display:flex;align-items:center;gap:6px;margin-top:3px;font-size:12.5px;color:var(--ink-3);flex-wrap:wrap')}>
                   <span>{venue}</span>
                   <VenueBetaBadge slug={a.propFirmSlug} />
+                  {hint && (
+                    <span style={sx('display:inline-flex;gap:6px;white-space:nowrap', { color: failedKey || tone === 'red' ? 'var(--red)' : 'var(--ink-3)' })}>
+                      <span aria-hidden style={sx('color:var(--ink-faint)')}>·</span>{hint}
+                    </span>
+                  )}
                 </span>
               </span>
-              <span style={sx('flex:none;text-align:right;min-width:92px')}>
-                {locked ? (
-                  <span style={sx('display:block;font-size:12px;color:var(--ink-3);max-width:20ch')}>Rules and keys locked while the lockout runs</span>
-                ) : (
-                  <>
-                    <span style={sx("display:block;font:600 18px/1 'Space Grotesk',sans-serif;font-variant-numeric:tabular-nums", { color: st.rulesOn > 0 ? 'var(--ink)' : 'var(--ink-3)' })}>{st.rulesOn}<span style={sx('font-size:13px;color:var(--ink-faint)')}>/{st.rulesTotal}</span></span>
-                    <span style={sx("display:block;margin-top:3px;font:600 9px/1 'JetBrains Mono',monospace;letter-spacing:.13em;text-transform:uppercase;color:var(--ink-faint)")}>rules on</span>
-                  </>
-                )}
+              <span className="acct-row__rules" style={sx('text-align:right;font-size:12.5px;color:var(--ink-3);white-space:nowrap')}>
+                {locked ? 'Locked while the lockout runs' : showRules ? (
+                  <><strong style={sx("font:600 15px 'Space Grotesk',sans-serif;color:var(--ink);font-variant-numeric:tabular-nums")}>{st.rulesOn}</strong>/{st.rulesTotal} rules on</>
+                ) : null}
               </span>
-              <button type="button" onClick={() => go(a.id, to)} style={sx('flex:none;padding:8px 14px;border-radius:10px;font-size:12.5px;font-weight:700', tone === 'mint' ? { border: '1px solid var(--line-strong)', background: 'var(--surface)', color: 'var(--ink)' } : { border: '1px solid var(--ink)', background: 'var(--ink)', color: 'var(--surface)' })}>
-                {/* MetaTrader connects with a login, not a key. */}
-                {isMtVenue(venueFor(a.propFirmSlug)) && /connect key/i.test(String(action)) ? 'Connect MetaTrader' : action}
-              </button>
+              {!loading && actionText ? (
+                <button type="button" className="acct-row__go" onClick={() => go(a.id, failedKey ? '/dashboard/connect' : to)} style={sx('padding:8px 13px;border-radius:10px;font-size:12.5px;font-weight:600;white-space:nowrap;cursor:pointer;border:1px solid var(--line-strong);background:var(--surface)', { color: tone === 'red' ? 'var(--red)' : 'var(--ink)' })}>
+                  {actionText} <span aria-hidden>→</span>
+                </button>
+              ) : <span className="acct-row__go" />}
               {/* Its own control, not a click handler on the whole row: the row
                   already holds a primary action, and a card that navigates OR
                   expands depending on where you land is a coin toss. */}
@@ -303,7 +337,7 @@ export default function AccountsPage() {
                 className="acct-card__chevron"
                 aria-expanded={openId === a.id}
                 aria-label={`${openId === a.id ? 'Hide' : 'Show'} ${a.name} connection details`}
-                style={sx('flex:none;display:grid;place-items:center;width:34px;height:34px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink-3);cursor:pointer;transition:transform .18s ease', { transform: openId === a.id ? 'rotate(180deg)' : 'none' })}
+                style={sx('display:grid;place-items:center;width:32px;height:32px;border:0;border-radius:9px;background:transparent;color:var(--ink-3);cursor:pointer;transition:transform .18s ease', { transform: openId === a.id ? 'rotate(180deg)' : 'none' })}
               >
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M6 9l6 6 6-6" /></svg>
               </button>
@@ -315,7 +349,7 @@ export default function AccountsPage() {
             {openId === a.id && (
             <div style={sx('padding:16px 19px 18px;border-top:1px solid var(--line);background:var(--surface-2)')}>
               <div style={sx('display:flex;align-items:center;gap:9px;margin-bottom:12px;flex-wrap:wrap')}>
-                <span style={sx("font:600 9.5px/1 'JetBrains Mono',monospace;letter-spacing:.15em;text-transform:uppercase;color:var(--ink-faint)")}>{venue} API connection</span>
+                <span style={sx("font:600 9.5px/1 'JetBrains Mono',monospace;letter-spacing:.15em;text-transform:uppercase;color:var(--ink-faint)")}>{isMtVenue(venueFor(a.propFirmSlug)) ? 'MetaTrader login' : `${venue} API key`}</span>
                 <span style={sx("font:600 9.5px/1 'JetBrains Mono',monospace;letter-spacing:.12em;text-transform:uppercase;padding:4px 8px;border-radius:999px", { background: key.bg, color: key.fg })}>{key.badge}</span>
               </div>
 
@@ -360,7 +394,6 @@ export default function AccountsPage() {
               ) : (
                 <div style={sx('display:flex;align-items:center;gap:12px;padding:14px 15px;border:1px dashed var(--line-strong);border-radius:13px;background:var(--surface);flex-wrap:wrap')}>
                   <span style={sx('flex:1;min-width:min(230px,100%);font-size:12.5px;line-height:1.55;color:var(--ink-2)')}>{key.scope}</span>
-                  <button type="button" onClick={() => go(a.id, '/dashboard/connect')} style={sx('flex:none;padding:9px 14px;border:1px solid var(--ink);border-radius:9px;background:var(--ink);color:var(--surface);font-size:12.5px;font-weight:700')}>Connect key</button>
                   {/* Only offered with no key attached — a connected key is
                       itself a blocker, so showing Delete beside a live
                       connection would be an button that always refuses. It is

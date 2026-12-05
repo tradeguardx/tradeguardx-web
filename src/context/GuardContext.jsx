@@ -248,7 +248,15 @@ export function GuardProvider({ children, fastLive = true }) {
           light ? skipped : settle(fetchRulesBundle({ accessToken, tradingAccountId: id, signal })),
         ]),
       ]);
-      if (signal?.aborted || myRun !== inflight.current) return;
+      if (signal?.aborted) return;
+      /* A newer pass started while this one was in flight. Its answers win
+         for the accounts it covers — but it is usually scoped to the selected
+         account, so dropping this whole pass left every OTHER account in
+         `loading` for good (owner, 5 Dec 2026: six of seven accounts showed
+         an empty pill, an empty black button and 0/0 rules). A superseded
+         pass still fills accounts nothing has loaded yet: an answer is never
+         staler than no answer. */
+      const superseded = myRun !== inflight.current;
 
       // A fetch that FAILED is not an answer. settle() flattens a rejection
       // into { ok:false, v:null }, and a null rules bundle is indistinguishable
@@ -268,6 +276,18 @@ export function GuardProvider({ children, fastLive = true }) {
         if (!conn.ok || !bundle.ok) return;
         fetched[id] = { connection: conn.v, rules: bundle.v, loaded: true };
       });
+      if (superseded) {
+        setPerAccount((prev) => {
+          let next = prev;
+          for (const [id, slice] of Object.entries(fetched)) {
+            if (prev[id]?.loaded) continue;
+            if (next === prev) next = { ...prev };
+            next[id] = slice;
+          }
+          return next;
+        });
+        return;
+      }
       // Merge rather than replace: a scoped pass must not wipe the states the
       // switcher is still showing for the other accounts.
       setPerAccount((prev) => {

@@ -192,3 +192,40 @@ describe('unknown plan is never a lapsed verdict', () => {
     expect(screen.getByTestId('title').textContent).toMatch(/Watching only/);
   });
 });
+
+describe('a newer pass never strands the other accounts (owner, 5 Dec 2026)', () => {
+  function Other() {
+    const { stateFor, refresh } = useGuard();
+    const s = stateFor('acc-2');
+    return (
+      <div>
+        <span data-testid="other">{s.loaded ? `${s.rulesOn}/${s.rulesTotal}` : 'loading'}</span>
+        <button type="button" onClick={() => refresh()}>again</button>
+      </div>
+    );
+  }
+
+  it('keeps the first pass’s answer for an account the newer pass has not answered', async () => {
+    const second = { ...account, id: 'acc-2', name: 'Second' };
+    accountsList.push(second);
+    try {
+      let releaseFirst;
+      let calls = 0;
+      fetchRulesBundle.mockImplementation(({ tradingAccountId }) => {
+        if (tradingAccountId !== 'acc-2') return Promise.resolve(armedBundle);
+        calls += 1;
+        // First pass: answers late. The newer pass finishes first, without
+        // an answer for this account (a scoped pass, or a failed read).
+        return calls === 1 ? new Promise((r) => { releaseFirst = () => r(armedBundle); }) : Promise.reject(new Error('not this pass'));
+      });
+      render(<GuardProvider><Other /></GuardProvider>);
+      await waitFor(() => expect(releaseFirst).toBeTypeOf('function'));
+      screen.getByText('again').click(); // a newer pass starts before the first one lands
+      await waitFor(() => expect(calls).toBe(2));
+      releaseFirst();
+      await waitFor(() => expect(screen.getByTestId('other')).toHaveTextContent('1/2'));
+    } finally {
+      accountsList.pop();
+    }
+  });
+});
