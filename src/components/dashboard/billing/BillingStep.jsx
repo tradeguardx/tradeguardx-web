@@ -541,13 +541,6 @@ export default function BillingStep({ onStarted, setupCta, stepsDone: stepsDoneI
         </div>
       )}
 
-      {/* Connect first (4 Dec 2026): the proof they just saw, above the price. */}
-      {mt?.preview && (
-        <div style={{ maxWidth: 1220, margin: '0 auto', paddingTop: 22 }}>
-          <MtConnectedProof preview={mt.preview} compact />
-        </div>
-      )}
-
       <div style={{ maxWidth: 1220, margin: '0 auto', padding: '26px 0 80px' }}>
         <StepsBar names={names} at={Math.min(stepsDone, last)} done={names.map((_, i) => i < Math.min(stepsDone, last))} style={{ margin: 0 }} />
         <ol className="steps-lg" style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', margin: 0, padding: 0, listStyle: 'none' }}>
@@ -568,6 +561,13 @@ export default function BillingStep({ onStarted, setupCta, stepsDone: stepsDoneI
             );
           })}
         </ol>
+        {/* Connect first (4 Dec 2026): the proof they just saw, as one quiet
+            line under the steps (owner chose the slim strip, 5 Dec 2026). */}
+        {mt?.preview && (
+          <div style={{ marginTop: 16 }}>
+            <MtConnectedProof preview={mt.preview} variant="strip" />
+          </div>
+        )}
 
 
         {/* The hero lives in the left column so the panel starts at the top

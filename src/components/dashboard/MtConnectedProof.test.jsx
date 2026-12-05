@@ -25,3 +25,13 @@ describe('MetaTrader connected proof (connect first; redesigned 5 Dec 2026)', ()
     expect(screen.queryByText(/\$0/)).toBeNull();
   });
 });
+
+describe('the plan step strip (owner chose it, 5 Dec 2026)', () => {
+  it('one line: broker + platform, account, connected, balance', () => {
+    const { container } = render(<MtConnectedProof variant="strip" preview={{ platform: 'mt5', server: 'Exness-MT5Trial7', login: '434578249', balance: 493.11, equity: 493.11, currency: 'USD', openPositions: 0 }} />);
+    expect(container.querySelector('.mcp-strip-l1').textContent).toBe('Exness MT5connectedDEMO');
+    expect(container.querySelector('.mcp-strip-login').textContent).toBe('#434578249');
+    expect(container.querySelector('.mcp-strip-amt').textContent).toBe('$493.11');
+    expect(container.querySelector('.mcp-status')).toBeNull();
+  });
+});
