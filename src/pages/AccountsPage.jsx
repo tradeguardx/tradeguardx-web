@@ -10,6 +10,7 @@ import { checkAccountDeletable, deleteTradingAccount } from '../api/tradingAccou
 import { maxTradingAccountsForPlan } from '../lib/planLimits';
 import { brokerLabel } from '../lib/labels';
 import VenueMark, { VenueBetaBadge } from '../components/dashboard/VenueMark';
+import { isMtVenue, venueFor } from '../lib/venues';
 
 /**
  * The typed confirmation is there to make deleting deliberate, not to test
@@ -171,6 +172,30 @@ export default function AccountsPage() {
       : `We delete the stored key for ${dc.name}. Nothing is being enforced on this account today, so this changes what we can see, not what we can stop. Trade history and tax records are untouched.`
     : '';
 
+  /*
+   * How a card reads (owner, 5 Dec 2026: "make this look better"). Red is
+   * for something broken — a key that stopped working, a plan that ended or
+   * failed to pay. An account that simply is not set up yet (no key, no plan)
+   * reads amber "Setup needed", so a list of new accounts is not a wall of
+   * alarm. Protected accounts come first.
+   */
+  const displayOf = (a) => {
+    const st = guard.stateFor(a.id);
+    const d = life?.unprotected
+      ? { ...st.describe, label: life.accountLabel, tone: 'red', action: life.band?.cta ?? st.describe.action, to: life.band?.to ?? st.describe.to }
+      : life?.accountSuffix && !st.describe.loading
+        ? { ...st.describe, label: `${st.describe.label} · ${life.accountSuffix}` }
+        : st.describe;
+    const broken = st.connection?.status === 'failed' || /ended|expired|lapsed|payment|failed|declined|on hold/i.test(String(d.label ?? ''));
+    const setup = d.tone === 'red' && !broken && !st.describe.loading;
+    return { st, d, tone: setup ? 'amber' : d.tone, label: setup ? 'Setup needed' : d.label, protectedNow: d.tone === 'mint' };
+  };
+  const ordered = [...accounts].sort((x, y) => Number(displayOf(y).protectedNow) - Number(displayOf(x).protectedNow));
+  const protectedCount = ordered.filter((a) => displayOf(a).protectedNow).length;
+  const groupHead = (text, n) => (
+    <p style={sx("margin:18px 0 8px;font:600 10.5px 'JetBrains Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3)")}>{text} · {n}</p>
+  );
+
   return (
     <div style={sx('max-width:980px')}>
       <div style={sx('margin-bottom:16px')}>
@@ -180,18 +205,16 @@ export default function AccountsPage() {
 
       {accountsLoading && accounts.length === 0 && <p style={sx('font-size:12.5px;color:var(--ink-3)')}>Loading…</p>}
 
-      {accounts.map((a) => {
-        const st = guard.stateFor(a.id);
+      {ordered.map((a, i) => {
         /* With no active plan every account inherits the plan's label — the
            key is not the problem, so "Watching only" would send them to fix
-           the wrong thing. */
-        const d = life?.unprotected
-          ? { ...st.describe, label: life.accountLabel, tone: 'red', action: life.band?.cta ?? st.describe.action, to: life.band?.to ?? st.describe.to }
-          : life?.accountSuffix && !st.describe.loading
-            // tc / pc: every label carries the date protection ends.
-            ? { ...st.describe, label: `${st.describe.label} · ${life.accountSuffix}` }
-            : st.describe;
-        const tone = d.tone;
+           the wrong thing (displayOf). */
+        const { st, d, tone, label } = displayOf(a);
+        const head = protectedCount > 0 && i === 0
+          ? groupHead('Protected', protectedCount)
+          : i === protectedCount && accounts.length - protectedCount > 0
+            ? groupHead('Needs setup', accounts.length - protectedCount)
+            : null;
         const locked = st.guard === 'locked';
         /*
          * Whether the key can be released, computed by the SERVER (keyLock.ts)
@@ -239,22 +262,22 @@ export default function AccountsPage() {
         const action = d.action;
         const to = d.to;
         return (
-          <section key={a.id} style={sx('margin-bottom:12px;border-radius:18px;background:var(--surface);box-shadow:var(--shadow-card);overflow:hidden', { border: `1px solid var(--${tone}-line)` })}>
-            {/* A hairline in the guard's colour: the card's state is readable
-                before any text is, and it costs no vertical space. */}
-            <div style={sx('height:3px', { background: `var(--${tone}-solid)`, opacity: 0.85 })} />
-            <div style={sx('display:flex;align-items:center;gap:14px;padding:16px 19px;flex-wrap:wrap')}>
-              <VenueMark slug={a.propFirmSlug} name={a.name} size={40} radius={12} />
+          <div key={a.id}>
+          {head}
+          <section style={sx('margin-bottom:8px;border-radius:14px;background:var(--surface);border:1px solid var(--line);overflow:hidden')}>
+            <div style={sx('display:flex;align-items:center;gap:12px;padding:12px 16px;flex-wrap:wrap')}>
+              <VenueMark slug={a.propFirmSlug} name={a.name} size={36} radius={10} />
               <span style={sx('flex:1;min-width:min(200px,100%)')}>
                 <span style={sx('display:flex;align-items:center;gap:9px;flex-wrap:wrap')}>
                   <span style={sx('font-size:15px;font-weight:600;letter-spacing:-.006em')}>{a.name}</span>
-                  <span style={sx("font:700 9.5px/1 'JetBrains Mono',monospace;letter-spacing:.12em;text-transform:uppercase;padding:4px 8px;border-radius:999px", { background: `var(--${tone}-tint)`, color: `var(--${tone})` })}>{d.label}</span>
+                  <span style={sx("display:inline-flex;align-items:center;gap:6px;font:700 9.5px/1 'JetBrains Mono',monospace;letter-spacing:.12em;text-transform:uppercase;padding:4px 8px;border-radius:999px", tone === 'amber' ? { background: 'rgba(245,158,11,.12)', color: '#b45309' } : { background: `var(--${tone}-tint)`, color: `var(--${tone})` })}>
+                    <span aria-hidden style={sx('width:6px;height:6px;border-radius:50%', { background: tone === 'amber' ? '#f59e0b' : `var(--${tone}-solid)` })} />
+                    {label}
+                  </span>
                 </span>
-                <span style={sx('display:flex;align-items:center;gap:7px;margin-top:5px;font-size:12.5px;color:var(--ink-3);flex-wrap:wrap')}>
+                <span style={sx('display:flex;align-items:center;gap:7px;margin-top:4px;font-size:12.5px;color:var(--ink-3);flex-wrap:wrap')}>
                   <span>{venue}</span>
                   <VenueBetaBadge slug={a.propFirmSlug} />
-                  <span style={sx('width:3px;height:3px;border-radius:50%;background:var(--ink-faint)')} />
-                  <span>server-side enforcement</span>
                 </span>
               </span>
               <span style={sx('flex:none;text-align:right;min-width:92px')}>
@@ -267,7 +290,10 @@ export default function AccountsPage() {
                   </>
                 )}
               </span>
-              <button type="button" onClick={() => go(a.id, to)} style={sx('flex:none;padding:9px 15px;border:1px solid var(--line-strong);border-radius:10px;background:var(--surface);color:var(--ink);font-size:12.5px;font-weight:700')}>{action}</button>
+              <button type="button" onClick={() => go(a.id, to)} style={sx('flex:none;padding:8px 14px;border-radius:10px;font-size:12.5px;font-weight:700', tone === 'mint' ? { border: '1px solid var(--line-strong)', background: 'var(--surface)', color: 'var(--ink)' } : { border: '1px solid var(--ink)', background: 'var(--ink)', color: 'var(--surface)' })}>
+                {/* MetaTrader connects with a login, not a key. */}
+                {isMtVenue(venueFor(a.propFirmSlug)) && /connect key/i.test(String(action)) ? 'Connect MetaTrader' : action}
+              </button>
               {/* Its own control, not a click handler on the whole row: the row
                   already holds a primary action, and a card that navigates OR
                   expands depending on where you land is a coin toss. */}
@@ -347,6 +373,7 @@ export default function AccountsPage() {
             </div>
             )}
           </section>
+          </div>
         );
       })}
 
