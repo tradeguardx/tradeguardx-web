@@ -18,7 +18,7 @@ describe('MetaTrader pricing on /pricing', () => {
   it('India cards and trial strip are in rupees', () => {
     const { container } = renderCards({ band: 'in', signedIn: true });
     expect(container.textContent).toContain('₹19,999');
-    expect(container.textContent).toContain('billed yearly in INR · incl. GST');
+    expect(container.textContent).toContain('billed yearly in INR · plus GST');
     expect(container.textContent).not.toContain('$');
     const strip = render(<MemoryRouter><MtTrialStrip band="in" signedIn /></MemoryRouter>).container;
     expect(strip.textContent).toContain('₹499 for 3 days of everything');

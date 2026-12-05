@@ -42,11 +42,12 @@ export function mtCurrency(band) {
 /**
  * Tax (owner, 4 Dec 2026): dollar prices are BEFORE tax, so Dodo adds any
  * sales tax or VAT the buyer's country charges at checkout (the USD products
- * are tax_inclusive: false). Rupee prices include 18% GST, as Indian
- * consumer prices must.
+ * are tax_inclusive: false). Since 5 Dec 2026 rupee prices are before GST
+ * too (owner: "exclude tax for MT5 for india also"): Dodo adds 18% GST at
+ * checkout and shows the total before payment.
  */
 export function mtTaxText(band) {
-  return mtBandKey(band) === 'in' ? 'incl. GST' : 'plus tax';
+  return mtBandKey(band) === 'in' ? 'plus GST' : 'plus tax';
 }
 
 /** "₹2,499" / "$29" / "$29.08". */
