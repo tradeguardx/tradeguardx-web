@@ -14,6 +14,7 @@ import { armLockout } from '../api/userApi';
 import LockDurationPicker from '../components/dashboard/shell/LockDurationPicker';
 import { durationLong, lockEndsAt } from '../lib/lockDuration';
 import { OpenTradeLockChoice, PendingLockPanel } from '../components/dashboard/shell/LockChoice';
+import { activePending } from '../lib/keptLock';
 import { setRuleLockDays } from '../api/tradingAccountsApi';
 import { RULE_GLYPH, ruleAccent } from '../components/dashboard/shell/icons';
 import { sx } from '../components/dashboard/shell/sx';
@@ -172,7 +173,7 @@ export default function LiveGuardPage() {
   // Lockout needs a key that can act — not rules. See canLockOutOf in guard.js.
   const noEnforce = !armed && !g.canLockOut;
   const ksGap = g.gap && g.gap.key !== 'alerts' && g.gap.key !== 'rules' ? g.gap : null;
-  const pendingLock = !armed ? g.pendingLock : null;
+  const pendingLock = !armed ? activePending(g.pendingLock) : null;
   // With a trade open the user chooses how the lock starts (LockChoice.jsx).
   const openChoice = !armed && !noEnforce && !pendingLock && (blocked || posOpen);
   const armable = !armed && !noEnforce && !pendingLock && !blocked && !posOpen;
@@ -182,7 +183,7 @@ export default function LiveGuardPage() {
     try {
       const res = await armLockout({ accessToken, tradingAccountId: selectedTradingAccountId, hours, whenOpen });
       await refresh();
-      if (res?.status === 'pending') toast.success(`Lock waiting — ${durationLong(hours)}`, 'It starts the moment your trade closes. New trades are closed until then.');
+      if (res?.status === 'pending') toast.success(`Kill switch on — ${durationLong(hours)}`, 'Your open trade stays. Any new trade is closed.');
       else if (whenOpen === 'close_now') toast.success(`Locked out for ${durationLong(hours)}`, 'Closing your open positions now.');
       else toast.success(`Locked out for ${durationLong(hours)}`, 'Orders placed anywhere in the meantime get closed on sight.');
       setStage(0);

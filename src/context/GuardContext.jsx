@@ -22,6 +22,7 @@ import { formatMoney } from '../lib/priceBands';
 import { useLiveAccount } from '../hooks/useLiveAccount';
 import { useLiveDrivenRefresh } from '../hooks/useLiveDrivenRefresh';
 import { useAllAccountsLive } from '../hooks/useAllAccountsLive';
+import { activePending, pendingEndsAt } from '../lib/keptLock';
 
 /**
  * Guard state for every account the user has, kept fresh, read everywhere.
@@ -414,8 +415,10 @@ export function GuardProvider({ children, fastLive = true }) {
         rulesTotal: total,
         lockUntil,
         lockReason: account?.cooldownReason ?? null,
-        // A manual lock waiting for the open trade to close (LockChoice.jsx).
-        pendingLock: lockUntil ? null : account?.pendingLock ?? null,
+        // "Lock now, keep this trade" running (lib/keptLock.js): on from the
+        // press, gone once its timer has run out.
+        pendingLock: lockUntil ? null : activePending(account?.pendingLock ?? null, now),
+        keptRemainingMs: lockUntil ? 0 : Math.max(0, (pendingEndsAt(activePending(account?.pendingLock ?? null, now)) ?? now) - now),
         lockRemainingMs: lockUntil ? Math.max(0, lockUntil - now) : 0,
         describe: describeGuard(guard, { on, total, gap: gaps[0] ?? null, label: account?.name ?? '', readOnly: slice.connection?.status === 'active' && slice.connection?.enforcementCapable === false, entitled, lockReason: account?.cooldownReason ?? null, lockUntil }),
         copy: enforcementCopy(enforcement),

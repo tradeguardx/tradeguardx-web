@@ -10,6 +10,7 @@ import { fetchJournalTrades } from '../../../api/tradesApi';
 import { sx } from './sx';
 import { formatRemaining, formatResumes } from './format';
 import { OpenTradeLockChoice, PendingLockPanel } from './LockChoice';
+import { activePending } from '../../../lib/keptLock';
 
 /**
  * Manual kill switch — reference header button (lines 338–341) and modal
@@ -34,7 +35,7 @@ export function KillSwitchButton({ onOpen }) {
    * A countdown that only moves when something else re-renders is a
    * screenshot, not a timer. Subscribe for as long as the lock runs.
    */
-  useEffect(() => (armed ? subscribeTick() : undefined), [armed, subscribeTick]);
+  useEffect(() => (armed || waiting ? subscribeTick() : undefined), [armed, waiting, subscribeTick]);
   return (
     <button
       type="button"
@@ -52,7 +53,7 @@ export function KillSwitchButton({ onOpen }) {
       })}
     >
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" style={{ flex: 'none' }}><path d="M12 4v7" /><path d="M6.8 7.4a7.4 7.4 0 1010.4 0" /></svg>
-      <span data-tgx-kslabel="1">{armed ? formatRemaining(selected.lockRemainingMs) : waiting ? 'Lock waiting' : 'Kill switch'}</span>
+      <span data-tgx-kslabel="1">{armed ? formatRemaining(selected.lockRemainingMs) : waiting ? formatRemaining(selected.keptRemainingMs) : 'Kill switch'}</span>
     </button>
   );
 }
@@ -83,7 +84,7 @@ export function KillSwitchModal({ open, onClose, returnFocusRef }) {
   const { account, guard, gap, lockRemainingMs, lockReason, readOnly, canLockOut, pendingLock } = selected;
   const openPositions = positionsS.id != null && positionsS.id === account?.id ? positionsS.list : null;
   const armed = guard === 'locked';
-  const waiting = !armed && !!pendingLock;
+  const waiting = !armed && !!activePending(pendingLock);
   useEffect(() => (open && armed ? subscribeTick() : undefined), [open, armed, subscribeTick]);
   // A lockout holds on the key alone. Rules are the automatic half of the
   // product and have nothing to do with a user deciding to stop: the engine's
@@ -145,7 +146,7 @@ export function KillSwitchModal({ open, onClose, returnFocusRef }) {
     try {
       const res = await armLockout({ accessToken: session?.access_token, tradingAccountId: account.id, hours, whenOpen });
       await refresh();
-      if (res?.status === 'pending') toast.success(`Lock waiting — ${durationLong(hours)}`, 'It starts the moment your trade closes. New trades are closed until then.');
+      if (res?.status === 'pending') toast.success(`Kill switch on — ${durationLong(hours)}`, 'Your open trade stays. Any new trade is closed.');
       else if (whenOpen === 'close_now') toast.success(`Locked out for ${durationLong(hours)}`, 'Closing your open positions now.');
       else toast.success(`Locked out for ${durationLong(hours)}`, 'Orders placed anywhere in the meantime get closed on sight.');
       setStage(0);

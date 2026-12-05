@@ -1,43 +1,42 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import LockDurationPicker from './LockDurationPicker';
-import { durationAdj, durationLong, durationShort } from '../../../lib/lockDuration';
+import { durationLong, durationShort } from '../../../lib/lockDuration';
 import { sx } from './sx';
-import { formatResumes } from './format';
+import { formatRemaining } from './format';
+import { pendingEndsAt } from '../../../lib/keptLock';
 import { symbolLabel } from '../../../lib/labels';
 
 /**
- * The manual kill switch with a trade open (owner, 26 Oct 2026).
+ * The manual kill switch with a trade open.
  *
- * The lock used to refuse while a position was open ("flatten first"). Now the
- * user picks how it starts:
- *
- *  - after_close (default): the trade keeps its stop and target; the lock
- *    starts the moment the account is flat. Any OTHER trade opened meanwhile
- *    is closed, so "always hold one" cannot keep the lock away.
+ *  - after_close — "Lock now, keep this trade" (owner, 5 Dec 2026; was "lock
+ *    when this trade closes"): the kill switch is on from the press and its
+ *    timer runs from the press. The open trade keeps its stop and target;
+ *    any new trade is closed. When the timer ends the lock is over, even if
+ *    the trade is still open. The wire value stays `after_close`.
  *  - close_now: close everything at market and lock now.
  *
- * "Lock when it closes" is the highlighted option because a market close
- * cannot be undone; "close now" stays one tap away for the tilted moment.
- * Both the Live guard panel and the top-bar modal render this, so the two
- * entry points cannot disagree.
+ * Keep it short (owner: "keep it simple, do not over explain"). Both the Live
+ * guard panel and the top-bar modal render this, so they cannot disagree.
  */
+
 
 const CHOICES = [
   {
     key: 'after_close',
-    title: (n) => (n > 1 ? `Lock when all ${n} trades close` : 'Lock when this trade closes'),
+    title: (n) => (n > 1 ? 'Lock now, keep these trades' : 'Lock now, keep this trade'),
     tag: null,
-    body: (h) => `Your stop-loss and target stay. The ${durationAdj(h)} lock starts the moment you're flat. Any new trade before then is closed straight away.`,
+    body: (h, list, n) => `Locked for ${durationLong(h)} from now. ${n > 1 ? 'Your open trades stay' : `${list} stays`} open with its stop-loss and target. Any new trade is closed.`,
   },
   {
     key: 'close_now',
-    title: () => 'Close everything now',
+    title: () => 'Close everything and lock now',
     tag: null,
     // Every symbol was listed here too: nine option strikes made the choice
     // unreadable (owner, 20 Nov). The count says it; the positions table shows them.
     body: (h, list, n) => n > 1
-      ? `We close all ${n} open trades at market and the ${durationAdj(h)} lock starts now. Whatever they made or lost is booked as normal.`
-      : `We close ${list} at market and the ${durationAdj(h)} lock starts now. Whatever the trade made or lost is booked as normal.`,
+      ? `We close all ${n} open trades at market and lock for ${durationLong(h)}.`
+      : `We close ${list} at market and lock for ${durationLong(h)}.`,
   },
 ];
 
@@ -61,7 +60,7 @@ export function OpenTradeLockChoice({ symbols, hours, setHours, busy, onArm, fir
     <div>
       <div style={sx('padding:12px 13px;margin-bottom:13px;border:1px solid var(--amber-line);border-radius:11px;background:var(--amber-tint)')}>
         <div style={sx('font-size:12.5px;font-weight:700;color:var(--amber)')}>{n > 1 ? `You have ${n} trades open` : 'You have a trade open'}</div>
-        <p style={sx('margin:4px 0 0;font-size:12.5px;line-height:1.5;color:var(--ink-2)')}>{list} {n === 1 ? 'is' : 'are'} open. Choose when the lock starts.</p>
+        <p style={sx('margin:4px 0 0;font-size:12.5px;line-height:1.5;color:var(--ink-2)')}>{list} {n === 1 ? 'is' : 'are'} open.</p>
       </div>
 
       <div style={sx("font:600 9.5px/1 'JetBrains Mono',monospace;letter-spacing:.15em;text-transform:uppercase;color:var(--ink-faint);margin-bottom:11px")}>Lock duration</div>
@@ -69,7 +68,7 @@ export function OpenTradeLockChoice({ symbols, hours, setHours, busy, onArm, fir
         <LockDurationPicker hours={hours} setHours={setHours} disabled={confirming} firstRef={firstRef} startsNow={choice === 'close_now'} />
       </div>
 
-      <div role="radiogroup" aria-label="When the lock starts" style={sx('display:grid;gap:8px;margin-bottom:13px')}>
+      <div role="radiogroup" aria-label="What happens to your open trade" style={sx('display:grid;gap:8px;margin-bottom:13px')}>
         {CHOICES.map((c) => {
           const on = choice === c.key;
           return (
@@ -109,11 +108,11 @@ export function OpenTradeLockChoice({ symbols, hours, setHours, busy, onArm, fir
           <p style={sx('margin:5px 0 11px;font-size:12.5px;line-height:1.5;color:var(--ink-2)')}>
             {choice === 'close_now'
               ? `${list} will be closed at market now, and you won't be able to trade this account for ${durationLong(hours)}. There is no cancel.`
-              : `When ${list} closes, you won't be able to trade this account for ${durationLong(hours)}. Until then, any new trade is closed on sight. There is no cancel.`}
+              : `Locked for ${durationLong(hours)} from now. ${list} stays open; any new trade is closed. There is no cancel.`}
           </p>
           <div style={sx('display:flex;gap:8px;flex-wrap:wrap')}>
             <button type="button" disabled={busy} onClick={() => onArm(choice)} style={sx('flex:1 1 180px;padding:10px;border:1px solid var(--red-solid);border-radius:9px;background:var(--red-solid);color:#fff;font-size:12.5px;font-weight:700')}>
-              {busy ? 'Arming…' : choice === 'close_now' ? `Close ${n === 1 ? 'it' : 'all'} and lock ${durationShort(hours)}` : `Lock me out after this trade`}
+              {busy ? 'Arming…' : choice === 'close_now' ? `Close ${n === 1 ? 'it' : 'all'} and lock ${durationShort(hours)}` : n > 1 ? 'Lock now, keep these trades' : 'Lock now, keep this trade'}
             </button>
             <button type="button" disabled={busy} onClick={() => setConfirming(false)} style={sx('padding:10px 13px;border:1px solid var(--line-strong);border-radius:9px;background:var(--surface);color:var(--ink-2);font-size:12.5px;font-weight:600')}>Back</button>
           </div>
@@ -123,19 +122,27 @@ export function OpenTradeLockChoice({ symbols, hours, setHours, busy, onArm, fir
   );
 }
 
-/** The lock is armed but waiting for the open trade to close. */
+/** "Lock now, keep this trade" is running: the timer, and what is kept. */
 export function PendingLockPanel({ pending }) {
-  if (!pending) return null;
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    if (!pending) return undefined;
+    const t = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(t);
+  }, [pending]);
+  const end = pendingEndsAt(pending);
+  if (!pending || end == null || end <= now) return null;
   const list = listSymbols(pending.symbols);
+  const many = (pending.symbols?.length ?? 0) > 1;
   return (
-    <div style={sx('padding:16px 17px;border:1px solid var(--red-line);border-radius:12px;background:var(--red-tint)')}>
+    <div data-tgx-kept-lock="1" style={sx('padding:16px 17px;border:1px solid var(--red-line);border-radius:12px;background:var(--red-tint)')}>
       <div style={sx('display:flex;align-items:center;gap:8px')}>
-        <span style={sx('width:7px;height:7px;border-radius:50%;background:var(--amber);animation:tgxPulse 2s ease-in-out infinite')} />
-        <span style={sx('font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--red);font-weight:700')}>Lock waiting · {durationShort(pending.hours)}</span>
+        <span style={sx('width:7px;height:7px;border-radius:50%;background:var(--red-solid);animation:tgxPulse 2s ease-in-out infinite')} />
+        <span style={sx('font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--red);font-weight:700')}>Kill switch on · {durationShort(pending.hours)}</span>
       </div>
-      <div style={sx("margin-top:10px;font:600 17px/1.3 'Space Grotesk',sans-serif;color:var(--ink)")}>Starts when {list} {(pending.symbols?.length ?? 0) > 1 ? 'close' : 'closes'}</div>
+      <div data-field="remaining" style={sx("margin-top:10px;font:600 26px/1.1 'Space Grotesk',sans-serif;color:var(--ink);font-variant-numeric:tabular-nums")}>{formatRemaining(end - now)}</div>
       <p style={sx('margin:8px 0 0;font-size:12.5px;line-height:1.55;color:var(--ink-2)')}>
-        Your stop-loss and target still work. Any new trade on this account is closed straight away until the lock has run. If the trade is still open {formatResumes(pending.startsBy)}, the lock starts anyway.
+        {list} kept open{many ? '' : ' with its stop-loss and target'}. Any new trade is closed.
       </p>
       <p style={sx('margin:8px 0 0;font-size:11.5px;color:var(--ink-3)')}>Armed by you · no cancel</p>
     </div>

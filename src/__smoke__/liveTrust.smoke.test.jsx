@@ -183,11 +183,12 @@ describe('R1 · an engine-set lock shows from the live row', () => {
     expect(fetchTradingAccounts.mock.calls.length).toBe(callsBefore);
   });
 
-  it('shows an after_close lock waiting from the raw pending_lock_* columns', async () => {
+  it('shows a kept-trade kill switch running from the raw pending_lock_* columns', async () => {
     mount('/dashboard/live');
     await waitFor(() => expect(strip('Guard live')).toBe(true));
     act(() => push({ id: 'acc-1', pending_lock_hours: 3, pending_lock_requested_at: iso(-1000), pending_lock_symbols: ['BTCUSD'] }));
-    expect(screen.getAllByText('Lock waiting').length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/Kill switch on/).length).toBeGreaterThan(0);
+    expect(document.querySelector('[data-tgx-kslabel]').textContent).toMatch(/^2h 59m|^3h 00m/);
   });
 
   it('clears an expiring lock on the shared clock, with nothing else arriving', async () => {
