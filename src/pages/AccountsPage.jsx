@@ -199,14 +199,23 @@ export default function AccountsPage() {
   );
 
   return (
-    <div style={sx('max-width:980px')}>
+    <div>
       <div style={sx('margin-bottom:16px')}>
         <h1 style={sx("margin:0;font:600 29px/1.08 'Space Grotesk',sans-serif;letter-spacing:-.035em")}>Accounts</h1>
         <p style={sx('margin:6px 0 0;font-size:13.5px;color:var(--ink-3)')}>Each account has its own rules, its own guard state and its own history. Nothing is shared between them.</p>
       </div>
 
-      {/* Phone: name and chevron on top, rules and the action under the name. */}
-      <style>{`@media (max-width:640px){.acct-row{grid-template-columns:auto minmax(0,1fr) auto !important;row-gap:10px !important}.acct-row>.acct-card__chevron{grid-column:3;grid-row:1}.acct-row__rules{grid-column:2;grid-row:2;text-align:left !important}.acct-row__rules:empty,.acct-row__go:empty{display:none}.acct-row__go{grid-column:2/4;grid-row:3;justify-self:start;padding:6px 11px !important;font-size:12px !important}}`}</style>
+      {/* Phone: name, venue and one tappable next step; the hint line is the link itself. */}
+      <style>{`@media (max-width:640px){
+.acct-row{grid-template-columns:auto minmax(0,1fr) auto !important;column-gap:12px !important;row-gap:6px !important;padding:12px 14px !important;align-items:start !important}
+.acct-row>.acct-card__chevron{grid-column:3;grid-row:1;margin-top:2px}
+.acct-row__rules{grid-column:2;grid-row:2;text-align:left !important;font-size:12px !important}
+.acct-row__rules:empty,.acct-row__go:empty{display:none}
+.acct-row__hint:not(.is-bad){display:none !important}
+.acct-row__go{grid-column:2/4;grid-row:3;justify-self:start;padding:0 !important;border:0 !important;background:none !important;font-size:13px !important;font-weight:600 !important;color:var(--mint) !important}
+.acct-row__go.is-bad{color:var(--red) !important}
+.acct-row__rules:empty+.acct-row__go{grid-row:2}
+}`}</style>
       {accountsLoading && accounts.length === 0 && <p style={sx('font-size:12.5px;color:var(--ink-3)')}>Loading…</p>}
 
       {ordered.map((a, i) => {
@@ -286,12 +295,14 @@ export default function AccountsPage() {
               : inSetup && st.rulesOn === 0
                 ? 'No rules switched on'
                 : null;
-        const showRules = !loading && !locked && hasKey;
+        // "No rules switched on" already says 0/n; do not say it twice.
+        const showRules = !loading && !locked && hasKey && !(inSetup && st.rulesOn === 0);
         return (
           <div key={a.id}>
           {head}
           <section style={sx('background:var(--surface);border:1px solid var(--line);overflow:hidden', {
             borderTopWidth: firstInGroup ? 1 : 0,
+            borderBottomWidth: lastInGroup ? 1 : 0,
             boxShadow: firstInGroup ? 'none' : 'inset 0 1px 0 var(--line)',
             marginBottom: lastInGroup ? 10 : 0,
             borderRadius: `${firstInGroup ? 14 : 0}px ${firstInGroup ? 14 : 0}px ${lastInGroup ? 14 : 0}px ${lastInGroup ? 14 : 0}px`,
@@ -312,7 +323,7 @@ export default function AccountsPage() {
                   <span>{venue}</span>
                   <VenueBetaBadge slug={a.propFirmSlug} />
                   {hint && (
-                    <span style={sx('display:inline-flex;gap:6px;white-space:nowrap', { color: failedKey || tone === 'red' ? 'var(--red)' : 'var(--ink-3)' })}>
+                    <span className={failedKey || tone === 'red' ? 'acct-row__hint is-bad' : 'acct-row__hint'} style={sx('display:inline-flex;gap:6px;white-space:nowrap', { color: failedKey || tone === 'red' ? 'var(--red)' : 'var(--ink-3)' })}>
                       <span aria-hidden style={sx('color:var(--ink-faint)')}>·</span>{hint}
                     </span>
                   )}
@@ -324,7 +335,7 @@ export default function AccountsPage() {
                 ) : null}
               </span>
               {!loading && actionText ? (
-                <button type="button" className="acct-row__go" onClick={() => go(a.id, failedKey ? '/dashboard/connect' : to)} style={sx('padding:8px 13px;border-radius:10px;font-size:12.5px;font-weight:600;white-space:nowrap;cursor:pointer;border:1px solid var(--line-strong);background:var(--surface)', { color: tone === 'red' ? 'var(--red)' : 'var(--ink)' })}>
+                <button type="button" className={tone === 'red' || failedKey ? 'acct-row__go is-bad' : 'acct-row__go'} onClick={() => go(a.id, failedKey ? '/dashboard/connect' : to)} style={sx('padding:8px 13px;border-radius:10px;font-size:12.5px;font-weight:600;white-space:nowrap;cursor:pointer;border:1px solid var(--line-strong);background:var(--surface)', { color: tone === 'red' ? 'var(--red)' : 'var(--ink)' })}>
                   {actionText} <span aria-hidden>→</span>
                 </button>
               ) : <span className="acct-row__go" />}
