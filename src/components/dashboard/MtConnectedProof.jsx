@@ -29,23 +29,21 @@ function brokerOf(server) {
 }
 
 const CSS = `
-.mcp{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:16px 24px;padding:18px 20px;border-radius:18px;border:1px solid var(--mint-line);background:linear-gradient(135deg,var(--mint-tint),var(--surface) 70%);color:var(--ink)}
-.mcp-who{display:flex;align-items:center;gap:14px;flex:1 1 320px;min-width:0}
-.mcp-mark{position:relative;flex:none}
-.mcp-tick{position:absolute;right:-5px;bottom:-5px;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--mint-solid);color:var(--on-mint);font-size:11px;font-weight:900;box-shadow:0 0 0 3px var(--surface)}
-.mcp-title{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;font:600 17px/1.25 'Space Grotesk',sans-serif;letter-spacing:-.01em}
-.mcp-tag{padding:2px 7px;border-radius:6px;font:700 10.5px/1.4 'JetBrains Mono',monospace;letter-spacing:.08em;border:1px solid var(--line-strong);color:var(--ink-2);background:var(--surface)}
-.mcp-tag-demo{border-color:rgba(217,119,6,.45);color:#d97706}
-.mcp-sub{margin-top:4px;font:500 12.5px/1.4 'JetBrains Mono',monospace;color:var(--ink-3);overflow-wrap:anywhere}
-.mcp-status{display:flex;align-items:center;gap:7px;margin-top:9px;font-size:12.5px;line-height:1.45;color:var(--ink-2)}
-.mcp-dot{flex:none;width:8px;height:8px;border-radius:50%;background:#f59e0b;box-shadow:0 0 0 3px rgba(245,158,11,.22)}
+.mcp{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:14px 20px;padding:16px 20px;border-radius:18px;border:1px solid var(--mint-line);background:linear-gradient(135deg,var(--mint-tint),var(--surface) 70%);color:var(--ink)}
+.mcp-mark{position:relative;width:44px;height:44px}
+.mcp-tick{position:absolute;right:-4px;bottom:-4px;display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--mint-solid);color:var(--on-mint);font-size:10px;font-weight:900;box-shadow:0 0 0 2px var(--surface)}
+.mcp-title{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;font:600 16px/1.2 'Space Grotesk',sans-serif;letter-spacing:-.01em}
+.mcp-tag{padding:1px 6px;border-radius:6px;font:700 10px/1.5 'JetBrains Mono',monospace;letter-spacing:.08em;border:1px solid rgba(217,119,6,.45);color:#d97706}
+.mcp-sub{margin-top:3px;font:500 12px/1.4 'JetBrains Mono',monospace;color:var(--ink-3);overflow-wrap:anywhere}
 /* Fixed amber: the dashboard's --amber token maps to the accent (mint), and a green dot would say "protected". */
-.mcp-money{flex:none;text-align:right;margin-left:auto}
-.mcp-k{font:600 10.5px 'JetBrains Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
-.mcp-bal{margin-top:3px;font:700 28px/1 'Space Grotesk',sans-serif;letter-spacing:-.02em}
-.mcp-pos{margin-top:6px;font-size:12.5px;color:var(--ink-2)}
-.mcp-action{flex-basis:100%}
-@media (max-width:560px){.mcp-money{margin-left:0;text-align:left;flex-basis:100%;padding-top:12px;border-top:1px solid var(--line)}}
+.mcp-status{display:inline-flex;align-items:center;gap:6px;margin-top:7px;padding:3px 9px;border-radius:999px;background:rgba(245,158,11,.12);font-size:12px;font-weight:600;color:var(--ink-2)}
+.mcp-dot{width:7px;height:7px;border-radius:50%;background:#f59e0b}
+.mcp-money{text-align:right}
+.mcp-k{font:600 10px 'JetBrains Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
+.mcp-bal{margin-top:2px;font:700 26px/1.05 'Space Grotesk',sans-serif;letter-spacing:-.02em}
+.mcp-pos{margin-top:3px;font-size:12px;color:var(--ink-3)}
+.mcp-action{grid-column:1/-1}
+@media (max-width:560px){.mcp{grid-template-columns:auto minmax(0,1fr)}.mcp-money{grid-column:1/-1;text-align:left;padding-top:10px;border-top:1px solid var(--line)}}
 `;
 
 export default function MtConnectedProof({ preview, action = null, compact = false }) {
@@ -62,36 +60,30 @@ export default function MtConnectedProof({ preview, action = null, compact = fal
   return (
     <section data-mt-connected-proof aria-label="MetaTrader connected" className="mcp" style={compact ? { padding: '14px 18px' } : undefined}>
       <style>{CSS}</style>
-      <div className="mcp-who">
-        <span className="mcp-mark">
-          <VenueMark slug={name === 'Exness' ? 'exness' : `broker-${name}`} name={name} size={44} radius={12} accent={accent} />
-          <span className="mcp-tick" aria-hidden="true">✓</span>
-        </span>
-        <div style={{ minWidth: 0 }}>
-          <div className="mcp-title">
-            <span>Your MetaTrader account is connected</span>
-            {platform && <span className="mcp-tag">{platform}</span>}
-            {demo && <span className="mcp-tag mcp-tag-demo">DEMO</span>}
-          </div>
-          <div className="mcp-sub">
-            {name}{preview.login ? ` · Account ${preview.login}` : ''}{preview.server ? ` · ${preview.server}` : ''}
-          </div>
-          <div className="mcp-status">
-            <span className="mcp-dot" aria-hidden="true" />
-            <span><strong style={{ color: 'var(--ink)' }}>Your guard is not on yet</strong> — choose a plan and it switches on straight away.</span>
-          </div>
+      <span className="mcp-mark">
+        <VenueMark slug={name === 'Exness' ? 'exness' : `broker-${name}`} name={name} size={44} radius={12} accent={accent} />
+        <span className="mcp-tick" aria-hidden="true">✓</span>
+      </span>
+      <div style={{ minWidth: 0 }}>
+        <div className="mcp-title">
+          <span>{`${name}${platform ? ` ${platform}` : ''} connected`}</span>
+          {demo && <span className="mcp-tag">DEMO</span>}
         </div>
+        <div className="mcp-sub">
+          {[preview.login ? `#${preview.login}` : null, preview.server].filter(Boolean).join(' · ')}
+        </div>
+        <span className="mcp-status"><span className="mcp-dot" aria-hidden="true" />Guard off — choose a plan</span>
       </div>
-      {(balance || positions != null) && (
+      {(balance || positions != null) ? (
         <div className="mcp-money">
-          <div className="mcp-k">Balance · read live</div>
+          <div className="mcp-k">Balance</div>
           {balance && <div className="mcp-bal">{balance}</div>}
           <div className="mcp-pos">
-            {positions != null ? `${positions} open position${positions === 1 ? '' : 's'}` : ''}
-            {showEquity ? `${positions != null ? ' · ' : ''}Equity ${equity}` : ''}
+            {positions != null ? `${positions} position${positions === 1 ? '' : 's'}` : ''}
+            {showEquity ? `${positions != null ? ' · ' : ''}equity ${equity}` : ''}
           </div>
         </div>
-      )}
+      ) : <span />}
       {action && <div className="mcp-action">{action}</div>}
     </section>
   );
