@@ -18,7 +18,9 @@ import { trackCtaClick } from '../../lib/analytics';
  *                     owner, 5 Dec 2026; a demo account can still type it),
  *                     from MetaApi's live server search (the catalogue
  *                     misses some, e.g. Exness-MT5Real8) merged with the
- *                     catalogue. Typing stays as the fallback.
+ *                     catalogue. What they type is searched live as well
+ *                     (MetaApi returns 10 servers per broker per search).
+ *                     Typing stays as the fallback.
  *
  * The parent owns platform + server; this only helps pick them.
  */
@@ -53,6 +55,11 @@ export default function MtBrokerServerPicker({ accessToken, accountId, platform,
   const [catalogue, setCatalogue] = useState(null);
   const [find, setFind] = useState('');
   const [live, setLive] = useState({ key: '', list: null });
+  /* What the user typed, searched live too (owner, 5 Dec 2026: a user on
+     XMGlobal-MT5 20 could not find it). MetaApi caps each search at 10
+     servers per broker, so searching "XM" never returns MT5 20 — searching
+     what they typed does. */
+  const [typedLive, setTypedLive] = useState({ key: '', list: [] });
   const [openGroups, setOpenGroups] = useState([]);
   const [allGroups, setAllGroups] = useState(false);
 
@@ -75,10 +82,25 @@ export default function MtBrokerServerPicker({ accessToken, accountId, platform,
     return () => { alive = false; };
   }, [key, broker, accessToken, accountId, platform]);
 
+  const typedQ = server.trim();
+  useEffect(() => {
+    if (!broker || !accessToken || !accountId || typedQ.length < 4) return undefined;
+    let alive = true;
+    const t = setTimeout(() => {
+      searchMtServers({ accessToken, accountId, platform, q: typedQ })
+        .catch(() => [])
+        .then((list) => { if (alive) setTypedLive({ key, list: list ?? [] }); });
+    }, 350);
+    return () => { alive = false; clearTimeout(t); };
+  }, [key, typedQ, broker, accessToken, accountId, platform]);
+
   const servers = useMemo(() => {
     if (!broker) return { real: [], demo: [] };
     const brand = brandFor(broker.name);
-    const fromLive = live.key === key ? (live.list ?? []).map((x) => x.server) : [];
+    const fromLive = [
+      ...(live.key === key ? (live.list ?? []) : []),
+      ...(typedLive.key === key ? typedLive.list : []),
+    ].map((x) => x.server);
     const fromCatalogue = (catalogue?.brokers ?? [])
       .filter((e) => (brand ? [e.company, ...e.mt4, ...e.mt5].some((h) => brand.m.test(h)) : norm(e.company).includes(norm(broker.q))))
       .flatMap((e) => (platform === 'mt4' ? e.mt4 : e.mt5));
@@ -89,7 +111,7 @@ export default function MtBrokerServerPicker({ accessToken, accountId, platform,
     // Plain names first ("Exness-MT5Real8" before "ExnessVG-MT5Real8"), then by number.
     all.sort((a, b) => (a.split('-')[0].length - b.split('-')[0].length) || a.localeCompare(b, undefined, { numeric: true }));
     return { real: all.filter((s) => !DEMO.test(s)), demo: all.filter((s) => DEMO.test(s)) };
-  }, [broker, live, key, catalogue, platform]);
+  }, [broker, live, typedLive, key, catalogue, platform]);
   const loadingServers = Boolean(broker) && live.key !== key;
 
   const pickBroker = (b) => {
@@ -239,7 +261,8 @@ export default function MtBrokerServerPicker({ accessToken, accountId, platform,
       {!loadingServers && groups.length > 0 && (
         <div data-mt-servers-real style={sx('display:flex;flex-direction:column;gap:14px;margin-top:14px')}>
           {groupsShown.map((g) => {
-            const open = Boolean(q) || openGroups.includes(g.key) || g.items.length <= PER_GROUP + 1;
+            // The chosen server is never folded away (typed "XMGlobal-MT5 20" sat past the sixth chip).
+            const open = Boolean(q) || openGroups.includes(g.key) || g.items.length <= PER_GROUP + 1 || g.items.some((i) => i.server === typed);
             const shown = open ? g.items : g.items.slice(0, PER_GROUP);
             return (
               <div key={g.key}>
