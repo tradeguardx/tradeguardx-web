@@ -144,9 +144,11 @@ describe('setup states carry the spec’s own pill and band', () => {
   });
 
   it('s3 offers the free trial or Pro (8 Dec 2026)', () => {
-    const v = lifecycleView('s3');
+    const v = lifecycleView('s3', { freeTrial: true });
     expect(v.pill).toBe('Guard off');
     expect(v.band.body).toMatch(/free trial/);
+    expect(v.lock.steps.map((x) => Boolean(x.done))).toEqual([true, true, false]);
+    expect(lifecycleView('s3', { freeTrial: false }).band.body).not.toMatch(/free trial/);
     expect(v.band.body).not.toMatch(/Trial Plan|₹0/);
   });
 });

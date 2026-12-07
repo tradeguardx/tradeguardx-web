@@ -134,7 +134,7 @@ describe('key connected, never started a trial (s3)', () => {
   it('shows every rule, none switchable, under the one step left', async () => {
     mount('/dashboard/rules');
     await waitFor(() => expect(screen.getByText('Your rules switch on with your plan')).toBeTruthy());
-    expect(screen.getAllByText('Setup · step 3 of 6').length).toBeGreaterThan(1); // logo line and the card (plan first since 30 Nov 2026)
+    expect(screen.getAllByText('Setup · step 5 of 6').length).toBeGreaterThan(1); // logo line and the card (plan step is 5 of 6 since 4 Dec 2026)
     expect(screen.getByRole('button', { name: 'Choose a plan →' })).toBeTruthy();
     expect(await screen.findByText('Daily loss protection')).toBeTruthy();
     expect(screen.getByText('Max trades per day')).toBeTruthy();

@@ -201,10 +201,19 @@ export function lifecycleView(id, ctx = {}) {
             : { tone: 'red', title: `Nothing is watching ${ctx.accountName || 'this account'} yet.`, body: 'Connect the key to turn your rules into actions.', cta: 'Connect key', to: ONBOARDING },
         locks: ['live', 'journal', 'trades', 'tax'],
         lock: {
-          title: 'Connect your key to see this',
+          eyebrow: id === 's0' ? 'Let’s get you set up' : ctx.keyState === 'failed' ? 'Key disconnected' : 'Almost there',
+          title: id === 's0' ? 'Add your account to see this' : ctx.keyState === 'failed' ? 'Reconnect your key to see this' : 'Connect your key to see this',
           body: id === 's0'
             ? 'This page fills in from your exchange. Finish setup and it comes alive.'
-            : 'Nothing can show here until we can read your exchange. About two minutes on a laptop.',
+            : 'Nothing can show here until we can read your exchange.',
+          /* What is left (owner, 8 Dec 2026: every setup card shows it). */
+          steps: [
+            { label: 'Add your trading account', done: id !== 's0' },
+            { label: ctx.keyState === 'failed' ? 'Reconnect your exchange key' : 'Connect your exchange key' },
+            { label: 'See your revenge score' },
+            { label: ctx.freeTrial ? 'Start your free trial' : 'Choose a plan' },
+          ],
+          note: id === 's0' ? 'About three minutes' : 'About two minutes on a laptop',
           /* s2 is "no key yet", plan or not (a cancelled trial can be here):
              setup opens at the first undone step, the key (it comes before the plan). */
           cta: id === 's0' ? 'Continue setup' : 'Connect key',
@@ -224,16 +233,23 @@ export function lifecycleView(id, ctx = {}) {
         ...base,
         pill: 'Guard off',
         tone: 'amber',
-        plan: 'Setup · step 3 of 6',
-        band: { tone: 'amber', title: 'Key connected. Guard is off.', body: 'Start your free trial or choose Pro to switch it on.', cta: 'Choose a plan', to: ONBOARDING },
+        plan: 'Setup · step 5 of 6',
+        band: { tone: 'amber', title: 'Key connected. Guard is off.', body: ctx.freeTrial ? 'Start your free trial or choose Pro to switch it on.' : 'Choose a plan to switch it on.', cta: ctx.freeTrial ? 'Start free trial' : 'Choose a plan', to: ONBOARDING },
         /* Never paid: everything but setup, the revenge report (the reason
            to start), rules as drafts, and the account pages waits for the
            trial. */
         locks: ['live', 'journal', 'trades', 'tax', 'overview'],
         lock: {
-          title: 'Starts with your plan',
-          body: 'Your key is connected and history is filling in. This switches on the moment your plan starts.',
-          cta: 'Choose a plan',
+          eyebrow: 'One step left',
+          title: ctx.freeTrial ? 'Starts with your free trial' : 'Starts with your plan',
+          body: 'Your key is connected and history is filling in. This switches on the moment protection does.',
+          steps: [
+            { label: 'Add your trading account', done: true },
+            { label: 'Connect your exchange key', done: true },
+            { label: ctx.freeTrial ? 'Start your free trial' : 'Choose a plan' },
+          ],
+          cta: ctx.freeTrial ? 'Start free trial' : 'Choose a plan',
+          note: ctx.freeTrial ? '24 hours, everything on · no card' : null,
           to: ONBOARDING,
         },
         ks: { enabled: false, tip: 'Starts with your plan' },
