@@ -30,7 +30,7 @@ export const PROTECTED_STATES = ['t1', 't6', 'tc', 'tx', 'p', 'pc', 'ac', 'nr', 
 /** A key exists and nothing is enforced: the red, non-dismissible states. */
 export const UNPROTECTED_STATES = ['pf', 'te', 'pe', 'pg', 'lf', 'xe', 'me'];
 
-export const SETUP_STATES = ['s0', 's2', 's3', 'ms', 'mk'];
+export const SETUP_STATES = ['s0', 's2', 's3', 'mn', 'ms', 'mk'];
 
 const BILLING = '/dashboard/account/billing';
 const ONBOARDING = '/dashboard/setup';
@@ -91,7 +91,8 @@ export function lifecycleIdOf({ planState, accountsCount, keyState }) {
  * these never touch a crypto account. user-service sends `mtSeat` on each MT
  * account: active | ending | pass | ended | none.
  *
- *   ms  no seat yet            → setup, plan step (setup: pay, connect, rules)
+ *   mn  no seat, not connected → setup, connect step (connect first, 8 Dec 2026)
+ *   ms  no seat, connected     → setup, plan step (free trial or a plan)
  *   mk  paid, not connected    → setup, connect step
  *   mp  paid and connected     → protected
  *   mc  connected, cancelled   → protected until the period end
@@ -106,9 +107,11 @@ export function mtCovered(seat) {
 }
 
 /** Null while the seat is unknown (older API): never a red verdict from that. */
-export function mtLifecycleIdOf({ seat, keyState }) {
+export function mtLifecycleIdOf({ seat, keyState, preview = null }) {
   if (!seat) return null;
-  if (seat.state === 'none') return 'ms';
+  /* Not connected yet: setup is the next thing, not money (owner, 8 Dec
+     2026: "hasn't done any setup but it asks to choose a plan"). */
+  if (seat.state === 'none') return keyState === 'ok' || preview ? 'ms' : 'mn';
   if (seat.state === 'ended') return 'me';
   if (keyState !== 'ok') return 'mk';
   return seat.state === 'ending' ? 'mc' : 'mp';
@@ -500,20 +503,65 @@ export function lifecycleView(id, ctx = {}) {
         lock: { title: 'Needs an active plan', body: 'Your rules and entries are saved. Subscribe and this switches on.', cta: 'Subscribe', to: BILLING },
       };
     /* ── MetaTrader seat ──────────────────────────────────────────────── */
+    case 'mn':
+      return {
+        ...base,
+        pill: 'Not protected · finish setup',
+        tone: 'amber',
+        plan: 'MetaTrader · finish setup',
+        band: { tone: 'amber', title: `Finish setting up ${acct}.`, body: `Connect MetaTrader, then ${ctx.freeTrial ? 'start your free trial or choose a plan' : 'choose a plan'}. It takes about a minute.`, cta: 'Finish setup', to: ONBOARDING },
+        locks: ['live', 'journal', 'trades', 'tax'],
+        lock: {
+          eyebrow: 'Almost there',
+          title: 'Connect MetaTrader to see this',
+          body: 'Two short steps and this fills in from your own account.',
+          steps: [
+            { label: 'Add your MetaTrader account', done: true },
+            { label: 'Connect MetaTrader' },
+            { label: ctx.freeTrial ? 'Start your free trial' : 'Choose a plan' },
+          ],
+          cta: 'Finish setup',
+          note: ctx.freeTrial ? 'About a minute · the free trial needs no card' : 'About a minute',
+          to: ONBOARDING,
+        },
+        ks: { enabled: false, tip: 'Works once MetaTrader is connected' },
+        rulesBadge: 'DRAFT',
+        badges: { connect: '!' },
+        facts: [['Rules', 'Draft', 'Nothing enforced yet'], ['MetaTrader', 'Not connected', 'Connect it in setup'], ['Guard', 'Off', 'Switches on with your free trial or plan']],
+        dial: { label: 'guard off · finish setup' },
+        plainEnglish: 'We are not watching this MetaTrader account yet. Finish setup: connect it, then switch protection on.',
+        offReason: 'setup not finished',
+      };
     case 'ms':
       return {
         ...base,
-        pill: 'Not protected · choose a plan',
+        pill: ctx.freeTrial ? 'Not protected · start your free trial' : 'Not protected · choose a plan',
         tone: 'red',
-        plan: 'MetaTrader · choose a plan',
-        band: { tone: 'red', title: `Choose a plan to protect ${acct}.`, body: 'Pay first, then connect MetaTrader in about a minute.', cta: 'Choose a plan', to: ONBOARDING },
+        plan: ctx.freeTrial ? 'MetaTrader · start free trial' : 'MetaTrader · choose a plan',
+        band: ctx.freeTrial
+          ? { tone: 'red', title: `${acct} is connected. Guard is off.`, body: 'Start your free trial (a day, no card) or choose a plan to switch it on.', cta: 'Start free trial', to: ONBOARDING }
+          : { tone: 'red', title: `Choose a plan to protect ${acct}.`, body: 'MetaTrader is connected. Protection switches on as soon as you choose a plan.', cta: 'Choose a plan', to: ONBOARDING },
         locks: ['live', 'journal', 'trades', 'tax'],
-        lock: { title: 'Starts with your MetaTrader plan', body: 'Choose a plan, connect MetaTrader, and this fills in from your account.', cta: 'Choose a plan', to: ONBOARDING },
-        ks: { enabled: false, tip: 'Works once MetaTrader is connected' },
+        lock: ctx.freeTrial
+          ? {
+            eyebrow: 'One step left',
+            title: 'Starts with your free trial',
+            body: 'MetaTrader is connected. Switch protection on and this fills in from your account.',
+            steps: [
+              { label: 'Add your MetaTrader account', done: true },
+              { label: 'Connect MetaTrader', done: true },
+              { label: 'Start your free trial' },
+            ],
+            cta: 'Start free trial',
+            note: '24 hours, everything on · no card',
+            to: ONBOARDING,
+          }
+          : { title: 'Starts with your MetaTrader plan', body: 'MetaTrader is connected. Choose a plan and this fills in from your account.', cta: 'Choose a plan', to: ONBOARDING },
+        ks: { enabled: false, tip: 'Works once protection is on' },
         rulesBadge: 'DRAFT',
-        facts: [['Rules', 'Draft', 'Nothing enforced yet'], ['Plan', 'None yet', 'One plan per MetaTrader account'], ['Guard', 'Off', 'Switches on when MetaTrader connects']],
-        dial: { label: 'guard off · choose a plan' },
-        plainEnglish: 'We are not watching this MetaTrader account yet. Choose a plan, then connect it.',
+        facts: [['Rules', 'Draft', 'Nothing enforced yet'], ['Plan', 'None yet', 'One plan per MetaTrader account'], ['Guard', 'Off', ctx.freeTrial ? 'Switches on with your free trial or plan' : 'Switches on with your plan']],
+        dial: { label: ctx.freeTrial ? 'guard off · start free trial' : 'guard off · choose a plan' },
+        plainEnglish: ctx.freeTrial ? 'MetaTrader is connected but not protected yet. Start your free trial or choose a plan.' : 'MetaTrader is connected but not protected yet. Choose a plan.',
         offReason: 'no plan',
       };
     case 'mk':

@@ -295,7 +295,14 @@ describe('MetaTrader seat states (pay first, then connect)', () => {
   it('reads the seat, never the crypto plan', async () => {
     const { mtLifecycleIdOf, isMtAccount, mtCovered } = await import('./lifecycle');
     expect(mtLifecycleIdOf({ seat: null, keyState: 'ok' })).toBe(null);
-    expect(mtLifecycleIdOf({ seat: { state: 'none' }, keyState: 'none' })).toBe('ms');
+    // Not connected yet: finish setup, not "choose a plan" (8 Dec 2026).
+    expect(mtLifecycleIdOf({ seat: { state: 'none' }, keyState: 'none' })).toBe('mn');
+    expect(mtLifecycleIdOf({ seat: { state: 'none' }, keyState: 'none', preview: { login: '1' } })).toBe('ms');
+    expect(mtLifecycleIdOf({ seat: { state: 'none' }, keyState: 'ok' })).toBe('ms');
+    expect(lifecycleView('mn').lock.title).toBe('Connect MetaTrader to see this');
+    expect(lifecycleView('mn').plan).not.toMatch(/plan$/);
+    expect(lifecycleView('ms', { freeTrial: true }).lock.cta).toBe('Start free trial');
+    expect(lifecycleView('ms', { freeTrial: false }).lock.cta).toBe('Choose a plan');
     expect(mtLifecycleIdOf({ seat: { state: 'active' }, keyState: 'none' })).toBe('mk');
     expect(mtLifecycleIdOf({ seat: { state: 'pass' }, keyState: 'ok' })).toBe('mp');
     expect(mtLifecycleIdOf({ seat: { state: 'active' }, keyState: 'ok' })).toBe('mp');

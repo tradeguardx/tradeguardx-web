@@ -454,7 +454,7 @@ export function GuardProvider({ children, fastLive = true }) {
     if (accountsLoading) return null;
     // s2 vs a plan state turns on the selected account's key, so wait for it.
     if (accounts.length > 0 && !selectedState.loaded) return null;
-    if (selMt) return mtLifecycleIdOf({ seat: selSeat, keyState });
+    if (selMt) return mtLifecycleIdOf({ seat: selSeat, keyState, preview: selectedAccount?.mtPreview ?? null });
     return lifecycleIdOf({
       planState,
       accountsCount: accounts.length,
@@ -487,8 +487,10 @@ export function GuardProvider({ children, fastLive = true }) {
       keyState,
       // The crypto Pro price never names an MT seat.
       price: selMt ? null : price,
+      // The free day is still on offer (8 Dec 2026).
+      freeTrial: user?.freeTrialAvailable === true,
     }),
-    [lifeId, accountName, keyState, price, selMt, selSeat?.periodEnd, user?.planStateEndsAt, user?.currentPeriodEnd, user?.trialAutoRenews],
+    [lifeId, accountName, keyState, price, selMt, selSeat?.periodEnd, user?.planStateEndsAt, user?.currentPeriodEnd, user?.trialAutoRenews, user?.freeTrialAvailable],
   );
 
   /*

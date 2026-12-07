@@ -856,8 +856,10 @@ export default function RulesTerminal() {
 /* The one step setup still needs, above the rules it unlocks. */
 const SETUP_STEP_NAMES = ['Exchange', 'Account', 'Key', 'Revenge score', 'Guard on'];
 function setupGateCopy(lifeId, keyState) {
-  if (lifeId === 'ms') return { step: 3, title: 'Choose a plan to use these rules', body: 'Each MetaTrader account has its own plan. Pay, connect MetaTrader, and every rule below switches on.', cta: 'Choose a plan' };
-  if (lifeId === 'mk') return { step: 4, title: 'Connect MetaTrader to use these rules', body: 'Your plan is paid. Connect MetaTrader on MetaApi’s secure page and the rules below act on it.', cta: 'Connect MetaTrader' };
+  /* MetaTrader connects first, then the plan step (8 Dec 2026). */
+  if (lifeId === 'mn') return { step: 3, title: 'Connect MetaTrader to use these rules', body: 'Finish setup: connect MetaTrader on MetaApi’s secure page, then switch protection on. About a minute.', cta: 'Continue setup' };
+  if (lifeId === 'ms') return { step: 4, title: 'Switch protection on to use these rules', body: 'MetaTrader is connected. Finish the plan step in setup and every rule below switches on.', cta: 'Continue setup' };
+  if (lifeId === 'mk') return { step: 3, title: 'Connect MetaTrader to use these rules', body: 'Your plan is paid. Connect MetaTrader on MetaApi’s secure page and the rules below act on it.', cta: 'Connect MetaTrader' };
   if (lifeId === 's0') return { step: 1, title: 'Add your trading account to use these rules', body: 'Pick your exchange and name the account — about a minute. Every rule below switches on with your plan.', cta: 'Continue setup' };
   if (lifeId === 's2') {
     return keyState === 'failed'
@@ -875,7 +877,7 @@ const SetupGate = forwardRef(function SetupGate({ lifeId, keyState, pulse, onGo 
       key={pulse}
       className={pulse ? 'rt-gate--poke' : ''}
       /* MetaTrader setup has 5 steps; crypto and Exness have 6 (plan first, 30 Nov 2026). */
-      eyebrow={`Setup · step ${c.step} of ${lifeId === 'ms' || lifeId === 'mk' ? 5 : 6}`}
+      eyebrow={`Setup · step ${c.step} of ${lifeId === 'ms' || lifeId === 'mk' || lifeId === 'mn' ? 5 : 6}`}
       title={c.title}
       body={c.body}
       cta={{ label: c.cta, onClick: onGo }}
