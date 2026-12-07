@@ -1,3 +1,4 @@
+import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 
@@ -17,6 +18,7 @@ let win;
 beforeEach(() => {
   vi.useFakeTimers();
   sessionStorage.clear();
+  localStorage.clear();
   win = { closed: false, location: { href: '' }, close: vi.fn(), opener: {} };
   vi.spyOn(window, 'open').mockReturnValue(win);
   Object.values(api).forEach((f) => f.mockReset());
@@ -48,7 +50,7 @@ describe('MtConnectFlow', () => {
 
     expect(screen.getByText('Choose your platform and broker server')).toBeTruthy();
     await typeServer('ICMarketsSC-MT5');
-    fireEvent.click(screen.getByRole('button', { name: /^Connect / }));
+    fireEvent.click(screen.getByRole('button', { name: /^Continue with / }));
     await flush();
     expect(window.open).not.toHaveBeenCalled(); // never leaves our page
     expect(api.startMtConnect).toHaveBeenCalledWith(expect.objectContaining({ platform: 'mt5', server: 'ICMarketsSC-MT5' }));
@@ -74,7 +76,7 @@ describe('MtConnectFlow', () => {
     api.startMtConnect.mockRejectedValue(err);
     render(<MtConnectFlow accountId="ta-1" accessToken="t" />);
     await typeServer('ICMarkets');
-    fireEvent.click(screen.getByRole('button', { name: /^Connect / }));
+    fireEvent.click(screen.getByRole('button', { name: /^Continue with / }));
     await flush();
     fireEvent.click(screen.getByRole('button', { name: 'ICMarketsSC-Demo' }));
     expect(screen.getByLabelText(/MT5 server/).value).toBe('ICMarketsSC-Demo');
@@ -86,7 +88,7 @@ describe('MtConnectFlow', () => {
     api.relinkMt.mockResolvedValue({ configurationLink: `${LINK}2` });
     render(<MtConnectFlow accountId="ta-1" accessToken="t" />);
     await typeServer('Exness-MT5Real8');
-    fireEvent.click(screen.getByRole('button', { name: /^Connect / }));
+    fireEvent.click(screen.getByRole('button', { name: /^Continue with / }));
     await flush();
     await flush(4000);
     expect(screen.getByText(/did not accept the login/)).toBeTruthy();
@@ -102,7 +104,7 @@ describe('MtConnectFlow', () => {
     const onConnected = vi.fn();
     render(<MtConnectFlow accountId="ta-1" accessToken="t" onConnected={onConnected} />);
     await typeServer('Exness-MT5Trial7');
-    fireEvent.click(screen.getByRole('button', { name: /^Connect / }));
+    fireEvent.click(screen.getByRole('button', { name: /^Continue with / }));
     await flush();
     expect(screen.queryByTitle('MetaApi secure login')).toBeNull();
     expect(screen.getByText(/Reconnecting with your saved login/)).toBeTruthy();
@@ -140,13 +142,13 @@ describe('MtConnectFlow', () => {
     api.searchMtServers.mockResolvedValue([{ server: 'Exness-MT5Real8', broker: 'Exness Technologies Ltd' }, { server: 'Exness-MT5Trial12', broker: 'Exness Technologies Ltd' }]);
     render(<MtConnectFlow accountId="ta-1" accessToken="t" />);
     expect(screen.getByText('Which broker is your MetaTrader account with?')).toBeTruthy();
-    expect(screen.getByRole('button', { name: /Pick your server to connect/ }).disabled).toBe(true);
+    expect(screen.getByRole('button', { name: /Pick your server to continue/ }).disabled).toBe(true);
     fireEvent.click(document.querySelector('[data-mt-broker-card="Exness"]'));
     await flush();
     expect(screen.getByRole('radio', { name: /MT5/ }).getAttribute('aria-checked')).toBe('true');
     expect(screen.getByText(/app icon shows a 4 or a 5/)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Exness-MT5Real8' }));
-    expect(screen.getByRole('button', { name: /Connect Exness-MT5Real8/ })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Continue with Exness-MT5Real8/ })).toBeTruthy();
     // Real servers only (owner, 5 Dec 2026): no demo chips.
     expect(document.querySelector('[data-mt-servers-demo]')).toBeNull();
     expect(screen.queryByRole('button', { name: 'Exness-MT5Trial12' })).toBeNull();
@@ -154,22 +156,27 @@ describe('MtConnectFlow', () => {
   });
 
 
-  it('a refused Connect says why, right under the button (5 Dec 2026)', async () => {
+  it('an account that needs its plan goes straight to pricing, server remembered (7 Dec 2026)', async () => {
     api.startMtConnect.mockRejectedValue(Object.assign(new Error('Each MetaTrader account needs its own plan.'), { status: 402, details: { error: { code: 'MT_SEAT_REQUIRED' } } }));
     const onChoosePlan = vi.fn();
-    render(<MtConnectFlow accountId="ta-1" accessToken="t" onChoosePlan={onChoosePlan} />);
+    const { unmount } = render(<MtConnectFlow accountId="ta-seat" accessToken="t" onChoosePlan={onChoosePlan} />);
     await typeServer('VantageMarkets-Live 15');
-    fireEvent.click(screen.getByRole('button', { name: /^Connect / }));
+    fireEvent.click(screen.getByRole('button', { name: /^Continue with / }));
     await flush();
-    const alert = screen.getByRole('alert');
-    expect(alert.textContent).toMatch(/needs a plan before it can connect/);
-    // inside step 1, above the step 2 card
-    expect(alert.compareDocumentPosition(screen.getByText('Log in on MetaApi’s secure page')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Choose a plan' }));
-    expect(onChoosePlan).toHaveBeenCalled();
-    // Connect would only be refused again: the main button leads to the plan (7 Dec 2026).
-    expect(screen.queryByRole('button', { name: /^Connect / })).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: /Choose a plan for this account/ }));
-    expect(onChoosePlan).toHaveBeenCalledTimes(2);
+    expect(onChoosePlan).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole('alert')).toBeNull();
+    unmount();
+    // Back from checkout: same server, one press to connect.
+    render(<MtConnectFlow accountId="ta-seat" accessToken="t" onChoosePlan={onChoosePlan} />);
+    expect(screen.getByRole('button', { name: 'Continue with VantageMarkets-Live 15 →' })).toBeTruthy();
+  });
+
+  it('without a plan page, the refusal says why under the button', async () => {
+    api.startMtConnect.mockRejectedValue(Object.assign(new Error('Each MetaTrader account needs its own plan.'), { status: 402, details: { error: { code: 'MT_SEAT_REQUIRED' } } }));
+    render(<MemoryRouter><MtConnectFlow accountId="ta-1" accessToken="t" /></MemoryRouter>);
+    await typeServer('VantageMarkets-Live 15');
+    fireEvent.click(screen.getByRole('button', { name: /^Continue with / }));
+    await flush();
+    expect(screen.getByRole('alert').textContent).toMatch(/needs a plan before it can connect/);
   });
 });

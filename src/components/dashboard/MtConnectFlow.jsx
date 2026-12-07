@@ -62,6 +62,29 @@ function loadPending(accountId) {
     return null;
   }
 }
+/*
+ * The server picked before a "needs a plan" refusal (owner, 7 Dec 2026: pick
+ * the server, Continue, see pricing). Kept per account so the trader comes
+ * back from checkout to the same server and only has to press Continue.
+ */
+const chosenKey = (accountId) => `tgx_mt_chosen_server_v1:${accountId}`;
+function loadChosen(accountId) {
+  try {
+    const raw = localStorage.getItem(chosenKey(accountId));
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+function saveChosen(accountId, v) {
+  try {
+    if (v) localStorage.setItem(chosenKey(accountId), JSON.stringify(v));
+    else localStorage.removeItem(chosenKey(accountId));
+  } catch {
+    /* private mode: they pick it again */
+  }
+}
+
 function savePending(accountId, v) {
   try {
     if (v) sessionStorage.setItem(storeKey(accountId), JSON.stringify(v));
@@ -81,8 +104,9 @@ function savePending(accountId, v) {
 export default function MtConnectFlow({ accountId, accessToken, onConnected, onPreview, onChoosePlan, preview: preview0 = null, disabled = false, note = null }) {
   const [previewData, setPreviewData] = useState(preview0);
   const pending0 = loadPending(accountId);
-  const [platform, setPlatform] = useState(MT4_ENABLED ? (pending0?.platform ?? 'mt5') : 'mt5');
-  const [server, setServer] = useState(pending0?.server ?? '');
+  const [chosen0] = useState(() => loadChosen(accountId));
+  const [platform, setPlatform] = useState(MT4_ENABLED ? (pending0?.platform ?? chosen0?.platform ?? 'mt5') : 'mt5');
+  const [server, setServer] = useState(pending0?.server ?? chosen0?.server ?? '');
   /* A broker picked in the venue picker ("Exness") names the broker in the
      placeholder. It is not typed into the box: with no server list (owner,
      3 Dec 2026) the box must hold the exact server, never just a brand. */
@@ -133,6 +157,7 @@ export default function MtConnectFlow({ accountId, accessToken, onConnected, onP
       if (!alive.current) return;
       if (s.state === 'connected') {
         clearMtBrokerHint();
+        saveChosen(accountId, null);
         setPhase('connected');
         savePending(accountId, null);
         setPending(null);
@@ -226,7 +251,18 @@ export default function MtConnectFlow({ accountId, accessToken, onConnected, onP
       timer.current = setTimeout(() => poll(p), POLL_MS);
     } catch (e) {
       setPhase('form');
-      setError({ message: e?.message || 'Could not start the connection. Try again.', code: e?.details?.error?.code, suggestions: e?.details?.error?.suggestions });
+      const code = e?.details?.error?.code;
+      if (code === 'MT_SEAT_REQUIRED') {
+        // This account needs its plan first: go straight to pricing with the
+        // server remembered, instead of a refusal under the button (owner,
+        // 7 Dec 2026). Back from checkout, Continue connects it.
+        saveChosen(accountId, { platform, server: server.trim() });
+        if (onChoosePlan) {
+          onChoosePlan();
+          return;
+        }
+      }
+      setError({ message: e?.message || 'Could not start the connection. Try again.', code, suggestions: e?.details?.error?.suggestions });
     } finally {
       setBusy(false);
     }
@@ -268,8 +304,6 @@ export default function MtConnectFlow({ accountId, accessToken, onConnected, onP
   const left = pending?.startingAt && clock ? Math.max(0, SETUP_WAIT_MS - (clock - pending.startingAt)) : SETUP_WAIT_MS;
   const overdue = left === 0;
   const mmss = `${Math.floor(left / 60000)}:${String(Math.floor((left % 60000) / 1000)).padStart(2, '0')}`;
-
-  const seatRequired = error?.code === 'MT_SEAT_REQUIRED';
 
   const reset = () => {
     clearTimeout(timer.current);
@@ -381,17 +415,11 @@ export default function MtConnectFlow({ accountId, accessToken, onConnected, onP
             disabled={disabled}
           />
           <div style={sx('display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:16px')}>
-            {/* Once the server has said this account needs a plan, Connect
-                would only be refused again — and a second identical refusal
-                looks like the button does nothing (owner, 7 Dec 2026). The
-                button becomes the way forward instead. */}
-            {seatRequired && onChoosePlan ? (
-              <button type="button" onClick={onChoosePlan} style={primary(true)}>Choose a plan for this account →</button>
-            ) : (
-              <button type="button" onClick={onConnect} disabled={busy || disabled || !server.trim()} style={primary(!busy && !disabled && !!server.trim())}>
-                {busy ? 'Starting…' : server.trim() ? `Connect ${server.trim()} →` : 'Pick your server to connect'}
-              </button>
-            )}
+            {/* "Continue", not "Connect" (owner, 7 Dec 2026): an account that
+                needs its plan first goes on to pricing from here. */}
+            <button type="button" onClick={onConnect} disabled={busy || disabled || !server.trim()} style={primary(!busy && !disabled && !!server.trim())}>
+              {busy ? 'Starting…' : server.trim() ? `Continue with ${server.trim()} →` : 'Pick your server to continue'}
+            </button>
             <span data-mt-trust style={sx('font-size:12px;line-height:1.5;color:var(--ink-3)')}>
               🔒 Your password goes to MetaApi, never to us · A trading password can&rsquo;t withdraw · Disconnect anytime
             </span>
