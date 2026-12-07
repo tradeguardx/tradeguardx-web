@@ -45,7 +45,7 @@ import { SecretTextarea, VenueExtraFields, VenuePlatformNote } from '../componen
  * the key verifies; the standalone page passes neither and behaves as before.
  */
 export function ConnectKeyFlow({ embedded = false, onConnected, onChoosePlan }) {
-  const { session } = useAuth();
+  const { session, user } = useAuth();
   const { selectedAccount, refreshTradingAccounts } = useTradingAccounts();
   const { selected: g, refresh } = useGuard();
   const toast = useToast();
@@ -369,6 +369,7 @@ export function ConnectKeyFlow({ embedded = false, onConnected, onChoosePlan }) 
       {showGuide && isMtVenue(v) && !mtUnpaid && (
         <>
           <MtConnectFlow
+            freeTrialNext={user?.freeTrialAvailable === true}
             accountId={selectedAccount.id}
             accessToken={accessToken}
             note={<VenuePlatformNote venue={v} variant="connect" />}

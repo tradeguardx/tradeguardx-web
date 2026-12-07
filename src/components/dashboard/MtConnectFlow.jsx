@@ -101,7 +101,9 @@ function savePending(accountId, v) {
  * plan covers the account yet; the card then offers the plan
  * (`onChoosePlan`).
  */
-export default function MtConnectFlow({ accountId, accessToken, onConnected, onPreview, onChoosePlan, preview: preview0 = null, disabled = false, note = null }) {
+/* freeTrialNext: connected and the free trial is still to be started (8 Dec
+   2026), so the button after the proof names that step. */
+export default function MtConnectFlow({ accountId, accessToken, onConnected, onPreview, onChoosePlan, preview: preview0 = null, disabled = false, note = null, freeTrialNext = false }) {
   const [previewData, setPreviewData] = useState(preview0);
   const pending0 = loadPending(accountId);
   const [chosen0] = useState(() => loadChosen(accountId));
@@ -322,7 +324,7 @@ export default function MtConnectFlow({ accountId, accessToken, onConnected, onP
       <MtConnectedProof
         preview={previewData}
         action={onChoosePlan ? (
-          <button type="button" onClick={onChoosePlan} style={primary(true)}>Choose your plan →</button>
+          <button type="button" onClick={onChoosePlan} style={primary(true)}>{freeTrialNext ? 'Start your free trial →' : 'Choose your plan →'}</button>
         ) : null}
       />
     );

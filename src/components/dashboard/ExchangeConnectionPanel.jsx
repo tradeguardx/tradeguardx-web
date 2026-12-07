@@ -317,6 +317,7 @@ export default function ExchangeConnectionPanel({ account, accessToken, toast })
 
       {!loading && (!isConnected || showForm) && !connectOutcome && isMtVenue(v) && (
         <MtConnectFlow
+          freeTrialNext={user?.freeTrialAvailable === true}
           accountId={account.id}
           accessToken={accessToken}
           disabled={keyHeld}
