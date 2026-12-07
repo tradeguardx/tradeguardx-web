@@ -481,38 +481,30 @@ export default function BillingPage() {
      * delivering five days is the kind of small lie that costs the sale at
      * the checkout page, which is where they would find out.
      */
-    const left = user?.isTrial ? daysUntil(me?.subscription?.currentPeriodEnd) : null;
-    const carrying = typeof left === 'number' && left > 0;
-    /*
-     * A THIRD PERSON LANDS HERE, AND THEY ARE THE ONES WE WERE WORST TO.
-     *
-     * `expired` is not `none`. They had the free week, used it, and watched
-     * the guard stop. `trialDaysForUser` gives them 0, so "the first 7 days
-     * are free and nothing is charged today" was both a lie about the money
-     * and a strange thing to say to someone who already had the trial.
-     */
-    const spent = Boolean(user?.isExpired);
-    const endedOn = spent ? fmtDate(me?.subscription?.currentPeriodEnd) : null;
+    /* Never-started, free-trial-running and trial-ended people all get the
+       picker below: it already words each case (BillingStep), including the
+       remaining days carried into checkout during the free trial. */
     /* The old no-card trial, ended but still inside the engine's 3-day grace
        (tx without a card): protected for now, no payment coming. */
     const settling = life?.id === 'tx';
     const guardUntil = settling ? fmtDate(user?.planStateEndsAt) : null;
+    /* The plans themselves, not a sentence and a button that leads to them
+       (owner, 8 Dec 2026). Same picker as setup's plan step, without the
+       setup rail; during the free trial it reads "keep your guard on". The
+       old no-card trial still inside its grace keeps its one line. */
+    if (!settling) {
+      return <BillingStep rail={false} keyConnected={life?.id !== 's0' && life?.id !== 's2'} />;
+    }
     return (
       <div style={sxw('max-width:1120px;margin:0 auto')}>
         <h1 style={sxw("margin:0;font:600 28px/1.1 'Space Grotesk',sans-serif;letter-spacing:-.035em")}>Plan &amp; billing</h1>
         <p style={sxw('margin:6px 0 0;font-size:13.5px;color:var(--ink-3)')}>Prices include 18% GST. Invoices are GST-compliant.</p>
         <section style={sxw(`margin-top:20px;${CARD}`)}>
           <p style={sxw('margin:0 0 14px;font-size:13.5px;line-height:1.55;color:var(--ink-2)')}>
-            {settling
-              ? `Your free trial has ended and no payment method is set up. Your guard stays on${guardUntil ? ` until ${guardUntil}` : ' for a short while'}. Subscribe to keep it on — your free trial is used, so the first charge is today.`
-              : carrying
-              ? `Your free trial has ${left} day${left === 1 ? '' : 's'} left and no payment method attached, so your guard stops when it ends. Add one and you keep all ${left} — nothing is charged today.`
-              : spent
-                ? `Your free trial ended${endedOn ? ` on ${endedOn}` : ''}, so nothing is enforcing your rules. Choose a plan to switch the guard back on${cur ? ` — ${inr(cur.price)} ${PER[interval]}` : ''}.`
-                : 'You don’t have a plan yet. Start your free trial, or choose Pro — either switches your guard on.'}
+            {`Your free trial has ended and no payment method is set up. Your guard stays on${guardUntil ? ` until ${guardUntil}` : ' for a short while'}. Subscribe to keep it on — your free trial is used, so the first charge is today.`}
           </p>
           <button type="button" onClick={() => navigate('/dashboard/activate')} style={sxw('min-height:44px;padding:11px 18px;border:0;border-radius:11px;background:var(--mint-solid);color:var(--on-mint);font-size:13.5px;font-weight:800')}>
-            {settling ? 'Subscribe' : carrying ? `Set up billing · keep your ${left} days` : 'Choose a plan'}
+            Subscribe
           </button>
         </section>
       </div>

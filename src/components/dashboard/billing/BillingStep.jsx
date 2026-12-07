@@ -105,7 +105,7 @@ const fmtDay = (d) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'sh
  * 4 Dec 2026, US dollars elsewhere), the MT pass in the Trial Plan row, the MT protections, no setup steps, no
  * coupons or offers (MT checkout takes none), checkout per MT account.
  */
-export default function BillingStep({ onStarted, setupCta, stepsDone: stepsDoneIn, onBack, revenge, passUntil = null, mt = null, stepNames = STEP_NAMES, confirming = false, returnTo, keyConnected = false }) {
+export default function BillingStep({ onStarted, setupCta, stepsDone: stepsDoneIn, onBack, revenge, passUntil = null, mt = null, stepNames = STEP_NAMES, confirming = false, returnTo, keyConnected = false, rail = true }) {
   /* Setup passes its own step names and position (MetaTrader pays at step 3). */
   const names = stepNames;
   const last = names.length - 1;
@@ -595,8 +595,10 @@ export default function BillingStep({ onStarted, setupCta, stepsDone: stepsDoneI
       )}
 
       <div style={{ maxWidth: 1220, margin: '0 auto', padding: '26px 0 80px' }}>
-        <StepsBar names={names} at={Math.min(stepsDone, last)} done={names.map((_, i) => i < Math.min(stepsDone, last))} style={{ margin: 0 }} />
-        <ol className="steps-lg" style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', margin: 0, padding: 0, listStyle: 'none' }}>
+        {/* Plan & billing shows the same picker without the setup rail
+            (owner, 8 Dec 2026: "show the plan directly"). */}
+        {rail && <StepsBar names={names} at={Math.min(stepsDone, last)} done={names.map((_, i) => i < Math.min(stepsDone, last))} style={{ margin: 0 }} />}
+        {rail && <ol className="steps-lg" style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', margin: 0, padding: 0, listStyle: 'none' }}>
           {names.map((name, i) => {
             const done = i < Math.min(stepsDone, last);
             const current = i === Math.min(stepsDone, last);
@@ -613,7 +615,7 @@ export default function BillingStep({ onStarted, setupCta, stepsDone: stepsDoneI
               </li>
             );
           })}
-        </ol>
+        </ol>}
         {/* Connect first (4 Dec 2026): the proof they just saw, as one quiet
             line under the steps (owner chose the slim strip, 5 Dec 2026). */}
         {mt?.preview && (
@@ -644,7 +646,7 @@ export default function BillingStep({ onStarted, setupCta, stepsDone: stepsDoneI
               </button>
             ))}
             <div className="steps-lg" style={{ font: "600 10.5px/1 'JetBrains Mono',monospace", letterSpacing: '.18em', textTransform: 'uppercase', color: 'var(--mint)' }}>
-              {`Step ${Math.min(stepsDone, last) + 1} of ${last + 1}${mt ? ' · MetaTrader' : stepsDone >= last ? ' · Last step' : ''}`}
+              {rail ? `Step ${Math.min(stepsDone, last) + 1} of ${last + 1}${mt ? ' · MetaTrader' : stepsDone >= last ? ' · Last step' : ''}` : 'Plan & billing'}
             </div>
             <h1 style={{ margin: '10px 0 0', font: "600 clamp(24px,2.4vw,28px)/1.14 'Space Grotesk',sans-serif", letterSpacing: '-.03em', textWrap: 'pretty' }}>
               {inFreeTrial && !freeTrialOn
