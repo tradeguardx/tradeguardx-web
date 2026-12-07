@@ -551,6 +551,11 @@ describe('billing step — the free window it promises', () => {
       await waitFor(() => expect(startTrial).toHaveBeenCalled());
       expect(checkout).not.toHaveBeenCalled();
       expect(refetch).toHaveBeenCalled();
+      // The moment is celebrated, then setup moves on to rules (not back here).
+      expect(await screen.findByText('Your guard is on')).toBeTruthy();
+      expect(screen.getByText(/Next: set your rules and alerts/)).toBeTruthy();
+      fireEvent.click(screen.getByRole('button', { name: /Set my rules/ }));
+      expect(navigate).toHaveBeenCalledWith('/dashboard/setup');
     } finally {
       auth.user = { access: 'none', isTrial: false };
     }

@@ -401,7 +401,9 @@ export default function SetupPage() {
     return (
       <>
         <BillingStep
-          onStarted={() => setPickedStep(at)}
+          /* A Pro checkout leaves for Dodo and comes back here; the free trial
+             (8 Dec 2026) starts on the spot, so setup moves on to rules. */
+          onStarted={(plan) => (plan === 'free_trial' ? go(at + 1) : setPickedStep(at))}
           onBack={mtFlow ? undefined : () => go(steps.findIndex((s) => s.key === 'report'))}
           /* Back to the score they just saw (crypto, Exness): the reason to pay, one tap away. */
           revenge={!mtFlow && revengeHere?.report?.enoughData ? { ...revengeHere.report, months: revengeHere.months } : null}

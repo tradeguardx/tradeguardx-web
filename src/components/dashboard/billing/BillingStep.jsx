@@ -20,6 +20,8 @@ import { offerCoversInterval, offerLabel, discountWording, offerPrice } from '..
 const MONTHS = { monthly: 1, quarterly: 3, yearly: 12 };
 import { MT_PROTECTIONS, PROTECTIONS, GLYPH, COUPON_REFUSAL } from './billingContent';
 import NoticeCard from '../shell/NoticeCard';
+import CelebrationOverlay from '../CelebrationOverlay';
+import { formatResumes } from '../shell/format';
 import ConfettiBurst from './ConfettiBurst';
 import StepsBar from '../shell/StepsBar';
 import { Chip, ScoreRing } from '../../revenge/RevengeParts';
@@ -135,6 +137,12 @@ export default function BillingStep({ onStarted, setupCta, stepsDone: stepsDoneI
   const freeTrialDays = user?.freeTrialDays ?? 1;
   const [plan, setPlan] = useState(() => (freeTrialOn ? 'tester' : 'monthly'));
   const pickedByHand = useRef(false);
+  /* The moment it starts (owner, 8 Dec 2026): a celebration card, then on to
+     rules — never back to this screen, which then reads as a sales page. */
+  const [celebrate, setCelebrate] = useState(null); // { endsAt } once started
+  /* A no-card trial running now (the free day): this screen is then about
+     keeping the guard on afterwards, not about starting a trial. */
+  const inFreeTrial = Boolean(user?.isTrial) && !user?.trialAutoRenews;
   useEffect(() => {
     if (pickedByHand.current) return;
     setPlan(freeTrialOn ? 'tester' : 'monthly');
@@ -483,6 +491,13 @@ export default function BillingStep({ onStarted, setupCta, stepsDone: stepsDoneI
     rowRefs.current[next]?.focus();
   };
 
+  const afterCelebration = () => {
+    setCelebrate(null);
+    // Setup moves on to rules; on its own page, setup opens at the next step.
+    if (onStarted) onStarted('free_trial');
+    else navigate('/dashboard/setup');
+  };
+
   const start = async () => {
     if (setupCta) { navigate(setupCta.to); return; }
     if (busy) return;
@@ -493,12 +508,13 @@ export default function BillingStep({ onStarted, setupCta, stepsDone: stepsDoneI
     if (isPass) {
       // No checkout: the day starts now, on our side (subscription-service).
       try {
-        await startFreeTrial({ accessToken: session?.access_token });
+        const started = await startFreeTrial({ accessToken: session?.access_token });
         // A MetaTrader account connected before the plan step switches on now.
         if (mt?.accountId) await activateMt({ accessToken: session?.access_token, accountId: mt.accountId }).catch(() => {});
-        await refetchSubscription?.();
         trackBilling('billing_trial_started', { plan: chosen });
-        onStarted?.(chosen);
+        setCelebrate({ endsAt: started?.endsAt ?? null });
+        // Read the plan behind the card, so whatever is next already knows.
+        refetchSubscription?.();
       } catch (e) {
         const reason = e?.message || 'Could not start your free trial. Please try again.';
         trackBilling('billing_trial_failed', { reason });
@@ -541,6 +557,15 @@ export default function BillingStep({ onStarted, setupCta, stepsDone: stepsDoneI
 
   return (
     <div style={{ color: 'var(--ink)', fontSize: 14 }}>
+      <CelebrationOverlay
+        open={Boolean(celebrate)}
+        onClose={afterCelebration}
+        kicker="Free trial started"
+        headline="Your guard is on"
+        sub={`Everything is switched on${celebrate?.endsAt ? ` until ${formatResumes(celebrate.endsAt)}` : ' for 24 hours'}. No card, nothing to cancel. Next: set your rules and alerts.`}
+        cta="Set my rules"
+        autoDismissMs={9000}
+      />
       {/* ONE status band, and no button on it: the panel's button is the only
           action on this page. */}
       {passUntil && (
@@ -622,7 +647,14 @@ export default function BillingStep({ onStarted, setupCta, stepsDone: stepsDoneI
               {`Step ${Math.min(stepsDone, last) + 1} of ${last + 1}${mt ? ' · MetaTrader' : stepsDone >= last ? ' · Last step' : ''}`}
             </div>
             <h1 style={{ margin: '10px 0 0', font: "600 clamp(24px,2.4vw,28px)/1.14 'Space Grotesk',sans-serif", letterSpacing: '-.03em', textWrap: 'pretty' }}>
-              {freeTrialOn
+              {inFreeTrial && !freeTrialOn
+                ? (
+                  <>
+                    Keep your guard on{' '}
+                    <span style={{ color: 'var(--mint)' }}>after your free trial</span>
+                  </>
+                )
+                : freeTrialOn
                 ? (
                   <>
                     Start your{' '}
@@ -659,6 +691,9 @@ export default function BillingStep({ onStarted, setupCta, stepsDone: stepsDoneI
                 </>
               ) : (
                 <>
+                  {inFreeTrial && user?.trialEndsAt && (
+                    <>Your free trial runs until {formatResumes(user.trialEndsAt)}. Choose a plan now and nothing changes when it ends. </>
+                  )}
                   <b style={{ color: 'var(--mint)' }}>Pay {money(0)} today</b>
                   {freeDays == null
                     ? ' · cancel any time.'
@@ -1021,6 +1056,8 @@ export default function BillingStep({ onStarted, setupCta, stepsDone: stepsDoneI
                       ? 'Start free trial'
                       : charged
                       ? `Subscribe · ${cur.name}`
+                      : inFreeTrial
+                      ? `Keep it on · ${cur.name}`
                       : `Start ${freeDays == null ? 'free trial' : `${freeDays} day${freeDays === 1 ? '' : 's'} free`} · ${cur.name}`}
                 </button>
 
