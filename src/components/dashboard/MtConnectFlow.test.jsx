@@ -167,5 +167,9 @@ describe('MtConnectFlow', () => {
     expect(alert.compareDocumentPosition(screen.getByText('Log in on MetaApi’s secure page')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Choose a plan' }));
     expect(onChoosePlan).toHaveBeenCalled();
+    // Connect would only be refused again: the main button leads to the plan (7 Dec 2026).
+    expect(screen.queryByRole('button', { name: /^Connect / })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: /Choose a plan for this account/ }));
+    expect(onChoosePlan).toHaveBeenCalledTimes(2);
   });
 });

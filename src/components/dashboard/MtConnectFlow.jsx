@@ -269,6 +269,8 @@ export default function MtConnectFlow({ accountId, accessToken, onConnected, onP
   const overdue = left === 0;
   const mmss = `${Math.floor(left / 60000)}:${String(Math.floor((left % 60000) / 1000)).padStart(2, '0')}`;
 
+  const seatRequired = error?.code === 'MT_SEAT_REQUIRED';
+
   const reset = () => {
     clearTimeout(timer.current);
     savePending(accountId, null);
@@ -339,8 +341,8 @@ export default function MtConnectFlow({ accountId, accessToken, onConnected, onP
       /* Connect first is one free connection per person (4 Dec 2026): a
          second MetaTrader account, or connect-first switched off, needs
          its plan first. */
-      <div role="alert" style={sx('padding:12px 14px;border:1px solid var(--line-strong);border-radius:10px;background:var(--surface-2);font-size:12.5px;line-height:1.55;color:var(--ink-2)')}>
-        This MetaTrader account needs a plan before it can connect. {onChoosePlan ? (
+      <div role="alert" style={sx('padding:12px 14px;border:1px solid var(--amber-line, var(--line-strong));border-radius:10px;background:var(--amber-tint, var(--surface-2));font-size:12.5px;line-height:1.55;color:var(--ink-2)')}>
+        <strong style={sx('color:var(--ink)')}>Not connected yet.</strong> This MetaTrader account needs a plan before it can connect. {onChoosePlan ? (
           <button type="button" onClick={onChoosePlan} style={sx('padding:0;border:0;background:none;color:var(--ink);font-weight:700;text-decoration:underline;cursor:pointer')}>Choose a plan</button>
         ) : <Link to="/dashboard/setup" style={sx('color:var(--ink);font-weight:700')}>Choose a plan</Link>}
       </div>
@@ -379,9 +381,17 @@ export default function MtConnectFlow({ accountId, accessToken, onConnected, onP
             disabled={disabled}
           />
           <div style={sx('display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:16px')}>
-            <button type="button" onClick={onConnect} disabled={busy || disabled || !server.trim()} style={primary(!busy && !disabled && !!server.trim())}>
-              {busy ? 'Starting…' : server.trim() ? `Connect ${server.trim()} →` : 'Pick your server to connect'}
-            </button>
+            {/* Once the server has said this account needs a plan, Connect
+                would only be refused again — and a second identical refusal
+                looks like the button does nothing (owner, 7 Dec 2026). The
+                button becomes the way forward instead. */}
+            {seatRequired && onChoosePlan ? (
+              <button type="button" onClick={onChoosePlan} style={primary(true)}>Choose a plan for this account →</button>
+            ) : (
+              <button type="button" onClick={onConnect} disabled={busy || disabled || !server.trim()} style={primary(!busy && !disabled && !!server.trim())}>
+                {busy ? 'Starting…' : server.trim() ? `Connect ${server.trim()} →` : 'Pick your server to connect'}
+              </button>
+            )}
             <span data-mt-trust style={sx('font-size:12px;line-height:1.5;color:var(--ink-3)')}>
               🔒 Your password goes to MetaApi, never to us · A trading password can&rsquo;t withdraw · Disconnect anytime
             </span>
