@@ -271,7 +271,12 @@ export default function SetupPage() {
       ? 'Plan inactive'
       : user?.access === 'active'
         ? 'Plan active'
-        : 'Trial started';
+        /* The free trial is the login's, not one account's (8 Dec 2026): a
+           second account set up during it is already covered. "Trial
+           started" read as if adding this account had started something. */
+        : user?.isTrial && !user?.trialAutoRenews
+          ? 'Free trial on'
+          : 'Trial started';
   const labels = mtFlow ? MT_STEPS.map((s) => s.label) : STEPS.map((s) => (s.key === 'billing' ? billingLabel : s.label));
 
   const allDone = !fresh && done.every(Boolean);
