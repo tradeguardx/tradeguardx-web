@@ -15,13 +15,11 @@ describe('MetaTrader pricing on /pricing', () => {
     expect(mtLines('in').map((l) => [l.price, l.perMonth, l.savingsPct])).toEqual([[2499, '₹2,499', 0], [6499, '₹2,166', 13], [21999, '₹1,833', 27]]);
   });
 
-  it('India cards and trial strip are in rupees', () => {
+  it('India cards are in rupees', () => {
     const { container } = renderCards({ band: 'in', signedIn: true });
     expect(container.textContent).toContain('₹21,999');
     expect(container.textContent).toContain('billed yearly in INR · incl. GST');
     expect(container.textContent).not.toContain('$');
-    const strip = render(<MemoryRouter><MtTrialStrip band="in" signedIn /></MemoryRouter>).container;
-    expect(strip.textContent).toContain('₹499 for 3 days of everything');
   });
 
   it('cards show dollar prices and start the MetaTrader setup when signed in', () => {
@@ -33,10 +31,17 @@ describe('MetaTrader pricing on /pricing', () => {
     for (const a of container.querySelectorAll('a')) expect(a.getAttribute('href')).toBe('/dashboard/setup?new=1&venue=mt');
   });
 
-  it('trial strip: $5 for 3 days, starts the MetaTrader setup', () => {
+  it('trial strip: the free day, no price, starts the MetaTrader setup (owner, 8 Dec 2026)', () => {
     const { container } = render(<MemoryRouter><MtTrialStrip signedIn /></MemoryRouter>);
-    expect(container.textContent).toContain('$5 for 3 days of everything');
+    expect(container.textContent).toContain('1 day of everything, free');
+    expect(container.textContent).toContain('No card');
+    expect(container.textContent).not.toMatch(/\$|₹|3 days|pass/);
     expect(container.querySelector('[data-mt-trial-strip] a').getAttribute('href')).toBe('/dashboard/setup?new=1&venue=mt');
+  });
+
+  it('trial strip signed out goes to signup', () => {
+    const { container } = render(<MemoryRouter><MtTrialStrip /></MemoryRouter>);
+    expect(container.querySelector('[data-mt-trial-strip] a').getAttribute('href')).toBe('/signup');
   });
 
   it('signed out, every CTA goes to signup', () => {

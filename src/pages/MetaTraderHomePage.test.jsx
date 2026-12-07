@@ -49,6 +49,13 @@ describe('MetaTraderHomePage', () => {
     expect(text).not.toMatch(/\bprop\b/);
   });
 
+  it('offers the free day, not a paid pass (owner, 8 Dec 2026)', () => {
+    const { container } = renderPage();
+    expect(container.querySelector('.hero-ctas').textContent).toMatch(/Start free trial/);
+    expect(container.querySelector('#get-started').textContent).toMatch(/free for a day/);
+    expect(container.querySelector('#get-started').textContent).not.toMatch(/pass/i);
+  });
+
   it('shows the seven-rules video in the rules section', () => {
     const { container } = renderPage();
     const v = container.querySelector('#rules video');
@@ -80,7 +87,7 @@ describe('MetaTraderHomePage', () => {
     expect(price(container, 'quarterly')).toBe('₹6,499');
     expect(price(container, 'yearly')).toBe('₹21,999');
     expect(container.querySelector('[data-mt-plan="yearly"][data-field="perMonth"]').textContent).toBe('₹1,833');
-    expect([...container.querySelectorAll('[data-mt-pass]')].every((el) => el.textContent === '₹499')).toBe(true);
+    expect(container.querySelector('[data-mt-pass]')).toBeNull();
     expect(container.querySelector('[data-mt-currency]').textContent).toBe('rupees');
   });
 });

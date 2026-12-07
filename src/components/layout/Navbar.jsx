@@ -131,7 +131,7 @@ export default function Navbar() {
                 to="/signup"
                 className="whitespace-nowrap px-5 py-2.5 rounded-xl bg-accent text-surface-950 font-semibold text-sm hover:bg-accent-hover transition-all duration-200 shadow-sm shadow-accent/20"
               >
-                Get Started
+                Start free trial
               </Link>
             </>
           )}
@@ -194,7 +194,7 @@ export default function Navbar() {
                     className="block px-4 py-3 rounded-xl bg-accent text-surface-950 font-semibold text-center mt-2"
                     onClick={() => setOpen(false)}
                   >
-                    Get Started
+                    Start free trial
                   </Link>
                 </>
               )}

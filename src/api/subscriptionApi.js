@@ -1,5 +1,5 @@
 import { SUBSCRIPTION_API_BASE_URL } from './config';
-import { apiGet } from './httpClient';
+import { apiGet, apiPost } from './httpClient';
 
 /**
  * Current plan + limits (subscription-service).
@@ -26,5 +26,18 @@ export async function getCurrentSubscription({
     },
   });
 
+  return payload?.data;
+}
+
+/**
+ * Start the free day (owner, 8 Dec 2026): POST /subscriptions/me/free-trial.
+ * One per account; 409 FREE_TRIAL_USED after that.
+ */
+export async function startFreeTrial({ accessToken } = {}) {
+  if (!accessToken) throw new Error('Missing access token for subscription');
+  const payload = await apiPost('/subscriptions/me/free-trial', {}, {
+    baseUrl: SUBSCRIPTION_API_BASE_URL,
+    headers: { Authorization: `Bearer ${accessToken}` },
+  });
   return payload?.data;
 }

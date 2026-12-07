@@ -13,11 +13,10 @@ import { trackCheckoutStarted } from '../lib/analytics';
 import { checkoutCouponCode } from '../lib/checkoutCoupon';
 import { useActiveOffer } from '../hooks/useActiveOffer';
 import { offerCoversInterval, offerLabel, offerPrice, firstPeriodLabel, discountWording } from '../lib/siteOffer';
-import { bandSync, currencyForBand, formatMoney, testerPriceFor, TESTER_DAYS } from '../lib/priceBands';
+import { bandSync, currencyForBand, formatMoney } from '../lib/priceBands';
 import { paidCheckoutEligibility, isPaidPlan } from '../lib/planLimits';
 import { MtPricingCards, MtTrialStrip } from '../components/pricing/MtPricing';
 import { MT_INCLUDED } from '../lib/mtPricingContent';
-import { mtMoney, mtPassPrice } from '../lib/mtPricing';
 
 /**
  * The code to send to checkout.
@@ -47,7 +46,7 @@ const PLAN_THEME = {
     badgeBg: 'rgba(100,116,139,0.10)',
     badgeBorder: 'rgba(100,116,139,0.22)',
     badgeText: '#94a3b8',
-    tagline: 'Start with a 3-day Trial Plan, then choose a plan.',
+    tagline: 'Start with a free day, then choose a plan.',
     ctaBg: 'rgba(255,255,255,0.06)',
     ctaBorder: 'rgba(255,255,255,0.08)',
     ctaText: '#e2e8f0',
@@ -254,7 +253,7 @@ const TRUST_BADGES = [
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
       </svg>
     ),
-    label: ({ money }) => `${money(testerPriceFor(bandSync()).price)} for a 3-day pass`,
+    label: '1 day free · no card',
   },
   {
     icon: (
@@ -275,7 +274,7 @@ const TRUST_BADGES = [
 ];
 
 const MT_BADGES = [
-  { icon: TRUST_BADGES[0].icon, label: ({ isInr }) => `${mtMoney(mtPassPrice(isInr ? 'in' : 'a'), isInr ? 'in' : 'a')} for a 3-day pass` },
+  { icon: TRUST_BADGES[0].icon, label: 'First account free for a day' },
   { icon: TRUST_BADGES[1].icon, label: 'Cancel any time' },
   { icon: TRUST_BADGES[2].icon, label: 'Per MetaTrader account' },
 ];
@@ -311,9 +310,10 @@ export default function PricingPage() {
   const money = (n) => formatMoney(n, currency);
   const isInr = currency === 'INR';
   const taxNote = isInr ? 'incl. 18% GST' : 'incl. tax';
-  /* The Trial Plan price for this visitor's band (lib/priceBands). */
-  const passBand = isInr ? 'in' : plans[0]?.band ?? (bandSync() === 'in' ? 'a' : bandSync());
-  const testerPrice = testerPriceFor(passBand).price;
+  /* The free day (owner, 8 Dec 2026): 1 day, everything on, no card, one
+     per person, started on setup's "Choose your plan" step. It replaced the
+     paid Trial Plan, so there is no checkout for it here. */
+  const freeDayLink = session?.access_token ? '/dashboard/setup' : '/signup';
   const [isLoading, setIsLoading] = useState(() => plans.length === 0);
   const [loadError, setLoadError] = useState('');
   const [checkoutKey, setCheckoutKey] = useState(null);
@@ -399,22 +399,6 @@ export default function PricingPage() {
     }
   }
 
-  /* The Trial Plan: one payment, 3 days, nothing renews. No codes apply. */
-  async function handleTesterCta() {
-    if (!session?.access_token) { navigate('/signup?plan=tester'); return; }
-    setCheckoutKey('tester');
-    try {
-      const res = await createCheckoutSession({ accessToken: session.access_token, planSlug: 'tester' });
-      const url = res?.checkoutUrl;
-      if (url) { trackCheckoutStarted('tester'); window.location.href = url; return; }
-      throw new Error('No checkout URL returned');
-    } catch (err) {
-      toast.error('Checkout failed', err?.message || 'Please try again.');
-    } finally {
-      setCheckoutKey(null);
-    }
-  }
-
   const resumeCheckoutRef = useRef(false);
   /* Read through a ref: the offer usually lands while this resume is in
      flight, and as an effect dependency it would cancel the redirect. If it
@@ -427,13 +411,9 @@ export default function PricingPage() {
     if (subscriptionLoading) return;
     const pending = getPendingCheckoutPlan();
     if (!pending || pending === 'free') return;
-    if (pending === 'tester') {
-      if (resumeCheckoutRef.current) return;
-      resumeCheckoutRef.current = true;
-      clearPendingCheckoutPlan();
-      void handleTesterCta();
-      return;
-    }
+    /* A Trial Plan intent saved before 8 Dec 2026: that plan is no longer
+       sold (the free day replaced it), so drop it rather than open a checkout. */
+    if (pending === 'tester') { clearPendingCheckoutPlan(); return; }
     const pendingN = normalizePlanSlugForMatch(pending);
     const plan = plans.find((p) => normalizePlanSlugForMatch(p.key) === pendingN);
     if (!plan) { clearPendingCheckoutPlan(); return; }
@@ -645,8 +625,8 @@ export default function PricingPage() {
             {isMt
               ? 'For MetaTrader 4 and 5, at any broker. Each MT account has its own plan, separate from the crypto plan, because each one runs its own secure terminal in the cloud. Every rule and the manual kill switch come with every plan. Prices are in US dollars.'
               : isInr
-              ? `Everything is included: the kill switch, every rule, every exchange we support, unlimited accounts and the tax centre. Not sure yet? Try it all for ${TESTER_DAYS} days for ${money(testerPrice)}.`
-              : `Everything is included: the kill switch, every rule, every exchange we support and unlimited accounts. Not sure yet? Try it all for ${TESTER_DAYS} days for ${money(testerPrice)}. Prices are in US dollars, tax included.`}
+              ? 'Everything is included: the kill switch, every rule, every exchange we support, unlimited accounts and the tax centre. Not sure yet? Try it all free for a day. No card.'
+              : 'Everything is included: the kill switch, every rule, every exchange we support and unlimited accounts. Not sure yet? Try it all free for a day. No card. Prices are in US dollars, tax included.'}
           </p>
 
 
@@ -685,7 +665,7 @@ export default function PricingPage() {
             <div className="max-w-5xl mx-auto mt-6">
               <IncludedPanel checkColor="#00d4aa" groups={MT_INCLUDED} />
             </div>
-            <MtTrialStrip band={isInr ? 'in' : plans[0]?.band ?? bandSync()} signedIn={Boolean(session?.access_token)} />
+            <MtTrialStrip signedIn={Boolean(session?.access_token)} />
           </>
         )}
 
@@ -1033,31 +1013,29 @@ export default function PricingPage() {
         )}
 
         {!isMt && plans.length > 0 && (
-          <div data-tester-strip className="max-w-5xl mx-auto mt-8 rounded-2xl px-5 py-5 md:px-7 flex flex-col md:flex-row md:items-center gap-4" style={{ border: '1px solid rgba(0,212,170,0.22)', backgroundColor: 'rgba(0,212,170,0.05)' }}>
+          <div data-free-day-strip className="max-w-5xl mx-auto mt-8 rounded-2xl px-5 py-5 md:px-7 flex flex-col md:flex-row md:items-center gap-4" style={{ border: '1px solid rgba(0,212,170,0.22)', backgroundColor: 'rgba(0,212,170,0.05)' }}>
             <div className="flex-1 min-w-0">
-              <p className="text-[11px] font-bold tracking-[0.18em] uppercase" style={{ color: '#00d4aa' }}>Trial Plan</p>
+              <p className="text-[11px] font-bold tracking-[0.18em] uppercase" style={{ color: '#00d4aa' }}>Free trial</p>
               <p className="mt-1.5 font-display text-xl font-bold text-white tracking-tight">
-                {money(testerPrice)} for {TESTER_DAYS} days of everything
+                1 day of everything, free
               </p>
               <p className="mt-1 text-[13px] leading-relaxed" style={{ color: '#94a3b8' }}>
-                One payment, no AutoPay, nothing renews. When it ends, choose a plan — your rules carry over.
+                No card, nothing to pay, one per person. You start it in setup. When it ends, protection switches off until you choose a plan — your rules stay saved.
               </p>
             </div>
-            <button
-              type="button"
-              onClick={handleTesterCta}
-              disabled={checkoutKey === 'tester'}
-              className="shrink-0 rounded-xl px-6 py-3 text-sm font-bold disabled:opacity-60"
+            <Link
+              to={freeDayLink}
+              className="shrink-0 rounded-xl px-6 py-3 text-center text-sm font-bold"
               style={{ backgroundColor: 'rgba(255,255,255,0.06)', color: '#e2e8f0', border: '1px solid rgba(255,255,255,0.12)' }}
             >
-              {checkoutKey === 'tester' ? 'Redirecting…' : `Try ${TESTER_DAYS} days · ${money(testerPrice)}`}
-            </button>
+              Start free trial
+            </Link>
           </div>
         )}
 
         {!isMt && plans.length > 0 && (
           <p className="mx-auto mb-12 mt-8 max-w-xl text-center text-[12.5px] leading-relaxed" style={{ color: '#7a8aa1' }}>
-            Not sure? Try {TESTER_DAYS} days with a Trial Plan: if it’s not for you, ask within the {TESTER_DAYS} days and we refund it in full. Pro payments are final.{' '}
+            Not sure? Try everything free for a day first. Pro payments are final.{' '}
             <Link to="/refund" className="underline underline-offset-2 hover:text-slate-300">Refund policy</Link>
           </p>
         )}
@@ -1097,7 +1075,7 @@ export default function PricingPage() {
               <p className="text-base mb-10 max-w-md mx-auto" style={{ color: '#7a8aa1' }}>
                 {session?.access_token && !subscriptionLoading && isPaidPlan(user?.billingPlan)
                   ? 'You are on a paid plan. Manage billing anytime from your account.'
-                  : `Try everything for ${TESTER_DAYS} days for ${money(testerPrice)} — one payment, nothing renews.`}
+                  : 'Try everything free for a day. No card, nothing to pay.'}
               </p>
               <motion.div
                 className="inline-block"
@@ -1112,7 +1090,7 @@ export default function PricingPage() {
                     boxShadow: '0 4px 24px rgba(0,212,170,0.30)',
                   }}
                 >
-                  {session?.access_token ? 'Open dashboard' : 'Get started'}
+                  {session?.access_token ? 'Open dashboard' : 'Start free trial'}
                   <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
                   </svg>

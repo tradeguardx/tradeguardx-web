@@ -20,7 +20,7 @@ import { MT_SCREENS as MT } from '../content/mtScreens';
 const EXNESS_STEPS = [
   {
     title: 'Create your TradeGuardX account',
-    body: 'Sign up at tradeguardx.com/signup with email or Google, then pick a plan: a 3-day Trial Plan (paid once, never renews) or Pro.',
+    body: 'Sign up at tradeguardx.com/signup with email or Google. In setup you choose a plan: a free day (everything on, no card, one per person) or Pro.',
   },
   {
     title: 'Start adding your Exness account',
@@ -60,7 +60,7 @@ const EXNESS_STEPS = [
 const SHARK_STEPS = [
   {
     title: 'Create your TradeGuardX account',
-    body: 'Sign up at tradeguardx.com/signup with email or Google, then pick a plan: a 3-day Trial Plan (paid once, never renews) or Pro.',
+    body: 'Sign up at tradeguardx.com/signup with email or Google. In setup you choose a plan: a free day (everything on, no card, one per person) or Pro.',
   },
   {
     title: 'Start adding your Shark account',
@@ -107,7 +107,7 @@ const SHARK_STEPS = [
 const DELTA_STEPS = [
   {
     title: 'Create your TradeGuardX account',
-    body: 'Sign up at tradeguardx.com/signup with email or Google, then pick a plan: a 3-day Trial Plan (paid once, never renews) or Pro.',
+    body: 'Sign up at tradeguardx.com/signup with email or Google. In setup you choose a plan: a free day (everything on, no card, one per person) or Pro.',
   },
   {
     title: 'Start adding your Delta account',
@@ -165,7 +165,7 @@ const DELTA_STEPS = [
 const COINDCX_STEPS = [
   {
     title: 'Create your TradeGuardX account',
-    body: 'Sign up at tradeguardx.com/signup with email or Google, then pick a plan: a 3-day Trial Plan (paid once, never renews) or Pro.',
+    body: 'Sign up at tradeguardx.com/signup with email or Google. In setup you choose a plan: a free day (everything on, no card, one per person) or Pro.',
   },
   {
     title: 'Start adding your CoinDCX account',
@@ -350,7 +350,7 @@ export const VENUE_GUIDES = {
           body: 'Everything happens inside TradeGuardX.',
           steps: [
             { title: 'Create your TradeGuardX account', body: 'Sign up at tradeguardx.com/signup with email or Google.' },
-            { title: 'Add a MetaTrader account and choose a plan', body: 'In setup, choose MetaTrader and name the account. Then pick a plan for it: monthly, quarterly, yearly, or a one-time 3-day pass that starts when the account connects.', shots: [MT.chooseMt, MT.name, MT.plan] },
+            { title: 'Add a MetaTrader account and choose a plan', body: 'In setup, choose MetaTrader and name the account. Then pick a plan for it: monthly, quarterly or yearly. Your first MetaTrader account can start with a 1-day trial instead: everything on, no card.', shots: [MT.chooseMt, MT.name, MT.plan] },
             { title: 'Pick MT4 or MT5 and your server', body: 'Choose the platform, start typing your broker\'s name and pick your server from the list.', shots: [MT.server] },
             { title: 'Log in on the secure page', body: 'Our connection partner\'s secure page opens inside TradeGuardX. Enter your account number and trading password there; TradeGuardX never sees the password.', note: 'The first connection can take a few minutes while a MetaTrader terminal starts in the cloud and logs in to your broker. The page moves on by itself when it is done.', shots: [MT.login, MT.connecting] },
             { title: 'Set your guardrails', body: 'Open Rules and set the protections you want: daily loss limit, max trades per day, loss-streak pause and more. Limits are in your account\'s own currency.', shots: [MT.connected, MT.rules] },

@@ -81,6 +81,13 @@ describe('homepage variants', () => {
     expect(document.title).toBe("India's First Crypto Trading Kill Switch — TradeGuardX");
   });
 
+  it('offers the free day, with no paid trial or refund promise (owner, 8 Dec 2026)', () => {
+    const { container } = renderPage();
+    expect(container.querySelector('.hero-ctas a.btn-primary').textContent).toMatch(/Start free trial/);
+    expect(container.querySelector('#get-started').textContent).toMatch(/Start free trial/);
+    expect(container.textContent).not.toMatch(/Trial Plan|₹199|full refund|3-day pass/i);
+  });
+
   it('lists only the live venues in the hero, untagged', () => {
     const { container } = renderPage();
     // What a visitor outside India sees: everything not tagged for India.

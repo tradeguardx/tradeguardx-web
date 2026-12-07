@@ -8,7 +8,7 @@ import { useSEO } from '../hooks/useSEO';
  * could never tell when the terms actually changed. Bump this by hand, only
  * when the text above it changes.
  */
-const LAST_UPDATED = 'November 30, 2026';
+const LAST_UPDATED = 'December 8, 2026';
 
 const sections = [
   {
@@ -60,8 +60,8 @@ const sections = [
     ],
   },
   {
-    title: '7. Trial Plan, Subscription and Payment',
-    content: 'You can try the Service with a Trial Plan: full Pro access for 3 days, for a single payment at the price displayed when you buy it. A Trial Plan sets up no recurring mandate and does not renew; buying another adds 3 more days. When it ends you may choose a paid plan, and access to paid features stops until you do. A Pro subscription is charged in full when you start it, at the price displayed when you confirm, and you authorise a recurring mandate (AutoPay) for renewals. Paid plans renew for successive periods until cancelled; you can cancel at any time and retain access through the end of the current billing period. Free trials started before November 9, 2026 continue to their end date under the terms that applied when they began. A Trial Plan is refunded in full if you ask within its 3 days, once per person; this does not apply to the MetaTrader 3-day pass. Fees are otherwise non-refundable except as stated in our Refund Policy. We may change pricing with reasonable notice; continued use after a price change constitutes acceptance.',
+    title: '7. Free Trial, Subscription and Payment',
+    content: 'You can try the Service with a free trial: full Pro access for 1 day (24 hours), with no card and nothing to pay, once per person. You start it yourself during setup, and it also covers your first MetaTrader account. When it ends, enforcement on your accounts stops and access to paid features ends until you choose a paid plan; your rules stay saved. A Pro subscription is charged in full when you start it, at the price displayed when you confirm, and you authorise a recurring mandate (AutoPay) for renewals. Paid plans renew for successive periods until cancelled; you can cancel at any time and retain access through the end of the current billing period. Free trials started before November 9, 2026 continue to their end date under the terms that applied when they began. The paid Trial Plan and the MetaTrader 3-day pass are no longer sold. A Trial Plan bought before December 8, 2026 is refunded in full if you ask within its 3 days, once per person; this never applied to the MetaTrader 3-day pass. Fees are otherwise non-refundable except as stated in our Refund Policy. We may change pricing with reasonable notice; continued use after a price change constitutes acceptance.',
   },
   {
     title: '8. Referral Programme',
@@ -70,7 +70,7 @@ const sections = [
       'Your friend gets 10% off their first Pro payment, or the current site offer if that saves them more. Using a referral link never costs more than arriving without one.',
       'You get an Amazon gift card (voucher) sized by the Pro plan your friend picks. Referrers in India get an Amazon India gift card: ₹200 for monthly, ₹400 for quarterly and ₹1,000 for yearly. Referrers outside India get an Amazon gift card in US dollars for their country’s Amazon store: $3, $5 and $12. We set the currency from your account’s timezone; you can change it on the referral page until your first reward.',
       'A voucher is earned when your friend pays for Pro and qualifies 3 days after that payment. Vouchers are sent once a month, on the 2nd: a voucher that qualifies in a month is sent on the 2nd of the following month.',
-      'The ₹199 3-day pass (Trial Plan) does not earn a reward, and renewals do not earn a reward. One reward per friend, ever.',
+      'The free trial does not earn a reward, nor does a Trial Plan or MetaTrader pass bought before December 8, 2026, and renewals do not earn a reward. One reward per friend, ever.',
       'Rewards are capped at ₹15,000 (or $180 for US-dollar vouchers) per referrer per Indian financial year (April to March). A voucher that would take you over the cap is not paid, and it is not part-paid.',
       'Referring yourself does not count. A friend who already had a Pro subscription before does not qualify.',
       'A friend is tied to the first referral link they sign up with; that cannot be changed later.',

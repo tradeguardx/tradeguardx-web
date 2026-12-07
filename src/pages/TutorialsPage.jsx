@@ -80,7 +80,7 @@ export default function TutorialsPage() {
 
         <div className="mt-14 flex flex-wrap items-center gap-3 border-t pt-10" style={{ borderColor: 'rgba(255,255,255,0.07)' }}>
           <Link to="/signup" className="rounded-xl bg-accent px-6 py-3.5 text-[15px] font-bold text-surface-950 transition-transform hover:scale-[1.02]">
-            Get a 3-day pass
+            Start free trial
           </Link>
           <Link to="/exchanges" className="rounded-xl border border-white/10 px-6 py-3.5 text-[15px] font-semibold text-slate-200 transition-colors hover:border-white/20">
             Written setup guides

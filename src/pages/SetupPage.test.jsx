@@ -179,14 +179,15 @@ describe('setup, as a page', () => {
   });
 
   /* A legacy no-card trial is not a payment method: they are asked. */
-  it('still asks a no-card trialist for a plan', async () => {
+  /* The free day (8 Dec 2026) is chosen ON the plan step: while it runs,
+     that step is done. */
+  it('skips the plan step while the free day runs', async () => {
     auth.user = { access: 'trial', isTrial: true, trialAutoRenews: false };
     mount();
     fireEvent.click(await screen.findByText('Delta'));
     fireEvent.click(await screen.findByText('create account'));
-    fireEvent.click(await screen.findByText('connect'));
-    fireEvent.click(await screen.findByText('fix this — start free trial'));
-    expect(await screen.findByText('billing step')).toBeTruthy();
+    expect(await screen.findByText('connect-flow embedded=true')).toBeTruthy();
+    expect(screen.queryByText('billing step')).toBeNull();
   });
 
   /* Cancelled is not unattached: the method is still there, they told us to

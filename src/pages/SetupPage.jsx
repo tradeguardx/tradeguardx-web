@@ -68,7 +68,7 @@ import { isMtAccount, mtCovered, UNPROTECTED_STATES } from '../lib/lifecycle';
  * stays plan first: a MetaApi terminal costs money from the moment it is
  * created (MT_STEPS).
  */
-const PLAN_STEP = { key: 'billing', label: 'Choose plan', h: 'Choose your plan', p: 'Choose Pro, or try everything for 3 days with a Trial Plan. The guard only runs once this is done.' };
+const PLAN_STEP = { key: 'billing', label: 'Choose plan', h: 'Choose your plan', p: 'Start your free trial, or choose Pro. The guard only runs once this is done.' };
 const STEPS = [
   { key: 'venue', label: 'Choose exchange', h: 'Where do you trade?', p: 'This is the account the guard will watch. You can add others later.' },
   { key: 'name', label: 'Name account', h: 'Name the account', p: 'Just a label so you can tell this account from the others. The key comes next.' },
@@ -199,7 +199,10 @@ export default function SetupPage() {
    * to stop using it, and re-running setup is not where that is fixed.
    */
   const hasMandate =
-    user?.access === 'active' || Boolean(user?.trialAutoRenews) || Boolean(user?.subscriptionCanceled);
+    user?.access === 'active' || Boolean(user?.trialAutoRenews) || Boolean(user?.subscriptionCanceled)
+    /* The free day (8 Dec 2026) is a choice made on this very step: once it
+       runs, the step is done. The old no-card trials above have all ended. */
+    || Boolean(user?.isTrial);
   /*
    * NO ACTIVE PLAN: THE NEW ACCOUNT INHERITS IT (lifecycle spec, pf te pe pg
    * lf). Billing is not this account's step — the plan is the user's, and
@@ -210,7 +213,7 @@ export default function SetupPage() {
   const planOff = UNPROTECTED_STATES.includes(user?.planState);
   const toast = useToast();
   const hasAccount = Boolean(selectedAccount) || (Array.isArray(accounts) && accounts.length > 0);
-  /* Back from a Pro or Trial Plan checkout started on the plan step (payments
+  /* Back from a Pro checkout started on the plan step (payments
      returns here with ?checkout=success when asked to: returnTo 'setup'). */
   const paidReturn = params.get('checkout') === 'success';
   /* MetaTrader picked here, or the account being set up is MetaTrader. */

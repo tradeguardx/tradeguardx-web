@@ -13,15 +13,18 @@
  *
  * Every MT price on the site goes through mtMoney / mtPassPrice / perMonth
  * here, so a band never shows one currency's number with the other's sign.
+ *
+ * The 3-day pass is RETIRED (owner, 8 Dec 2026): the free day (1 day, no card,
+ * one per person) covers a trader's first MetaTrader account instead. The
+ * pass price stays only so billing can still name a pass bought before then
+ * (lib/mtBilling, BillingPage). Never offer it on a page.
  */
 export const MT_SEAT_PRICES = {
   a: { monthly: 39, quarterly: 99, yearly: 349 },
   b: { monthly: 29, quarterly: 75, yearly: 249 },
   in: { monthly: 2499, quarterly: 6499, yearly: 21999 },
 };
-const PASS = { a: 5, b: 5, in: 499 }; // India pass ₹499 since 4 Dec 2026 (owner; was ₹399)
-/** USD pass price (bands A and B). Use mtPassPrice(band) wherever the band is known. */
-export const MT_PASS_PRICE = 5;
+const PASS = { a: 5, b: 5, in: 499 }; // what a pass cost when last sold (retired 8 Dec 2026)
 
 /** 'a' | 'b' | 'in' for any band value; unknown reads as band A (list price), like checkout. */
 export function mtBandKey(band) {
@@ -32,6 +35,7 @@ export function mtPricesFor(band) {
   return MT_SEAT_PRICES[mtBandKey(band)];
 }
 
+/** A retired pass's price, for billing history only. */
 export function mtPassPrice(band) {
   return PASS[mtBandKey(band)];
 }

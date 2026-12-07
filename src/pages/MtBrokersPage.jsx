@@ -98,7 +98,7 @@ export default function MtBrokersPage() {
             {catalogue?.updated ? `, updated ${catalogue.updated}.` : '.'}
           </p>
           <div className="mt-7 flex flex-wrap gap-3">
-            <Link to="/signup" className="rounded-xl bg-accent px-6 py-3.5 text-[15px] font-bold text-surface-950">Get a 3-day pass</Link>
+            <Link to="/signup" className="rounded-xl bg-accent px-6 py-3.5 text-[15px] font-bold text-surface-950">Start free trial</Link>
             <Link to="/metatrader" className="rounded-xl border border-white/10 px-6 py-3.5 text-[15px] font-semibold text-white">How it works</Link>
           </div>
         </header>

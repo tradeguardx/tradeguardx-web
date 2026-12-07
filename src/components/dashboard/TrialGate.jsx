@@ -116,19 +116,21 @@ export function UpgradeWall() {
         </span>
         <h2 className="mt-5 font-display text-2xl font-bold" style={{ color: 'var(--dash-text-primary)' }}>Switch your guard on</h2>
         <p className="mt-3 text-sm leading-relaxed" style={{ color: 'var(--dash-text-secondary)' }}>
-          Choose Pro, or try everything for three days with a one-time Trial Plan. Nothing renews unless you choose a plan.
+          {user?.freeTrialAvailable
+            ? 'Start your free trial: everything on for a day, no card, nothing to pay. Or choose Pro.'
+            : 'Choose a plan to switch your guard on. Your rules are saved.'}
         </p>
         <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
           <Link
-            to="/pricing"
+            to={user?.freeTrialAvailable ? '/dashboard/activate' : '/pricing'}
             className="rounded-xl px-5 py-2.5 text-sm font-bold transition-transform hover:scale-[1.02]"
             style={{ backgroundColor: 'var(--mint-solid)', color: 'var(--on-mint)' }}
           >
-            Choose a plan
+            {user?.freeTrialAvailable ? 'Start free trial' : 'Choose a plan'}
           </Link>
         </div>
         <p className="mt-4 text-xs" style={{ color: 'var(--dash-text-faint)' }}>
-          Pro renews until you cancel. A Trial Plan is one payment and simply ends.
+          {user?.freeTrialAvailable ? 'The free trial ends by itself. Nothing to cancel.' : 'Pro renews until you cancel.'}
         </p>
       </div>
     );

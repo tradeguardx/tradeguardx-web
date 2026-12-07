@@ -1,7 +1,7 @@
 import { countryOverride, regionOverride } from '../lib/venueRegions';
 import { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import { detectCountry, guessCountrySync, loadRates, makeMoney, ratesSync } from '../lib/geo';
-import { BAND_PRICES, bandForCountry, formatMoney, testerPriceFor } from '../lib/priceBands';
+import { BAND_PRICES, bandForCountry, formatMoney } from '../lib/priceBands';
 
 /**
  * The landing page's money: who is looking, and our rupee figures in their
@@ -36,8 +36,6 @@ function moneyFor(band, rates) {
     pricing,
     /** "$29" / "₹1,299" — a band price is exact, never "≈". */
     plan: (interval, field = 'price') => formatMoney(pricing[interval]?.[field], pricing.currency),
-    /** The 3-day Trial Plan: "₹199" / "$5" / "$3" (lib/priceBands TESTER_PRICES). */
-    trial: (() => { const t = testerPriceFor(band); return formatMoney(t.price, t.currency); })(),
   };
 }
 

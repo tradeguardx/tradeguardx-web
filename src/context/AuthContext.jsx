@@ -190,6 +190,10 @@ export function AuthProvider({ children }) {
         trialEndsAt,
         trialAutoRenews,
         subscriptionCanceled,
+        /* The free day (8 Dec 2026): offered on the plan step only while the
+           server says this account has never had it. Unknown → not offered. */
+        freeTrialAvailable: subData?.freeTrial?.available === true,
+        freeTrialDays: Number(subData?.freeTrial?.days) || 1,
       };
 
       if (!subData?.plan) {

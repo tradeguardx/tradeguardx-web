@@ -52,7 +52,12 @@ const DIWALI = {
   audience: 'in', headline: 'DIWALI OFFER', title: null, theme: 'diwali', endsAt: Date.parse('2026-11-08T18:29:59Z'),
 };
 const DIWALI_OK = { valid: true, code: 'DIWALI30', percentOff: 30, cycles: 1 };
-const auth = { user: { access: 'none', isTrial: false }, session: { access_token: 't' } };
+const startTrial = vi.fn(async () => ({ started: true }));
+const activate = vi.fn(async () => ({ state: 'starting' }));
+const refetch = vi.fn(async () => {});
+vi.mock('../../../api/subscriptionApi', () => ({ startFreeTrial: (...a) => startTrial(...a) }));
+vi.mock('../../../api/exchangeCredentialsApi', () => ({ activateMt: (...a) => activate(...a) }));
+const auth = { user: { access: 'none', isTrial: false }, session: { access_token: 't' }, refetchSubscription: (...a) => refetch(...a) };
 vi.mock('../../../context/AuthContext', () => ({ useAuth: () => auth }));
 const navigate = vi.fn();
 vi.mock('react-router-dom', async (orig) => ({ ...(await orig()), useNavigate: () => navigate }));
@@ -534,16 +539,28 @@ describe('billing step — the free window it promises', () => {
   });
 
   /* 9 Nov 2026: nothing is free. The pass is one payment, no coupon, no mandate. */
-  it('offers the Trial Plan as one payment, with no coupon and no AutoPay', async () => {
+  it('the free day (8 Dec 2026): first card, selected; Continue starts it with no checkout', async () => {
+    eligibility = { trialDays: 0, fullTrialDays: 0 };
+    auth.user = { ...auth.user, freeTrialAvailable: true, freeTrialDays: 1 };
+    try {
+      await show();
+      expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/Start your free day/);
+      expect(screen.getByRole('radio', { name: /Free trial/ })).toHaveAttribute('aria-checked', 'true');
+      expect(screen.queryByText(/Trial Plan|₹199/)).toBeNull();
+      fireEvent.click(screen.getByRole('button', { name: 'Start free trial' }));
+      await waitFor(() => expect(startTrial).toHaveBeenCalled());
+      expect(checkout).not.toHaveBeenCalled();
+      expect(refetch).toHaveBeenCalled();
+    } finally {
+      auth.user = { access: 'none', isTrial: false };
+    }
+  });
+
+  it('no free-trial card once it has been used: Pro only', async () => {
     eligibility = { trialDays: 0, fullTrialDays: 0 };
     await show();
-    fireEvent.click(document.querySelector('[data-tester-row]'));
-    expect(await screen.findByText(/Buy Trial Plan · ₹199/)).toBeTruthy();
-    expect(screen.getByText(/No AutoPay and nothing renews/)).toBeTruthy();
-    expect(screen.getByText(/Codes apply to Monthly, Quarterly and Yearly — not the Trial Plan/)).toBeTruthy();
-    fireEvent.click(screen.getByText(/Buy Trial Plan · ₹199/));
-    await waitFor(() => expect(checkout).toHaveBeenCalledWith(expect.objectContaining({ planSlug: 'tester' })));
-    expect(checkout.mock.calls.at(-1)[0].couponCode).toBeUndefined();
+    expect(screen.queryByRole('radio', { name: /Free trial/ })).toBeNull();
+    expect(screen.queryByText(/Trial Plan|₹199/)).toBeNull();
   });
 
   /* A number is a promise about money; silence beats a guess. */
@@ -765,7 +782,7 @@ describe('MetaTrader mode (same page, MT seat)', () => {
     await waitFor(() => expect(screen.getAllByText('$29').length).toBeGreaterThan(0));
     expect(screen.getByText('$75')).toBeTruthy();
     expect(screen.getByText('$249')).toBeTruthy();
-    expect(screen.getAllByText('$5').length).toBeGreaterThan(0);
+    expect(screen.queryByText('$5')).toBeNull();
     expect(screen.getByText('Every device, every terminal')).toBeTruthy();
     expect(screen.queryByText('Tax management')).toBeNull();
     expect(screen.queryByLabelText(/Coupon code/)).toBeNull();
@@ -787,10 +804,15 @@ describe('MetaTrader mode (same page, MT seat)', () => {
     expect(validate).not.toHaveBeenCalled();
   });
 
-  it('the Trial Plan row buys the MT pass', async () => {
-    render(<BillingStep mt={{ accountId: 'ta-mt' }} />);
-    fireEvent.click(screen.getByRole('radio', { name: /Trial Plan/ }));
-    fireEvent.click(screen.getByRole('button', { name: /Buy Trial Plan/ }));
-    await waitFor(() => expect(checkout).toHaveBeenCalledWith(expect.objectContaining({ planSlug: 'mt_pass', tradingAccountId: 'ta-mt' })));
+  it('the free day switches a connected MetaTrader account on (no MT pass any more)', async () => {
+    auth.user = { ...auth.user, freeTrialAvailable: true, freeTrialDays: 1 };
+    try {
+      render(<BillingStep mt={{ accountId: 'ta-mt', preview: {} }} />);
+      fireEvent.click(screen.getByRole('button', { name: 'Start free trial' }));
+      await waitFor(() => expect(activate).toHaveBeenCalledWith(expect.objectContaining({ accountId: 'ta-mt' })));
+      expect(checkout).not.toHaveBeenCalled();
+    } finally {
+      auth.user = { access: 'none', isTrial: false };
+    }
   });
 });

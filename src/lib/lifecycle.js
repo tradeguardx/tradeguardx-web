@@ -222,7 +222,7 @@ export function lifecycleView(id, ctx = {}) {
         pill: 'Guard off',
         tone: 'amber',
         plan: 'Setup · step 3 of 6',
-        band: { tone: 'amber', title: 'Key connected. Guard is off.', body: 'Choose Pro or a 3-day Trial Plan to switch it on.', cta: 'Choose a plan', to: ONBOARDING },
+        band: { tone: 'amber', title: 'Key connected. Guard is off.', body: 'Start your free trial or choose Pro to switch it on.', cta: 'Choose a plan', to: ONBOARDING },
         /* Never paid: everything but setup, the revenge report (the reason
            to start), rules as drafts, and the account pages waits for the
            trial. */
@@ -258,6 +258,18 @@ export function lifecycleView(id, ctx = {}) {
                 ? `We’ll charge ${price}. Nothing to do if you’re staying.`
                 : 'We’ll take your first payment then. Nothing to do if you’re staying.',
               cta: 'Manage plan',
+              to: BILLING,
+            }
+          : until
+          ? {
+              /* The free day (8 Dec 2026): no card, so it simply ends. Say
+                 when, once a day, with the way to keep the guard on. */
+              tone: 'neutral',
+              dismissible: true,
+              dismissDays: 1,
+              title: `Your free trial ends ${until}.`,
+              body: 'After that your guard switches off until you choose a plan. Your rules carry over.',
+              cta: 'Choose a plan',
               to: BILLING,
             }
           : null,
@@ -413,7 +425,7 @@ export function lifecycleView(id, ctx = {}) {
         band: {
           tone: 'red',
           title: 'Your free trial has ended.',
-          body: 'Nothing is protecting your accounts. Your rules are saved. Choose a plan, or try 3 more days with a Trial Plan.',
+          body: 'Nothing is protecting your accounts. Your rules are saved. Choose a plan to switch the guard back on.',
           cta: 'Subscribe',
           to: BILLING,
         },

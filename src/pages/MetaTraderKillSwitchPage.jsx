@@ -6,7 +6,7 @@ import { useSEO } from '../hooks/useSEO';
 import { ogImageFor } from '../lib/publicRoutes';
 import { RulesTable } from './CryptoKillSwitchPage';
 import { bandSync, detectBand } from '../lib/priceBands';
-import { mtCurrency, mtMoney, mtPassPrice, mtPricesFor, perMonth } from '../lib/mtPricing';
+import { mtCurrency, mtMoney, mtPricesFor, perMonth } from '../lib/mtPricing';
 
 /**
  * Head-term page for MetaTrader: "MT5 kill switch", "MT4 daily loss limit",
@@ -116,7 +116,7 @@ function Prices({ band }) {
         ))}
       </div>
       <p className="mt-4 text-[14px] leading-relaxed text-slate-300">
-        Or try it first: a one-time <b className="text-white">{mtMoney(mtPassPrice(band), band)} pass for 3 days</b>, which starts when your account connects. Nothing renews.
+        Or try it first: <b className="text-white">free for a day</b> on your first MetaTrader account, with everything on and no card.
       </p>
       <p className="mt-2 text-[13px] leading-relaxed text-slate-500">
         Prices are per MetaTrader account, in {mtCurrency(band) === 'INR' ? 'rupees' : 'US dollars'}, and depend on your country.{mtCurrency(band) === 'INR' ? ' They include GST.' : ' Any sales tax or VAT your country charges is added at checkout.'} Every protection comes with every plan.
@@ -176,7 +176,7 @@ export default function MetaTraderKillSwitchPage() {
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Link to="/signup" className="rounded-xl bg-accent px-6 py-3.5 text-[15px] font-bold text-surface-950 transition-transform hover:scale-[1.02]">
-              Get a 3-day pass · {mtMoney(mtPassPrice(band), band)}
+              Start free trial
             </Link>
             <Link to="/exchanges/metatrader/connect" className="rounded-xl border border-white/10 px-6 py-3.5 text-[15px] font-semibold text-slate-200 transition-colors hover:border-white/20">
               How connecting works

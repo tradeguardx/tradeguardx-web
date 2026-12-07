@@ -104,9 +104,12 @@ describe('the view of every state', () => {
     expect(lifecycleView('pe', {}).band.title).toBe('Your plan has ended.');
   });
 
-  it('only warns of a charge when a card is on file', () => {
-    expect(lifecycleView('t6', { endsAt: '2026-10-15T12:00:00Z', autoRenews: true }).band.dismissible).toBe(true);
-    expect(lifecycleView('t6', { endsAt: '2026-10-15T12:00:00Z', autoRenews: false }).band).toBeNull();
+  it('only warns of a charge when a card is on file; the free trial just says when it ends', () => {
+    expect(lifecycleView('t6', { endsAt: '2026-10-15T12:00:00Z', autoRenews: true }).band.body).toMatch(/charge|first payment/);
+    const free = lifecycleView('t6', { endsAt: '2026-10-15T12:00:00Z', autoRenews: false }).band;
+    expect(free.title).toMatch(/Your free trial ends/);
+    expect(free.body).not.toMatch(/charge|payment/);
+    expect(lifecycleView('t6', { autoRenews: false }).band).toBeNull();
   });
 
   it('says "payment failed" in the failed state, and plan ended elsewhere', () => {
@@ -140,11 +143,11 @@ describe('setup states carry the spec’s own pill and band', () => {
     expect(v.lock.title).toBe('Connect your key to see this');
   });
 
-  it('s3 offers a plan or the Trial Plan, nothing free', () => {
+  it('s3 offers the free trial or Pro (8 Dec 2026)', () => {
     const v = lifecycleView('s3');
     expect(v.pill).toBe('Guard off');
-    expect(v.band.body).toMatch(/Trial Plan/);
-    expect(v.band.body).not.toMatch(/₹0|free/);
+    expect(v.band.body).toMatch(/free trial/);
+    expect(v.band.body).not.toMatch(/Trial Plan|₹0/);
   });
 });
 

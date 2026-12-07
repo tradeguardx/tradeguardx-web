@@ -7,7 +7,7 @@ import { lessonFor, videoObjectFor } from '../content/tutorials';
 import { useSEO } from '../hooks/useSEO';
 import { ogImageFor } from '../lib/publicRoutes';
 import { bandSync, detectBand } from '../lib/priceBands';
-import { mtCurrency, mtMoney, mtPassPrice, mtPricesFor, mtTaxText, perMonth } from '../lib/mtPricing';
+import { mtCurrency, mtMoney, mtPricesFor, mtTaxText, perMonth } from '../lib/mtPricing';
 import { MT_FAQ } from '../lib/mtFaq';
 import MtBrokerShowcase from '../components/landing/MtBrokerShowcase';
 import { useVisitorRegion } from '../lib/venueRegions';
@@ -131,7 +131,6 @@ export default function MetaTraderHomePage() {
       const plan = el.dataset.mtSave;
       el.textContent = String(Math.max(0, Math.round((1 - p[plan] / (p.monthly * MONTHS[plan])) * 100)));
     });
-    all('[data-mt-pass]').forEach((el) => { el.textContent = mtMoney(mtPassPrice(band), band); });
     all('[data-mt-currency]').forEach((el) => { el.textContent = mtCurrency(band) === 'INR' ? 'rupees' : 'US dollars'; });
     all('[data-mt-tax]').forEach((el) => { el.textContent = mtTaxText(band); });
   }, [band]);

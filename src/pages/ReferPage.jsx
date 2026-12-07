@@ -431,7 +431,7 @@ export default function ReferPage() {
           <TierTile plan="yearly" amount={fm(tiers.yearly)} best compact={isMobile} />
         </div>
         <p style={sx('margin:12px 0 0;font-size:12px;line-height:1.55;color:var(--ink-3)')}>
-          One voucher per friend, up to {fm(cap)} a financial year. The 3-day pass and renewals don&rsquo;t count. <Link to="/terms" style={sx('color:var(--mint);font-weight:600;text-decoration:none')}>Full rules</Link>
+          One voucher per friend, up to {fm(cap)} a financial year. The free day and renewals don&rsquo;t count. <Link to="/terms" style={sx('color:var(--mint);font-weight:600;text-decoration:none')}>Full rules</Link>
         </p>
         <div data-testid="voucher-currency" style={sx('margin-top:12px;padding-top:12px;border-top:1px solid var(--line);display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:12.5px;color:var(--ink-2)')}>
           <span style={sx('flex:1;min-width:min(240px,100%)')}>
@@ -531,7 +531,7 @@ function referralFaqs({ pct, tiers, hold, cap, fm, cur }) {
     },
     {
       q: 'What doesn’t count?',
-      a: 'The 3-day pass, renewals, your own link, and friends who already had a Pro plan before. Each friend earns you one voucher, ever — even if they cancel and come back later.',
+      a: 'The free day (it costs nothing), renewals, your own link, and friends who already had a Pro plan before. Each friend earns you one voucher, ever — even if they cancel and come back later.',
     },
     {
       q: 'My friend clicked my link but signed up later, or paid on another phone. Does it still count?',

@@ -20,4 +20,10 @@ describe('signup', () => {
     fireEvent.submit(document.querySelector('form'));
     await waitFor(() => expect(signup).toHaveBeenCalledWith('asha@example.com', 'Str0ng-pass-123', 'Asha Rao'));
   });
+
+  it('offers the free day, not the retired Trial Plan (owner, 8 Dec 2026)', () => {
+    const { container } = render(<MemoryRouter><SignupPage /></MemoryRouter>);
+    expect(container.textContent).toMatch(/free for a day/);
+    expect(container.textContent).not.toMatch(/Trial Plan|3 days/);
+  });
 });

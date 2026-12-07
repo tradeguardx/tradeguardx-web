@@ -19,7 +19,7 @@ const planMeta = {
 export default function SignupPage() {
   useSEO({
     title: 'Sign Up',
-    description: 'Create your TradeGuardX account. Try everything for 3 days with a one-time Trial Plan, no AutoPay, or start Pro straight away.',
+    description: 'Create your TradeGuardX account. Try everything free for a day, with no card, or start Pro straight away.',
     url: 'https://tradeguardx.com/signup',
   });
   const [searchParams] = useSearchParams();
@@ -121,10 +121,11 @@ export default function SignupPage() {
       >
         <div className="mb-9">
           <h1 className="font-display text-[34px] font-bold tracking-[-0.02em] text-white mb-2">Create your account</h1>
-          <p className="text-slate-400 text-[16px]">Try everything for 3 days, or start Pro.</p>
-          {/* Said here, before the account exists, so the payment step in setup
-              is something they were told about rather than a surprise. */}
-          <p className="text-slate-500 text-[13px] mt-1.5">You pick in step 4 · Trial Plan is paid once and never renews</p>
+          <p className="text-slate-400 text-[16px]">Try everything free for a day, or start Pro.</p>
+          {/* Said here, before the account exists, so the plan step in setup
+              is something they were told about rather than a surprise. The
+              free day is started there, not at signup (owner, 8 Dec 2026). */}
+          <p className="text-slate-500 text-[13px] mt-1.5">You choose in setup, after connecting your account · the free day needs no card</p>
           {plan !== 'free' && (
             <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[12px] font-semibold border mt-3 ${pm.cls}`}>
               {pm.label} plan
@@ -242,7 +243,7 @@ export default function SignupPage() {
         </p>
 
         <div className="flex flex-wrap items-center gap-x-5 gap-y-2 mt-8">
-          {['Trade-only API key', 'No withdrawal access', 'Trial Plan never renews'].map((t) => (
+          {['Trade-only API key', 'No withdrawal access', '1 day free, no card'].map((t) => (
             <span key={t} className="flex items-center gap-1.5 whitespace-nowrap text-[11px] text-slate-600">
               <span className="w-1 h-1 rounded-full bg-accent/50" />
               {t}

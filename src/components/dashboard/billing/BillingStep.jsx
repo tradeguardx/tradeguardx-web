@@ -3,13 +3,15 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../../context/AuthContext';
 import { createCheckoutSession, validateCoupon, fetchTrialEligibility } from '../../../api/paymentsApi';
+import { startFreeTrial } from '../../../api/subscriptionApi';
+import { activateMt } from '../../../api/exchangeCredentialsApi';
 import { usePricingPlans } from '../../../api/pricingApi';
 
 /** One empty list, so `plans` keeps its identity until the API answers. */
 const NO_PLANS = [];
 import { getInvitedBy } from '../../../api/referralApi';
-import { bandOfPlan, bandSync, detectBand, formatMoney, planForBand, testerPriceFor, TESTER_DAYS } from '../../../lib/priceBands';
-import { mtCurrency, mtPassPrice, mtPricesFor } from '../../../lib/mtPricing';
+import { bandSync, detectBand, formatMoney, planForBand } from '../../../lib/priceBands';
+import { mtCurrency, mtPricesFor } from '../../../lib/mtPricing';
 import { trackBilling } from '../../../lib/analytics';
 import { useActiveOffer } from '../../../hooks/useActiveOffer';
 import { offerCoversInterval, offerLabel, discountWording, offerPrice } from '../../../lib/siteOffer';
@@ -108,7 +110,7 @@ export default function BillingStep({ onStarted, setupCta, stepsDone: stepsDoneI
   const stepsDone = stepsDoneIn ?? PLAN_STEP;
   const planSlug = mt ? 'mt' : 'pro';
   const navigate = useNavigate();
-  const { user, session } = useAuth();
+  const { user, session, refetchSubscription } = useAuth();
   // Stored list at once, then fresh (api/pricingApi). [] until the first-ever answer, as before.
   const plans = usePricingPlans() ?? NO_PLANS;
   const [mtBand, setMtBand] = useState(() => bandSync());
@@ -126,8 +128,17 @@ export default function BillingStep({ onStarted, setupCta, stepsDone: stepsDoneI
    * who signed up today, and a year preselected reads as the choice being
    * made for them. The saving is on screen for anyone who wants it.
    */
-  /* Monthly is selected; the Trial Plan sits above it as the cheaper way in. */
-  const [plan, setPlan] = useState('monthly');
+  /* THE FREE DAY (owner, 8 Dec 2026) replaces the paid Trial Plan: the first
+     card, selected, while the server says this account has never had it.
+     Otherwise monthly is selected and the card is not shown. */
+  const freeTrialOn = user?.freeTrialAvailable === true;
+  const freeTrialDays = user?.freeTrialDays ?? 1;
+  const [plan, setPlan] = useState(() => (freeTrialOn ? 'tester' : 'monthly'));
+  const pickedByHand = useRef(false);
+  useEffect(() => {
+    if (pickedByHand.current) return;
+    setPlan(freeTrialOn ? 'tester' : 'monthly');
+  }, [freeTrialOn]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const rowRefs = useRef([]);
@@ -221,10 +232,9 @@ export default function BillingStep({ onStarted, setupCta, stepsDone: stepsDoneI
   }, [proPlan]);
 
   const cur = options.find((o) => o.id === plan) ?? options[0];
-  /* The Trial Plan (9 Nov 2026): one payment, 3 days, nothing renews. Kept
-     out of `options` so coupons, offers and savings stay about Pro alone. */
-  const isPass = plan === 'tester';
-  const testerPrice = mt ? mtPassPrice(mtBand) : testerPriceFor(bandOfPlan(proPlan)).price;
+  /* The free-trial card (slug kept as 'tester' from the old paid Trial Plan).
+     Kept out of `options` so coupons, offers and savings stay about Pro alone. */
+  const isPass = freeTrialOn && plan === 'tester';
 
   /*
    * A code they typed beats the one we carry for them.
@@ -454,10 +464,11 @@ export default function BillingStep({ onStarted, setupCta, stepsDone: stepsDoneI
      now the first payment screen (30 Nov 2026). Legacy days still show once
      the answer arrives. */
   const freeDays = mt ? 0 : trialDays ?? 0;
-  const charged = isPass || freeDays === 0;
+  const charged = !isPass && freeDays === 0;
   const chargeOn = new Date(today.getTime() + (freeDays ?? TRIAL_DAYS) * 86400000);
 
   const pick = (id) => {
+    pickedByHand.current = true;
     setPlan(id);
     trackBilling('billing_plan_selected', { plan: id });
   };
@@ -477,13 +488,30 @@ export default function BillingStep({ onStarted, setupCta, stepsDone: stepsDoneI
     if (busy) return;
     setBusy(true);
     setError('');
-    const chosen = isPass ? 'tester' : cur.id;
+    const chosen = isPass ? 'free_trial' : cur.id;
     trackBilling('billing_trial_start_clicked', { plan: chosen, coupon: isPass ? null : effectiveCoupon ?? null });
+    if (isPass) {
+      // No checkout: the day starts now, on our side (subscription-service).
+      try {
+        await startFreeTrial({ accessToken: session?.access_token });
+        // A MetaTrader account connected before the plan step switches on now.
+        if (mt?.accountId) await activateMt({ accessToken: session?.access_token, accountId: mt.accountId }).catch(() => {});
+        await refetchSubscription?.();
+        trackBilling('billing_trial_started', { plan: chosen });
+        onStarted?.(chosen);
+      } catch (e) {
+        const reason = e?.message || 'Could not start your free trial. Please try again.';
+        trackBilling('billing_trial_failed', { reason });
+        setError(reason);
+        await refetchSubscription?.();
+      } finally {
+        setBusy(false);
+      }
+      return;
+    }
     try {
       const res = await createCheckoutSession(mt
-        ? { accessToken: session?.access_token, planSlug: isPass ? 'mt_pass' : 'mt', interval: isPass ? 'monthly' : cur.id, tradingAccountId: mt.accountId, couponCode: isPass ? undefined : effectiveCoupon }
-        : isPass
-        ? { accessToken: session?.access_token, planSlug: 'tester', returnTo }
+        ? { accessToken: session?.access_token, planSlug: 'mt', interval: cur.id, tradingAccountId: mt.accountId, couponCode: effectiveCoupon }
         : {
           accessToken: session?.access_token,
           planSlug: 'pro',
@@ -519,7 +547,7 @@ export default function BillingStep({ onStarted, setupCta, stepsDone: stepsDoneI
         <div style={{ maxWidth: 1220, margin: '0 auto', paddingTop: 22 }}>
           <NoticeCard
             title={`Your Trial Plan runs until ${fmtDay(new Date(passUntil))}.`}
-            body="Nothing renews. Choose a plan below to keep your guard on after that, or add 3 more days with another pass."
+            body="Nothing renews. Choose a plan below to keep your guard on after that."
           />
         </div>
       )}
@@ -594,7 +622,14 @@ export default function BillingStep({ onStarted, setupCta, stepsDone: stepsDoneI
               {`Step ${Math.min(stepsDone, last) + 1} of ${last + 1}${mt ? ' · MetaTrader' : stepsDone >= last ? ' · Last step' : ''}`}
             </div>
             <h1 style={{ margin: '10px 0 0', font: "600 clamp(24px,2.4vw,28px)/1.14 'Space Grotesk',sans-serif", letterSpacing: '-.03em', textWrap: 'pretty' }}>
-              {charged
+              {freeTrialOn
+                ? (
+                  <>
+                    Start your{' '}
+                    <span style={{ color: 'var(--mint)' }}>{freeTrialDays === 1 ? 'free day' : `${freeTrialDays}-day free trial`}</span>
+                  </>
+                )
+                : charged
                 ? 'Don’t buy this unless you’re a serious trader'
                 : (
                   /* Lead with what they get, not the chore: a trial, not "billing". */
@@ -612,10 +647,15 @@ export default function BillingStep({ onStarted, setupCta, stepsDone: stepsDoneI
                 under a headline that was about to charge them. The date only
                 appears once the server has said how many days are free. */}
             <p style={{ margin: '10px 0 0', fontSize: 14, lineHeight: 1.55, color: 'var(--ink-2)', textWrap: 'pretty' }}>
-              {charged ? (
+              {freeTrialOn ? (
                 <>
-                  Try everything for {TESTER_DAYS} days with a{' '}
-                  <b style={{ color: 'var(--ink)' }}>{money(testerPrice)} Trial Plan</b>, or {mt ? (mt.preview ? 'choose a plan. Your MetaTrader account is already connected, so protection switches on as soon as you pay.' : 'choose a plan. Each plan covers one MetaTrader account; you connect it right after paying.') : 'start Pro. Nothing renews unless you choose a plan.'}
+                  <b style={{ color: 'var(--mint)' }}>Everything on for {freeTrialDays === 1 ? '24 hours' : `${freeTrialDays} days`}</b>
+                  {' · no card · nothing to pay. After that, choose a plan to keep your guard on.'}
+                </>
+              ) : charged ? (
+                <>
+                  {mt ? (mt.preview ? 'Your MetaTrader account is already connected, so protection switches on as soon as you pay. ' : 'Each plan covers one MetaTrader account; you connect it right after paying. ') : 'Pro switches your guard on today. '}
+                  Cancel any time.
                 </>
               ) : (
                 <>
@@ -724,13 +764,14 @@ export default function BillingStep({ onStarted, setupCta, stepsDone: stepsDoneI
                 <p style={{ margin: '6px 0 0', fontSize: 13, color: 'var(--ink-2)' }}>Same protection on every option.</p>
 
                 <div role="radiogroup" aria-label="How you pay" style={{ marginTop: 16, display: 'grid', gap: 9 }}>
+                  {freeTrialOn && (
                   <button
                     type="button"
                     role="radio"
                     aria-checked={isPass}
                     tabIndex={isPass ? 0 : -1}
                     onClick={() => pick('tester')}
-                    data-tester-row
+                    data-free-trial-row
                     style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 13, minHeight: 68, padding: '13px 15px', border: 0, borderRadius: 15, background: isPass ? 'color-mix(in srgb, var(--mint-solid) 8%, transparent)' : 'var(--surface-2)', boxShadow: isPass ? 'inset 0 0 0 1.5px var(--mint-solid)' : 'inset 0 0 0 1px var(--line-strong)', color: 'var(--ink)', textAlign: 'left', transition: 'background .15s ease' }}
                   >
                     <span aria-hidden style={{ flex: 'none', width: 20, height: 20, borderRadius: '50%', boxShadow: isPass ? 'inset 0 0 0 2px var(--mint-solid)' : 'inset 0 0 0 2px var(--line-strong)', display: 'grid', placeItems: 'center' }}>
@@ -738,16 +779,17 @@ export default function BillingStep({ onStarted, setupCta, stepsDone: stepsDoneI
                     </span>
                     <span style={{ flex: 1, minWidth: 0 }}>
                       <span style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-                        <span style={{ fontSize: 14, fontWeight: 700 }}>Trial Plan</span>
-                        <span style={{ font: "700 9.5px/1 'JetBrains Mono',monospace", letterSpacing: '.06em', padding: '4px 6px', borderRadius: 5, background: 'var(--surface-3)', color: 'var(--ink-2)' }}>{`${TESTER_DAYS} DAYS`}</span>
+                        <span style={{ fontSize: 14, fontWeight: 700 }}>Free trial</span>
+                        <span style={{ font: "700 9.5px/1 'JetBrains Mono',monospace", letterSpacing: '.06em', padding: '4px 6px', borderRadius: 5, background: 'var(--mint-tint)', color: 'var(--mint)' }}>{freeTrialDays === 1 ? '1 DAY' : `${freeTrialDays} DAYS`}</span>
                       </span>
-                      <span style={{ display: 'block', marginTop: 3, fontSize: 12, color: 'var(--ink-faint)' }}>{mt ? 'One payment · nothing renews' : 'One payment · full refund within the 3 days'}</span>
+                      <span style={{ display: 'block', marginTop: 3, fontSize: 12, color: 'var(--ink-faint)' }}>Everything on · no card needed</span>
                     </span>
                     <span style={{ flex: 'none', textAlign: 'right' }}>
-                      <span style={{ display: 'block', font: "700 18px/1 'Space Grotesk',sans-serif", letterSpacing: '-.02em', fontVariantNumeric: 'tabular-nums' }}>{money(testerPrice)}</span>
-                      <span style={{ display: 'block', marginTop: 4, fontSize: 11, color: 'var(--ink-faint)' }}>once</span>
+                      <span style={{ display: 'block', font: "700 18px/1 'Space Grotesk',sans-serif", letterSpacing: '-.02em', color: 'var(--mint)' }}>Free</span>
+                      <span style={{ display: 'block', marginTop: 4, fontSize: 11, color: 'var(--ink-faint)' }}>{freeTrialDays === 1 ? '24 hours' : `${freeTrialDays} days`}</span>
                     </span>
                   </button>
+                  )}
                   {options.map((o, i) => {
                     const on = !isPass && cur.id === o.id;
                     return (
@@ -885,7 +927,7 @@ export default function BillingStep({ onStarted, setupCta, stepsDone: stepsDoneI
                 <div style={{ marginTop: 14 }}>
                   {isPass && (
                     <p data-pass-coupon-note style={{ margin: '0 0 8px', fontSize: 11.5, lineHeight: 1.45, color: 'var(--ink-faint)' }}>
-                      Codes apply to Monthly, Quarterly and Yearly — not the Trial Plan.
+                      Codes apply to Monthly, Quarterly and Yearly. The free trial needs none.
                     </p>
                   )}
                   {/* Always open (owner, 9 Nov 2026): no "Have a coupon?" link to find. */}
@@ -961,7 +1003,7 @@ export default function BillingStep({ onStarted, setupCta, stepsDone: stepsDoneI
                   <span style={{ fontSize: 13, color: 'var(--ink-2)' }}>Due today</span>
                   {/* Not a constant: someone whose free week is used is charged
                       in full today, and this line said ₹0 to them too. */}
-                  <span style={{ font: "700 30px/1 'Space Grotesk',sans-serif", letterSpacing: '-.03em', color: charged ? 'var(--ink)' : 'var(--mint)' }}>{isPass ? money(testerPrice) : charged ? money(payable) : money(0)}</span>
+                  <span style={{ font: "700 30px/1 'Space Grotesk',sans-serif", letterSpacing: '-.03em', color: charged ? 'var(--ink)' : 'var(--mint)' }}>{isPass ? money(0) : charged ? money(payable) : money(0)}</span>
                 </div>
 
                 <button
@@ -974,9 +1016,9 @@ export default function BillingStep({ onStarted, setupCta, stepsDone: stepsDoneI
                   {setupCta
                     ? setupCta.label
                     : busy
-                    ? (charged ? 'Opening checkout…' : 'Starting your trial…')
+                    ? (isPass || !charged ? 'Starting your trial…' : 'Opening checkout…')
                     : isPass
-                      ? `Buy Trial Plan · ${money(testerPrice)}`
+                      ? 'Start free trial'
                       : charged
                       ? `Subscribe · ${cur.name}`
                       : `Start ${freeDays == null ? 'free trial' : `${freeDays} day${freeDays === 1 ? '' : 's'} free`} · ${cur.name}`}
@@ -993,9 +1035,10 @@ export default function BillingStep({ onStarted, setupCta, stepsDone: stepsDoneI
                     Cancel any time in Plan &amp; billing.
                   </p>
                 ) : isPass ? (
-                  <p data-pass-note="1" style={{ margin: '12px 0 0', fontSize: 11.5, lineHeight: 1.55, color: 'var(--ink-2)', textAlign: 'left' }}>
-                    One payment{isInr ? '' : mt ? ' in US dollars, plus any tax your country charges' : ' in US dollars'}. No AutoPay and nothing renews. When the {TESTER_DAYS} days end, choose a plan to keep your guard on — your rules carry over.
-                    {mt ? (mt.preview ? ` The ${TESTER_DAYS} days start when you pay, and protection switches on straight away. One pass per person.` : ` The ${TESTER_DAYS} days start when your MetaTrader account connects. One pass per person.`) : ` The ${TESTER_DAYS} days start when you pay${keyConnected ? ', and your key is already connected, so the guard is on straight away' : ', so connect your key first to get all of them'}. Not for you? Email support@tradeguardx.com before the ${TESTER_DAYS} days end and we refund it in full.`}
+                  <p data-free-trial-note="1" style={{ margin: '12px 0 0', fontSize: 11.5, lineHeight: 1.55, color: 'var(--ink-2)', textAlign: 'left' }}>
+                    No card, no AutoPay, nothing to cancel. Your free {freeTrialDays === 1 ? 'day' : `${freeTrialDays} days`} starts{' '}
+                    {mt ? 'now and covers this MetaTrader account' : keyConnected ? 'now, and your key is already connected, so the guard is on straight away' : 'now'}.
+                    {' '}When it ends, your guard switches off until you choose a plan. Your rules stay saved. One free trial per person.
                   </p>
                 ) : (
                   /*

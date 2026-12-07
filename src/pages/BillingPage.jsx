@@ -508,8 +508,8 @@ export default function BillingPage() {
               : carrying
               ? `Your free trial has ${left} day${left === 1 ? '' : 's'} left and no payment method attached, so your guard stops when it ends. Add one and you keep all ${left} — nothing is charged today.`
               : spent
-                ? `Your free trial ended${endedOn ? ` on ${endedOn}` : ''}, so nothing is enforcing your rules. Choose a plan to switch the guard back on${cur ? ` — ${inr(cur.price)} ${PER[interval]}` : ''}, or try 3 more days with a Trial Plan.`
-                : 'You don’t have a plan yet. Choose Pro, or try everything for 3 days with a Trial Plan — either switches your guard on.'}
+                ? `Your free trial ended${endedOn ? ` on ${endedOn}` : ''}, so nothing is enforcing your rules. Choose a plan to switch the guard back on${cur ? ` — ${inr(cur.price)} ${PER[interval]}` : ''}.`
+                : 'You don’t have a plan yet. Start your free trial, or choose Pro — either switches your guard on.'}
           </p>
           <button type="button" onClick={() => navigate('/dashboard/activate')} style={sxw('min-height:44px;padding:11px 18px;border:0;border-radius:11px;background:var(--mint-solid);color:var(--on-mint);font-size:13.5px;font-weight:800')}>
             {settling ? 'Subscribe' : carrying ? `Set up billing · keep your ${left} days` : 'Choose a plan'}
@@ -1071,7 +1071,9 @@ function MtBillingView({ account, accessToken, email, rulesOn, rulesTotal, now, 
   const [error, setError] = useState('');
   const seat = account?.mtSeat ?? null;
   const st = seat?.state ?? 'none';
-  const look = MT_LOOK[st] ?? MT_LOOK.none;
+  const look0 = MT_LOOK[st] ?? MT_LOOK.none;
+  /* The free day's seat is stored as a pass; nobody paid for it (8 Dec 2026). */
+  const look = seat?.freeTrial && st === 'pass' ? { ...look0, chip: { ...look0.chip, label: 'FREE TRIAL' } } : look0;
   const skin = STATE_SKIN[look.skin] ?? STATE_SKIN.active;
   const interval = seat?.interval ?? (st === 'pass' ? 'pass' : null);
   /* The seat shows the money it was bought in (an Indian seat bought before
@@ -1114,7 +1116,7 @@ function MtBillingView({ account, accessToken, email, rulesOn, rulesTotal, now, 
       : st === 'active' && curPrice != null ? `${seatMoney(curPrice)} ${PER[interval]}` : '';
   const body = st === 'active' ? `Paid and protected. ${account?.name ?? 'This account'} is guarded on our servers whether or not the app is open.`
     : st === 'ending' ? `Cancelled. ${account?.name ?? 'This account'} stays protected until ${endDate ?? 'the end of the period'}, then the guard switches off.`
-      : st === 'pass' ? (end ? `Your 3-day pass is running. Choose a plan below to keep ${account?.name ?? 'this account'} protected after it ends.` : 'Your 3-day pass starts when MetaTrader connects.')
+      : st === 'pass' ? (seat?.freeTrial ? `Your free trial is running. Choose a plan below to keep ${account?.name ?? 'this account'} protected after it ends.` : end ? `Your 3-day pass is running. Choose a plan below to keep ${account?.name ?? 'this account'} protected after it ends.` : 'Your 3-day pass starts when MetaTrader connects.')
         : st === 'ended' ? `${account?.name ?? 'This account'} is not protected. Choose a plan and the guard is back on straight away.`
           : `No plan yet. Each plan covers this one MetaTrader account.`;
 

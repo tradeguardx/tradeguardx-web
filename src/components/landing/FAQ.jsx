@@ -37,7 +37,7 @@ export const faqs = [
   },
   {
     q: 'Is there a free plan?',
-    a: 'No — there is one plan, Pro, with everything included, priced for your country. To try it first, buy a 3-day Trial Plan: everything Pro has, paid once, no AutoPay, nothing renews. When it ends, you choose a plan.',
+    a: 'No — there is one plan, Pro, with everything included, priced for your country. To try it first, start the free day in setup: everything Pro has for 24 hours, no card, nothing to pay, one per person. When it ends, protection switches off until you choose a plan, and your rules stay saved.',
   },
   {
     q: 'Is TradeGuardX the same as TradeGuard?',

@@ -14,8 +14,9 @@ const Check = () => (
  *
  * The free tier is deliberately NOT a card here. Leading a pricing section
  * with ₹0 sells the wrong thing: the reason to be here is enforcement. The
- * way to try it is the 3-day Trial Plan (₹199, paid once, never renews),
- * offered under the cards. There is no free trial since 9 Nov 2026.
+ * way to try it is the free day (1 day, everything on, no card, one per
+ * person), offered under the cards. It replaced the paid ₹199 Trial Plan on
+ * 8 Dec 2026. Only the free day is ever called free; Pro never is.
  */
 const PLANS = [
   {
@@ -134,16 +135,16 @@ export default function PricingSection() {
 
         <div className="mx-auto mt-10 max-w-xl text-center">
           <Link
-            to="/pricing"
+            to="/signup"
             className="inline-flex items-center justify-center rounded-xl border border-accent/40 bg-accent/10 px-6 py-3 text-sm font-semibold text-accent transition hover:bg-accent/15"
           >
-            Try 3 days for ₹199
+            Start free trial
           </Link>
           <p className="mt-2 text-[13px] text-slate-500">or start Pro above</p>
           <p className="mt-5 text-sm leading-relaxed text-slate-400">
-            The Trial Plan is everything Pro has for 3 days, paid once. No AutoPay, nothing
-            renews, and if it&apos;s not for you we refund it in full when you ask within the 3 days.
-            Pro is charged in full on day one, with AutoPay, and is non-refundable.{' '}
+            The free day is everything Pro has for 24 hours. No card, nothing to pay, one per
+            person. When it ends, protection switches off until you choose a plan; your rules stay
+            saved. Pro is charged in full on day one, with AutoPay, and is non-refundable.{' '}
             <Link to="/pricing" className="text-accent hover:underline">See full plan comparison →</Link>
           </p>
         </div>

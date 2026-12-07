@@ -87,23 +87,12 @@ export function planForBand(plan, band) {
   return { ...plan, priceMonthly: monthly?.price ?? plan.priceMonthly, intervals: b.intervals, currency: b.currency, band };
 }
 
-/**
- * THE TRIAL PLAN (9 Nov 2026): no free trial; trying TradeGuardX is a
- * one-time pass, everything for 3 days, nothing renews. Checkout charges the
- * band's own product (payments-service config/testerPass.ts); this is what
- * pages show.
+/*
+ * The paid Trial Plan (₹199 / $5 / $3 for 3 days, 9 Nov 2026) is RETIRED
+ * (owner, 8 Dec 2026). Trying TradeGuardX is now a free day: 1 day,
+ * everything on, no card, one per person, started on setup's "Choose your
+ * plan" step. It has no price, so nothing for it lives here.
  */
-export const TESTER_DAYS = 3;
-export const TESTER_PRICES = {
-  in: { currency: 'INR', price: 199 },
-  a: { currency: 'USD', price: 5 },
-  b: { currency: 'USD', price: 3 },
-};
-
-/** The pass price for a band ("in" | "a" | "b"); unknown → India's. */
-export function testerPriceFor(band) {
-  return TESTER_PRICES[band] ?? TESTER_PRICES.in;
-}
 
 /** The band a re-priced plan was priced for. */
 export function bandOfPlan(plan) {

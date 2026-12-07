@@ -44,9 +44,21 @@ function dateOnly(iso) {
 export function mtPlanView(seat) {
   const state = seat?.state ?? 'none';
   const interval = seat?.interval ?? (state === 'pass' ? 'pass' : null);
-  const name = MT_INTERVAL_NAME[interval] ?? 'MetaTrader plan';
-  const price = mtPriceText(interval, seat?.band ?? null);
+  /* The free day's seat (8 Dec 2026) is stored as a pass, but nobody paid. */
+  const free = seat?.freeTrial === true;
+  const name = free ? 'Free trial' : MT_INTERVAL_NAME[interval] ?? 'MetaTrader plan';
+  const price = free ? null : mtPriceText(interval, seat?.band ?? null);
   const title = price ? `${name} · ${price}` : name;
+  if (free && state === 'pass') {
+    return {
+      tone: 'amber',
+      chip: 'FREE TRIAL',
+      title,
+      when: seat?.periodEnd ? `Ends ${formatResumes(seat.periodEnd)}` : 'Running',
+      note: 'Your free day. Choose a plan to keep this account protected after it ends.',
+      action: 'upgrade',
+    };
+  }
   switch (state) {
     case 'pass':
       return {
@@ -99,5 +111,6 @@ export function mtPlanView(seat) {
 /** One short line for the list under Pro: "3-day pass · ends tomorrow at 14:12 IST". */
 export function mtPlanLine(seat) {
   const v = mtPlanView(seat);
-  return `${MT_INTERVAL_NAME[seat?.interval] ?? v.title} · ${v.when.charAt(0).toLowerCase()}${v.when.slice(1)}`;
+  const name = seat?.freeTrial ? 'Free trial' : MT_INTERVAL_NAME[seat?.interval] ?? v.title;
+  return `${name} · ${v.when.charAt(0).toLowerCase()}${v.when.slice(1)}`;
 }
