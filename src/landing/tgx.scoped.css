@@ -313,6 +313,15 @@
      from the MT5 logo. Source order after .xb-wordmark, same reason as Shark. */
   .tgx-home .xb-mt{ color: var(--text); }
   .tgx-home .xb-mt b{ color: #3d9bf0; font-weight: 800; }
+  /* Hero brokers (lib/mtBrokers.js BROKER_COLOURS): the name in the broker's
+     colour plus a faint tint of it on the pill, so the row reads as live
+     brands, not placeholders. No colour → white (owner, 8 Dec 2026). */
+  .tgx-home .xb-broker{ color: var(--text); }
+  .tgx-home .xb-branded[style] .xb-broker{ color: var(--b); }
+  .tgx-home .xb-branded[style]{
+    background: color-mix(in srgb, var(--b) 8%, transparent);
+    border-color: color-mix(in srgb, var(--b) 28%, transparent);
+  }
   .tgx-home .xb-soon em{
     font-style: normal; font-size: 9.5px; letter-spacing: 0.12em; text-transform: uppercase;
   }

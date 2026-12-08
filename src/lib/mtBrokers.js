@@ -161,12 +161,40 @@ export function exnessChipHtml(country) {
   return exnessOffered(country) ? '<span class="xb-next"><span class="xb-wordmark xb-exness">Exness</span></span>' : '';
 }
 
+/**
+ * Each hero broker's name in its own brand colour, lifted where needed to
+ * read on the dark banner. In plain grey, XM, Vantage, HFM and Octa looked
+ * switched off next to Delta, CoinDCX, Shark and Exness (owner, 8 Dec 2026).
+ * A broker that isn't listed here is shown in white, never grey.
+ */
+export const BROKER_COLOURS = {
+  XM: '#ff5a4f',
+  Vantage: '#1fc8e3',
+  HFM: '#ff4d6a',
+  Octa: '#5b8cff',
+  'IC Markets': '#3fa9ff',
+  Pepperstone: '#8b7dff',
+  Deriv: '#ff5a5f',
+  FXTM: '#f7b23b',
+  FBS: '#4cc26a',
+  Equiti: '#b28bff',
+  OANDA: '#ff6a5c',
+  'FOREX.com': '#3fa9ff',
+  IG: '#36c2c9',
+  InstaForex: '#f59e0b',
+  Libertex: '#ff7a45',
+};
+
 /** The hero chips as HTML, for the landing markup (CryptoHomePage). */
 export function heroBrokerChipsHtml(country, region) {
   const list = heroBrokersFor(country, region);
   if (list.length === 0) return '';
   const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-  return list.map((n) => `<span class="xb-next"><span class="xb-wordmark xb-broker">${esc(n)}</span></span>`).join('');
+  return list.map((n) => {
+    const c = BROKER_COLOURS[n];
+    const style = c ? ` style="--b:${c}"` : '';
+    return `<span class="xb-next xb-branded"${style}><span class="xb-wordmark xb-broker">${esc(n)}</span></span>`;
+  }).join('');
 }
 
 /** "+ 1,000+ more · check yours", last in the hero row (owner, 2 Dec 2026). */
