@@ -2,7 +2,7 @@
    An article module exports its toc and faq next to the copy they describe, so
    the FAQ schema can never drift from the visible text. */
 import { Link } from 'react-router-dom';
-import { H2, H3, P, UL, LI, B, Callout, Table } from '../../../components/blog/Prose';
+import { H2, H3, P, UL, LI, B, Callout, Table, Figure } from '../../../components/blog/Prose';
 
 /*
  * XM broker series (Video/Export/blog/brokers/xm, 8 Dec 2026), adapted: no
@@ -117,6 +117,10 @@ export default function XmDailyLossLimit() {
         The limit is checked in your account’s own currency, the figure your XM statement shows. Think in the money you
         feel, convert at today’s rate and round <B>down</B>.
       </P>
+      <Figure
+        src="https://tradeguardx.com/media/2026/12/xm-daily-loss-limit-convert-c247cf53.jpg"
+        alt="Converting a daily loss limit into US dollars from rupees, rupiah, pesos and reais at illustrative rates, rounded down"
+      />
       <Table
         caption="Example conversions to a USD account (rounded example rates; use today’s rate)"
         compact
@@ -139,6 +143,10 @@ export default function XmDailyLossLimit() {
         The reset is when one trading day ends and a fresh limit begins. If it lands in the middle of a session, you get
         two limits in one sitting, and a bad evening gets a second chance it shouldn’t have.
       </P>
+      <Figure
+        src="https://tradeguardx.com/media/2026/12/xm-daily-loss-limit-reset-times-c776fdfa.jpg"
+        alt="Suggested daily reset times for XM traders in India, Indonesia, the Philippines and Malaysia, Mexico and Brazil, set after New York closes"
+      />
       <P>The forex day rolls over when New York closes. Where that falls for you decides the best reset:</P>
       <Table
         caption="Suggested reset times (the exact New York close shifts with US daylight saving)"

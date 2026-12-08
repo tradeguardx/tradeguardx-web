@@ -2,7 +2,7 @@
    An article module exports its toc and faq next to the copy they describe, so
    the FAQ schema can never drift from the visible text. */
 import { Link } from 'react-router-dom';
-import { H2, H3, P, B, Callout, Table } from '../../../components/blog/Prose';
+import { H2, H3, P, B, Callout, Table, Figure } from '../../../components/blog/Prose';
 
 /*
  * XM broker series (Video/Export/blog/brokers/xm, 8 Dec 2026), adapted:
@@ -91,6 +91,10 @@ export default function ConnectXmMt5KillSwitch() {
       </Callout>
 
       <H2 id="find-server">Step 1: Find your login and the exact server</H2>
+      <Figure
+        src="https://tradeguardx.com/media/2026/12/connect-xm-mt5-kill-switch-servers-bd2891e4.jpg"
+        alt="Two XM MT5 servers side by side, XMGlobalKE-MT5 2 and XMGlobalKE-MT5 4: the right login and password only connect on the server your account lives on"
+      />
       <P>
         XM runs MetaTrader servers for several of its companies, so the server name depends on which XM entity your
         account is with. Names look like <B>XMGlobal-MT5 20</B>, <B>XMGlobalSC-MT5 6</B>, <B>XMGlobalBVI-MT5 9</B>,{' '}
@@ -155,6 +159,10 @@ export default function ConnectXmMt5KillSwitch() {
       <P>
         When the account shows as connected, open <B>Rules</B>. Limits are in your XM account’s own currency.
       </P>
+      <Figure
+        src="https://tradeguardx.com/media/2026/12/connect-xm-mt5-kill-switch-starter-rules-35e7c93d.jpg"
+        alt="Three starter rules for an XM MT5 account: Daily Loss Protection at 2–3× your risk per trade, Max Trades Per Day at your normal day plus one, and Close After N Losses at 3 soft and 5 hard"
+      />
       <Table
         caption="Three rules to start with on XM"
         compact
@@ -171,6 +179,10 @@ export default function ConnectXmMt5KillSwitch() {
       </P>
 
       <H2 id="test">Step 6: Test it with a tiny trade</H2>
+      <Figure
+        src="https://tradeguardx.com/media/2026/12/connect-xm-mt5-kill-switch-phone-test-8e1adcdc.jpg"
+        alt="Timeline of a test on XM MT5: a small trade from the phone app shows in TradeGuardX, the kill switch closes it and locks the account, and a new trade is closed within seconds"
+      />
       <P>
         Trust it once you’ve watched it fire. On a demo account, or on a{' '}
         <A to="/blog/xm-micro-account-rules">Micro account</A> with the smallest size:

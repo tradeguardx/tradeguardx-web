@@ -2,7 +2,7 @@
    An article module exports its toc and faq next to the copy they describe, so
    the FAQ schema can never drift from the visible text. */
 import { Link } from 'react-router-dom';
-import { H2, H3, P, UL, LI, B, Callout, Table } from '../../../components/blog/Prose';
+import { H2, H3, P, UL, LI, B, Callout, Table, Figure } from '../../../components/blog/Prose';
 
 /*
  * XM broker series (Video/Export/blog/brokers/xm, 8 Dec 2026), adapted: no
@@ -98,6 +98,10 @@ export default function XmMicroAccountRules() {
       </P>
 
       <H2 id="step-1">Step 1: Connect the Micro account and set your rules</H2>
+      <Figure
+        src="https://tradeguardx.com/media/2026/12/xm-micro-account-rules-micro-rules-11240a44.jpg"
+        alt="Four rules to rehearse on an XM Micro account: Daily Loss Protection, Max Trades Per Day, Close After N Losses and Risk Per Trade"
+      />
       <P>
         Connect your XM Micro account like any other XM MT4 or MT5 account (
         <A to="/blog/connect-xm-mt5-kill-switch">setup guide</A>). Then switch on the same rules you plan to use on
@@ -180,6 +184,10 @@ export default function XmMicroAccountRules() {
       </P>
 
       <H2 id="step-5">Step 5: Move to Standard when the rules held</H2>
+      <Figure
+        src="https://tradeguardx.com/media/2026/12/xm-micro-account-rules-scale-checklist-aec1c70d.jpg"
+        alt="Checklist before moving from an XM Micro account to Standard: 20 trading days with rules on, no day past the daily limit, and the same rules scaled to the new balance"
+      />
       <P>Move up when the record says so, not when a good week says so. A simple checklist:</P>
       <UL>
         <LI>20 trading days on the Micro account with the rules switched on.</LI>
