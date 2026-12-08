@@ -67,6 +67,72 @@ export const CATEGORIES = [
  */
 export const POSTS = [
   {
+    slug: 'connect-xm-mt5-kill-switch',
+    category: 'setup-guides',
+    seoTitle: 'XM MT5 Kill Switch: Step-by-Step Setup Guide',
+    title: 'How to connect your XM MT5 account to a kill switch',
+    dek: 'Find your XM login and exact server, connect in about five minutes, switch on three rules and watch the kill switch fire on a tiny trade.',
+    description:
+      'Put a kill switch on your XM MT5 account: find your login and exact server in the XM Members Area, connect in minutes, and set your first three rules.',
+    published: '2026-12-08',
+    updated: '2026-12-08',
+    readMins: 6,
+    lang: 'en',
+    cta: {
+      eyebrow: 'Ready to set it up?',
+      heading: 'Set your limits once, while you’re calm.',
+      body: 'Let TradeGuardX hold the line on the days you can’t. XM MT4 and MT5, from desktop, web and phone.',
+      primary: { to: '/signup', label: 'Start your setup' },
+      secondary: { to: '/metatrader/brokers', label: 'Every MT4 and MT5 broker' },
+    },
+    disclaimer:
+      'XM is a trademark of its owner. TradeGuardX is not affiliated with any exchange or broker. Trading involves risk. TradeGuardX is not a financial advisor, and nothing here is financial or legal advice.',
+  },
+  {
+    slug: 'xm-daily-loss-limit',
+    category: 'daily-loss-limits',
+    seoTitle: 'XM Daily Loss Limit: India, Asia and LatAm Guide',
+    title: 'XM daily loss limit: a guide for India, South-East Asia and Latin America',
+    dek: 'Pick the number, convert it from rupees, rupiah, pesos or reais, choose a reset time that fits your session, and make the limit hold on a bad night.',
+    description:
+      'Set a daily loss limit on your XM MT5 account: pick the number, convert it from rupees, rupiah, pesos or reais, choose a reset time and make it hold.',
+    published: '2026-12-08',
+    updated: '2026-12-08',
+    readMins: 7,
+    lang: 'en',
+    cta: {
+      eyebrow: 'Ready to set it up?',
+      heading: 'Set your limits once, while you’re calm.',
+      body: 'Let TradeGuardX hold the line on the days you can’t. XM MT4 and MT5, from desktop, web and phone.',
+      primary: { to: '/signup', label: 'Start your setup' },
+      secondary: { to: '/metatrader/brokers', label: 'Every MT4 and MT5 broker' },
+    },
+    disclaimer:
+      'XM is a trademark of its owner. TradeGuardX is not affiliated with any exchange or broker. Trading involves risk. TradeGuardX is not a financial advisor, and nothing here is financial or legal advice.',
+  },
+  {
+    slug: 'xm-micro-account-rules',
+    category: 'risk-management',
+    seoTitle: 'XM Micro Account: Rehearse Your Risk Rules First',
+    title: 'XM Micro account: rehearse your rules with real money before you scale',
+    dek: 'Use a Micro account to test whether you follow your own rules on a bad day: fire the kill switch on purpose, keep a 20-day record, then scale up.',
+    description:
+      'Use an XM Micro account to test your rules, not just your strategy: run the kill switch live, build a 20-day record, then move up to a Standard account.',
+    published: '2026-12-08',
+    updated: '2026-12-08',
+    readMins: 7,
+    lang: 'en',
+    cta: {
+      eyebrow: 'Ready to set it up?',
+      heading: 'Set your limits once, while you’re calm.',
+      body: 'Let TradeGuardX hold the line on the days you can’t. XM MT4 and MT5, from desktop, web and phone.',
+      primary: { to: '/signup', label: 'Start your setup' },
+      secondary: { to: '/metatrader/brokers', label: 'Every MT4 and MT5 broker' },
+    },
+    disclaimer:
+      'XM is a trademark of its owner. TradeGuardX is not affiliated with any exchange or broker. Trading involves risk. TradeGuardX is not a financial advisor, and nothing here is financial or legal advice.',
+  },
+  {
     slug: 'best-mt5-kill-switch',
     category: 'tools-and-comparisons',
     seoTitle: 'Best MT5 Kill Switch 2027: 3 Options Compared',
