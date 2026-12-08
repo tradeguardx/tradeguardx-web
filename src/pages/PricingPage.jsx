@@ -313,7 +313,6 @@ export default function PricingPage() {
   /* The free day (owner, 8 Dec 2026): 1 day, everything on, no card, one
      per person, started on setup's "Choose your plan" step. It replaced the
      paid Trial Plan, so there is no checkout for it here. */
-  const freeDayLink = session?.access_token ? '/dashboard/setup' : '/signup';
   const [isLoading, setIsLoading] = useState(() => plans.length === 0);
   const [loadError, setLoadError] = useState('');
   const [checkoutKey, setCheckoutKey] = useState(null);
@@ -334,6 +333,9 @@ export default function PricingPage() {
   const offerPriceFor = (iv, price) =>
     activePromo && offerCoversInterval(activePromo, iv) && price > 0 ? offerPrice(price, activePromo) : null;
   const { session, user, subscription, subscriptionLoading } = useAuth();
+  // Declared after `session` (8 Dec 2026: above it, the page crashed in a real
+  // browser — TDZ — and took the Vercel prerender down with it).
+  const freeDayLink = session?.access_token ? '/dashboard/setup' : '/signup';
   const navigate = useNavigate();
   const toast = useToast();
   const [interval, setInterval_] = useState(() => {
