@@ -77,6 +77,8 @@ export const POSTS = [
     published: '2026-12-08',
     updated: '2026-12-08',
     readMins: 6,
+    image: 'https://tradeguardx.com/media/2026/12/connect-xm-mt5-kill-switch-cover-297e72f4.jpg',
+    imageAlt: 'Cover: How to connect your XM MT5 account to a kill switch',
     lang: 'en',
     cta: {
       eyebrow: 'Ready to set it up?',
@@ -99,6 +101,8 @@ export const POSTS = [
     published: '2026-12-08',
     updated: '2026-12-08',
     readMins: 7,
+    image: 'https://tradeguardx.com/media/2026/12/xm-daily-loss-limit-cover-ead6879a.jpg',
+    imageAlt: 'Cover: XM daily loss limit: a guide for India, South-East Asia and Latin America',
     lang: 'en',
     cta: {
       eyebrow: 'Ready to set it up?',
@@ -121,6 +125,8 @@ export const POSTS = [
     published: '2026-12-08',
     updated: '2026-12-08',
     readMins: 7,
+    image: 'https://tradeguardx.com/media/2026/12/xm-micro-account-rules-cover-57924652.jpg',
+    imageAlt: 'Cover: XM Micro account: rehearse your rules with real money before you scale',
     lang: 'en',
     cta: {
       eyebrow: 'Ready to set it up?',
