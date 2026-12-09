@@ -23,11 +23,18 @@ export function keyStepSeenLongAgo(storageKey, now = Date.now()) {
   }
 }
 
-/** The popup asks once per account: true if it has not been shown for this one yet. */
-export function popupNotShownYet(accountId) {
+/**
+ * The popup asks at most once a day per account (owner, 10 Dec 2026). Once
+ * ever was too few: the people it is for leave and come back a day later
+ * from a reminder email, still stuck, and never saw it again. It only shows
+ * while the account is not connected, so it stops by itself.
+ */
+const POPUP_EVERY_MS = 20 * 60 * 60 * 1000;
+export function popupNotShownYet(accountId, now = Date.now()) {
   if (!accountId) return false;
   try {
-    return !localStorage.getItem(`tgx-swm-popup:${accountId}`);
+    const prev = Number(localStorage.getItem(`tgx-swm-popup:${accountId}`));
+    return !prev || now - prev > POPUP_EVERY_MS;
   } catch {
     return false;
   }

@@ -60,12 +60,13 @@ describe('the popup', () => {
     expect(onClose).toHaveBeenCalledTimes(2);
   });
 
-  it('is shown once per account', () => {
+  it('is shown at most once a day per account', () => {
     localStorage.clear();
     expect(popupNotShownYet('acc-1')).toBe(true);
     markPopupShown('acc-1');
     expect(popupNotShownYet('acc-1')).toBe(false);
     expect(popupNotShownYet('acc-2')).toBe(true);
+    expect(popupNotShownYet('acc-1', Date.now() + 21 * 60 * 60 * 1000)).toBe(true);
   });
 });
 

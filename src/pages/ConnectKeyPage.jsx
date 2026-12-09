@@ -268,7 +268,7 @@ export function ConnectKeyFlow({ embedded = false, onConnected, onChoosePlan }) 
   const seenKey = accountIdForSeen ? `tgx-keystep-seen:${accountIdForSeen}` : null;
   // A visit at least 10 minutes ago counts as "came back".
   const returning = useMemo(() => keyStepSeenLongAgo(seenKey), [seenKey]);
-  /* The popup (owner, 10 Dec 2026): once per account, 10 s into the step if
+  /* The popup (owner, 10 Dec 2026): once a day per account, 10 s into the step if
      nothing has been pasted yet, or straight away for someone who came back.
      Closing it leaves the step exactly as it was. */
   const [popupOpen, setPopupOpen] = useState(false);
