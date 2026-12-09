@@ -22,9 +22,9 @@ import SetupWithMe, { SetupWithMeOnError } from './SetupWithMe';
 vi.mock('../../lib/analytics', () => ({ trackCtaClick: vi.fn() }));
 
 describe('Set it up with me, rendered', () => {
-  it('first visit: the calm card, opening WhatsApp with the venue and ref typed', () => {
+  it('the card says "Let’s finish this together", opening WhatsApp with the venue and ref typed', () => {
     render(<SetupWithMe venueName="Delta" userId="e629599b-47fd" />);
-    expect(screen.getByText(/Stuck\? We’ll do it with you/)).toBeTruthy();
+    expect(screen.getByText(/Let’s finish this together/)).toBeTruthy();
     const a = screen.getByRole('link', { name: /Help me on WhatsApp/ });
     const url = new URL(a.getAttribute('href'));
     expect(url.origin + url.pathname).toBe('https://wa.me/918820285150');

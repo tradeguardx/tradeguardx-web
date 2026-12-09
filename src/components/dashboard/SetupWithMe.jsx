@@ -25,16 +25,17 @@ const WA_ICON = (
 export default function SetupWithMe({ venueName, userId, returning = false, source = 'key_step' }) {
   if (!FOUNDER_WHATSAPP_CONFIGURED) return null;
   const href = founderWhatsAppUrl(setupWithMeMessage({ venueName, userId }));
-  const title = returning ? 'Let’s finish this together' : 'Stuck? We’ll do it with you';
+  /* One look for everyone, at the top of the step (owner, 10 Dec 2026: "this
+     is better, keep like this for crypto also"). `returning` now only tells
+     the analytics apart. */
+  const title = 'Let’s finish this together';
   const body = `We’ll walk you through connecting ${venueName || 'your account'} on WhatsApp. Free, about 5 minutes, and a real person replies.`;
   return (
     <aside
       data-setup-with-me={returning ? 'returning' : 'card'}
       style={sx(
         'display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:16px 18px;border-radius:16px',
-        returning
-          ? { margin: '0 0 16px', border: '1px solid rgba(37,211,102,.45)', background: 'rgba(37,211,102,.08)' }
-          : { margin: '14px 0 0', border: '1px solid var(--line)', background: 'var(--surface-2)' },
+        { margin: '0 0 16px', border: '1px solid rgba(37,211,102,.45)', background: 'rgba(37,211,102,.08)' },
       )}
     >
       <span style={sx('flex:1 1 300px;min-width:0;display:flex;align-items:flex-start;gap:12px')}>
