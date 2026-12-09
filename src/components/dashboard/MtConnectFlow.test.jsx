@@ -55,7 +55,7 @@ describe('MtConnectFlow', () => {
     expect(window.open).not.toHaveBeenCalled(); // never leaves our page
     expect(api.startMtConnect).toHaveBeenCalledWith(expect.objectContaining({ platform: 'mt5', server: 'ICMarketsSC-MT5' }));
     expect(screen.getByTitle('MetaApi secure login').getAttribute('src')).toBe(LINK);
-    expect(screen.getByText(/TradeGuardX never sees your password/)).toBeTruthy();
+    expect(screen.getByText(/We never see it\./)).toBeTruthy();
 
     await flush(4000);
     await flush(4000);

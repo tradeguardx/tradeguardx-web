@@ -1946,3 +1946,7 @@
   .swm-overlay { align-items: flex-end !important; padding: 0 !important; }
   .swm-sheet { max-width: none !important; border-radius: 22px 22px 0 0 !important; padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px)) !important; }
 }
+
+/* MT server search: typed server names stay monospace (exact spelling
+   matters), the hint reads as a normal sentence. */
+.mt-server-input::placeholder { font-family: 'Inter', system-ui, sans-serif; letter-spacing: 0; color: var(--ink-3); opacity: 1; }

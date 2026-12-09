@@ -90,7 +90,7 @@ const STEPS = [
 const MT_STEPS = [
   STEPS[0],
   { ...STEPS[1], p: 'Just a label so you can tell this account from the others. Connecting comes next.' },
-  { key: 'key', label: 'Connect MetaTrader', h: 'Connect MetaTrader', p: 'Your login goes to MetaApi’s secure page, never to us. We show you it is connected; protection switches on with your plan.' },
+  { key: 'key', label: 'Connect MetaTrader', h: 'Connect MetaTrader', p: 'About 2 minutes: pick your broker’s server, then log in on MetaApi’s secure page. We never see your password.' },
   { ...PLAN_STEP, p: '' },
   { key: 'rules', label: 'Set your rules', h: 'Set your rules', p: 'MetaTrader is connected. Now choose the limits the guard enforces on this account.' },
 ];

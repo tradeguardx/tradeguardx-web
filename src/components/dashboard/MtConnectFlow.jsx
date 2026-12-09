@@ -396,7 +396,7 @@ export default function MtConnectFlow({ accountId, accessToken, onConnected, onP
           </div>
         ) : null}
         {/* A failed MT5 login is the moment people give up (owner, 10 Dec 2026). */}
-        <SetupWithMeOnError venueName="MetaTrader 5" userId={userId} errorTitle={String(error.message || 'Could not connect').slice(0, 90)} />
+        <SetupWithMeOnError venueName="MetaTrader" userId={userId} errorTitle={String(error.message || 'Could not connect').slice(0, 90)} />
       </div>
     )}
     </>
@@ -436,7 +436,7 @@ export default function MtConnectFlow({ accountId, accessToken, onConnected, onP
       {stepCard(2, 'Log in on MetaApi’s secure page', (
         <>
           <p style={sx('margin:0;font-size:12.5px;line-height:1.6;color:var(--ink-2);max-width:74ch')}>
-            Enter your account number and <strong>trading password</strong> on MetaApi&rsquo;s secure page, our connection partner. <strong>TradeGuardX never sees your password.</strong> Use the trading (master) password, not the investor one — that can only read, so we could not close a trade.
+            Enter your account number and <strong>trading (master) password</strong> on MetaApi&rsquo;s secure page. We never see it. Not the investor password: that one can only read, so we couldn&rsquo;t close a trade for you.
           </p>
           {phase === 'detecting' && (
             <p style={sx('margin:12px 0 0;font-size:12.5px;color:var(--ink-2)')}>Reading your broker&rsquo;s settings…</p>

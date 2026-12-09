@@ -254,6 +254,7 @@ export default function MtBrokerServerPicker({ accessToken, accountId, platform,
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true" style={sx('position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--ink-3)')}><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
         <input id="mt-server" value={server} onChange={(e) => setServer(e.target.value)} disabled={disabled} autoComplete="off" spellCheck={false}
           placeholder={none ? `Exactly as ${platform === 'mt4' ? 'MetaTrader 4' : 'MetaTrader 5'} shows it` : 'Tap yours below, or type to find it'}
+          className="mt-server-input"
           style={sx("width:100%;padding:11px 13px 11px 36px;border-radius:11px;background:var(--surface-2);color:var(--ink);border:1px solid var(--line-strong);font:500 13px/1.3 'JetBrains Mono',monospace")} />
       </div>
 
