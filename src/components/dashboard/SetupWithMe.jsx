@@ -38,16 +38,19 @@ export default function SetupWithMe({ venueName, userId, returning = false, sour
           : { margin: '14px 0 0', border: '1px solid var(--line)', background: 'var(--surface-2)' },
       )}
     >
-      <span aria-hidden style={sx('flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:rgba(37,211,102,.14);color:#25D366')}>{WA_ICON}</span>
-      <span style={sx('flex:1;min-width:min(220px,100%)')}>
-        <span style={sx('display:block;font-size:14px;font-weight:700;color:var(--ink)')}>{title}</span>
-        <span style={sx('display:block;margin-top:3px;font-size:12.5px;line-height:1.5;color:var(--ink-3)')}>{body} From the founder, not a bot.</span>
+      <span style={sx('flex:1 1 300px;min-width:0;display:flex;align-items:flex-start;gap:12px')}>
+        <span aria-hidden style={sx('flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:rgba(37,211,102,.14);color:#25D366')}>{WA_ICON}</span>
+        <span style={sx('flex:1;min-width:0')}>
+          <span style={sx('display:block;font-size:14px;font-weight:700;line-height:1.35;color:var(--ink)')}>{title}</span>
+          <span style={sx('display:block;margin-top:3px;font-size:12.5px;line-height:1.5;color:var(--ink-3)')}>{body} From the founder, not a bot.</span>
+        </span>
       </span>
       <a
         href={href}
         target="_blank"
         rel="noopener noreferrer"
         onClick={() => trackCtaClick(`setup_with_me_${source}${returning ? '_returning' : ''}`)}
+        className="swm-btn"
         style={sx('flex:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 18px;border-radius:12px;background:#25D366;color:#fff;font-size:13.5px;font-weight:800;text-decoration:none;white-space:nowrap')}
       >
         {WA_ICON}
