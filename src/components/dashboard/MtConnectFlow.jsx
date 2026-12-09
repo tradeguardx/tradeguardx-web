@@ -3,6 +3,7 @@ import { getMtConnectStatus, relinkMt, startMtConnect } from '../../api/exchange
 import { clearMtBrokerHint, peekMtBrokerHint } from '../../lib/mtBrokers';
 import { Link } from 'react-router-dom';
 import { sx } from './shell/sx';
+import { SetupWithMeOnError } from './SetupWithMe';
 import MtConnectedProof from './MtConnectedProof';
 import MtBrokerServerPicker from './MtBrokerServerPicker';
 
@@ -103,7 +104,7 @@ function savePending(accountId, v) {
  */
 /* freeTrialNext: connected and the free trial is still to be started (8 Dec
    2026), so the button after the proof names that step. */
-export default function MtConnectFlow({ accountId, accessToken, onConnected, onPreview, onChoosePlan, preview: preview0 = null, disabled = false, note = null, freeTrialNext = false }) {
+export default function MtConnectFlow({ accountId, accessToken, onConnected, onPreview, onChoosePlan, preview: preview0 = null, disabled = false, note = null, freeTrialNext = false, userId = null }) {
   const [previewData, setPreviewData] = useState(preview0);
   const pending0 = loadPending(accountId);
   const [chosen0] = useState(() => loadChosen(accountId));
@@ -394,6 +395,8 @@ export default function MtConnectFlow({ accountId, accessToken, onConnected, onP
             ))}
           </div>
         ) : null}
+        {/* A failed MT5 login is the moment people give up (owner, 10 Dec 2026). */}
+        <SetupWithMeOnError venueName="MetaTrader 5" userId={userId} errorTitle={String(error.message || 'Could not connect').slice(0, 90)} />
       </div>
     )}
     </>

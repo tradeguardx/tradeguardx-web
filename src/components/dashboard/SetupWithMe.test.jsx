@@ -68,3 +68,11 @@ describe('the popup', () => {
     expect(popupNotShownYet('acc-2')).toBe(true);
   });
 });
+
+describe('the popup on MetaTrader', () => {
+  it('talks about the broker password, not an API key', () => {
+    render(<SetupWithMePopup venueName="MetaTrader 5" userId="abc12345xyz" isMt onClose={() => {}} />);
+    expect(screen.getByText(/never ask for your password/i)).toBeTruthy();
+    expect(screen.queryByText(/key or secret/i)).toBeNull();
+  });
+});

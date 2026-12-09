@@ -85,7 +85,7 @@ export function SetupWithMeOnError({ venueName, userId, errorTitle }) {
  * question. "No thanks" closes it and leaves the key step exactly as it was,
  * card included. When it opens is the caller's call (ConnectKeyFlow).
  */
-export function SetupWithMePopup({ venueName, userId, returning = false, onClose }) {
+export function SetupWithMePopup({ venueName, userId, returning = false, isMt = false, onClose }) {
   const yesRef = useRef(null);
   useEffect(() => {
     yesRef.current?.focus();
@@ -131,7 +131,9 @@ export function SetupWithMePopup({ venueName, userId, returning = false, onClose
           {[
             'Free, and done in about 5 minutes',
             'A real person replies, not a bot',
-            'We never ask for your key or secret: you paste them here yourself',
+            isMt
+              ? 'We never ask for your password: you log in on a secure page yourself'
+              : 'We never ask for your key or secret: you paste them here yourself',
           ].map((t) => (
             <li key={t} style={sx('display:flex;align-items:flex-start;gap:9px;font-size:13px;line-height:1.45;color:var(--ink-2)')}>
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1faa53" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" style={{ flex: 'none', marginTop: 1 }} aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7" /></svg>
