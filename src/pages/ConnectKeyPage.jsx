@@ -354,7 +354,6 @@ export function ConnectKeyFlow({ embedded = false, onConnected, onChoosePlan }) 
         </div>
       )}
 
-      {offerHelp && returning && <SetupWithMe venueName={isMtVenue(v) ? 'MetaTrader 5' : v.name} userId={user?.id} returning />}
 
       {/* The guide is onboarding. Once a key is verified and can actually
           act, the most prominent thing on the page should not be a form
@@ -583,7 +582,7 @@ export function ConnectKeyFlow({ embedded = false, onConnected, onChoosePlan }) 
       </section>
       )}
 
-      {offerHelp && !returning && <SetupWithMe venueName={isMtVenue(v) ? 'MetaTrader 5' : v.name} userId={user?.id} />}
+      {offerHelp && !popupOpen && <SetupWithMe venueName={isMtVenue(v) ? 'MetaTrader 5' : v.name} userId={user?.id} returning={returning} />}
       {popupOpen && offerHelp && <SetupWithMePopup venueName={isMtVenue(v) ? 'MetaTrader 5' : v.name} userId={user?.id} returning={returning} isMt={isMtVenue(v)} onClose={() => setPopupOpen(false)} />}
 
       {v?.appGuide?.length ? (

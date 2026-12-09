@@ -1936,10 +1936,18 @@
 .nh-card:hover .nh-arrow{transform:translateX(2px);color:var(--nh-accent)}
 @media (prefers-reduced-motion:reduce){.nh-card,.nh-arrow{transition:none}.nh-card:hover{transform:none}}
 
-/* "Set it up with me" card: on a phone the button takes the full width under
-   the text instead of hanging off the left edge. */
-@media (max-width: 600px) {
-  .swm-btn { flex: 1 1 100% !important; }
+/* "Set it up with me" floating bar. Below 900px the tab bar owns the bottom
+   50px (plus the home indicator), so the bar sits just above it; on desktop
+   the support bubble is bottom-right, and the bar is centred clear of it. */
+.swm-float-short { display: none; }
+@media (max-width: 900px) {
+  .swm-float { bottom: calc(66px + env(safe-area-inset-bottom, 0px)) !important; }
+  .swm-float-spacer { height: 96px !important; }
+}
+@media (max-width: 480px) {
+  .swm-float-long { display: none; }
+  .swm-float-short { display: inline; }
+  .swm-float-title { font-size: 13px !important; }
 }
 /* The popup is a bottom sheet on a phone, in reach of the thumb. */
 @media (max-width: 600px) {
