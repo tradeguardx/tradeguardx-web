@@ -46,7 +46,6 @@ describe('Set it up with me, rendered', () => {
 
 import { fireEvent } from '@testing-library/react';
 import { SetupWithMePopup } from './SetupWithMe';
-import { markPopupShown, popupNotShownYet } from '../../lib/setupWithMe';
 
 describe('the popup', () => {
   it('asks once, opens WhatsApp on yes, and closes on "No thanks" or Escape', () => {
@@ -58,15 +57,6 @@ describe('the popup', () => {
     fireEvent.click(screen.getByText(/I’ll do it myself/));
     fireEvent.keyDown(document, { key: 'Escape' });
     expect(onClose).toHaveBeenCalledTimes(2);
-  });
-
-  it('is shown at most once a day per account', () => {
-    localStorage.clear();
-    expect(popupNotShownYet('acc-1')).toBe(true);
-    markPopupShown('acc-1');
-    expect(popupNotShownYet('acc-1')).toBe(false);
-    expect(popupNotShownYet('acc-2')).toBe(true);
-    expect(popupNotShownYet('acc-1', Date.now() + 21 * 60 * 60 * 1000)).toBe(true);
   });
 });
 

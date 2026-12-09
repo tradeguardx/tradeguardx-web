@@ -22,24 +22,3 @@ export function keyStepSeenLongAgo(storageKey, now = Date.now()) {
     return false;
   }
 }
-
-/**
- * The popup asks at most once a day per account (owner, 10 Dec 2026). Once
- * ever was too few: the people it is for leave and come back a day later
- * from a reminder email, still stuck, and never saw it again. It only shows
- * while the account is not connected, so it stops by itself.
- */
-const POPUP_EVERY_MS = 20 * 60 * 60 * 1000;
-export function popupNotShownYet(accountId, now = Date.now()) {
-  if (!accountId) return false;
-  try {
-    const prev = Number(localStorage.getItem(`tgx-swm-popup:${accountId}`));
-    return !prev || now - prev > POPUP_EVERY_MS;
-  } catch {
-    return false;
-  }
-}
-
-export function markPopupShown(accountId) {
-  try { localStorage.setItem(`tgx-swm-popup:${accountId}`, String(Date.now())); } catch { /* private mode */ }
-}

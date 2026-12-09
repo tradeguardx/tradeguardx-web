@@ -16,7 +16,7 @@ import { sx } from '../components/dashboard/shell/sx';
 import AppGuide from '../components/dashboard/AppGuide';
 import SetupVideoHelp from '../components/dashboard/SetupVideoHelp';
 import SetupWithMe, { SetupWithMeOnError, SetupWithMePopup } from '../components/dashboard/SetupWithMe';
-import { keyStepSeenLongAgo, markPopupShown, popupNotShownYet } from '../lib/setupWithMe';
+import { keyStepSeenLongAgo } from '../lib/setupWithMe';
 import VideoLink from '../components/tutorials/VideoLink';
 import { connectTutorialFor, lessonFor } from '../content/tutorials';
 import VenuePath from '../components/dashboard/VenuePath';
@@ -268,15 +268,17 @@ export function ConnectKeyFlow({ embedded = false, onConnected, onChoosePlan }) 
   const seenKey = accountIdForSeen ? `tgx-keystep-seen:${accountIdForSeen}` : null;
   // A visit at least 10 minutes ago counts as "came back".
   const returning = useMemo(() => keyStepSeenLongAgo(seenKey), [seenKey]);
-  /* The popup (owner, 10 Dec 2026): once a day per account, 10 s into the step if
-     nothing has been pasted yet, or straight away for someone who came back.
-     Closing it leaves the step exactly as it was. */
+  /* The popup (owner, 10 Dec 2026): every time they open this step while the
+     account is not connected, 10 s in if nothing has been pasted yet, or
+     straight away for someone who came back. Asked once per visit: closing
+     it leaves the step exactly as it was until they next come to it. */
   const [popupOpen, setPopupOpen] = useState(false);
+  const askedRef = useRef(null);
   const typing = Boolean(keyVal || secretVal);
   useEffect(() => {
-    if (!offerHelp || typing || result || !popupNotShownYet(accountIdForSeen)) return undefined;
+    if (!offerHelp || typing || result || !accountIdForSeen || askedRef.current === accountIdForSeen) return undefined;
     const t = setTimeout(() => {
-      markPopupShown(accountIdForSeen);
+      askedRef.current = accountIdForSeen;
       setPopupOpen(true);
     }, returning ? 1500 : 10_000);
     return () => clearTimeout(t);
