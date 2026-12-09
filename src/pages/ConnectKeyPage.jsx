@@ -1,5 +1,5 @@
 import { connectFailureTitle } from '../lib/connectFailure';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useTradingAccounts } from '../context/TradingAccountContext';
@@ -15,6 +15,8 @@ import { brokerLabel } from '../lib/labels';
 import { sx } from '../components/dashboard/shell/sx';
 import AppGuide from '../components/dashboard/AppGuide';
 import SetupVideoHelp from '../components/dashboard/SetupVideoHelp';
+import SetupWithMe, { SetupWithMeOnError } from '../components/dashboard/SetupWithMe';
+import { keyStepSeenLongAgo } from '../lib/setupWithMe';
 import VideoLink from '../components/tutorials/VideoLink';
 import { connectTutorialFor, lessonFor } from '../content/tutorials';
 import VenuePath from '../components/dashboard/VenuePath';
@@ -258,6 +260,19 @@ export function ConnectKeyFlow({ embedded = false, onConnected, onChoosePlan }) 
   const isDone = (n) => n < openStep || n < (result?.title ? fixStep : step);
   const toggleStep = (n) => setPicked((prev) => ((prev ?? step) === n ? 0 : n));
 
+  /* "Set it up with me" (owner, 10 Dec 2026): offered until the account is
+     connected. Someone who has been on this step before and left gets it at
+     the top, louder; first-timers get it under the steps. */
+  const offerHelp = !connected && !mtPreviewing;
+  const accountIdForSeen = selectedAccount?.id;
+  const seenKey = accountIdForSeen ? `tgx-keystep-seen:${accountIdForSeen}` : null;
+  // A visit at least 10 minutes ago counts as "came back".
+  const returning = useMemo(() => keyStepSeenLongAgo(seenKey), [seenKey]);
+  useEffect(() => {
+    if (!seenKey || !offerHelp) return;
+    try { if (!localStorage.getItem(seenKey)) localStorage.setItem(seenKey, String(Date.now())); } catch { /* private mode */ }
+  }, [seenKey, offerHelp]);
+
   if (!selectedAccount) {
     return (
       <div style={sx('max-width:900px')}>
@@ -318,12 +333,15 @@ export function ConnectKeyFlow({ embedded = false, onConnected, onChoosePlan }) 
             <p style={sx('margin:4px 0 0;font-size:12.5px;color:var(--ink-2);max-width:92ch')}>
               {result.ok ? (result.summary?.enforcementCapable === false ? 'It connects and looks healthy, and it cannot close anything. Make a new key with trading turned on and we start watching from your next trade.' : 'We are connected to your account and watching it live. Switch on a rule and it starts working straight away.') : result.message}
             </p>
+            {!result.ok && <SetupWithMeOnError venueName={v.name} userId={user?.id} errorTitle={result.title ?? 'That key did not connect'} />}
             {result.ok && result.summary?.enforcementCapable !== false && (
               <button type="button" onClick={() => navigate('/dashboard/rules')} style={sx('margin-top:10px;padding:8px 13px;border:1px solid var(--line-strong);border-radius:9px;background:var(--surface);color:var(--ink);font-size:12.5px;font-weight:700')}>Choose rules</button>
             )}
           </div>
         </div>
       )}
+
+      {offerHelp && returning && <SetupWithMe venueName={v.name} userId={user?.id} returning />}
 
       {/* The guide is onboarding. Once a key is verified and can actually
           act, the most prominent thing on the page should not be a form
@@ -550,6 +568,8 @@ export function ConnectKeyFlow({ embedded = false, onConnected, onChoosePlan }) 
         )}
       </section>
       )}
+
+      {offerHelp && !returning && <SetupWithMe venueName={v.name} userId={user?.id} />}
 
       {v?.appGuide?.length ? (
         <AppGuide open={guideOpen} onClose={() => setGuideOpen(false)} steps={v.appGuide} docsUrl={v.keysUrl?.(exchangeSlug)} />
