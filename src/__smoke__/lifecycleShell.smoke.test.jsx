@@ -286,6 +286,26 @@ describe('after the first load, a refresh never swaps the page for the skeleton'
   });
 });
 
+describe('an ended plan: a refresh never swaps the page for the old upgrade wall', () => {
+  beforeEach(() => { auth.user = failed; });
+  afterEach(() => { fetchTradingAccounts.mockImplementation(async () => [account]); });
+
+  /* 10 Dec 2026: an expired user adding an account pressed Continue, the
+     accounts reloaded, life was briefly unknown, and the legacy wall (meant
+     only for an API with no plan state) replaced setup for a moment. Setup
+     remounted on "Name the account" and every Continue made another account. */
+  it('keeps the page mounted, and its state, while accounts reload', async () => {
+    mount('/dashboard/probe');
+    expect(await screen.findByText('probe step 1')).toBeTruthy();
+    let release;
+    fetchTradingAccounts.mockImplementation(() => new Promise((r) => { release = () => r([account]); }));
+    screen.getByText('probe continue').click();
+    expect(await screen.findByText('probe step 2')).toBeTruthy();
+    release?.();
+    await waitFor(() => expect(screen.getByText('probe step 2')).toBeTruthy());
+  });
+});
+
 describe('a cancelled trial, armed, with no alert channel — each fact said once', () => {
   beforeEach(() => {
     auth.user = cancelledTrial;

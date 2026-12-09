@@ -120,7 +120,11 @@ function Shell() {
    * that does not send the lifecycle state yet (life === null).
    */
   const lockedRoute = life ? lockedRouteOf(pathname, life.locks) : null;
-  const legacyLocked = !life && Boolean(user?.isExpired) && !billingArea && !referArea;
+  /* Only for an API that sends no plan state at all. With planState known, a
+     null `life` just means "reloading" (accounts refresh after Continue on
+     setup): showing the wall then unmounted setup, which came back on "Name
+     the account", so every Continue created another account (10 Dec 2026). */
+  const legacyLocked = !life && user?.planState == null && Boolean(user?.isExpired) && !billingArea && !referArea;
 
   useEffect(() => {
     if (!drawer) return undefined;
