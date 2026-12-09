@@ -636,8 +636,7 @@ const VENUES = {
     longName: 'MetaTrader 4 / 5',
     keysUrl: () => 'https://www.metatrader5.com/en/trading-platform',
     pickerNote: 'MT4 & MT5 · any broker · personal accounts',
-    platformNoteLead: 'Personal brokerage accounts only.',
-    platformNote: 'Works with MT4 and MT5 at any broker. Connect a personal brokerage account with its trading (master) password — the investor password can only read, so we could not close a trade.',
+    // No platform note on MT (owner, 10 Dec 2026): the box above the server picker read as a warning.
     desktopOnly: false,
     mobilePath: null,
     createSteps: [],
