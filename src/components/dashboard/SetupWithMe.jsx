@@ -25,8 +25,8 @@ const WA_ICON = (
 export default function SetupWithMe({ venueName, userId, returning = false, source = 'key_step' }) {
   if (!FOUNDER_WHATSAPP_CONFIGURED) return null;
   const href = founderWhatsAppUrl(setupWithMeMessage({ venueName, userId }));
-  const title = returning ? 'Welcome back. Let’s finish this together' : 'Stuck on a setting? We’ll do it with you';
-  const body = `Message us on WhatsApp and we’ll walk you through connecting ${venueName || 'your account'}, step by step. Free, about 5 minutes, and a real person replies.`;
+  const title = returning ? 'Let’s finish this together' : 'Stuck? We’ll do it with you';
+  const body = `We’ll walk you through connecting ${venueName || 'your account'} on WhatsApp. Free, about 5 minutes, and a real person replies.`;
   return (
     <aside
       data-setup-with-me={returning ? 'returning' : 'card'}
@@ -38,7 +38,7 @@ export default function SetupWithMe({ venueName, userId, returning = false, sour
       )}
     >
       <span style={sx('flex:1 1 300px;min-width:0;display:flex;align-items:flex-start;gap:12px')}>
-        <span aria-hidden style={sx('flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:rgba(37,211,102,.14);color:#25D366')}>{WA_ICON}</span>
+        <span aria-hidden style={sx('flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:rgba(37,211,102,.14);color:#25D366')}>{WA_ICON}</span>
         <span style={sx('flex:1;min-width:0')}>
           <span style={sx('display:block;font-size:14px;font-weight:700;line-height:1.35;color:var(--ink)')}>{title}</span>
           <span style={sx('display:block;margin-top:3px;font-size:12.5px;line-height:1.5;color:var(--ink-3)')}>{body}</span>
