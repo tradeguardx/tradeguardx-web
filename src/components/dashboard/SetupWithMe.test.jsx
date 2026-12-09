@@ -43,3 +43,28 @@ describe('Set it up with me, rendered', () => {
     expect(new URL(a.getAttribute('href')).searchParams.get('text')).toContain('"IP not allowed"');
   });
 });
+
+import { fireEvent } from '@testing-library/react';
+import { SetupWithMePopup } from './SetupWithMe';
+import { markPopupShown, popupNotShownYet } from '../../lib/setupWithMe';
+
+describe('the popup', () => {
+  it('asks once, opens WhatsApp on yes, and closes on "No thanks" or Escape', () => {
+    const onClose = vi.fn();
+    render(<SetupWithMePopup venueName="CoinDCX" userId="abc12345xyz" onClose={onClose} />);
+    expect(screen.getByRole('dialog')).toBeTruthy();
+    const yes = screen.getByRole('link', { name: /Yes, help me on WhatsApp/ });
+    expect(new URL(yes.getAttribute('href')).searchParams.get('text')).toContain('connecting CoinDCX');
+    fireEvent.click(screen.getByText(/I’ll do it myself/));
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(onClose).toHaveBeenCalledTimes(2);
+  });
+
+  it('is shown once per account', () => {
+    localStorage.clear();
+    expect(popupNotShownYet('acc-1')).toBe(true);
+    markPopupShown('acc-1');
+    expect(popupNotShownYet('acc-1')).toBe(false);
+    expect(popupNotShownYet('acc-2')).toBe(true);
+  });
+});

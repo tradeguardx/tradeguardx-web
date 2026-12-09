@@ -22,3 +22,17 @@ export function keyStepSeenLongAgo(storageKey, now = Date.now()) {
     return false;
   }
 }
+
+/** The popup asks once per account: true if it has not been shown for this one yet. */
+export function popupNotShownYet(accountId) {
+  if (!accountId) return false;
+  try {
+    return !localStorage.getItem(`tgx-swm-popup:${accountId}`);
+  } catch {
+    return false;
+  }
+}
+
+export function markPopupShown(accountId) {
+  try { localStorage.setItem(`tgx-swm-popup:${accountId}`, String(Date.now())); } catch { /* private mode */ }
+}

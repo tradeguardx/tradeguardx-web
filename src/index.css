@@ -1941,3 +1941,8 @@
 @media (max-width: 600px) {
   .swm-btn { flex: 1 1 100% !important; }
 }
+/* The popup is a bottom sheet on a phone, in reach of the thumb. */
+@media (max-width: 600px) {
+  .swm-overlay { align-items: flex-end !important; padding: 0 !important; }
+  .swm-sheet { max-width: none !important; border-radius: 22px 22px 0 0 !important; padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px)) !important; }
+}

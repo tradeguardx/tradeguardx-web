@@ -15,8 +15,8 @@ import { brokerLabel } from '../lib/labels';
 import { sx } from '../components/dashboard/shell/sx';
 import AppGuide from '../components/dashboard/AppGuide';
 import SetupVideoHelp from '../components/dashboard/SetupVideoHelp';
-import SetupWithMe, { SetupWithMeOnError } from '../components/dashboard/SetupWithMe';
-import { keyStepSeenLongAgo } from '../lib/setupWithMe';
+import SetupWithMe, { SetupWithMeOnError, SetupWithMePopup } from '../components/dashboard/SetupWithMe';
+import { keyStepSeenLongAgo, markPopupShown, popupNotShownYet } from '../lib/setupWithMe';
 import VideoLink from '../components/tutorials/VideoLink';
 import { connectTutorialFor, lessonFor } from '../content/tutorials';
 import VenuePath from '../components/dashboard/VenuePath';
@@ -268,6 +268,19 @@ export function ConnectKeyFlow({ embedded = false, onConnected, onChoosePlan }) 
   const seenKey = accountIdForSeen ? `tgx-keystep-seen:${accountIdForSeen}` : null;
   // A visit at least 10 minutes ago counts as "came back".
   const returning = useMemo(() => keyStepSeenLongAgo(seenKey), [seenKey]);
+  /* The popup (owner, 10 Dec 2026): once per account, 10 s into the step if
+     nothing has been pasted yet, or straight away for someone who came back.
+     Closing it leaves the step exactly as it was. */
+  const [popupOpen, setPopupOpen] = useState(false);
+  const typing = Boolean(keyVal || secretVal);
+  useEffect(() => {
+    if (!offerHelp || typing || result || !popupNotShownYet(accountIdForSeen)) return undefined;
+    const t = setTimeout(() => {
+      markPopupShown(accountIdForSeen);
+      setPopupOpen(true);
+    }, returning ? 1500 : 10_000);
+    return () => clearTimeout(t);
+  }, [offerHelp, typing, result, accountIdForSeen, returning]);
   useEffect(() => {
     if (!seenKey || !offerHelp) return;
     try { if (!localStorage.getItem(seenKey)) localStorage.setItem(seenKey, String(Date.now())); } catch { /* private mode */ }
@@ -570,6 +583,7 @@ export function ConnectKeyFlow({ embedded = false, onConnected, onChoosePlan }) 
       )}
 
       {offerHelp && !returning && <SetupWithMe venueName={v.name} userId={user?.id} />}
+      {popupOpen && offerHelp && <SetupWithMePopup venueName={v.name} userId={user?.id} returning={returning} onClose={() => setPopupOpen(false)} />}
 
       {v?.appGuide?.length ? (
         <AppGuide open={guideOpen} onClose={() => setGuideOpen(false)} steps={v.appGuide} docsUrl={v.keysUrl?.(exchangeSlug)} />
