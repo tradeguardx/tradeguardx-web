@@ -329,6 +329,18 @@ export default function SetupPage() {
     await refreshTradingAccounts();
     if (created?.id) setSelectedTradingAccountId(created.id);
     setCreatedHere(true);
+    /* The account exists now, so this is no longer an "add a new one" run.
+       Left in the URL, `new=1` sent a reload on Connect back to a blank
+       "Name the account" (owner, 10 Dec 2026), one click from a duplicate.
+       Without it a reload resumes at the first undone step, which is this
+       account's Connect step. */
+    if (fresh) {
+      setParams((prev) => {
+        const next = new URLSearchParams(prev);
+        next.delete('new');
+        return next;
+      }, { replace: true });
+    }
     // Next: the key (crypto, Exness) or the plan (MetaTrader). Step 3 either way.
     go(2);
   };

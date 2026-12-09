@@ -1,6 +1,6 @@
 import { describe, expect, it, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter, useLocation } from 'react-router-dom';
 
 /**
  * What is worth pinning here is the ORDER, that the steps are the real
@@ -261,6 +261,16 @@ describe('resuming and the last step label', () => {
     mount('/dashboard/setup?venue=delta_india');
     expect(await screen.findByText(/connect-flow/)).toBeTruthy();
     expect(screen.queryByText('create account')).toBeNull();
+  });
+
+  it('once the account is made, new=1 leaves the URL, so a reload on Connect stays on Connect', async () => {
+    guardCtx.selected = { gaps: [{ key: 'key' }] };
+    let seen = '';
+    const Probe = () => { seen = useLocation().search; return null; };
+    render(<MemoryRouter initialEntries={['/dashboard/setup?venue=delta_india&new=1']}><SetupPage /><Probe /></MemoryRouter>);
+    fireEvent.click(await screen.findByText('create account'));
+    expect(await screen.findByText(/connect-flow/)).toBeTruthy();
+    expect(seen).toBe('?venue=delta_india');
   });
 
   it('?venue= with new=1 still opens "Name account" for a second account', async () => {
