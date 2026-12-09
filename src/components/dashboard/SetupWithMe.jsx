@@ -25,10 +25,8 @@ const WA_ICON = (
 export default function SetupWithMe({ venueName, userId, returning = false, source = 'key_step' }) {
   if (!FOUNDER_WHATSAPP_CONFIGURED) return null;
   const href = founderWhatsAppUrl(setupWithMeMessage({ venueName, userId }));
-  const title = returning ? 'Still not connected? Let’s do it together.' : 'Rather do it together?';
-  const body = venueName
-    ? `I’ll set up ${venueName} with you on WhatsApp, screen by screen. About 5 minutes.`
-    : 'I’ll set it up with you on WhatsApp, screen by screen. About 5 minutes.';
+  const title = returning ? 'Welcome back. Let’s finish this together' : 'Stuck on a setting? We’ll do it with you';
+  const body = `Message us on WhatsApp and we’ll walk you through connecting ${venueName || 'your account'}, step by step. Free, about 5 minutes, and a real person replies.`;
   return (
     <aside
       data-setup-with-me={returning ? 'returning' : 'card'}
@@ -43,7 +41,7 @@ export default function SetupWithMe({ venueName, userId, returning = false, sour
         <span aria-hidden style={sx('flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:rgba(37,211,102,.14);color:#25D366')}>{WA_ICON}</span>
         <span style={sx('flex:1;min-width:0')}>
           <span style={sx('display:block;font-size:14px;font-weight:700;line-height:1.35;color:var(--ink)')}>{title}</span>
-          <span style={sx('display:block;margin-top:3px;font-size:12.5px;line-height:1.5;color:var(--ink-3)')}>{body} From the founder, not a bot.</span>
+          <span style={sx('display:block;margin-top:3px;font-size:12.5px;line-height:1.5;color:var(--ink-3)')}>{body}</span>
         </span>
       </span>
       <a
@@ -55,7 +53,7 @@ export default function SetupWithMe({ venueName, userId, returning = false, sour
         style={sx('flex:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 18px;border-radius:12px;background:#25D366;color:#fff;font-size:13.5px;font-weight:800;text-decoration:none;white-space:nowrap')}
       >
         {WA_ICON}
-        Set it up with me
+        Help me on WhatsApp
       </a>
     </aside>
   );

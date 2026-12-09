@@ -24,8 +24,8 @@ vi.mock('../../lib/analytics', () => ({ trackCtaClick: vi.fn() }));
 describe('Set it up with me, rendered', () => {
   it('first visit: the calm card, opening WhatsApp with the venue and ref typed', () => {
     render(<SetupWithMe venueName="Delta" userId="e629599b-47fd" />);
-    expect(screen.getByText('Rather do it together?')).toBeTruthy();
-    const a = screen.getByRole('link', { name: /Set it up with me/ });
+    expect(screen.getByText(/Stuck on a setting/)).toBeTruthy();
+    const a = screen.getByRole('link', { name: /Help me on WhatsApp/ });
     const url = new URL(a.getAttribute('href'));
     expect(url.origin + url.pathname).toBe('https://wa.me/918820285150');
     expect(url.searchParams.get('text')).toContain('connecting Delta');
@@ -34,7 +34,7 @@ describe('Set it up with me, rendered', () => {
 
   it('coming back: the louder version', () => {
     render(<SetupWithMe venueName="Shark" userId="x" returning />);
-    expect(screen.getByText(/Still not connected/)).toBeTruthy();
+    expect(screen.getByText(/Welcome back/)).toBeTruthy();
   });
 
   it('after a failed key: quotes the error', () => {
