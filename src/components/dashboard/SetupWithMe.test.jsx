@@ -67,3 +67,51 @@ describe('the popup on MetaTrader', () => {
     expect(screen.queryByText(/key or secret/i)).toBeNull();
   });
 });
+
+import { waitFor } from '@testing-library/react';
+import { displayWhatsAppNumber } from '../../lib/setupWithMe';
+
+function asComputer(yes) {
+  window.matchMedia = vi.fn().mockImplementation((q) => ({ matches: yes, media: q, addEventListener() {}, removeEventListener() {} }));
+}
+
+describe('on a laptop the WhatsApp button shows a QR for the phone', () => {
+  it('popup heading is "Let’s finish this together"', () => {
+    asComputer(false);
+    render(<SetupWithMePopup venueName="Delta" userId="abc12345" onClose={() => {}} />);
+    expect(screen.getByRole('heading', { name: 'Let’s finish this together' })).toBeTruthy();
+  });
+
+  it('on a computer, Yes turns the popup into a QR with an "open on this computer" fallback', async () => {
+    asComputer(true);
+    const onClose = vi.fn();
+    render(<SetupWithMePopup venueName="Delta" userId="abc12345" onClose={onClose} />);
+    fireEvent.click(screen.getByRole('link', { name: /Yes, help me on WhatsApp/ }));
+    expect(onClose).not.toHaveBeenCalled();
+    expect(screen.getByRole('heading', { name: /Scan to chat on your phone/ })).toBeTruthy();
+    await waitFor(() => expect(screen.getByRole('img', { name: /QR code/ })).toBeTruthy());
+    const open = screen.getByRole('link', { name: /Open WhatsApp on this computer/ });
+    expect(new URL(open.getAttribute('href')).searchParams.get('text')).toContain('connecting Delta');
+    expect(screen.getByText('+91 88202 85150')).toBeTruthy();
+  });
+
+  it('on a phone, Yes opens WhatsApp straight away', () => {
+    asComputer(false);
+    const onClose = vi.fn();
+    render(<SetupWithMePopup venueName="Delta" userId="abc12345" onClose={onClose} />);
+    fireEvent.click(screen.getByRole('link', { name: /Yes, help me on WhatsApp/ }));
+    expect(onClose).toHaveBeenCalled();
+  });
+
+  it('the card on a computer opens the QR too', () => {
+    asComputer(true);
+    render(<SetupWithMe venueName="Delta" userId="abc12345" />);
+    fireEvent.click(screen.getByRole('link', { name: /Help me on WhatsApp/ }));
+    expect(screen.getByRole('heading', { name: /Scan to chat on your phone/ })).toBeTruthy();
+  });
+
+  it('formats the number', () => {
+    expect(displayWhatsAppNumber('918820285150')).toBe('+91 88202 85150');
+    expect(displayWhatsAppNumber('447700900123')).toBe('+447700900123');
+  });
+});

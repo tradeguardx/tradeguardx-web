@@ -1,8 +1,8 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { FOUNDER_WHATSAPP_CONFIGURED, founderWhatsAppUrl } from '../../lib/founderContact';
 import { trackCtaClick } from '../../lib/analytics';
 import { sx } from './shell/sx';
-import { setupWithMeMessage } from '../../lib/setupWithMe';
+import { displayWhatsAppNumber, isComputer, setupWithMeMessage } from '../../lib/setupWithMe';
 
 /**
  * "Set it up with me on WhatsApp" — on the key step, where people stall
@@ -21,8 +21,41 @@ const WA_ICON = (
   <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.2a9.8 9.8 0 00-8.4 14.8L2.2 21.8l4.9-1.3A9.8 9.8 0 1012 2.2zm0 17.9a8.1 8.1 0 01-4.1-1.1l-.3-.2-2.9.8.8-2.8-.2-.3A8.1 8.1 0 1112 20.1zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1-.7-.3-1.4-.7-2-1.3-.5-.5-.9-1.1-1.2-1.7-.1-.2 0-.4.1-.5l.4-.4.3-.5c.1-.2 0-.3 0-.5l-.7-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.3-.6.6-.9 1.4-.9 2.2 0 .9.4 1.8.9 2.5 1 1.5 2.3 2.7 3.9 3.4.6.2 1.1.4 1.6.5.6.1 1.2.1 1.7 0 .5-.1 1.5-.6 1.7-1.2.2-.6.2-1 .1-1.2-.1-.1-.3-.2-.5-.3z" /></svg>
 );
 
+
+/** The QR, drawn as an SVG on white (scanners need the contrast in dark mode too). */
+function WhatsAppQr({ value, size = 184 }) {
+  const [cells, setCells] = useState(null);
+  useEffect(() => {
+    let live = true;
+    import('qrcode-generator')
+      .then(({ default: qrcode }) => {
+        const qr = qrcode(0, 'M');
+        qr.addData(value);
+        qr.make();
+        const n = qr.getModuleCount();
+        const dark = [];
+        for (let r = 0; r < n; r += 1) for (let c = 0; c < n; c += 1) if (qr.isDark(r, c)) dark.push(`M${c} ${r}h1v1h-1z`);
+        if (live) setCells({ n, d: dark.join('') });
+      })
+      .catch(() => { if (live) setCells(false); });
+    return () => { live = false; };
+  }, [value]);
+  const box = sx('display:grid;place-items:center;margin:16px auto 0;padding:12px;border-radius:16px;background:#fff;border:1px solid rgba(0,0,0,.08)', { width: size + 24, height: size + 24 });
+  if (cells === false) return null;
+  if (!cells) return <div aria-hidden style={box} />;
+  return (
+    <div style={box}>
+      <svg role="img" aria-label="QR code that opens WhatsApp on your phone" width={size} height={size} viewBox={`-2 -2 ${cells.n + 4} ${cells.n + 4}`} shapeRendering="crispEdges">
+        <rect x="-2" y="-2" width={cells.n + 4} height={cells.n + 4} fill="#fff" />
+        <path d={cells.d} fill="#111" />
+      </svg>
+    </div>
+  );
+}
+
 /** The card. `returning` = they have been on this step before and left. */
 export default function SetupWithMe({ venueName, userId, returning = false, source = 'key_step' }) {
+  const [qrOpen, setQrOpen] = useState(false);
   if (!FOUNDER_WHATSAPP_CONFIGURED) return null;
   const href = founderWhatsAppUrl(setupWithMeMessage({ venueName, userId }));
   /* One look for everyone, at the top of the step (owner, 10 Dec 2026: "this
@@ -49,35 +82,46 @@ export default function SetupWithMe({ venueName, userId, returning = false, sour
         href={href}
         target="_blank"
         rel="noopener noreferrer"
-        onClick={() => trackCtaClick(`setup_with_me_${source}${returning ? '_returning' : ''}`)}
+        onClick={(e) => {
+          trackCtaClick(`setup_with_me_${source}${returning ? '_returning' : ''}`);
+          if (isComputer()) { e.preventDefault(); setQrOpen(true); }
+        }}
         className="swm-btn"
         style={sx('flex:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 18px;border-radius:12px;background:#25D366;color:#fff;font-size:13.5px;font-weight:800;text-decoration:none;white-space:nowrap')}
       >
         {WA_ICON}
         Help me on WhatsApp
       </a>
+      {qrOpen && <SetupWithMePopup venueName={venueName} userId={userId} initialStep="qr" onClose={() => setQrOpen(false)} />}
     </aside>
   );
 }
 
 /** One line under a failed connection: send me the exact error. */
 export function SetupWithMeOnError({ venueName, userId, errorTitle }) {
+  const [qrOpen, setQrOpen] = useState(false);
   if (!FOUNDER_WHATSAPP_CONFIGURED) return null;
   const href = founderWhatsAppUrl(setupWithMeMessage({ venueName, userId, errorTitle }));
   return (
+    <>
     <p data-setup-with-me="error" style={sx('margin:10px 0 0;font-size:12.5px;line-height:1.55;color:var(--ink-2)')}>
       This is usually one setting.{' '}
       <a
         href={href}
         target="_blank"
         rel="noopener noreferrer"
-        onClick={() => trackCtaClick('setup_with_me_error')}
+        onClick={(e) => {
+          trackCtaClick('setup_with_me_error');
+          if (isComputer()) { e.preventDefault(); setQrOpen(true); }
+        }}
         style={sx('font-weight:700;color:#1faa53;text-decoration:none;white-space:nowrap')}
       >
         Send me this on WhatsApp →
       </a>{' '}
       and I’ll tell you what to change.
     </p>
+    {qrOpen && <SetupWithMePopup venueName={venueName} userId={userId} errorTitle={errorTitle} initialStep="qr" onClose={() => setQrOpen(false)} />}
+    </>
   );
 }
 
@@ -86,8 +130,9 @@ export function SetupWithMeOnError({ venueName, userId, errorTitle }) {
  * question. "No thanks" closes it and leaves the key step exactly as it was,
  * card included. When it opens is the caller's call (ConnectKeyFlow).
  */
-export function SetupWithMePopup({ venueName, userId, returning = false, isMt = false, onClose }) {
+export function SetupWithMePopup({ venueName, userId, errorTitle, returning = false, isMt = false, initialStep = 'ask', onClose }) {
   const yesRef = useRef(null);
+  const [step, setStep] = useState(initialStep);
   useEffect(() => {
     yesRef.current?.focus();
     const onKey = (e) => { if (e.key === 'Escape') onClose(); };
@@ -95,7 +140,7 @@ export function SetupWithMePopup({ venueName, userId, returning = false, isMt = 
     return () => document.removeEventListener('keydown', onKey);
   }, [onClose]);
   if (!FOUNDER_WHATSAPP_CONFIGURED) return null;
-  const href = founderWhatsAppUrl(setupWithMeMessage({ venueName, userId }));
+  const href = founderWhatsAppUrl(setupWithMeMessage({ venueName, userId, errorTitle }));
   const where = venueName || 'your account';
   return (
     <div
@@ -123,8 +168,30 @@ export function SetupWithMePopup({ venueName, userId, returning = false, isMt = 
           <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.2a9.8 9.8 0 00-8.4 14.8L2.2 21.8l4.9-1.3A9.8 9.8 0 1012 2.2zm0 17.9a8.1 8.1 0 01-4.1-1.1l-.3-.2-2.9.8.8-2.8-.2-.3A8.1 8.1 0 1112 20.1zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1-.7-.3-1.4-.7-2-1.3-.5-.5-.9-1.1-1.2-1.7-.1-.2 0-.4.1-.5l.4-.4.3-.5c.1-.2 0-.3 0-.5l-.7-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.3-.6.6-.9 1.4-.9 2.2 0 .9.4 1.8.9 2.5 1 1.5 2.3 2.7 3.9 3.4.6.2 1.1.4 1.6.5.6.1 1.2.1 1.7 0 .5-.1 1.5-.6 1.7-1.2.2-.6.2-1 .1-1.2-.1-.1-.3-.2-.5-.3z" /></svg>
         </span>
         <h2 id="swm-title" style={sx("margin:14px 0 0;font:600 21px/1.25 'Space Grotesk',sans-serif;letter-spacing:-.02em;color:var(--ink)")}>
-          {returning ? 'Welcome back. Let’s finish this together' : 'Let’s switch on your kill switch together'}
+          {step === 'qr' ? 'Scan to chat on your phone' : 'Let’s finish this together'}
         </h2>
+        {step === 'qr' ? (
+          <>
+            <p style={sx('margin:8px auto 0;max-width:34ch;font-size:13.5px;line-height:1.55;color:var(--ink-3)')}>
+              Point your phone’s camera at this code. WhatsApp opens with your message ready: just press send.
+            </p>
+            <WhatsAppQr value={href} />
+            <a
+              href={href}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => trackCtaClick('setup_with_me_open_on_computer')}
+              style={sx('margin-top:18px;display:flex;align-items:center;justify-content:center;gap:9px;min-height:46px;padding:11px 18px;border-radius:13px;border:1px solid rgba(37,211,102,.55);background:rgba(37,211,102,.08);color:#1faa53;font-size:14px;font-weight:800;text-decoration:none')}
+            >
+              {WA_ICON}
+              Open WhatsApp on this computer
+            </a>
+            <p style={sx('margin:12px 0 0;font-size:12.5px;line-height:1.5;color:var(--ink-3)')}>
+              Or message us at <span style={sx('font-weight:700;color:var(--ink-2);white-space:nowrap')}>{displayWhatsAppNumber()}</span>
+            </p>
+          </>
+        ) : (
+          <>
         <p style={sx('margin:8px auto 0;max-width:36ch;font-size:13.5px;line-height:1.55;color:var(--ink-3)')}>
           Most people get stuck on one small setting in {where}. Message us on WhatsApp and we’ll walk you through it, step by step.
         </p>
@@ -147,7 +214,11 @@ export function SetupWithMePopup({ venueName, userId, returning = false, isMt = 
           href={href}
           target="_blank"
           rel="noopener noreferrer"
-          onClick={() => { trackCtaClick(`setup_with_me_popup${returning ? '_returning' : ''}`); onClose(); }}
+          onClick={(e) => {
+            trackCtaClick(`setup_with_me_popup${returning ? '_returning' : ''}`);
+            if (isComputer()) { e.preventDefault(); setStep('qr'); return; }
+            onClose();
+          }}
           style={sx('margin-top:20px;display:flex;align-items:center;justify-content:center;gap:9px;min-height:48px;padding:12px 18px;border-radius:13px;background:#25D366;color:#fff;font-size:14.5px;font-weight:800;text-decoration:none')}
         >
           {WA_ICON}
@@ -160,6 +231,8 @@ export function SetupWithMePopup({ venueName, userId, returning = false, isMt = 
         >
           I’ll do it myself
         </button>
+          </>
+        )}
       </div>
     </div>
   );
