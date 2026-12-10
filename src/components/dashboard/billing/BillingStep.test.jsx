@@ -538,6 +538,19 @@ describe('billing step — the free window it promises', () => {
     expect(screen.getAllByText(/Subscribe · Monthly/).length).toBeGreaterThan(0);
   });
 
+  /* Paying on the free day charges today (owner, 10 Dec 2026): no "$0 today". */
+  it('someone on their free day who picks a plan pays today', async () => {
+    eligibility = { trialDays: 0, fullTrialDays: 0 };
+    auth.user = { ...auth.user, access: 'trial', isTrial: true, trialAutoRenews: false, trialEndsAt: '2026-12-11T06:07:00Z' };
+    await show();
+    await waitFor(() => expect(dueToday()).toMatch(/₹[1-9]/));
+    expect(screen.getByText(/keep your guard on/)).toBeTruthy();
+    expect(screen.getByText(/Pay now and your guard stays on/)).toBeTruthy();
+    expect(screen.queryByText(/Pay ₹0 today/)).toBeNull();
+    expect(screen.queryByText(/after your free trial/)).toBeNull();
+    expect(screen.getAllByText(/Pay ₹[0-9,]+ · Monthly/).length).toBeGreaterThan(0);
+  });
+
   /* 9 Nov 2026: nothing is free. The pass is one payment, no coupon, no mandate. */
   it('the free day (8 Dec 2026): first card, selected; Continue starts it with no checkout', async () => {
     eligibility = { trialDays: 0, fullTrialDays: 0 };

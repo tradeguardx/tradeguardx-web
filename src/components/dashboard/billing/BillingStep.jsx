@@ -649,7 +649,15 @@ export default function BillingStep({ onStarted, setupCta, stepsDone: stepsDoneI
               {rail ? `Step ${Math.min(stepsDone, last) + 1} of ${last + 1}${mt ? ' · MetaTrader' : stepsDone >= last ? ' · Last step' : ''}` : 'Plan & billing'}
             </div>
             <h1 style={{ margin: '10px 0 0', font: "600 clamp(24px,2.4vw,28px)/1.14 'Space Grotesk',sans-serif", letterSpacing: '-.03em', textWrap: 'pretty' }}>
-              {inFreeTrial && !freeTrialOn
+              {inFreeTrial && !freeTrialOn && charged
+                ? (
+                  /* Paying on the free day charges today (owner, 10 Dec 2026). */
+                  <>
+                    Go Pro and{' '}
+                    <span style={{ color: 'var(--mint)' }}>keep your guard on</span>
+                  </>
+                )
+                : inFreeTrial && !freeTrialOn
                 ? (
                   <>
                     Keep your guard on{' '}
@@ -685,6 +693,11 @@ export default function BillingStep({ onStarted, setupCta, stepsDone: stepsDoneI
                 <>
                   <b style={{ color: 'var(--mint)' }}>Everything on for {freeTrialDays === 1 ? '24 hours' : `${freeTrialDays} days`}</b>
                   {' · no card · nothing to pay. After that, choose a plan to keep your guard on.'}
+                </>
+              ) : charged && inFreeTrial && !mt ? (
+                <>
+                  {user?.trialEndsAt ? <>Your free trial ends {formatResumes(user.trialEndsAt)}. </> : null}
+                  Pay now and your guard stays on with no break. Cancel any time.
                 </>
               ) : charged ? (
                 <>
@@ -1056,6 +1069,8 @@ export default function BillingStep({ onStarted, setupCta, stepsDone: stepsDoneI
                     ? (isPass || !charged ? 'Starting your trial…' : 'Opening checkout…')
                     : isPass
                       ? 'Start free trial'
+                      : inFreeTrial && charged
+                      ? `Pay ${money(payable)} · ${cur.name}`
                       : charged
                       ? `Subscribe · ${cur.name}`
                       : inFreeTrial
