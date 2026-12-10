@@ -4,6 +4,9 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useTradingAccounts } from '../context/TradingAccountContext';
 import { useGuard } from '../context/GuardContext';
+
+/** How long after the connect step loads the "Let’s finish this together" popup opens. */
+const POPUP_DELAY_MS = 2500;
 import { useToast } from '../components/common/ToastProvider';
 import { connectExchangeCredentials, exchangeFromBrokerSlug } from '../api/exchangeCredentialsApi';
 import { triggerHistoryBackfill } from '../api/syncApi';
@@ -268,21 +271,22 @@ export function ConnectKeyFlow({ embedded = false, onConnected, onChoosePlan }) 
   const seenKey = accountIdForSeen ? `tgx-keystep-seen:${accountIdForSeen}` : null;
   // A visit at least 10 minutes ago counts as "came back".
   const returning = useMemo(() => keyStepSeenLongAgo(seenKey), [seenKey]);
-  /* The popup (owner, 10 Dec 2026): every time they open this step while the
-     account is not connected, 10 s in if nothing has been pasted yet, or
-     straight away for someone who came back. Asked once per visit: closing
-     it leaves the step exactly as it was until they next come to it. */
+  /* The popup (owner, 10 Dec 2026): on EVERY visit to this step while the
+     account is not connected, reloads included, 2.5 s after the page knows
+     the account's connection (never from unloaded state: a connected account
+     must not get it). Not while they are pasting a key. Asked once per visit:
+     closing it leaves the step as it was until they next come to it. */
   const [popupOpen, setPopupOpen] = useState(false);
   const askedRef = useRef(null);
   const typing = Boolean(keyVal || secretVal);
   useEffect(() => {
-    if (!offerHelp || typing || result || !accountIdForSeen || askedRef.current === accountIdForSeen) return undefined;
+    if (!g.loaded || !offerHelp || typing || result || !accountIdForSeen || askedRef.current === accountIdForSeen) return undefined;
     const t = setTimeout(() => {
       askedRef.current = accountIdForSeen;
       setPopupOpen(true);
-    }, returning ? 1500 : 10_000);
+    }, POPUP_DELAY_MS);
     return () => clearTimeout(t);
-  }, [offerHelp, typing, result, accountIdForSeen, returning]);
+  }, [g.loaded, offerHelp, typing, result, accountIdForSeen]);
   useEffect(() => {
     if (!seenKey || !offerHelp) return;
     try { if (!localStorage.getItem(seenKey)) localStorage.setItem(seenKey, String(Date.now())); } catch { /* private mode */ }

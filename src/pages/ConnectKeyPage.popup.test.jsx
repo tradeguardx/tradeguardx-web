@@ -1,0 +1,55 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { act, render, screen } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+
+/**
+ * "Let’s finish this together" popup (owner, 10 Dec 2026): on every visit to
+ * the connect step, reloads included, 2.5 s in — but only once the page knows
+ * the account is not connected.
+ */
+let guard = { guard: 'off', connection: null, loaded: true };
+vi.mock('../context/AuthContext', () => ({ useAuth: () => ({ session: { access_token: 't' }, user: { id: 'u-12345678' } }) }));
+vi.mock('../context/TradingAccountContext', () => ({
+  useTradingAccounts: () => ({ selectedAccount: { id: 'acc-1', name: 'Delta main', propFirmSlug: 'delta_india' }, refreshTradingAccounts: vi.fn() }),
+}));
+vi.mock('../context/GuardContext', () => ({ useGuard: () => ({ selected: guard, refresh: vi.fn() }) }));
+vi.mock('../components/common/ToastProvider', () => ({ useToast: () => ({ success: vi.fn(), error: vi.fn() }) }));
+vi.mock('../api/syncApi', () => ({ triggerHistoryBackfill: vi.fn(async () => ({})) }));
+vi.mock('../lib/analytics', async (orig) => ({ ...(await orig()), trackCtaClick: vi.fn() }));
+
+Element.prototype.scrollIntoView = vi.fn();
+const { ConnectKeyFlow } = await import('./ConnectKeyPage');
+
+const popup = () => screen.queryByRole('dialog');
+
+describe('the help popup on the connect step', () => {
+  beforeEach(() => { vi.useFakeTimers(); localStorage.clear(); });
+  afterEach(() => { vi.useRealTimers(); });
+
+  it('opens 2.5 s in, on every fresh visit (a reload is a fresh visit)', () => {
+    guard = { guard: 'off', connection: null, loaded: true };
+    for (let visit = 0; visit < 2; visit += 1) {
+      const { unmount } = render(<MemoryRouter><ConnectKeyFlow /></MemoryRouter>);
+      act(() => { vi.advanceTimersByTime(2000); });
+      expect(popup()).toBeNull();
+      act(() => { vi.advanceTimersByTime(600); });
+      expect(popup()).not.toBeNull();
+      expect(screen.getByRole('heading', { name: 'Let’s finish this together' })).toBeTruthy();
+      unmount();
+    }
+  });
+
+  it('waits for the connection to load: never asks from unknown state', () => {
+    guard = { guard: 'off', connection: null, loaded: false };
+    render(<MemoryRouter><ConnectKeyFlow /></MemoryRouter>);
+    act(() => { vi.advanceTimersByTime(5000); });
+    expect(popup()).toBeNull();
+  });
+
+  it('never asks an account that is already connected', () => {
+    guard = { guard: 'on', connection: { status: 'active' }, loaded: true };
+    render(<MemoryRouter><ConnectKeyFlow /></MemoryRouter>);
+    act(() => { vi.advanceTimersByTime(5000); });
+    expect(popup()).toBeNull();
+  });
+});
