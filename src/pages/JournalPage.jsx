@@ -73,6 +73,15 @@ function cellAmt(n, cur = 'USD') {
   const a = Math.abs(n); const d = a < 100 ? 2 : 0;
   return `${n > 0 ? '+' : n < 0 ? '−' : ''}${a.toLocaleString(cur === 'INR' ? 'en-IN' : 'en-US', { minimumFractionDigits: d, maximumFractionDigits: d })}`;
 }
+// Phone cells are ~40 px wide: big days shrink to +1.9k / +19k / +190k so the
+// number never gets cut. The day panel always shows the exact amount.
+function cellAmtShort(n, cur = 'USD') {
+  const a = Math.abs(n); const sg = n > 0 ? '+' : n < 0 ? '−' : '';
+  if (a < 1000) return a < 100 ? `${sg}${a.toFixed(a < 10 ? 2 : 1)}` : `${sg}${Math.round(a)}`;
+  if (cur === 'INR' && a >= 100000) return `${sg}${(a / 100000).toFixed(a < 1000000 ? 1 : 0)}L`;
+  if (a >= 1000000) return `${sg}${(a / 1000000).toFixed(1)}M`;
+  return `${sg}${(a / 1000).toFixed(a < 9950 ? 1 : 0)}k`;
+}
 function plural(n, one, many = `${one}s`) { return `${n} ${n === 1 ? one : many}`; }
 function signFg(v) { return v < 0 ? 'var(--red)' : v > 0 ? 'var(--mint)' : 'var(--ink)'; }
 
@@ -563,7 +572,7 @@ export default function JournalPage() {
                         )}
                       </span>
                       <span style={sx('display:block;min-width:0')}>
-                        <span style={sx("display:block;font:600 14px/1.1 'Space Grotesk',sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis", { color: d.fg })}>{d.pnl}</span>
+                        <span style={sx("display:block;font:600 14px/1.1 'Space Grotesk',sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis", { color: d.fg })}><span className="jn-hide-sm">{d.pnl}</span>{d.has && <span className="jn-show-sm">{cellAmtShort(d.n, cur)}</span>}</span>
                         {d.has && <span className="jn-hide-sm" style={sx('display:block;margin-top:3px;font-size:11px;color:var(--ink-3)')}>{plural(d.trades.length, 'trade')}</span>}
                       </span>
                     </button>
