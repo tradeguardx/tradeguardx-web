@@ -426,8 +426,6 @@
 
 /* ── Dashboard theme tokens ── */
 [data-dash-theme="dark"] {
-  --brand-tile: #0f2f30;
-  --brand-mark: #00d4aa;
   /* ── Redesign tokens (dark) ─────────────────────────────────────── */
   --bg:#05070d; --bg-deep:#03050a; --bg-header:rgba(7,10,17,.78); --bg-sidebar:var(--bg-deep);
   --surface:#0a0e18; --surface-2:#111828; --surface-3:#1b2334;
@@ -503,8 +501,7 @@
 }
 
 [data-dash-theme="light"] {
-  --brand-tile: #e3f6f1;
-  --brand-mark: #00a383;
+  --tgx-x-color: #00a383;
   --tax-pos: #059669;
   --tax-pos-soft: #ecfdf5;
   --tax-neg: #dc2626;

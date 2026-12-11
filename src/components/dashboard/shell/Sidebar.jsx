@@ -1,4 +1,5 @@
 import { NavLink, Link, useLocation } from 'react-router-dom';
+import BrandMark from '../../common/BrandMark';
 import { useGuard } from '../../../context/GuardContext';
 import { useTradingAccounts } from '../../../context/TradingAccountContext';
 import { accountHasTaxCentre } from '../../../lib/venues';
@@ -120,12 +121,12 @@ export default function Sidebar({ onNavigate }) {
   return (
     <>
       <div data-tgx-brand="1" style={sx('padding:19px 18px 16px;display:flex;align-items:center;gap:11px;border-bottom:1px solid var(--line);box-sizing:border-box')}>
-        {/* Brand-kit symbol (11 Dec 2026): Tile + Teal on dark, Mint tile + Deep teal on light. */}
-        <div style={sx('flex:none;width:33px;height:33px;border-radius:7px;background:var(--brand-tile);display:grid;place-items:center')}>
-          <svg width="21" height="21" viewBox="9 4 46 57" fill="none" stroke="var(--brand-mark)" strokeWidth="5.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M32 6 C38.5 9.5 45.5 11 53 11 V30 C53 44.5 44 53.5 32 59 C20 53.5 11 44.5 11 30 V11 C18.5 11 25.5 9.5 32 6 Z" /><path d="M23 32.5 L29.5 39 L41.5 27" /></svg>
+        {/* Same tile + live mark as the landing navbar, in both themes: the app icon is the logo. */}
+        <div style={sx('flex:none;width:33px;height:33px;border-radius:7px;background:#0f2f30;display:grid;place-items:center')}>
+          <BrandMark className="h-[21px] w-[21px] text-[#00d4aa]" />
         </div>
         <div style={sx('min-width:0;flex:1')}>
-          <Link to="/dashboard/overview" onClick={onNavigate} style={sx("font:600 15px/1.1 'Space Grotesk',sans-serif;letter-spacing:-.015em;color:var(--ink);text-decoration:none;display:block")}>TradeGuardX</Link>
+          <Link to="/dashboard/overview" onClick={onNavigate} style={sx("font:600 15px/1.1 'Space Grotesk',sans-serif;letter-spacing:-.015em;color:var(--ink);text-decoration:none;display:block")}>TradeGuard<span className="tgx-x">X</span></Link>
           <div style={sx("font:500 9.5px/1 'JetBrains Mono',monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-faint);margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis")} title={planLine}>{planLine}</div>
         </div>
       </div>
