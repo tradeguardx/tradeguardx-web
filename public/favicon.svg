@@ -1,5 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
-  <rect width="32" height="32" rx="8" fill="#0f1115"/>
-  <path d="M16 6L8 12v8l8 6 8-6v-8L16 6z" stroke="#00d4aa" stroke-width="2" stroke-linejoin="round" fill="none"/>
-  <path d="M16 10v12M12 14l4 4 4-4" stroke="#00d4aa" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64.00 64.00" width="64" height="64"><title>TradeGuardX symbol</title><rect x="0" y="0" width="64" height="64" rx="12.80" fill="#0f2f30"/><g transform="translate(0 0) scale(1.00000) translate(6.40 6.60) scale(0.8)"><g fill="none" stroke="#00d4aa" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"><path d="M32 6 C38.5 9.5 45.5 11 53 11 V30 C53 44.5 44 53.5 32 59 C20 53.5 11 44.5 11 30 V11 C18.5 11 25.5 9.5 32 6 Z"/><path d="M23 32.5 L29.5 39 L41.5 27"/></g></g></svg>

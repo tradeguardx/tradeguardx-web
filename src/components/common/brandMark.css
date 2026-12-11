@@ -13,8 +13,8 @@
 @keyframes tgx-mark-scan {
   0% { transform: translateY(0); opacity: 0; }
   8% { opacity: 1; }
-  62% { transform: translateY(30px); opacity: 1; }
-  70%, 100% { transform: translateY(30px); opacity: 0; }
+  62% { transform: translateY(70px); opacity: 1; }
+  70%, 100% { transform: translateY(70px); opacity: 0; }
 }
 
 @keyframes tgx-mark-check {

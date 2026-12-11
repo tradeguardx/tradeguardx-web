@@ -139,7 +139,7 @@ export default function Footer() {
             className="col-span-2 md:col-span-1"
           >
             <Link to="/" className="mb-5 inline-flex items-center gap-2.5">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-accent/15 ring-1 ring-accent/30">
+              <div className="flex h-9 w-9 items-center justify-center rounded-[7px] bg-[#0f2f30]">
                 <BrandMark />
               </div>
               <span className="font-display text-base font-bold text-white">TradeGuard<span className="tgx-x">X</span></span>

@@ -57,7 +57,7 @@ function PostView({ post, mod }) {
           datePublished: post.published,
           dateModified: post.updated,
           author,
-          publisher: { ...AUTHOR, logo: { '@type': 'ImageObject', url: `${SITE}/favicon.svg` } },
+          publisher: { ...AUTHOR, logo: { '@type': 'ImageObject', url: `${SITE}/icon-512.png` } },
           mainEntityOfPage: url,
           image: post.image ?? `${SITE}/og-image.png`,
           articleSection: cat?.name,

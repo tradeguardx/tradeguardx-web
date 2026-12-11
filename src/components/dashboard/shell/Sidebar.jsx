@@ -120,8 +120,9 @@ export default function Sidebar({ onNavigate }) {
   return (
     <>
       <div data-tgx-brand="1" style={sx('padding:19px 18px 16px;display:flex;align-items:center;gap:11px;border-bottom:1px solid var(--line);box-sizing:border-box')}>
-        <div style={sx('flex:none;width:33px;height:33px;border-radius:10px;background-image:linear-gradient(150deg,color-mix(in srgb,var(--mint-solid) 65%,#fff),var(--mint-solid));display:grid;place-items:center;box-shadow:var(--glow-mint)')}>
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--on-mint)" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3l7 3v6c0 4.2-2.9 7.6-7 9-4.1-1.4-7-4.8-7-9V6l7-3z" /><path d="M9 12l2.2 2.2L15.5 10" /></svg>
+        {/* Brand-kit symbol (11 Dec 2026): Tile + Teal on dark, Mint tile + Deep teal on light. */}
+        <div style={sx('flex:none;width:33px;height:33px;border-radius:7px;background:var(--brand-tile);display:grid;place-items:center')}>
+          <svg width="21" height="21" viewBox="9 4 46 57" fill="none" stroke="var(--brand-mark)" strokeWidth="5.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M32 6 C38.5 9.5 45.5 11 53 11 V30 C53 44.5 44 53.5 32 59 C20 53.5 11 44.5 11 30 V11 C18.5 11 25.5 9.5 32 6 Z" /><path d="M23 32.5 L29.5 39 L41.5 27" /></svg>
         </div>
         <div style={sx('min-width:0;flex:1')}>
           <Link to="/dashboard/overview" onClick={onNavigate} style={sx("font:600 15px/1.1 'Space Grotesk',sans-serif;letter-spacing:-.015em;color:var(--ink);text-decoration:none;display:block")}>TradeGuardX</Link>

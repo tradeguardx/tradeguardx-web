@@ -90,7 +90,7 @@ export default function Navbar() {
     >
       <nav className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
         <Link to="/" className="flex items-center gap-2.5 group">
-          <div className="w-8 h-8 rounded-lg bg-accent/15 flex items-center justify-center group-hover:bg-accent/25 transition-colors">
+          <div className="w-8 h-8 rounded-[7px] bg-[#0f2f30] flex items-center justify-center">
             <BrandMark />
           </div>
           <span className="text-lg font-display font-bold text-white">TradeGuard<span className="tgx-x">X</span></span>
