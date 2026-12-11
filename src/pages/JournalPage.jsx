@@ -66,6 +66,14 @@ function breachCost(b, tradeByUid) {
   for (const k of ['drawdown', 'lossAtStop', 'loss']) { const v = Number(c[k]); if (Number.isFinite(v) && v > 0) return -v; }
   return null;
 }
+// Calendar cell amount: no currency symbol (the month header carries it), the
+// same sign glyphs as fmtMoney, cents kept for small days so +0.30 never reads
+// as "$0" in a green box.
+function cellAmt(n, cur = 'USD') {
+  const a = Math.abs(n); const d = a < 100 ? 2 : 0;
+  return `${n > 0 ? '+' : n < 0 ? '−' : ''}${a.toLocaleString(cur === 'INR' ? 'en-IN' : 'en-US', { minimumFractionDigits: d, maximumFractionDigits: d })}`;
+}
+function plural(n, one, many = `${one}s`) { return `${n} ${n === 1 ? one : many}`; }
 function signFg(v) { return v < 0 ? 'var(--red)' : v > 0 ? 'var(--mint)' : 'var(--ink)'; }
 
 function InfoGlyph() {
@@ -238,8 +246,14 @@ export default function JournalPage() {
     for (const t of closed) { const k = dayKey(new Date(pick(t, 'closedAt'))); const row = m.get(k) || { n: 0, trades: [] }; row.n += pnlOf(t); row.trades.push(t); m.set(k, row); }
     return m;
   }, [closed]);
+  const breaksByDay = useMemo(() => {
+    const m = new Map();
+    for (const b of breaches) { if (!breachRule(b) || !b.createdAt) continue; const k = dayKey(new Date(b.createdAt)); const a = m.get(k) || []; a.push(b); m.set(k, a); }
+    return m;
+  }, [breaches]);
   const monthLabel = month.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' });
   const weekStartsMon = prefs.weekStart !== 'sun';
+  const todayKey = dayKey(new Date(now));
   const cells = useMemo(() => {
     const first = new Date(month.getFullYear(), month.getMonth(), 1);
     const dim = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate();
@@ -249,20 +263,39 @@ export default function JournalPage() {
     for (let d = 1; d <= dim; d++) {
       const k = dayKey(new Date(month.getFullYear(), month.getMonth(), d));
       const row = byDay.get(k);
-      const has = row && row.n !== 0;
-      out.push({ empty: false, key: k, day: d, n: row?.n ?? 0, trades: row?.trades ?? [], pnl: has ? money(row.n, cur, 0).replace(/^([+−])[$₹]/, '$1') : '',
-        bg: has ? (row.n > 0 ? 'var(--mint-tint)' : 'var(--red-tint)') : 'var(--surface-2)', fg: has ? (row.n > 0 ? 'var(--mint)' : 'var(--red)') : 'var(--ink-faint)', line: has ? (row.n > 0 ? 'var(--mint-line)' : 'var(--red-line)') : 'var(--line)' });
+      const has = !!row && row.trades.length > 0;
+      const n = row?.n ?? 0;
+      const tone = !has ? 'none' : n > 0 ? 'up' : n < 0 ? 'down' : 'flat';
+      out.push({ empty: false, key: k, day: d, n, has, trades: row?.trades ?? [], breaks: breaksByDay.get(k) ?? [], today: k === todayKey, future: k > todayKey,
+        pnl: has ? cellAmt(n, cur) : '',
+        bg: tone === 'up' ? 'var(--mint-tint)' : tone === 'down' ? 'var(--red-tint)' : 'var(--surface-2)',
+        fg: tone === 'up' ? 'var(--mint)' : tone === 'down' ? 'var(--red)' : 'var(--ink-3)',
+        line: tone === 'up' ? 'var(--mint-line)' : tone === 'down' ? 'var(--red-line)' : 'var(--line)' });
     }
     while (out.length % 7) out.push({ empty: true, key: `t${out.length}` });
     return out;
-  }, [month, byDay, weekStartsMon, cur]);
-  const monthCells = cells.filter((c) => !c.empty && c.pnl);
+  }, [month, byDay, breaksByDay, weekStartsMon, cur, todayKey]);
+  // Rows of 7 plus the week's total, shown as an 8th column on wide screens.
+  const weeks = useMemo(() => {
+    const out = [];
+    for (let i = 0; i < cells.length; i += 7) {
+      const row = cells.slice(i, i + 7);
+      const traded = row.filter((c) => !c.empty && c.has);
+      out.push({ key: `w${i}`, cells: row, n: traded.reduce((s, c) => s + c.n, 0), days: traded.length, trades: traded.reduce((s, c) => s + c.trades.length, 0) });
+    }
+    return out;
+  }, [cells]);
+  const monthCells = cells.filter((c) => !c.empty && c.has);
   const green = monthCells.filter((c) => c.n > 0).length, red = monthCells.filter((c) => c.n < 0).length;
   const monthTotal = monthCells.reduce((s, c) => s + c.n, 0);
+  const monthTrades = monthCells.reduce((s, c) => s + c.trades.length, 0);
   const best = monthCells.length ? Math.max(...monthCells.map((c) => c.n)) : null, worst = monthCells.length ? Math.min(...monthCells.map((c) => c.n)) : null;
   const calSummary = monthCells.length === 0
-    ? [{ k: 'Green days', v: '—', fg: 'var(--ink-3)' }, { k: 'Red days', v: '—', fg: 'var(--ink-3)' }, { k: 'Month', v: '—', fg: 'var(--ink-3)' }, { k: 'Best / worst', v: '—', fg: 'var(--ink-3)' }]
-    : [{ k: 'Green days', v: String(green), fg: 'var(--mint)' }, { k: 'Red days', v: String(red), fg: 'var(--red)' }, { k: 'Month', v: money(monthTotal, cur, 2), fg: signFg(monthTotal) }, { k: 'Best / worst', v: `${money(best, cur, 0)} / ${money(worst, cur, 0)}`, fg: 'var(--ink)' }];
+    ? [{ k: 'Month', v: '—', fg: 'var(--ink-3)' }, { k: 'Green / red days', v: '—', fg: 'var(--ink-3)' }, { k: 'Trades', v: '—', fg: 'var(--ink-3)' }, { k: 'Best / worst day', v: '—', fg: 'var(--ink-3)' }]
+    : [{ k: 'Month', v: money(monthTotal, cur, 2), fg: signFg(monthTotal) },
+      { k: 'Green / red days', v: <><span style={{ color: 'var(--mint)' }}>{green}</span><span style={{ color: 'var(--ink-faint)' }}> / </span><span style={{ color: 'var(--red)' }}>{red}</span></>, fg: 'var(--ink)' },
+      { k: 'Trades', v: String(monthTrades), fg: 'var(--ink)' },
+      { k: 'Best / worst day', v: <><span style={{ color: signFg(best) }}>{money(best, cur, 2)}</span><span style={{ color: 'var(--ink-faint)' }}> / </span><span style={{ color: signFg(worst) }}>{money(worst, cur, 2)}</span></>, fg: 'var(--ink)' }];
   const dayCell = day ? cells.find((c) => c.key === day) : null;
   const dayNames = weekStartsMon ? ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] : ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
@@ -496,7 +529,7 @@ export default function JournalPage() {
                 <h3 style={sx(H3)}>{monthLabel}</h3>
                 <button type="button" aria-label="Next month" onClick={() => { setDay(null); setMonth(new Date(month.getFullYear(), month.getMonth() + 1, 1)); }} style={sx('width:26px;height:26px;border:1px solid var(--line);border-radius:7px;background:var(--surface-2);color:var(--ink-3);display:grid;place-items:center')}><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M9 6l6 6-6 6" /></svg></button>
               </div>
-              <div style={sx('display:flex;gap:18px;flex-wrap:wrap')}>
+              <div className="jn-sum" style={sx('display:flex;gap:18px;flex-wrap:wrap')}>
                 {calSummary.map((c) => (
                   <span key={c.k}>
                     <span style={sx('display:block;font-size:10px;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-faint);font-weight:600')}>{c.k}</span>
@@ -505,20 +538,50 @@ export default function JournalPage() {
                 ))}
               </div>
             </div>
-            <div style={sx('display:grid;grid-template-columns:repeat(7,1fr);gap:1px;padding:12px 14px 4px;font-size:10px;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-faint);font-weight:600;text-align:center')}>
+            <div className="jn-grid jn-head" style={sx('padding:12px 14px 4px;font-size:10px;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-faint);font-weight:600;text-align:center')}>
               {dayNames.map((d) => <span key={d}>{d}</span>)}
+              <span className="jn-wk">Week</span>
             </div>
-            <div style={sx('display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;padding:6px 14px 16px')}>
-              {cells.map((d) => d.empty ? <span key={d.key} /> : (
-                <button key={d.key} type="button" className="jn-day" onClick={() => setDay(d.key === day ? null : d.key)} style={sx('min-width:0;overflow:hidden;aspect-ratio:1;padding:7px;border-radius:9px;text-align:left;display:flex;flex-direction:column;justify-content:space-between', { border: `1px solid ${d.line}`, background: d.bg })}>
-                  <span style={sx('font-size:11px;color:var(--ink-faint);font-variant-numeric:tabular-nums')}>{d.day}</span>
-                  <span style={sx("font:600 12px/1 'Space Grotesk',sans-serif;font-variant-numeric:tabular-nums", { color: d.fg })}>{d.pnl}</span>
-                </button>
+            <div style={sx('display:grid;gap:6px;padding:6px 14px 16px')}>
+              {weeks.map((w) => (
+                <div key={w.key} className="jn-grid">
+                  {w.cells.map((d) => d.empty ? <span key={d.key} /> : (
+                    <button key={d.key} type="button" className="jn-day" disabled={d.future}
+                      aria-label={`${d.day} ${monthLabel}${d.has ? `, ${money(d.n, cur, 2)}, ${plural(d.trades.length, 'trade')}` : ', no trades'}${d.breaks.length ? `, ${plural(d.breaks.length, 'rule break')}` : ''}`}
+                      aria-pressed={d.key === day}
+                      onClick={() => setDay(d.key === day ? null : d.key)}
+                      style={sx('min-width:0;overflow:hidden;padding:8px 9px;border-radius:10px;text-align:left;display:flex;flex-direction:column;justify-content:space-between;gap:4px', {
+                        border: `1px solid ${d.line}`, background: d.bg, opacity: d.future ? 0.45 : 1, cursor: d.future ? 'default' : 'pointer',
+                        boxShadow: d.key === day ? '0 0 0 2px var(--ink)' : d.today ? '0 0 0 2px var(--accent)' : 'none' })}>
+                      <span style={sx('display:flex;align-items:center;justify-content:space-between;gap:4px')}>
+                        <span style={sx('font-size:11px;font-variant-numeric:tabular-nums', d.today ? { color: 'var(--accent)', fontWeight: 700 } : { color: 'var(--ink-faint)' })}>{d.today ? <><span className="jn-hide-sm">Today · </span>{d.day}</> : d.day}</span>
+                        {d.breaks.length > 0 && (
+                          <span title={plural(d.breaks.length, 'rule break')} style={sx("display:inline-flex;align-items:center;gap:3px;font:600 10px/1 'JetBrains Mono',monospace;color:var(--red)")}>
+                            <span style={sx('width:6px;height:6px;border-radius:50%;background:var(--red-solid, var(--red))')} />
+                            <span className="jn-hide-sm">{d.breaks.length}</span>
+                          </span>
+                        )}
+                      </span>
+                      <span style={sx('display:block;min-width:0')}>
+                        <span style={sx("display:block;font:600 14px/1.1 'Space Grotesk',sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis", { color: d.fg })}>{d.pnl}</span>
+                        {d.has && <span className="jn-hide-sm" style={sx('display:block;margin-top:3px;font-size:11px;color:var(--ink-3)')}>{plural(d.trades.length, 'trade')}</span>}
+                      </span>
+                    </button>
+                  ))}
+                  <div className="jn-wk" style={sx('min-width:0;padding:8px 9px;border-radius:10px;border:1px dashed var(--line);display:flex;flex-direction:column;justify-content:flex-end;gap:3px')}>
+                    {w.days > 0 ? (
+                      <>
+                        <span style={sx("font:600 14px/1.1 'Space Grotesk',sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap", { color: signFg(w.n) })}>{cellAmt(w.n, cur)}</span>
+                        <span style={sx('font-size:11px;color:var(--ink-3)')}>{plural(w.days, 'day')}</span>
+                      </>
+                    ) : null}
+                  </div>
+                </div>
               ))}
             </div>
             <div style={sx('display:flex;align-items:flex-start;gap:9px;padding:13px 18px;border-top:1px solid var(--line);background:var(--surface-2);font-size:12.5px;color:var(--ink-2)')}>
               <InfoGlyph />
-              <span>Click any day to see the trades behind the number and which rules were broken that session.</span>
+              <span>Click a day to see its trades and any rules broken that day. A red dot marks a day with a rule break. Amounts are in {cur}.</span>
             </div>
           </section>
 
@@ -526,13 +589,14 @@ export default function JournalPage() {
             <aside style={sx('width:100%;min-width:0;border:1px solid var(--line);border-radius:14px;background:var(--surface);box-shadow:var(--shadow-pop);overflow:hidden;animation:tgxDrawer .2s ease-out')}>
               <div style={sx('padding:18px 21px;border-bottom:1px solid var(--line);display:flex;align-items:flex-start;justify-content:space-between;gap:10px')}>
                 <div>
-                  <div style={sx('font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-faint);font-weight:600')}>{dayCell.day} {monthLabel}</div>
+                  <div style={sx('font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-faint);font-weight:600')}>{new Date(`${dayCell.key}T12:00:00`).toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' })}</div>
                   <div style={sx("margin-top:7px;font:700 26px/1 'Space Grotesk',sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.02em", { color: signFg(dayCell.n) })}>{money(dayCell.n, cur, 2)}</div>
                 </div>
                 <button type="button" onClick={() => setDay(null)} aria-label="Close" style={sx('width:26px;height:26px;border:1px solid var(--line);border-radius:7px;background:var(--surface-2);color:var(--ink-3);display:grid;place-items:center')}>
                   <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg>
                 </button>
               </div>
+              {dayCell.has && <div style={sx('padding:8px 21px 0;font-size:12px;color:var(--ink-3)')}>{plural(dayCell.trades.length, 'trade')} · {dayCell.trades.filter((t) => pnlOf(t) > 0).length} won</div>}
               <div style={sx('padding:13px 18px 6px;font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-faint);font-weight:600')}>Trades</div>
               {dayCell.trades.length === 0 && <div style={sx('padding:10px 18px;border-bottom:1px solid var(--line);font-size:12.5px;color:var(--ink-3)')}>No closed trades on this day.</div>}
               {dayCell.trades.map((t) => {
@@ -546,6 +610,15 @@ export default function JournalPage() {
                   </div>
                 );
               })}
+              <div style={sx('padding:13px 18px 6px;font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-faint);font-weight:600')}>Rule breaks</div>
+              {dayCell.breaks.length === 0 && <div style={sx('padding:10px 18px;border-bottom:1px solid var(--line);font-size:12.5px;color:var(--ink-3)')}>No rules broken on this day.</div>}
+              {dayCell.breaks.map((b, i) => (
+                <div key={b.id || i} style={sx('display:flex;align-items:center;gap:10px;padding:10px 18px;border-bottom:1px solid var(--line);font-size:13px')}>
+                  <span style={sx('width:7px;height:7px;border-radius:50%;flex:none;background:var(--red-solid, var(--red))')} />
+                  <span style={sx('font-weight:600;flex:1;min-width:0')}>{RULE_NAME[breachRule(b)] || 'Rule break'}</span>
+                  <span style={sx('color:var(--ink-3);font-size:12px;font-variant-numeric:tabular-nums')}>{new Date(b.createdAt).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' })}</span>
+                </div>
+              ))}
               <div style={sx('padding:14px 18px')}>
                 <button type="button" onClick={() => navigate('/dashboard/trades')} style={sx('width:100%;padding:9px;border:1px solid var(--line-strong);border-radius:9px;background:var(--surface);color:var(--ink);font-size:12.5px;font-weight:700')}>Open these in all trades</button>
               </div>

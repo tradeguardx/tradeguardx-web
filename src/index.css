@@ -1458,6 +1458,17 @@
 [data-tgx] .jn-day:hover{border-color:var(--line-strong)!important}
 @media (max-width:820px){[data-tgx] .jn-two{grid-template-columns:1fr!important}[data-tgx] .jn-beh{grid-template-columns:1fr!important}[data-tgx] .jn-beh > section:first-child{width:100%!important}}
 @media (max-width:820px){[data-tgx] .jn-cal{grid-template-columns:1fr!important}}
+[data-tgx] .jn-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr)) minmax(0,.85fr);gap:6px}
+[data-tgx] .jn-grid > .jn-day,[data-tgx] .jn-grid > .jn-wk:not(span),[data-tgx] .jn-grid > span:empty{height:84px}
+[data-tgx] .jn-day:disabled:hover{border-color:var(--line)!important}
+@media (max-width:640px){
+  [data-tgx] .jn-grid{grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+  [data-tgx] .jn-grid > .jn-day,[data-tgx] .jn-grid > span:empty{height:auto;aspect-ratio:1}
+  [data-tgx] .jn-day{padding:5px!important;border-radius:8px!important}
+  [data-tgx] .jn-day span{font-size:10.5px!important}
+  [data-tgx] .jn-wk,[data-tgx] .jn-hide-sm{display:none!important}
+  [data-tgx] .jn-sum{display:grid!important;grid-template-columns:1fr 1fr;width:100%;row-gap:12px!important}
+}
 /* Phones: rule rows drop the status chip beside the toggle (it moves into the expanded panel) and the panel loses its 63px glyph indent. */
 @media (max-width:560px){[data-tgx-rxstatus]{display:none!important}[data-tgx-rxstatus-sm]{display:inline-block!important}[data-tgx-rxpanel]{padding:2px 18px 19px 18px!important}}
 /* Phones: the segmented tabs become a 2×2 grid and stat cards sit two per row. */
