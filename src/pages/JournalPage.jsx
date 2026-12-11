@@ -304,7 +304,7 @@ export default function JournalPage() {
     : [{ k: 'Month', v: money(monthTotal, cur, 2), fg: signFg(monthTotal) },
       { k: 'Green / red days', v: <><span style={{ color: 'var(--mint)' }}>{green}</span><span style={{ color: 'var(--ink-faint)' }}> / </span><span style={{ color: 'var(--red)' }}>{red}</span></>, fg: 'var(--ink)' },
       { k: 'Trades', v: String(monthTrades), fg: 'var(--ink)' },
-      { k: 'Best / worst day', v: <><span style={{ color: signFg(best) }}>{money(best, cur, 2)}</span><span style={{ color: 'var(--ink-faint)' }}> / </span><span style={{ color: signFg(worst) }}>{money(worst, cur, 2)}</span></>, fg: 'var(--ink)' }];
+      monthCells.length === 1 ? { k: 'Only day traded', v: money(best, cur, 2), fg: signFg(best) } : { k: 'Best / worst day', v: <><span style={{ color: signFg(best) }}>{money(best, cur, 2)}</span><span style={{ color: 'var(--ink-faint)' }}> / </span><span style={{ color: signFg(worst) }}>{money(worst, cur, 2)}</span></>, fg: 'var(--ink)' }];
   const dayCell = day ? cells.find((c) => c.key === day) : null;
   const dayNames = weekStartsMon ? ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] : ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
