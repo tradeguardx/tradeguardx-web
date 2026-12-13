@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { sx } from './shell/sx';
 import { useIsMobile } from '../../hooks/useIsMobile';
 
@@ -27,10 +28,35 @@ import { useIsMobile } from '../../hooks/useIsMobile';
  *     a rendering fault rather than a breadcrumb. The separator now trails the
  *     chip it follows, the way every breadcrumb does, so a wrapped line begins
  *     with a word.
+ *
+ * MOTION: the chips light up one after another, in the order you tap them, so
+ * the row reads as a route and not as three unrelated buttons. It walks the
+ * route three times and then rests: a loop that never stops beside text people
+ * are reading is a distraction. Nothing moves for reduced-motion users.
  */
+const TAP_MS = 850;
+const PASSES = 3;
+
 export default function VenuePath({ venue }) {
   const path = venue?.navPath;
   const isMobile = useIsMobile();
+  const count = path?.length ?? 0;
+  const [tick, setTick] = useState(-1);
+  useEffect(() => {
+    if (count < 2) return undefined;
+    if (typeof window === 'undefined' || !window.matchMedia) return undefined;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+    // One beat per chip plus one beat of rest between passes.
+    const beats = (count + 1) * PASSES;
+    let n = 0;
+    const id = setInterval(() => {
+      setTick(n < beats ? n : -1);
+      if (n >= beats) clearInterval(id);
+      n += 1;
+    }, TAP_MS);
+    return () => clearInterval(id);
+  }, [count]);
+  const lit = tick < 0 ? -1 : tick % (count + 1);
   if (!path?.length) return null;
   // A four-tap path (Exness) wraps on a phone as three chips and a lone
   // fourth. Two per row reads as an even 2×2 instead; short paths stay a row.
@@ -47,13 +73,13 @@ export default function VenuePath({ venue }) {
       <div style={sx(grid ? 'display:grid;grid-template-columns:1fr 1fr;gap:7px' : 'display:flex;align-items:center;gap:7px;flex-wrap:wrap')}>
         {path.map((tap, i) => (
           <span key={tap} style={sx('display:inline-flex;align-items:center;gap:7px;white-space:nowrap;min-width:0')}>
-            <span style={sx('padding:6px 11px;border:1px solid var(--line-strong);border-radius:8px;background:var(--surface-2);font-size:12.5px;font-weight:600', grid ? 'flex:1;min-width:0;text-align:center;overflow:hidden;text-overflow:ellipsis' : '')}>
+            <span style={sx('padding:6px 11px;border:1px solid var(--line-strong);border-radius:8px;background:var(--surface-2);font-size:12.5px;font-weight:600;transition:background .3s ease,border-color .3s ease,box-shadow .3s ease,transform .3s ease', grid ? 'flex:1;min-width:0;text-align:center;overflow:hidden;text-overflow:ellipsis' : '', lit === i ? 'border-color:var(--mint);background:var(--mint-tint);box-shadow:0 0 0 3px var(--mint-tint);transform:translateY(-1px)' : '')}>
               {tap}
             </span>
             {/* In the grid the last chip keeps an invisible arrow so all four
                 chips are the same width. */}
             {(i < path.length - 1 || grid) && (
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--ink-faint)" strokeWidth="2" strokeLinecap="round" aria-hidden style={i === path.length - 1 ? { visibility: 'hidden', flex: 'none' } : { flex: 'none' }}>
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--ink-faint)" strokeWidth="2" strokeLinecap="round" aria-hidden style={i === path.length - 1 ? { visibility: 'hidden', flex: 'none' } : { flex: 'none', transition: 'transform .3s ease, opacity .3s ease', opacity: lit === i ? 1 : 0.7, transform: lit === i ? 'translateX(2px)' : 'none' }}>
                 <path d="M9 6l6 6-6 6" />
               </svg>
             )}

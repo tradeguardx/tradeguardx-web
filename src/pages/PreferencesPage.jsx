@@ -13,7 +13,7 @@ import TimezoneSetting from '../components/dashboard/TimezoneSetting';
  * sign-in. The tweak props (accent, chrome) sit under Display.
  */
 
-const MONO = "font:600 9.5px/1 'JetBrains Mono',monospace;letter-spacing:.15em;text-transform:uppercase;color:var(--ink-faint);margin-bottom:9px";
+const MONO = "font:700 10.5px/1 Manrope,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-faint);margin-bottom:9px";
 const H3 = "margin:0;font:600 16.5px/1.2 'Space Grotesk',sans-serif;letter-spacing:-.018em";
 const CARD = 'margin-bottom:16px;border:1px solid var(--line);border-radius:18px;background:var(--surface);box-shadow:var(--shadow-card);overflow:hidden';
 
@@ -95,10 +95,6 @@ export default function PreferencesPage() {
           <div>
             <div style={sx(MONO)}>Week starts on</div>
             <Options k="weekStart" value={prefs.weekStart} onPick={setPref} options={[{ v: 'mon', label: 'Monday', note: 'Calendar starts Monday' }, { v: 'sun', label: 'Sunday', note: 'Calendar starts Sunday' }]} />
-          </div>
-          <div>
-            <div style={sx(MONO)}>Accent</div>
-            <Options k="accent" value={prefs.accent} onPick={setPref} options={[{ v: 'mint', label: 'Mint', note: 'Default · green accent' }, { v: 'signal', label: 'Signal', note: 'Amber accent' }, { v: 'ion', label: 'Ion', note: 'Blue accent' }]} />
           </div>
           <div>
             <div style={sx(MONO)}>Chrome</div>

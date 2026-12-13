@@ -46,7 +46,7 @@ export default function RulePlan({ report, cta, enterProps = {} }) {
      on the Rules page. Nothing here says paying creates them. */
   const label = switches ? 'Switch on the guard →' : cta?.label;
   const lead = !calm && report.revengeTrades > 0
-    ? <><span style={sx('color:var(--red)')}>{report.revengeTrades} revenge trade{report.revengeTrades === 1 ? '' : 's'}.</span> {n === 1 ? 'One rule' : `${n} rules`} stop them.</>
+    ? <><span style={sx('color:var(--red)')}>{report.revengeTrades} revenge trade{report.revengeTrades === 1 ? '' : 's'}.</span> {n === 1 ? (report.revengeTrades === 1 ? 'One rule stops it.' : 'One rule stops them.') : `${n} rules stop ${report.revengeTrades === 1 ? 'it' : 'them'}.`}</>
     : calm ? 'Keep it this way with two rules' : `${n === 1 ? 'One rule' : `${n} rules`} that stop this`;
   const btn = 'flex:none;display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:46px;padding:11px 20px;border:0;border-radius:12px;background:var(--mint-solid);color:var(--on-mint);font-size:14.5px;font-weight:800;text-decoration:none;cursor:pointer;box-shadow:var(--glow-mint);white-space:nowrap';
   const btnInner = <>{switches && <Power />}{label}</>;
@@ -99,7 +99,7 @@ function RuleCard({ r, n, switches }) {
         </span>
         <span style={sx('flex:1;min-width:0')}>
           <span style={sx("display:block;font:600 15px/1.2 'Space Grotesk',sans-serif;letter-spacing:-.01em;color:var(--ink)")}>{RULE_NAME[r.rule] ?? r.rule}</span>
-          <span style={sx("display:block;margin-top:3px;font:600 9.5px/1 'JetBrains Mono',monospace;letter-spacing:.1em;text-transform:uppercase", { color: toneFg(tone) })}>{SEVERITY[r.status] ?? SEVERITY.good}</span>
+          <span style={sx("display:block;margin-top:3px;font:700 10.5px/1 Manrope,sans-serif;letter-spacing:.06em;text-transform:uppercase", { color: toneFg(tone) })}>{SEVERITY[r.status] ?? SEVERITY.good}</span>
         </span>
         {switches && (
           <span className="rv-toggle" role="img" aria-label="Not running — your guard is off">

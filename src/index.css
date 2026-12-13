@@ -425,81 +425,6 @@
 }
 
 /* ── Dashboard theme tokens ── */
-[data-dash-theme="dark"] {
-  /* ── Redesign tokens (dark) ─────────────────────────────────────── */
-  --bg:#05070d; --bg-deep:#03050a; --bg-header:rgba(7,10,17,.78); --bg-sidebar:var(--bg-deep);
-  --surface:#0a0e18; --surface-2:#111828; --surface-3:#1b2334;
-  --line:rgba(255,255,255,.065); --line-strong:rgba(255,255,255,.15); --line-input:rgba(255,255,255,.26);
-  --ink:#eef2f8; --ink-2:#9dacc1; --ink-3:#8593a8; --ink-faint:#72829a;
-  --mint:#3ae8c0; --mint-solid:#00d4aa; --on-mint:#02241d;
-  --mint-tint:rgba(0,212,170,.12); --mint-line:rgba(0,212,170,.34);
-  --amber:#f8cd68; --amber-solid:#f0b429;
-  --amber-tint:rgba(240,180,41,.12); --amber-line:rgba(240,180,41,.32);
-  --red:#ff9086; --red-solid:#ef4444; --red-btn:#c8322a;
-  --red-tint:rgba(239,68,68,.13); --red-line:rgba(239,68,68,.34);
-  /* Tone used while a verdict is still unknown (guard state loading). Grey on
-     purpose: any coloured answer here would be a guess. */
-  --neutral:var(--ink-3); --neutral-solid:var(--surface-3);
-  --neutral-tint:var(--surface-2); --neutral-line:var(--line);
-
-  /* ── Tax centre, dark ──────────────────────────────────────────
-     These existed ONLY under [data-dash-theme="light"], so in dark every
-     var(--tax-*) resolved to nothing and fell back to inherited text. The page
-     rendered monochrome: a positive result in the same white as a negative
-     one, status chips with no status, amber warnings indistinguishable from
-     the rest. On a page whose job is to show whether a year made or lost
-     money, losing the one signal that says which is not a cosmetic problem.
-
-     Derived from the dashboard's own semantic tokens rather than picked
-     afresh — the tax centre should not be the one surface where green means a
-     different green. The -soft fills are low-alpha tints, not the light
-     theme's near-white washes, which would glow on #05070d. */
-  --tax-pos: var(--mint);
-  --tax-pos-soft: rgba(0,212,170,.10);
-  --tax-neg: var(--red);
-  --tax-neg-soft: rgba(239,68,68,.10);
-  --tax-warn: var(--amber);
-  --tax-warn-soft: rgba(240,180,41,.10);
-  --tax-accent: var(--mint-solid);
-  /* Violet has no dashboard equivalent; lifted for contrast on a dark card. */
-  --tax-violet: #b89cff;
-  --tax-violet-soft: rgba(139,92,246,.13);
-  --violet:#bda6ff; --blue:#7cb9ff; --gold:#f0b429;
-  --grid:rgba(255,255,255,.035);
-  --wash: radial-gradient(ellipse 70% 60% at 0% 0%, rgba(0,212,170,.14), transparent 60%);
-  --glow-mint: 0 8px 24px -8px rgba(0,212,170,.55);
-  --shadow-card: 0 4px 28px rgba(0,0,0,0.38), 0 0 0 1px rgba(255,255,255,0.045);
-  --shadow-pop: 0 18px 60px -12px rgba(0,0,0,0.65), 0 0 0 1px rgba(255,255,255,0.06);
-  --shadow-lift: 0 10px 30px -10px rgba(0,0,0,0.5);
-
-  /* ── Legacy aliases: every existing --dash-* consumer reads the new palette ── */
-  --dash-text: var(--ink);
-  --dash-bg: var(--bg);
-  --dash-bg-raised: var(--surface);
-  --dash-bg-card: var(--surface-2);
-  --dash-bg-card-hover: var(--surface-3);
-  --dash-bg-input: var(--surface-2);
-  --dash-bg-header: var(--bg-header);
-  --dash-bg-sidebar: var(--bg-deep);
-  --dash-border: var(--line);
-  --dash-border-hover: var(--line-strong);
-  --dash-text-primary: var(--ink);
-  --dash-text-secondary: var(--ink-2);
-  --dash-text-muted: var(--ink-3);
-  --dash-text-faint: var(--ink-faint);
-  --dash-accent: var(--mint);
-  --dash-glow-accent: rgba(0,212,170,0.06);
-  --dash-glow-indigo: rgba(99,102,241,0.04);
-  --dash-toggle-track: rgba(255,255,255,0.06);
-  --dash-progress-bg: rgba(255,255,255,0.05);
-  --dash-shadow-card: var(--shadow-card);
-  --dash-shadow-inset-top: inset 0 1px 0 0 rgba(255,255,255,0.07);
-  --dash-shadow-header: 0 8px 36px -14px rgba(0,0,0,0.55);
-  --dash-grid-line: var(--grid);
-  --dash-skeleton: rgba(255,255,255,0.08);
-  --accent: var(--mint-solid);
-}
-
 [data-dash-theme="light"] {
   --tgx-x-color: #00a383;
   --tax-pos: #059669;
@@ -513,17 +438,22 @@
   --tax-violet-soft: #f5f3ff;
 
   /* ── Redesign tokens (light) ────────────────────────────────────── */
-  --bg:#eef1f6; --bg-deep:#e7ebf2; --bg-header:rgba(255,255,255,.8);
+  /* v2 (13 Dec 2026). The canvas is a quiet neutral with almost no hue, so
+     the only strong colour on a screen is a status: green safe, amber
+     caution, red stop. The eye goes to the status first, every time. */
+  --bg:#f4f5f8; --bg-deep:#eceef3; --bg-header:rgba(255,255,255,.82);
   /* White like the top bar (owner, 3 Dec 2026); was --bg-deep, a shade darker. */
   --bg-sidebar:#ffffff;
-  --surface:#ffffff; --surface-2:#f4f6fa; --surface-3:#e9edf3;
-  --line:rgba(15,23,42,.10); --line-strong:rgba(15,23,42,.19); --line-input:rgba(15,23,42,.32);
+  --surface:#ffffff; --surface-2:#f5f6f9; --surface-3:#eaedf2;
+  --line:rgba(15,23,42,.08); --line-strong:rgba(15,23,42,.17); --line-input:rgba(15,23,42,.30);
   --ink:#0a1120; --ink-2:#2f3d52; --ink-3:#47566c; --ink-faint:#5b6a80;
   --mint:#00755f; --mint-solid:#00b894; --on-mint:#02241d;
   --mint-tint:rgba(0,184,148,.13); --mint-line:rgba(0,160,128,.36);
-  --amber:#8a4d00; --amber-solid:#e0a11c;
-  --amber-tint:rgba(240,180,41,.17); --amber-line:rgba(200,110,6,.36);
-  --red:#b62a22; --red-solid:#e03b30; --red-btn:#bc2b22;
+  /* One amber for every warning (was two: this and --ov-warn). Text is a
+     deep amber that passes AA on white; the solid fills bars and buttons. */
+  --amber:#a15600; --amber-solid:#f59e0b;
+  --amber-tint:rgba(245,158,11,.14); --amber-line:rgba(217,119,6,.40);
+  --red:#b8271f; --red-solid:#e5463c; --red-btn:#c62d24;
   --red-tint:rgba(224,59,48,.10); --red-line:rgba(224,59,48,.32);
   --neutral:var(--ink-3); --neutral-solid:var(--surface-3);
   --neutral-tint:var(--surface-2); --neutral-line:var(--line);
@@ -531,7 +461,7 @@
   --grid:rgba(15,23,42,.05);
   --wash: radial-gradient(ellipse 70% 60% at 0% 0%, rgba(0,184,148,.16), transparent 60%);
   --glow-mint: 0 8px 24px -8px rgba(0,184,148,.45);
-  --shadow-card: 0 1px 2px rgba(15,23,42,0.04), 0 8px 28px rgba(15,23,42,0.06);
+  --shadow-card: 0 1px 2px rgba(15,23,42,0.04), 0 14px 32px -18px rgba(15,23,42,0.16);
   --shadow-pop: 0 18px 60px -12px rgba(15,23,42,0.28), 0 0 0 1px rgba(15,23,42,0.06);
   --shadow-lift: 0 10px 30px -10px rgba(15,23,42,0.18);
 
@@ -542,7 +472,7 @@
   --dash-bg-card-hover: var(--surface-2);
   --dash-bg-input: var(--surface-2);
   --dash-bg-header: var(--bg-header);
-  --dash-bg-sidebar: #070d18;
+  --dash-bg-sidebar: var(--bg-sidebar);
   --dash-border: var(--line);
   --dash-border-hover: var(--line-strong);
   --dash-text-primary: var(--ink);
@@ -567,11 +497,6 @@
   background-color: var(--dash-bg-raised);
   box-shadow: var(--dash-shadow-card), var(--dash-shadow-inset-top);
 }
-
-[data-dash-theme="dark"] .dash-panel {
-  background-image: linear-gradient(180deg, rgba(255,255,255,0.05) 0%, transparent 44%);
-}
-
 [data-dash-theme="light"] .dash-panel {
   background-image: linear-gradient(180deg, rgba(255,255,255,0.92) 0%, transparent 36%);
 }
@@ -691,15 +616,6 @@
   background-size: 48px 48px;
   mask-image: radial-gradient(ellipse 85% 75% at 50% 0%, black, transparent);
 }
-[data-dash-theme="dark"] .pairing-card-grid {
-  opacity: 0.35;
-  background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
-  background-size: 48px 48px;
-  mask-image: radial-gradient(ellipse 80% 70% at 50% 0%, black, transparent);
-}
-
 [data-dash-theme="light"] .pairing-wait {
   border: 1px solid #f59e0b;
   background: linear-gradient(165deg, #fffbeb 0%, #fef3c7 45%, #fde68a 100%);
@@ -707,125 +623,58 @@
     0 4px 18px rgba(245, 158, 11, 0.2),
     inset 0 1px 0 rgba(255, 255, 255, 0.7);
 }
-[data-dash-theme="dark"] .pairing-wait {
-  border: 1px solid rgba(251, 191, 36, 0.55);
-  background: linear-gradient(165deg, rgba(120, 53, 15, 0.65) 0%, rgba(55, 32, 8, 0.55) 100%);
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
-}
-
 [data-dash-theme="light"] .pairing-wait-title {
   color: #78350f;
 }
-[data-dash-theme="dark"] .pairing-wait-title {
-  color: #fef3c7;
-}
-
 [data-dash-theme="light"] .pairing-wait-body {
   color: #92400e;
 }
-[data-dash-theme="dark"] .pairing-wait-body {
-  color: #fde68a;
-}
-
 [data-dash-theme="light"] .pairing-wait-mono {
   color: #9a3412;
   font-weight: 700;
 }
-[data-dash-theme="dark"] .pairing-wait-mono {
-  color: #fcd34d;
-  font-weight: 700;
-}
-
 [data-dash-theme="light"] .pairing-wait-icon {
   background: linear-gradient(180deg, #fde68a 0%, #fcd34d 100%);
   color: #92400e;
   border: 1px solid #f59e0b;
   box-shadow: 0 2px 8px rgba(245, 158, 11, 0.25);
 }
-[data-dash-theme="dark"] .pairing-wait-icon {
-  background: rgba(251, 191, 36, 0.2);
-  color: #fde68a;
-  border: 1px solid rgba(251, 191, 36, 0.45);
-}
-
 [data-dash-theme="light"] .pairing-wait-timer {
   background: #ffffff;
   border: 2px solid #f59e0b;
   box-shadow: 0 2px 10px rgba(245, 158, 11, 0.22);
 }
-[data-dash-theme="dark"] .pairing-wait-timer {
-  background: rgba(15, 23, 42, 0.65);
-  border: 2px solid rgba(251, 191, 36, 0.45);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
-}
-
 [data-dash-theme="light"] .pairing-wait-timer-label {
   color: #b45309;
 }
-[data-dash-theme="dark"] .pairing-wait-timer-label {
-  color: #fcd34d;
-}
-
 [data-dash-theme="light"] .pairing-wait-timer-digits {
   color: #0f172a;
 }
-[data-dash-theme="dark"] .pairing-wait-timer-digits {
-  color: #fffbeb;
-}
-
 [data-dash-theme="light"] .pairing-pill-idle {
   border-color: #cbd5e1;
   background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
   color: #334155;
   box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
 }
-[data-dash-theme="dark"] .pairing-pill-idle {
-  border-color: rgba(148, 163, 184, 0.35);
-  background: rgba(51, 65, 85, 0.35);
-  color: #e2e8f0;
-}
-
 [data-dash-theme="light"] .pairing-pill-checking {
   border-color: #99f6e4;
   background: #ecfdf5;
   color: #0f766e;
 }
-[data-dash-theme="dark"] .pairing-pill-checking {
-  border-color: rgba(45, 212, 191, 0.35);
-  background: rgba(6, 78, 59, 0.35);
-  color: #99f6e4;
-}
-
 [data-dash-theme="light"] .pairing-pill-live {
   border-color: #6ee7b7;
   background: linear-gradient(90deg, #ecfdf5 0%, #d1fae5 100%);
   color: #065f46;
   box-shadow: 0 2px 12px rgba(16, 185, 129, 0.2);
 }
-[data-dash-theme="dark"] .pairing-pill-live {
-  border-color: rgba(52, 211, 153, 0.45);
-  background: linear-gradient(90deg, rgba(6, 78, 59, 0.5) 0%, rgba(4, 47, 46, 0.45) 100%);
-  color: #a7f3d0;
-}
-
 [data-dash-theme="light"] .pairing-connected {
   border-color: #34d399;
   background: linear-gradient(145deg, #ecfdf5 0%, #d1fae5 40%, #ffffff 100%);
   box-shadow: 0 6px 28px rgba(16, 185, 129, 0.18);
 }
-[data-dash-theme="dark"] .pairing-connected {
-  border-color: rgba(52, 211, 153, 0.5);
-  background: linear-gradient(145deg, rgba(6, 78, 59, 0.55) 0%, rgba(15, 23, 42, 0.5) 100%);
-  box-shadow: 0 8px 40px rgba(0, 0, 0, 0.35);
-}
-
 [data-dash-theme="light"] .pairing-connected-title {
   color: #065f46;
 }
-[data-dash-theme="dark"] .pairing-connected-title {
-  color: #d1fae5;
-}
-
 [data-dash-theme="light"] .pairing-code-shell {
   border-color: #2dd4bf;
   background: linear-gradient(180deg, rgba(236, 253, 245, 0.95) 0%, #ffffff 55%);
@@ -833,21 +682,9 @@
     0 0 0 1px rgba(13, 148, 136, 0.12),
     0 18px 40px -12px rgba(15, 23, 42, 0.12);
 }
-[data-dash-theme="dark"] .pairing-code-shell {
-  border-color: rgba(45, 212, 191, 0.45);
-  background: linear-gradient(180deg, rgba(6, 78, 59, 0.25) 0%, rgba(15, 23, 42, 0.35) 100%);
-  box-shadow:
-    0 0 0 1px rgba(0, 212, 170, 0.15),
-    0 24px 48px -12px rgba(0, 0, 0, 0.45);
-}
-
 [data-dash-theme="light"] .pairing-code-label {
   color: #0f766e;
 }
-[data-dash-theme="dark"] .pairing-code-label {
-  color: #5eead4;
-}
-
 [data-dash-theme="light"] .pairing-code-copy {
   border-color: rgba(13, 148, 136, 0.4);
   background: linear-gradient(180deg, #0d9488 0%, #0f766e 100%);
@@ -857,35 +694,15 @@
 [data-dash-theme="light"] .pairing-code-copy:hover {
   background: linear-gradient(180deg, #0f766e 0%, #115e59 100%);
 }
-[data-dash-theme="dark"] .pairing-code-copy {
-  border-color: rgba(52, 211, 153, 0.45);
-  background: linear-gradient(180deg, #34d399 0%, #10b981 100%);
-  color: #022c22;
-  box-shadow: 0 2px 10px rgba(16, 185, 129, 0.25);
-}
-[data-dash-theme="dark"] .pairing-code-copy:hover {
-  filter: brightness(1.08);
-}
-
 [data-dash-theme="light"] .pairing-orb {
   opacity: 0.45;
 }
-[data-dash-theme="dark"] .pairing-orb {
-  opacity: 1;
-}
-
 [data-dash-theme="light"] .pairing-connected-icon {
   border-color: rgba(16, 185, 129, 0.45);
   background: linear-gradient(180deg, rgba(236, 253, 245, 0.9) 0%, rgba(209, 250, 229, 0.85) 100%);
   color: #059669;
   box-shadow: 0 2px 8px rgba(16, 185, 129, 0.15);
 }
-[data-dash-theme="dark"] .pairing-connected-icon {
-  border-color: rgba(52, 211, 153, 0.35);
-  background: rgba(6, 78, 59, 0.45);
-  color: #a7f3d0;
-}
-
 [data-dash-theme="light"] .pairing-disconnect-btn {
   border-color: var(--dash-border);
   background: #ffffff;
@@ -895,15 +712,6 @@
   background: #f8fafc;
   border-color: #cbd5e1;
 }
-[data-dash-theme="dark"] .pairing-disconnect-btn {
-  border-color: rgba(255, 255, 255, 0.12);
-  background: rgba(255, 255, 255, 0.06);
-  color: #e2e8f0;
-}
-[data-dash-theme="dark"] .pairing-disconnect-btn:hover {
-  background: rgba(255, 255, 255, 0.1);
-}
-
 /* ==========================================================================
    Crypto landing — continuous animations ported from the reference artifact.
    Used by the StoryHero device, rules grid, and phone/alerts mockups.
@@ -961,16 +769,9 @@
 [data-tgx] h1,[data-tgx] h2,[data-tgx] h3,[data-tgx] h4{font-family:'Space Grotesk',system-ui,sans-serif;margin:0}
 [data-tgx] .tnum{font-variant-numeric:tabular-nums}
 
-/* §6 tweak props — accent rewires the mint set; chrome reshapes depth */
-[data-dash-theme="dark"][data-accent="signal"]{--on-mint:#1f1300;--mint:#ffc861;--mint-solid:#f2a615;--mint-tint:rgba(242,166,21,.12);--mint-line:rgba(242,166,21,.34);--glow-mint:0 8px 24px -8px rgba(242,166,21,.55);--wash:radial-gradient(ellipse 70% 60% at 0% 0%,rgba(242,166,21,.14),transparent 60%)}
-[data-dash-theme="light"][data-accent="signal"]{--on-mint:#1f1300;--mint:#8a4f00;--mint-solid:#d98c00;--mint-tint:rgba(217,140,0,.13);--mint-line:rgba(217,140,0,.36);--glow-mint:0 8px 24px -8px rgba(217,140,0,.45);--wash:radial-gradient(ellipse 70% 60% at 0% 0%,rgba(217,140,0,.16),transparent 60%)}
-[data-dash-theme="dark"][data-accent="ion"]{--on-mint:#ffffff;--mint:#9fb4ff;--mint-solid:#5b76f7;--mint-tint:rgba(91,118,247,.12);--mint-line:rgba(91,118,247,.34);--glow-mint:0 8px 24px -8px rgba(91,118,247,.55);--wash:radial-gradient(ellipse 70% 60% at 0% 0%,rgba(91,118,247,.14),transparent 60%)}
-[data-dash-theme="light"][data-accent="ion"]{--on-mint:#ffffff;--mint:#3040c4;--mint-solid:#4457e8;--mint-tint:rgba(68,87,232,.13);--mint-line:rgba(68,87,232,.36);--glow-mint:0 8px 24px -8px rgba(68,87,232,.45);--wash:radial-gradient(ellipse 70% 60% at 0% 0%,rgba(68,87,232,.16),transparent 60%)}
-/* Notices follow the accent too. Trial notices, setup nudges, the guard band,
-   alerts and "warning" chips used a fixed amber; now the warning tone is the
-   user's accent. Red stays red: it is reserved for real danger (payment
-   failed, key disconnected, a rule breached). */
-[data-accent]{--amber:var(--mint);--amber-solid:var(--mint-solid);--amber-tint:var(--mint-tint);--amber-line:var(--mint-line)}
+/* §6 tweak props — chrome reshapes depth. (The accent picker was removed
+   13 Dec 2026: green means safe, amber warning, red stop, on every screen.) */
+html:has([data-tgx]),html:has([data-tgx]) body{color-scheme:light;background:#f4f5f8}
 [data-chrome="flat"]{--shadow-card:none;--shadow-pop:0 0 0 1px var(--line-strong);--shadow-lift:none;--glow-mint:none;--grid:transparent;--wash:none;--line:var(--line-strong)}
 [data-chrome="print"]{--shadow-card:none;--shadow-pop:none;--shadow-lift:none;--glow-mint:none;--grid:transparent;--wash:none;--line:rgba(0,0,0,.2);--line-strong:rgba(0,0,0,.35)}
 [data-chrome="print"] .dsh-card,[data-chrome="print"] .dsh-panel,[data-chrome="print"] .dsh-inset,[data-chrome="print"] .dsh-btn,[data-chrome="print"] .dsh-input{border-radius:6px!important}
@@ -995,7 +796,7 @@
 [data-tgx] .dsh-proof-figure{font:700 21px/1 'Space Grotesk',system-ui,sans-serif;letter-spacing:-.03em;color:var(--mint);font-variant-numeric:tabular-nums}
 [data-tgx] .dsh-body{font-size:13.5px;line-height:1.55;color:var(--ink-2)}
 [data-tgx] .dsh-meta{font-size:11.5px;line-height:1.5;color:var(--ink-3)}
-[data-tgx] .dsh-mono{font:600 9.5px/1 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.15em;text-transform:uppercase;color:var(--ink-faint)}
+[data-tgx] .dsh-mono{font:700 10.5px/1 Manrope,system-ui,sans-serif;letter-spacing:.15em;text-transform:uppercase;color:var(--ink-faint)}
 [data-tgx] .dsh-mono--stat{letter-spacing:.17em}
 [data-tgx] .dsh-code{font-family:'JetBrains Mono',ui-monospace,monospace;font-variant-numeric:tabular-nums}
 /* Tax centre (left structurally unchanged) picks up the brief's mono face for its figures. */
@@ -1025,7 +826,7 @@
 [data-tgx] .dsh-grid-4{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,232px),1fr))}
 
 /* pills, chips */
-[data-tgx] .dsh-pill{display:inline-flex;align-items:center;gap:9px;padding:7px 13px 7px 11px;border-radius:999px;font:600 10px/1 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.15em;text-transform:uppercase;border:1px solid var(--line);background:var(--surface-2);color:var(--ink-3);white-space:nowrap}
+[data-tgx] .dsh-pill{display:inline-flex;align-items:center;gap:9px;padding:7px 13px 7px 11px;border-radius:999px;font:700 11px/1 Manrope,system-ui,sans-serif;letter-spacing:.15em;text-transform:uppercase;border:1px solid var(--line);background:var(--surface-2);color:var(--ink-3);white-space:nowrap}
 [data-tgx] .dsh-pill .dot{width:7px;height:7px;border-radius:999px;background:currentColor;flex:none}
 [data-tgx] .dsh-pill--mint{color:var(--mint);background:var(--mint-tint);border-color:var(--mint-line)}
 [data-tgx] .dsh-pill--amber{color:var(--amber);background:var(--amber-tint);border-color:var(--amber-line)}
@@ -1034,7 +835,7 @@
 [data-tgx] .dsh-pill--amber .dot{background:var(--amber-solid);box-shadow:0 0 0 3px var(--amber-tint)}
 [data-tgx] .dsh-pill--red .dot{background:var(--red-solid);box-shadow:0 0 0 3px var(--red-tint)}
 [data-tgx] .dsh-pill .dot--pulse{animation:tgxPulse 2.1s ease-in-out infinite}
-[data-tgx] .dsh-chip{display:inline-flex;align-items:center;padding:4px 9px;border-radius:999px;font:600 10px/1 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;border:1px solid var(--line);background:var(--surface-2);color:var(--ink-3)}
+[data-tgx] .dsh-chip{display:inline-flex;align-items:center;padding:4px 9px;border-radius:999px;font:700 11px/1 Manrope,system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;border:1px solid var(--line);background:var(--surface-2);color:var(--ink-3)}
 [data-tgx] .dsh-chip--mint{color:var(--mint);background:var(--mint-tint);border-color:var(--mint-line)}
 [data-tgx] .dsh-chip--amber{color:var(--amber);background:var(--amber-tint);border-color:var(--amber-line)}
 [data-tgx] .dsh-chip--red{color:var(--red);background:var(--red-tint);border-color:var(--red-line)}
@@ -1067,7 +868,6 @@
 /* §3.2 sidebar */
 .dsh-root{display:flex;min-height:100vh}
 .dsh-side{width:252px;flex:none;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;background:var(--bg-sidebar);border-right:1px solid var(--line)}
-[data-dash-theme="light"] .dsh-side{background:#070d18;border-right-color:rgba(255,255,255,.06)}
 .dsh-main{flex:1;min-width:0;display:flex;flex-direction:column;min-height:100vh}
 .dsb{display:flex;flex-direction:column;height:100%;color:#9fb0c4}
 .dsb-brand{display:flex;align-items:center;gap:11px;padding:19px 18px 16px;border-bottom:1px solid rgba(255,255,255,.07);text-decoration:none;color:#fff}
@@ -1075,14 +875,14 @@
 .dsb-brand__mark svg{width:18px;height:18px}
 .dsb-brand__name{font:600 15px/1.1 'Space Grotesk',system-ui,sans-serif;letter-spacing:-.015em}
 .dsb-nav{flex:1;overflow-y:auto;padding:10px}
-.dsb-group__label{font:600 9.5px/1 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-faint);padding:18px 9px 8px}
+.dsb-group__label{font:700 10.5px/1 Manrope,system-ui,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-faint);padding:18px 9px 8px}
 .dsb-link{position:relative;display:flex;align-items:center;gap:11px;width:100%;padding:9px 10px;border-radius:10px;border:0;background:transparent;color:#9fb0c4;font:500 13.5px/1 Manrope,system-ui,sans-serif;letter-spacing:-.005em;margin-bottom:2px;text-decoration:none;cursor:pointer;text-align:left}
 .dsb-link:hover{background:#152233;color:#fff}
 .dsb-link--active{background:#16283d;color:#fff}
 .dsb-link--active::before{content:'';position:absolute;left:0;top:9px;bottom:9px;width:2px;border-radius:2px;background:var(--mint-solid)}
 .dsb-link--active svg{color:var(--mint)}
 .dsb-link__label{flex:1}
-.dsb-badge{font:600 10px/1 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase;padding:3px 7px;border-radius:999px;background:rgba(255,255,255,.08);color:#b7c4d5}
+.dsb-badge{font:700 11px/1 Manrope,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:3px 7px;border-radius:999px;background:rgba(255,255,255,.08);color:#b7c4d5}
 .dsb-badge--mint{background:rgba(0,212,170,.16);color:#3ae8c0}
 .dsb-badge--red{background:rgba(239,68,68,.18);color:#ff9086}
 .dsb-foot{display:flex;gap:8px;padding:12px 14px;border-top:1px solid rgba(255,255,255,.07)}
@@ -1096,7 +896,7 @@
 .dsh-burger{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);display:none;place-items:center;cursor:pointer;padding:0}
 .dsw{position:relative}
 .dsw-btn{display:flex;align-items:center;gap:10px;padding:7px 11px 7px 9px;border-radius:10px;border:0;background:var(--surface-2);color:var(--ink);cursor:pointer;font:inherit;max-width:300px}
-.dsw-tag{flex:none;width:25px;height:25px;border-radius:7px;display:inline-flex;align-items:center;justify-content:center;font:600 10px/1 'JetBrains Mono',ui-monospace,monospace;background:var(--mint-tint);color:var(--mint)}
+.dsw-tag{flex:none;width:25px;height:25px;border-radius:7px;display:inline-flex;align-items:center;justify-content:center;font:700 11px/1 Manrope,system-ui,sans-serif;background:var(--mint-tint);color:var(--mint)}
 .dsw-text{display:flex;flex-direction:column;min-width:0;text-align:left}
 .dsw-label{font:600 13px/1.15 Manrope,system-ui,sans-serif;letter-spacing:-.005em;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dsw-venue{font-size:11px;line-height:1.2;color:var(--ink-3);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -1111,7 +911,7 @@
 .dks-btn{height:36px;padding:8px 14px;border-radius:9px;font:700 12.5px/1 Manrope,system-ui,sans-serif;font-variant-numeric:tabular-nums;display:inline-flex;align-items:center;gap:7px;border:1px solid transparent;background:var(--red-btn);color:#fff;cursor:pointer}
 .dks-btn--locked{background:var(--red-tint);color:var(--red);border-color:var(--red-line)}
 .dsh-search{display:inline-flex;align-items:center;gap:8px;padding:7px 10px;border-radius:9px;border:1px solid var(--line);background:transparent;color:var(--ink-3);font:400 12.5px/1 Manrope,system-ui,sans-serif;cursor:pointer}
-.dsh-search__k{font:500 10.5px/1 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.06em;padding:3px 5px;border-radius:5px;background:var(--surface-2);color:var(--ink-faint)}
+.dsh-search__k{font:700 11.5px/1 Manrope,system-ui,sans-serif;letter-spacing:.06em;padding:3px 5px;border-radius:5px;background:var(--surface-2);color:var(--ink-faint)}
 .dsh-bell{position:relative;width:34px;height:34px;border-radius:9px;border:1px solid var(--line);display:inline-flex;align-items:center;justify-content:center;color:var(--ink-2);text-decoration:none}
 .dsh-bell__dot{position:absolute;top:6px;right:7px;width:6px;height:6px;border-radius:999px;background:var(--red-solid)}
 .dav{position:relative}
@@ -1266,7 +1066,7 @@
 .dov-check__list{list-style:none;margin:14px 0 10px;padding:0;display:grid;gap:6px}
 .dov-check__item{display:flex;align-items:center;gap:12px;padding:12px 13px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line)}
 .dov-check__item--done{opacity:.6}
-.dov-check__n{width:24px;height:24px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font:500 10.5px/1 'JetBrains Mono',ui-monospace,monospace;background:var(--surface-3);color:var(--ink-2);flex:none}
+.dov-check__n{width:24px;height:24px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font:700 11.5px/1 Manrope,system-ui,sans-serif;background:var(--surface-3);color:var(--ink-2);flex:none}
 .dov-check__item--done .dov-check__n{background:var(--mint-tint);color:var(--mint)}
 .dov-check__label{flex:1;font:600 13.5px/1.35 Manrope,system-ui,sans-serif;color:var(--ink)}
 .dov-next__list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
@@ -1307,7 +1107,7 @@
 .dlg-commit__head .dsh-h2{margin-bottom:3px}
 .drx-explain{margin-bottom:20px}
 .drx-explain__item{padding:15px 16px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line);box-shadow:none}
-.drx-explain__n{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:var(--mint-tint);color:var(--mint);font:500 10.5px/1 'JetBrains Mono',ui-monospace,monospace;margin-bottom:10px}
+.drx-explain__n{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:var(--mint-tint);color:var(--mint);font:700 11.5px/1 Manrope,system-ui,sans-serif;margin-bottom:10px}
 .drx-explain__t{margin:0 0 4px;font:600 14.5px/1.2 'Space Grotesk',system-ui,sans-serif;letter-spacing:-.015em;color:var(--ink)}
 .dpf-section .dsh-h2{padding:18px 21px;border-bottom:1px solid var(--line)}
 .dpf-section__body{padding:6px 21px 21px}
@@ -1563,7 +1363,15 @@
    over is what forced them into a single column in the first place. */
 @media (max-width:560px){
   .lg-tile{padding:12px 12px 11px!important}
-  .lg-tile__v{font-size:19px!important;margin-top:8px!important}
+  .lg-body{padding:20px 16px 22px!important}
+  .lg-clock{font-size:44px!important}
+  /* The tiles above already say what happens at each end. */
+  .lg-track__more{display:none}
+  .lg-track__short{display:inline!important}
+  /* On a phone the budget tile and the track below already say it. */
+  .lg-body .ovx-ring,.lg-tile__ic{display:none!important}
+  .lg-tiles{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+  .lg-tile__v{font-size:22px!important;margin-top:10px!important}
   .lg-tile__note{font-size:10.5px!important;margin-top:7px!important}
 }
 
@@ -1936,7 +1744,7 @@
 
 /* Setup page "Need a hand?" cards (SetupVideoHelp / FounderHelp compact, 3 Dec 2026). */
 .nh{margin-top:28px}
-.nh-head{margin:0 0 10px;font:700 10.5px/1.2 'JetBrains Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2)}
+.nh-head{margin:0 0 10px;font:700 11px/1.2 Manrope,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2)}
 .nh-grid{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}
 @media (max-width:720px){.nh-grid{grid-template-columns:1fr}}
 .nh-card{position:relative;display:flex;align-items:center;gap:13px;width:100%;min-height:74px;padding:14px 16px;border:1px solid var(--line);border-radius:15px;background:var(--surface);color:var(--ink);text-align:left;text-decoration:none;font:inherit;cursor:pointer;overflow:hidden;transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease}
@@ -1964,3 +1772,110 @@
 /* MT server search: typed server names stay monospace (exact spelling
    matters), the hint reads as a normal sentence. */
 .mt-server-input::placeholder { font-family: 'Inter', system-ui, sans-serif; letter-spacing: 0; color: var(--ink-3); opacity: 1; }
+
+/* Overview, app style (Dec 2026). Desktop: hero beside a 2x2 of tiles.
+   Phone: one column, hero first, tiles stay 2x2 like an app's home screen. */
+[data-tgx] .ovx-top{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:14px;align-items:stretch;margin-bottom:14px}
+[data-tgx] .ovx-stack{display:grid;gap:14px}
+[data-tgx] .ovx-two{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:14px;align-items:start}
+[data-tgx] .ovx-two > :only-child{grid-column:1/-1}
+[data-tgx] .ovx-tile{transition:transform .15s ease,border-color .15s ease}
+[data-tgx] a.ovx-tile:hover,[data-tgx] button.ovx-tile:hover{transform:translateY(-1px);border-color:var(--line-strong)!important}
+[data-tgx] .ovx-row + .ovx-row{border-top:1px solid var(--line)}
+@media (max-width:860px){
+  [data-tgx] .ovx-top,[data-tgx] .ovx-two{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:640px){
+  [data-tgx] .ovx-title{display:none}
+  [data-tgx] .ovx-hero{padding:20px 18px!important;border-radius:20px!important}
+  [data-tgx] .ovx-big{font-size:40px!important}
+  [data-tgx] .ovx-tiles{gap:10px!important}
+  [data-tgx] .ovx-tile{padding:14px!important;border-radius:18px!important}
+  [data-tgx] .ovx-day,[data-tgx] .ovx-list,[data-tgx] .ovx-next{border-radius:18px!important}
+  [data-tgx] .ovx-next > a{width:100%}
+}
+[data-tgx]{--ov-warn:var(--amber);--ov-warn-solid:var(--amber-solid);--ov-warn-tint:var(--amber-tint);--ov-warn-line:var(--amber-line)}
+/* Your setup: five across on desktop, a swipe row on a phone (like an app's
+   status chips) so nothing is cut and nothing wraps into a wall. */
+@media (max-width: 860px) {
+  [data-tgx] .ovx-setup-items {
+    grid-template-columns: none !important;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(132px, 38%);
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    margin: 0 -16px;
+    padding: 0 16px 2px;
+    scroll-padding: 0 16px;
+  }
+  [data-tgx] .ovx-setup-items::-webkit-scrollbar { display: none; }
+  [data-tgx] .ovx-setup-item { scroll-snap-align: start; }
+}
+
+/* Beside the tiles the hero is stretched to their height: keep its content
+   centred so it never sits on a blank lower half. */
+@media (min-width: 861px) {
+  [data-tgx] .ovx-top > .ovx-hero { display: flex; flex-direction: column; justify-content: center; }
+}
+
+/* Rules on a phone: the list is the job. The tiles repeat what the rows say,
+   so they give their screen back; rows get tighter so one line fits. */
+@media (max-width: 640px) {
+  [data-tgx] .rx-tiles { display: none; }
+  [data-tgx] .rx-row { padding: 13px 14px !important; gap: 11px !important; }
+  [data-tgx] .rx-row .rx-ico { width: 30px !important; height: 30px !important; }
+  [data-tgx] [data-tgx-rxpanel] { padding: 2px 14px 16px 14px !important; }
+}
+
+/* A status card near the limit breathes: motion means distance to the limit. */
+[data-tgx] .ovx-hero[data-ov-breathe]{animation:ovxBreathe 1.8s ease-in-out infinite}
+@keyframes ovxBreathe{0%,100%{box-shadow:var(--shadow-card),0 0 0 0 var(--red-line)}50%{box-shadow:var(--shadow-card),0 0 0 6px var(--red-tint)}}
+@media (prefers-reduced-motion:reduce){[data-tgx] .ovx-hero[data-ov-breathe]{animation:none}}
+
+[data-tgx] .ovx-setup-todo{transition:transform .15s ease,box-shadow .15s ease}
+[data-tgx] .ovx-setup-todo:hover{transform:translateY(-2px)}
+[data-tgx] .ovx-cta{transition:transform .15s ease,filter .15s ease}
+[data-tgx] .ovx-cta:hover{transform:translateY(-1px);filter:brightness(1.06)}
+@media (max-width:640px){[data-tgx] .ovx-hero-mark{right:-40px!important;bottom:-56px!important;transform:scale(.75);transform-origin:bottom right}}
+@media (max-width:640px){
+  [data-tgx] .ovx-hero-row{gap:14px!important;align-items:flex-start!important}
+  [data-tgx] .ovx-ring{width:104px!important;height:104px!important}
+  [data-tgx] .ovx-ring > div > div:first-child{font-size:22px!important}
+  [data-tgx] .ovx-ring > div > div:last-child{font-size:10.5px!important}
+}
+
+/* ══ Light v2 (13 Dec 2026) ═══════════════════════════════════════════════
+   One quiet canvas with a little air at the top, so white cards lift off it
+   without heavy borders. Colour is kept for meaning. */
+[data-tgx]{background:radial-gradient(1100px 460px at 22% -8%,rgba(0,184,148,.075),transparent 62%),radial-gradient(900px 420px at 96% -6%,rgba(79,110,247,.055),transparent 60%),var(--bg);background-attachment:fixed}
+[data-tgx] ::selection{background:rgba(0,184,148,.22)}
+[data-tgx] button,[data-tgx] a{transition:background-color .15s ease,border-color .15s ease,color .15s ease,box-shadow .15s ease,transform .12s ease}
+[data-tgx] button:active:not(:disabled){transform:translateY(1px)}
+[data-tgx] *{scrollbar-width:thin;scrollbar-color:rgba(15,23,42,.18) transparent}
+
+.lg-track__short{display:none}
+
+/* Phone: an odd last cell fills the row instead of leaving a grey gap; the
+   trade id is reference detail, so it steps aside for the share button. */
+@media (max-width:560px){
+  [data-tgx] .tgx-cells > *:last-child:nth-child(odd){grid-column:1/-1}
+  [data-tgx] .td-id{display:none}
+  /* Share becomes an icon pinned to the corner, so it stops taking a row of its own. */
+  [data-tgx] .td-head{position:relative;padding-right:46px}
+  [data-tgx] .td-share{position:absolute;top:-6px;right:0;padding:9px!important}
+  [data-tgx] .td-share__t{display:none}
+}
+[data-tgx] .jn-stats:empty{display:none!important}
+
+/* Setup steps: six labelled steps fit one row on a wide screen. On a laptop
+   or tablet only the step you are on keeps its name, so the row never wraps
+   and leaves "6 · Set your rules" stranded on a line of its own. */
+@media (min-width:561px) and (max-width:1279px){
+  [data-tgx] .wiz-rail,[data-tgx] .bs-rail{flex-wrap:nowrap!important}
+  [data-tgx] .wiz-rail__label:not(.wiz-rail__label--here),[data-tgx] .bs-step__label:not(.bs-step__label--here){display:none}
+}
+
+/* Breach toast: the bar on top is the time left before it tucks itself away. */
+@keyframes tgxToastBar{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+@media (prefers-reduced-motion:reduce){[data-tgx-toast] .tgx-toast__bar{animation:none!important}}

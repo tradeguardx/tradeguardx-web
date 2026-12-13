@@ -41,6 +41,10 @@ export default function GuardBand() {
 
   // Plan & billing explains the state itself; a band above it repeats it.
   if (pathname.startsWith('/dashboard/account/billing')) return null;
+  /* Revenge report before a key is connected is one card whose only button
+     is "Connect key". The band above it said the same thing with a second
+     "Connect key", in red, wider than the page (Dec 2026). */
+  if ((life?.id === 's0' || life?.id === 's2') && pathname.startsWith('/dashboard/revenge')) return null;
   // Rules during setup carries its own setup card, with the same ask.
   if (life?.setup && pathname.startsWith('/dashboard/rules')) return null;
 
@@ -55,7 +59,20 @@ export default function GuardBand() {
   const keyOf = (m) => `${m.id}:${m.title}`;
   const hidden = (m) => m.dismissible && dismissed?.id === keyOf(m) && now < dismissed.until;
 
-  const messages = bandMessagesOf({ life, selected, user }).filter((m) => elsewhere(m.to) && !hidden(m));
+  /* On Overview the hero already says the lock, the missing key, the
+     missing rules or the plan being off — each with its own button. A band
+     above it was the same fact again (Dec 2026). Only a plan that is ending
+     (trial cancelled, payment due) still gets the band there. */
+  const onOverview = pathname.startsWith('/dashboard/overview');
+  const heroSays = (m) => m.id.startsWith('account:') || m.id.startsWith('gap:') || m.id.startsWith('setup:') || (m.id.startsWith('plan:') && Boolean(life?.unprotected));
+  /* Rules has the same status card for the lock and the plan, and for a
+     dead key while rules are on. Otherwise key and setup gaps still show. */
+  const onRules = pathname.startsWith('/dashboard/rules');
+  const guardRulesOn = (selected?.rules?.instances ?? []).some((r) => r.enabled !== false);
+  const rulesCardSaysKey = selected?.guard !== 'locked' && selected?.enforcement === 'unprotected' && guardRulesOn;
+  const rulesSays = (m) => m.id.startsWith('account:') || (m.id.startsWith('plan:') && Boolean(life?.unprotected))
+    || (rulesCardSaysKey && (m.id === 'gap:key' || m.id === 'gap:setup'));
+  const messages = bandMessagesOf({ life, selected, user }).filter((m) => !(onOverview && heroSays(m)) && !(onRules && rulesSays(m)) && elsewhere(m.to) && !hidden(m));
   if (messages.length === 0) return null;
   const [top] = messages;
 
@@ -71,7 +88,7 @@ export default function GuardBand() {
     <NoticeCard
       data-tgx-band="1"
       data-band-id={top.id}
-      tone={top.tone === 'red' ? 'red' : 'mint'}
+      tone={top.tone === 'red' || top.tone === 'amber' ? top.tone : 'mint'}
       eyebrow={life?.setup ? life.plan : null}
       title={top.title}
       body={top.body}

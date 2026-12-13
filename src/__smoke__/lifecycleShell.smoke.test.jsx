@@ -151,19 +151,27 @@ describe('payment failed (pf)', () => {
   beforeEach(() => { auth.user = failed; });
 
   it('says so in the pill and the band, and points at Plan & billing', async () => {
-    mount('/dashboard/overview');
+    // The band shows on every page but Overview, whose hero says it instead.
+    mount('/dashboard/trades');
     await waitFor(() => expect(screen.getAllByText('Not protected · payment failed').length).toBeGreaterThan(0));
     expect(screen.getByText('Payment failed. Your guard is off.')).toBeTruthy();
     expect(screen.getAllByRole('link', { name: 'Pay ₹1,299 →' })[0].getAttribute('href')).toBe('/dashboard/account/billing');
   });
 
-  it('turns the Overview dial off and stops implying enforcement', async () => {
+  it('on Overview the hero says it once, with the one way out, and no band above it', async () => {
     mount('/dashboard/overview');
-    await waitFor(() => expect(screen.getByText('guard off · payment failed')).toBeTruthy());
-    expect(screen.getByText('Off')).toBeTruthy();
-    expect(screen.getByText('Not enforced: payment failed')).toBeTruthy();
-    expect(screen.getByText(/saved rules and kill switch work again straight away/)).toBeTruthy();
-    expect(screen.queryByText(/before the guard closes the day/)).toBeNull();
+    await waitFor(() => expect(document.querySelector('[data-ov-hero]')).toBeTruthy());
+    expect(screen.getByText('Not protected')).toBeTruthy();
+    expect(screen.queryByText('Payment failed. Your guard is off.')).toBeNull();
+    expect(screen.getAllByRole('link').some((a) => a.getAttribute('href') === '/dashboard/account/billing')).toBe(true);
+  });
+
+  it('turns the Overview hero off and stops implying enforcement', async () => {
+    mount('/dashboard/overview');
+    await waitFor(() => expect(document.querySelector('[data-ov-hero]')).toBeTruthy());
+    expect(document.querySelector('[data-ov-hero="mint"]')).toBeNull();
+    expect(screen.queryByText(/left of today/)).toBeNull();
+    expect(screen.queryByText('Protected')).toBeNull();
   });
 
   it('locks Live guard with one way out, and leaves the page underneath', async () => {
@@ -196,7 +204,8 @@ describe('payment failed (pf)', () => {
 
   it('shows rules view-only', async () => {
     mount('/dashboard/rules');
-    await waitFor(() => expect(screen.getByText('Rules are saved but not enforced while your plan is inactive.')).toBeTruthy());
+    await waitFor(() => expect(screen.getByText('Not enforced')).toBeTruthy());
+    expect(screen.getByText(/Your rules are saved\. They act on your trades again once your plan is on\./)).toBeTruthy();
     const switches = await screen.findAllByRole('switch');
     for (const sw of switches) expect(sw.getAttribute('aria-disabled')).toBe('true');
   });
@@ -315,15 +324,16 @@ describe('a cancelled trial, armed, with no alert channel — each fact said onc
     fetchNotificationSettings.mockImplementation(async () => ({ telegramConnected: true, emailNotificationsEnabled: false }));
   });
 
-  it('one banner, no setup card, alerts as the first suggestion', async () => {
+  it('one banner, no setup card, alerts shown as off in Your setup', async () => {
     mount('/dashboard/overview');
     await waitFor(() => expect(screen.getByText('Trial cancelled. You won’t be charged.')).toBeTruthy());
     // Not a second banner line.
     expect(screen.queryByText('No alert channel connected')).toBeNull();
     // No "finish setup" card over a guard that is already on.
     expect(screen.queryByText(/Finish setup to turn the guard on/)).toBeNull();
-    // The optional step waits in "What to do next".
-    expect(await screen.findByText('Turn on alerts')).toBeTruthy();
+    // Alerts wait in "Your setup", with the way to turn them on.
+    const alerts = await screen.findByRole('link', { name: 'Alerts: Off' });
+    expect(alerts.getAttribute('href')).toBe('/dashboard/alerts');
   });
 });
 
@@ -346,8 +356,8 @@ describe('breach toasts', () => {
       { id: 'u1', severity: 'warning', breachType: 'enforcement_unavailable', ruleSlug: 'daily-loss', context: { reason: 'unentitled' }, message: "Daily loss limit reached · not enforced. Your plan isn't active.", tradingAccountId: 'acc-1', createdAt: new Date().toISOString() },
     ]);
     mount('/dashboard/overview');
-    expect(await screen.findByText('Not enforced')).toBeTruthy();
-    expect(screen.getByText('Daily loss limit reached on Delta main')).toBeTruthy();
+    expect(await screen.findByText('Daily loss limit reached on Delta main')).toBeTruthy();
+    expect(screen.getAllByText('Not enforced').length).toBeGreaterThan(0);
     expect(screen.getByRole('button', { name: 'See plans' })).toBeTruthy();
     expect(screen.queryByText('Limit hit')).toBeNull();
   });

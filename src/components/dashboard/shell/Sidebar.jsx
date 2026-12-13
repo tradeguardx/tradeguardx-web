@@ -3,7 +3,6 @@ import BrandMark from '../../common/BrandMark';
 import { useGuard } from '../../../context/GuardContext';
 import { useTradingAccounts } from '../../../context/TradingAccountContext';
 import { accountHasTaxCentre } from '../../../lib/venues';
-import { useDashboardTheme } from '../../../context/DashboardThemeContext';
 import { useAuth } from '../../../context/AuthContext';
 import { ICON } from './icons';
 import { useUpcomingCalendar } from '../../../hooks/useUpcomingCalendar';
@@ -16,10 +15,13 @@ import { SETTINGS_TABS, isSettingsPath } from './settingsNav';
  * Badges derive from guard state and counts; nothing is hardcoded.
  */
 
-const GROUP_LABEL = "font:600 9.5px/1 'JetBrains Mono',monospace;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-faint);padding:18px 9px 8px";
+const GROUP_LABEL = "font:700 10.5px/1 Manrope,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-faint);padding:18px 9px 8px";
 const ITEM = "position:relative;width:100%;display:flex;align-items:center;gap:11px;padding:9px 10px;margin-bottom:2px;border:0;border-radius:10px;text-align:left;font-size:13.5px;font-weight:500;letter-spacing:-.005em;text-decoration:none";
 
-function NavItem({ id, to, label, badge, badgeFg, locked, end, match, onNavigate }) {
+/* Badge colours: one per meaning, the same set every page uses. */
+const BADGE = { mint: 'var(--mint)', amber: 'var(--ov-warn)', red: 'var(--red)' };
+
+function NavItem({ id, to, label, badge, badgeFg, badgeTone, locked, end, match, onNavigate }) {
   const { pathname } = useLocation();
   const on = match ? match(pathname) : end ? pathname === to : pathname.startsWith(to);
   const d = ICON[id] ?? ['', ''];
@@ -41,7 +43,15 @@ function NavItem({ id, to, label, badge, badgeFg, locked, end, match, onNavigate
       </svg>
       <span style={{ flex: 1 }}>{label}</span>
       {badge ? (
-        <span style={sx("font:600 10px/1 'JetBrains Mono',monospace;letter-spacing:.06em;text-transform:uppercase", { color: badgeFg ?? (on ? 'var(--mint)' : 'var(--ink-faint)') })}>{badge}</span>
+        <span data-badge-tone={badgeTone ?? 'neutral'} style={sx("display:inline-flex;align-items:center;gap:5px;font:700 11px/1 Manrope,sans-serif;letter-spacing:.06em;text-transform:uppercase", { color: BADGE[badgeTone] ?? badgeFg ?? (on ? 'var(--mint)' : 'var(--ink-faint)') })}>
+          {/* Colour, a mark and the word: a dot for a state, a lock for a locked page. */}
+          {locked ? (
+            <svg aria-hidden width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round"><path d="M7 11V8a5 5 0 0110 0v3" /><path d="M5 11h14v10H5z" /></svg>
+          ) : BADGE[badgeTone] ? (
+            <span aria-hidden style={sx('width:6px;height:6px;border-radius:50%;background:currentColor')} />
+          ) : null}
+          {badge}
+        </span>
       ) : null}
     </NavLink>
   );
@@ -54,7 +64,6 @@ export default function Sidebar({ onNavigate }) {
      an Exness or BloFin account there is nothing behind the link, so it is
      not offered — the page itself still explains why if reached by URL. */
   const taxOn = accountHasTaxCentre(selectedAccount);
-  const { isDark, toggleTheme } = useDashboardTheme();
   const { user } = useAuth();
   const g = guard.selected;
   const life = guard.life;
@@ -74,8 +83,8 @@ export default function Sidebar({ onNavigate }) {
 
   const protect = [
     { id: 'overview', to: '/dashboard/overview', label: 'Overview', end: true },
-    { id: 'live', to: '/dashboard/live', label: 'Live guard', badge: g.guard === 'armed' ? 'live' : '' },
-    { id: 'rules', to: '/dashboard/rules', label: 'Rules', badge: g.loaded && g.rulesTotal ? `${g.rulesOn}/${g.rulesTotal}` : '' },
+    { id: 'live', to: '/dashboard/live', label: 'Live guard', ...(g.guard === 'armed' ? { badge: 'live', badgeTone: 'mint' } : g.guard === 'locked' ? { badge: 'Locked', badgeTone: 'red' } : g.guard === 'watching' ? { badge: 'Alerts', badgeTone: 'amber' } : { badge: '' }) },
+    { id: 'rules', to: '/dashboard/rules', label: 'Rules', badge: g.loaded && g.rulesTotal ? `${g.rulesOn}/${g.rulesTotal}` : '', badgeTone: g.loaded && g.rulesTotal ? (g.rulesOn > 0 ? 'mint' : 'amber') : undefined },
     // The calendar's job is the news-time auto-lock, so it sits with protection
     // rather than under a heading of its own.
     { id: 'calendar', to: '/dashboard/calendar', label: 'Economic calendar', badge: upcomingHigh ? String(upcomingHigh) : '' },
@@ -88,7 +97,7 @@ export default function Sidebar({ onNavigate }) {
   ];
   const setup = [
     { id: 'accounts', to: '/dashboard/account/trading', label: 'Accounts', badge: accounts.length ? String(accounts.length) : '' },
-    { id: 'connect', to: '/dashboard/connect', label: 'Connect key', badge: g.loaded && g.account && g.guard !== 'armed' ? '!' : '' },
+    { id: 'connect', to: '/dashboard/connect', label: 'Connect key', badge: g.loaded && g.account && g.gaps?.some((x) => x.key === 'key') ? '!' : '', badgeTone: 'red' },
     { id: 'tutorials', to: '/dashboard/tutorials', label: 'Tutorials' },
     // Its own item: buying should never be hidden under Settings.
     { id: 'plan', to: '/dashboard/account/billing', label: 'Plan & billing' },
@@ -110,10 +119,10 @@ export default function Sidebar({ onNavigate }) {
     if (mark) {
       // Open straight on the tab that needs the fix.
       const tab = it.id === 'settings' ? SETTINGS_TABS.find((t) => life?.badges?.[t.id]) : null;
-      return { ...it, ...(tab ? { to: tab.to } : {}), badge: mark, badgeFg: 'var(--red)' };
+      return { ...it, ...(tab ? { to: tab.to } : {}), badge: mark, badgeFg: 'var(--red)', badgeTone: 'red' };
     }
-    if (life?.locks?.includes(it.id)) return { ...it, badge: 'LOCKED', badgeFg: 'var(--ink-faint)', locked: true };
-    if (it.id === 'rules' && life?.rulesBadge) return { ...it, badge: life.rulesBadge, badgeFg: 'var(--ink-faint)' };
+    if (life?.locks?.includes(it.id)) return { ...it, badge: 'LOCKED', badgeFg: 'var(--ink-faint)', badgeTone: undefined, locked: true };
+    if (it.id === 'rules' && life?.rulesBadge) return { ...it, badge: life.rulesBadge, badgeFg: 'var(--ink-faint)', badgeTone: undefined };
     if (it.id === 'connect' && life?.unprotected) return { ...it, badge: '' };
     return it;
   };
@@ -127,7 +136,7 @@ export default function Sidebar({ onNavigate }) {
         </div>
         <div style={sx('min-width:0;flex:1')}>
           <Link to="/dashboard/overview" onClick={onNavigate} style={sx("font:600 15px/1.1 'Space Grotesk',sans-serif;letter-spacing:-.015em;color:var(--ink);text-decoration:none;display:block")}>TradeGuard<span className="tgx-x">X</span></Link>
-          <div style={sx("font:500 9.5px/1 'JetBrains Mono',monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-faint);margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis")} title={planLine}>{planLine}</div>
+          <div style={sx("font:700 10.5px/1 Manrope,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-faint);margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis")} title={planLine}>{planLine}</div>
         </div>
       </div>
 
@@ -141,12 +150,9 @@ export default function Sidebar({ onNavigate }) {
       </nav>
 
       <div style={sx('flex:none;padding:12px 14px;border-top:1px solid var(--line);display:flex;align-items:center;gap:8px')}>
-        <button type="button" onClick={toggleTheme} className="dsb-theme" style={sx('flex:1;display:flex;align-items:center;justify-content:center;gap:7px;padding:8px;border:1px solid var(--line);border-radius:9px;background:var(--surface-2);color:var(--ink-2);font-size:12.5px;font-weight:600')}>
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><circle cx="12" cy="12" r="4.2" /><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6L17 7M7 17l-1.4 1.4" /></svg>
-          {isDark ? 'Light' : 'Dark'}
-        </button>
-        <Link to="/dashboard/support" onClick={onNavigate} title="Support" aria-label="Support" className="dsb-prefs" style={sx('display:grid;place-items:center;width:34px;height:34px;border:1px solid var(--line);border-radius:9px;background:var(--surface-2);color:var(--ink-3)')}>
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round"><path d="M4 5h16v11H9l-5 4z" /><path d="M8 9.5h8M8 12.5h5" /></svg>
+        <Link to="/dashboard/support" onClick={onNavigate} className="dsb-theme" style={sx('flex:1;display:flex;align-items:center;justify-content:center;gap:7px;padding:8px;border:1px solid var(--line);border-radius:9px;background:var(--surface-2);color:var(--ink-2);font-size:12.5px;font-weight:600;text-decoration:none')}>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M4 5h16v11H9l-5 4z" /><path d="M8 9.5h8M8 12.5h5" /></svg>
+          Support
         </Link>
         <Link to="/dashboard/preferences" onClick={onNavigate} title="Preferences" className="dsb-prefs" style={sx('display:grid;place-items:center;width:34px;height:34px;border:1px solid var(--line);border-radius:9px;background:var(--surface-2);color:var(--ink-3)')}>
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="3.2" /><path d="M19.4 14.4l.9 1.6-2.3 2.3-1.6-.9a7 7 0 01-1.7 1l-.4 1.8h-3.3l-.4-1.8a7 7 0 01-1.7-1l-1.6.9-2.3-2.3.9-1.6a7 7 0 01-.4-1.9L3.7 12l.5-1.9 1.8-.4a7 7 0 01.9-1.7l-.9-1.6L8.3 4l1.6.9a7 7 0 011.7-.9l.4-1.8h3.3" /></svg>

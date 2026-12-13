@@ -116,7 +116,7 @@ export default function RevengeReportView({ report, periodLabel, months = 1, rev
               <ol style={sx('margin:0;padding:6px 18px;list-style:none')}>
                 {report.worstDay.timeline.map((t, i) => (
                   <li key={i} style={sx('display:flex;align-items:center;gap:12px;padding:8px 0;font-size:13px', i ? { borderTop: '1px solid var(--line)' } : {})}>
-                    <span style={sx("flex:none;width:44px;font:500 11.5px/1 'JetBrains Mono',monospace;color:var(--ink-faint)")}>{userTime(t.at)}</span>
+                    <span style={sx("flex:none;width:44px;font:700 12.5px/1 Manrope,sans-serif;color:var(--ink-faint)")}>{userTime(t.at)}</span>
                     <span style={sx('flex:1;min-width:0;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap')} title={`${instrumentOf(t.symbol)} ${t.side ?? ''}`}>{instrumentOf(t.symbol)} <span style={sx('font-weight:500;color:var(--ink-3)')}>{t.side ?? ''}</span></span>
                     {t.revenge && <Chip tone="red">Revenge</Chip>}
                     <span style={sx('flex:none;min-width:72px;text-align:right;font-weight:700;font-variant-numeric:tabular-nums', { color: t.pnl < 0 ? 'var(--red)' : 'var(--mint)' })}>{money(t.pnl, { signed: true })}</span>

@@ -9,6 +9,7 @@ import { calendarSample } from '../fixtures/calendarSample';
 import { useUpcomingCalendar } from '../hooks/useUpcomingCalendar';
 import { getUserZone } from '../lib/userZone';
 import { sx } from '../components/dashboard/shell/sx';
+import { EmptyState } from '../components/dashboard/overview/OverviewParts';
 import {
   rangeFor, timezoneLabel, msUntil, isPast, countdown, inLabel, timeCell,
   nextHighImpact, impactCounts, currenciesOf, filterDays, lockWindow,
@@ -34,9 +35,9 @@ const IMPACT = {
   1: { label: 'Low', text: 'var(--ink-3)', solid: 'var(--ink-faint)', tint: 'var(--surface-3)', line: 'var(--line)' },
 };
 const GRID = 'display:grid;grid-template-columns:72px 54px 40px minmax(120px,1fr) 74px 74px 74px;gap:10px';
-const MONO_TAG = "font:500 9.5px/1 'JetBrains Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-faint)";
+const MONO_TAG = "font:700 10.5px/1 Manrope,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-faint)";
 const VAL = "text-align:right;font:400 12.5px/1.3 'JetBrains Mono',monospace;font-variant-numeric:tabular-nums";
-const VLABEL = "display:none;font:600 9px/1 'JetBrains Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-faint);margin-bottom:4px";
+const VLABEL = "display:none;font:700 10.5px/1 Manrope,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-faint);margin-bottom:4px";
 const CARD = 'margin-bottom:14px;border:1px solid var(--line);border-radius:18px;background:var(--surface);box-shadow:var(--shadow-card);overflow:hidden';
 
 function rangeSpec(key) { return key === 'next' ? rangeFor('week', 1) : key === 'month' ? rangeFor('month', 0) : rangeFor('week', 0); }
@@ -103,7 +104,7 @@ function LockModal({ event, tz, onArmed, onClose }) {
     <div data-tgx-modal="1" onClick={onClose} role="presentation" style={sx('position:fixed;inset:0;z-index:95;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(3,5,10,.62);backdrop-filter:blur(3px)')}>
       <div role="dialog" aria-modal="true" aria-labelledby="ecal-lock-title" onClick={(e) => e.stopPropagation()} style={sx('width:100%;max-width:440px;border:1px solid var(--line);border-radius:18px;background:var(--surface);box-shadow:var(--shadow-pop);overflow:hidden;animation:tgxDrawer .2s ease-out')}>
         <div style={sx('padding:20px 22px 16px;border-bottom:1px solid var(--line)')}>
-          <div style={sx("font:600 9.5px/1 'JetBrains Mono',monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--red)")}>Auto-lock · no cancel</div>
+          <div style={sx("font:700 10.5px/1 Manrope,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--red)")}>Auto-lock · no cancel</div>
           <h3 id="ecal-lock-title" style={sx("margin:10px 0 0;font:600 18px/1.2 'Space Grotesk',sans-serif;letter-spacing:-.02em")}>Lock new orders around {event.title}</h3>
           <p style={sx('margin:7px 0 0;font-size:12.5px;line-height:1.55;color:var(--ink-2)')}>From fifteen minutes before the release until fifteen after, this account refuses new orders. Open positions are left alone. Like the kill switch, there is no early cancel.</p>
         </div>
@@ -233,7 +234,7 @@ export default function EconomicCalendarPage() {
           <h1 style={sx("margin:0;font:600 29px/1.08 'Space Grotesk',sans-serif;letter-spacing:-.035em")}>Economic calendar</h1>
           <p style={sx('margin:6px 0 0;font-size:13.5px;line-height:1.55;color:var(--ink-3)')}>What is about to move your pairs, and the option to lock yourself out around it. Times are yours, not the exchange&rsquo;s.</p>
         </div>
-        <span style={sx("flex:none;display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border:1px solid var(--line);border-radius:999px;background:var(--surface-2);font:500 11px/1 'JetBrains Mono',monospace;letter-spacing:.06em;color:var(--ink-2)")} title={tz}>
+        <span style={sx("flex:none;display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border:1px solid var(--line);border-radius:999px;background:var(--surface-2);font:700 12px/1 Manrope,sans-serif;letter-spacing:.06em;color:var(--ink-2)")} title={tz}>
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
           {timezoneLabel(tz, new Date(now))}
         </span>
@@ -268,7 +269,7 @@ export default function EconomicCalendarPage() {
               <button key={lvl} type="button" aria-pressed={on} onClick={() => toggleImpact(lvl)} style={sx('display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border-radius:999px;font-size:12.5px;font-weight:600', { border: `1px solid ${on ? t.line : 'var(--line)'}`, background: on ? t.tint : 'transparent', color: on ? t.text : 'var(--ink-3)' })}>
                 <span style={sx('width:7px;height:7px;border-radius:50%', { background: t.solid, opacity: on ? 1 : 0.45 })} />
                 {t.label}
-                <span style={sx("font:500 10.5px/1 'JetBrains Mono',monospace;color:var(--ink-faint)")}>{counts[lvl]}</span>
+                <span style={sx("font:700 11.5px/1 Manrope,sans-serif;color:var(--ink-faint)")}>{counts[lvl]}</span>
               </button>
             );
           })}
@@ -305,10 +306,10 @@ export default function EconomicCalendarPage() {
             <div style={sx('flex:1;min-width:min(280px,100%)')}>
               <span style={sx('display:inline-flex;align-items:center;gap:8px;padding:5px 11px 5px 9px;border:1px solid var(--red-line);border-radius:999px;background:var(--red-tint)')}>
                 <span style={sx('width:6px;height:6px;border-radius:50%;background:var(--red-solid);animation:tgxPulse 1.6s ease-in-out infinite')} />
-                <span style={sx("font:600 9.5px/1 'JetBrains Mono',monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--red)")}>Next high impact</span>
+                <span style={sx("font:700 10.5px/1 Manrope,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--red)")}>Next high impact</span>
               </span>
               <div style={sx('display:flex;align-items:center;gap:10px;margin-top:12px;flex-wrap:wrap')}>
-                <span style={sx("font:500 11px/1 'JetBrains Mono',monospace;letter-spacing:.07em;padding:4px 7px;border:1px solid var(--line);border-radius:5px;background:var(--surface-2);color:var(--ink-2)")}>{next.event.country}</span>
+                <span style={sx("font:700 12px/1 Manrope,sans-serif;letter-spacing:.07em;padding:4px 7px;border:1px solid var(--line);border-radius:5px;background:var(--surface-2);color:var(--ink-2)")}>{next.event.country}</span>
                 <h2 style={sx("margin:0;font:600 22px/1.2 'Space Grotesk',sans-serif;letter-spacing:-.025em")}>{next.event.title}</h2>
               </div>
               <p style={sx('margin:7px 0 0;font-size:12.5px;line-height:1.55;color:var(--ink-2)')}>
@@ -316,7 +317,7 @@ export default function EconomicCalendarPage() {
               </p>
             </div>
             <div style={sx('flex:none;text-align:right')}>
-              <div style={sx("font:600 9.5px/1 'JetBrains Mono',monospace;letter-spacing:.15em;text-transform:uppercase;color:var(--ink-faint)")}>Releases in</div>
+              <div style={sx("font:700 10.5px/1 Manrope,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-faint)")}>Releases in</div>
               <div style={sx("margin-top:8px;font:700 38px/1 'JetBrains Mono',monospace;font-variant-numeric:tabular-nums;letter-spacing:-.02em;color:var(--ink)")}>{countdown(next.ms)}</div>
               {armed ? (
                 <div style={sx('margin-top:12px')}>
@@ -354,6 +355,8 @@ export default function EconomicCalendarPage() {
             </div>
           ))}
         </section>
+      ) : visible.length === 0 ? (
+        !error && <EmptyState icon="clock" title="No events in this range" line={days.length ? 'Nothing matches these filters. Try another impact level or currency.' : 'Nothing is scheduled for these dates. Try next week or the month view.'} />
       ) : visible.map((day) => {
         const open = !collapsed.has(day.date);
         const high = day.events.filter((e) => e.impact === 3).length;
@@ -361,7 +364,7 @@ export default function EconomicCalendarPage() {
           <section key={day.date} ref={day.is_today ? todayRef : undefined} style={sx(CARD, { scrollMarginTop: 16 })}>
             <button type="button" onClick={() => toggleDay(day.date)} aria-expanded={open} style={sx('width:100%;display:flex;align-items:center;gap:11px;padding:14px 20px;border:0;text-align:left;color:var(--ink)', { background: day.is_today ? 'var(--mint-tint)' : 'var(--surface-2)' })}>
               <span style={sx('font-size:13.5px;font-weight:700;letter-spacing:-.01em')}>{day.label}</span>
-              {day.is_today && <span style={sx("font:600 9.5px/1 'JetBrains Mono',monospace;letter-spacing:.14em;text-transform:uppercase;padding:4px 8px;border-radius:999px;background:var(--mint-solid);color:var(--on-mint)")}>Today</span>}
+              {day.is_today && <span style={sx("font:700 10.5px/1 Manrope,sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:4px 8px;border-radius:999px;background:var(--mint-solid);color:var(--on-mint)")}>Today</span>}
               <span style={{ flex: 1 }} />
               <span style={sx('font-size:12px;color:var(--ink-3);font-variant-numeric:tabular-nums')}>{high > 0 ? `${high} high impact · ` : ''}{day.events.length} {day.events.length === 1 ? 'event' : 'events'}</span>
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" style={{ flex: 'none', color: 'var(--ink-3)' }}><path d={open ? 'M7 14l5-5 5 5' : 'M7 10l5 5 5-5'} /></svg>
@@ -370,7 +373,7 @@ export default function EconomicCalendarPage() {
               <div style={sx('padding:22px 20px;border-top:1px solid var(--line);font-size:12.5px;color:var(--ink-faint)')}>No events</div>
             ) : (
               <>
-                <div data-tgx-ecohead="1" style={sx(GRID, sx("padding:10px 20px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--surface-2);font:600 9px/1 'JetBrains Mono',monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-faint)"))}>
+                <div data-tgx-ecohead="1" style={sx(GRID, sx("padding:10px 20px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--surface-2);font:700 10.5px/1 Manrope,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-faint)"))}>
                   <span>Time</span><span>Ccy</span><span>Imp</span><span>Event</span><span style={{ textAlign: 'right' }}>Actual</span><span style={{ textAlign: 'right' }}>Forecast</span><span style={{ textAlign: 'right' }}>Previous</span>
                 </div>
                 {day.events.map((e) => {
@@ -379,7 +382,7 @@ export default function EconomicCalendarPage() {
                     <div key={e.id} data-tgx-ecorow="1" style={sx(GRID, { alignItems: 'center', padding: '12px 20px', borderBottom: '1px solid var(--line)', background: isNext ? 'var(--red-tint)' : 'transparent', opacity: past ? 0.52 : 1 })}>
                       <span data-tgx-ecoline="1" style={{ display: 'contents' }}>
                         <TimeCell event={e} isNext={isNext} />
-                        <span style={sx("font:500 11px/1 'JetBrains Mono',monospace;letter-spacing:.07em;padding:4px 7px;border:1px solid var(--line);border-radius:5px;background:var(--surface-2);color:var(--ink-2);justify-self:start")}>{e.country}</span>
+                        <span style={sx("font:700 12px/1 Manrope,sans-serif;letter-spacing:.07em;padding:4px 7px;border:1px solid var(--line);border-radius:5px;background:var(--surface-2);color:var(--ink-2);justify-self:start")}>{e.country}</span>
                         <span><ImpactBars level={e.impact} /></span>
                       </span>
                       <span data-tgx-ecotitle="1" style={sx('min-width:0;text-wrap:pretty', holiday ? { fontSize: 13, fontStyle: 'italic', color: 'var(--ink-3)' } : { fontSize: 13, fontWeight: 500, color: 'var(--ink)' })}>{holiday ? '🏦 ' : ''}{e.title}</span>

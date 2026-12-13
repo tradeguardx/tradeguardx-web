@@ -108,7 +108,7 @@ function Rail({ at, done, labels, steps = STEPS }) {
             <span
               aria-current={here ? 'step' : undefined}
               style={sx(
-                "flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:8px;font:700 11px/1 'JetBrains Mono',monospace",
+                "flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:8px;font:700 12px/1 Manrope,sans-serif",
                 isDone
                   ? { background: 'var(--mint-solid)', color: 'var(--surface)' }
                   : here
@@ -118,11 +118,11 @@ function Rail({ at, done, labels, steps = STEPS }) {
             >
               {isDone ? '✓' : i + 1}
             </span>
-            <span className="wiz-rail__label" style={sx('font-size:12.5px;font-weight:600;white-space:nowrap', here ? {} : { color: 'var(--ink-3)' })}>
+            <span className={`wiz-rail__label${here ? ' wiz-rail__label--here' : ''}`} style={sx('font-size:12.5px;font-weight:600;white-space:nowrap', here ? {} : { color: 'var(--ink-3)' })}>
               {labels[i]}
             </span>
             {i < steps.length - 1 && (
-              <span aria-hidden className="wiz-rail__bar" style={sx('flex:none;width:22px;height:1px;margin:0 11px', { background: isDone ? 'var(--mint-solid)' : 'var(--line)' })} />
+              <span aria-hidden className="wiz-rail__bar" style={sx('flex:none;width:14px;height:1px;margin:0 8px', { background: isDone ? 'var(--mint-solid)' : 'var(--line)' })} />
             )}
           </li>
         );
@@ -567,7 +567,10 @@ export default function SetupPage() {
           )}
           {/* The score step carries its own "Fix this" and "Skip". */}
           {stepKey === 'report' ? null : at < steps.length - 1 ? (
-            <button type="button" onClick={() => go(at + 1)} style={sx('padding:10px 16px;border:1px solid var(--ink);border-radius:10px;background:var(--ink);color:var(--surface);font-size:12.5px;font-weight:700;cursor:pointer')}>
+            /* On the key step the real action is inside the step (paste and
+               verify). Until that is done Next is a quiet button, so the
+               darkest thing on the page is not the way past the step. */
+            <button type="button" onClick={() => go(at + 1)} style={sx('padding:10px 16px;border-radius:10px;font-size:12.5px;font-weight:700;cursor:pointer', stepKey === 'key' && !done[at] ? { border: '1px solid var(--line-strong)', background: 'var(--surface)', color: 'var(--ink-2)' } : { border: '1px solid var(--ink)', background: 'var(--ink)', color: 'var(--surface)' })}>
               Next
             </button>
           ) : (

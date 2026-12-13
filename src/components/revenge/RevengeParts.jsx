@@ -42,7 +42,7 @@ export function RevengeStyles() {
 
 export function Chip({ tone, children }) {
   return (
-    <span style={sx("flex:none;display:inline-flex;align-items:center;padding:4px 9px;border-radius:999px;font:700 10.5px/1.2 'JetBrains Mono',monospace;letter-spacing:.08em;text-transform:uppercase", { background: toneBg(tone), color: toneFg(tone) })}>
+    <span style={sx("flex:none;display:inline-flex;align-items:center;padding:4px 9px;border-radius:999px;font:700 11.5px/1.2 Manrope,sans-serif;letter-spacing:.08em;text-transform:uppercase", { background: toneBg(tone), color: toneFg(tone) })}>
       {children}
     </span>
   );
@@ -72,7 +72,7 @@ export function ScoreRing({ score, tone, animate = false, size = 132 }) {
       <circle cx="66" cy="66" r={r} fill="none" stroke="var(--surface-3)" strokeWidth="11" />
       <circle cx="66" cy="66" r={r} fill="none" stroke={score == null ? 'var(--surface-3)' : toneFg(tone)} strokeWidth="11" strokeLinecap="round" strokeDasharray={`${(v / 100) * c} ${c}`} transform="rotate(-90 66 66)" />
       <text x="66" y="64" textAnchor="middle" style={{ font: "600 36px 'Space Grotesk',sans-serif", fill: 'var(--ink)' }}>{score == null ? '—' : animate ? shown : score}</text>
-      <text x="66" y="86" textAnchor="middle" style={{ font: "500 11px 'JetBrains Mono',monospace", fill: 'var(--ink-faint)', letterSpacing: '.1em' }}>OF 100</text>
+      <text x="66" y="86" textAnchor="middle" style={{ font: '700 11px Manrope,sans-serif', fill: 'var(--ink-faint)', letterSpacing: '.06em' }}>OF 100</text>
     </svg>
   );
 }
@@ -124,7 +124,7 @@ export function CheckCard({ check, money }) {
               <ul style={sx('margin:9px 0 0;padding:0;list-style:none;display:grid;gap:6px')}>
                 {check.evidence.map((e, i) => (
                   <li key={i} style={sx('display:flex;gap:10px;align-items:baseline;padding:8px 11px;border-radius:10px;background:var(--surface-2);font-size:12.5px;line-height:1.45')}>
-                    <span style={sx("flex:none;font:500 11px/1.4 'JetBrains Mono',monospace;color:var(--ink-faint)")}>{e.at.length === 10 ? e.at.slice(5) : `${userDay(e.at)} ${userTime(e.at)}`}</span>
+                    <span style={sx("flex:none;font:700 12px/1.4 Manrope,sans-serif;color:var(--ink-faint)")}>{e.at.length === 10 ? e.at.slice(5) : `${userDay(e.at)} ${userTime(e.at)}`}</span>
                     <span style={sx('flex:1;min-width:0;color:var(--ink-2)')}>{e.text}</span>
                     {e.pnl != null && <span style={sx('flex:none;font-weight:700;font-variant-numeric:tabular-nums', { color: e.pnl < 0 ? 'var(--red)' : 'var(--mint)' })}>{money(e.pnl, { signed: true })}</span>}
                   </li>

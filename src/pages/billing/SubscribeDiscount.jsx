@@ -20,7 +20,7 @@ export default function SubscribeDiscount({ discount }) {
       {showOffer && (
         <div data-offer-chip style={sx('display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:9px 12px;border-radius:12px;background:var(--mint-tint);box-shadow:inset 0 0 0 1px var(--mint-line);color:var(--mint);font-size:12.5px;font-weight:700;line-height:1.35')}>
           <span style={sx('flex:1 1 auto;min-width:0')}>{`${offerLabel(offer)} applied · ${discountWording(best)}`}</span>
-          <span style={sx("font:700 11px/1 'JetBrains Mono',monospace;letter-spacing:.08em;padding:4px 7px;border-radius:6px;background:color-mix(in srgb, var(--mint-solid) 14%, transparent)")}>{offerCode}</span>
+          <span style={sx("font:700 12px/1 Manrope,sans-serif;letter-spacing:.08em;padding:4px 7px;border-radius:6px;background:color-mix(in srgb, var(--mint-solid) 14%, transparent)")}>{offerCode}</span>
         </div>
       )}
 
@@ -39,7 +39,7 @@ export default function SubscribeDiscount({ discount }) {
               placeholder="Enter code"
               autoCapitalize="characters"
               spellCheck={false}
-              style={sx("flex:1;min-width:0;min-height:44px;padding:11px 13px;border:0;border-radius:12px;background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--line-input);color:var(--ink);font:600 13px/1 'JetBrains Mono',monospace;letter-spacing:.06em;text-transform:uppercase")}
+              style={sx("flex:1;min-width:0;min-height:44px;padding:11px 13px;border:0;border-radius:12px;background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--line-input);color:var(--ink);font:700 13px/1 Manrope,sans-serif;letter-spacing:.06em;text-transform:uppercase")}
             />
             {locked ? (
               <button

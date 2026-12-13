@@ -10,6 +10,7 @@ import { checkAccountDeletable, deleteTradingAccount } from '../api/tradingAccou
 import { maxTradingAccountsForPlan } from '../lib/planLimits';
 import { brokerLabel } from '../lib/labels';
 import VenueMark, { VenueBetaBadge } from '../components/dashboard/VenueMark';
+import { StatusPill } from '../components/dashboard/overview/OverviewParts';
 import { isMtVenue, venueFor } from '../lib/venues';
 
 /**
@@ -195,7 +196,7 @@ export default function AccountsPage() {
   const ordered = [...accounts].sort((x, y) => Number(displayOf(y).protectedNow) - Number(displayOf(x).protectedNow));
   const protectedCount = ordered.filter((a) => displayOf(a).protectedNow).length;
   const groupHead = (text, n) => (
-    <p style={sx("margin:20px 0 8px;font:600 10.5px 'JetBrains Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3)")}>{text} · {n}</p>
+    <p style={sx("margin:20px 0 8px;font:700 11.5px Manrope,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)")}>{text} · {n}</p>
   );
 
   return (
@@ -305,18 +306,15 @@ export default function AccountsPage() {
             borderBottomWidth: lastInGroup ? 1 : 0,
             boxShadow: firstInGroup ? 'none' : 'inset 0 1px 0 var(--line)',
             marginBottom: lastInGroup ? 10 : 0,
-            borderRadius: `${firstInGroup ? 14 : 0}px ${firstInGroup ? 14 : 0}px ${lastInGroup ? 14 : 0}px ${lastInGroup ? 14 : 0}px`,
+            borderRadius: `${firstInGroup ? 20 : 0}px ${firstInGroup ? 20 : 0}px ${lastInGroup ? 20 : 0}px ${lastInGroup ? 20 : 0}px`,
           })}>
-            <div className="acct-row" style={sx('display:grid;grid-template-columns:auto minmax(0,1fr) auto auto auto;align-items:center;gap:14px;padding:14px 16px')}>
-              <VenueMark slug={a.propFirmSlug} name={a.name} size={34} radius={10} />
+            <div className="acct-row" style={sx('display:grid;grid-template-columns:auto minmax(0,1fr) auto auto auto;align-items:center;gap:14px;padding:16px 18px')}>
+              <VenueMark slug={a.propFirmSlug} name={a.name} size={40} radius={12} />
               <span className="acct-row__name" style={sx('min-width:0')}>
                 <span style={sx('display:flex;align-items:center;gap:8px;flex-wrap:wrap')}>
                   <span style={sx('font-size:14.5px;font-weight:600;letter-spacing:-.006em')}>{a.name}</span>
                   {(tone === 'mint' || tone === 'red') && (
-                    <span style={sx("display:inline-flex;align-items:center;gap:5px;font:700 9px/1 'JetBrains Mono',monospace;letter-spacing:.12em;text-transform:uppercase;padding:4px 7px;border-radius:999px", { background: `var(--${tone}-tint)`, color: `var(--${tone})` })}>
-                      <span aria-hidden style={sx('width:5px;height:5px;border-radius:50%', { background: `var(--${tone}-solid)` })} />
-                      {tone === 'mint' ? 'Protected' : 'Action needed'}
-                    </span>
+                    <StatusPill size="sm" tone={tone} icon={tone === 'mint' ? 'shield' : 'alert'} word={tone === 'mint' ? 'Protected' : 'Action needed'} />
                   )}
                 </span>
                 <span style={sx('display:flex;align-items:center;gap:6px;margin-top:3px;font-size:12.5px;color:var(--ink-3);flex-wrap:wrap')}>
@@ -360,8 +358,8 @@ export default function AccountsPage() {
             {openId === a.id && (
             <div style={sx('padding:16px 19px 18px;border-top:1px solid var(--line);background:var(--surface-2)')}>
               <div style={sx('display:flex;align-items:center;gap:9px;margin-bottom:12px;flex-wrap:wrap')}>
-                <span style={sx("font:600 9.5px/1 'JetBrains Mono',monospace;letter-spacing:.15em;text-transform:uppercase;color:var(--ink-faint)")}>{isMtVenue(venueFor(a.propFirmSlug)) ? 'MetaTrader login' : `${venue} API key`}</span>
-                <span style={sx("font:600 9.5px/1 'JetBrains Mono',monospace;letter-spacing:.12em;text-transform:uppercase;padding:4px 8px;border-radius:999px", { background: key.bg, color: key.fg })}>{key.badge}</span>
+                <span style={sx("font:700 10.5px/1 Manrope,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-faint)")}>{isMtVenue(venueFor(a.propFirmSlug)) ? 'MetaTrader login' : `${venue} API key`}</span>
+                <span style={sx("font:700 10.5px/1 Manrope,sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:4px 8px;border-radius:999px", { background: key.bg, color: key.fg })}>{key.badge}</span>
               </div>
 
               {key.has ? (

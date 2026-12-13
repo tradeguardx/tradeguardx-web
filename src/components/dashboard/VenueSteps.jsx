@@ -28,7 +28,7 @@ export default function VenueSteps({ venue, title }) {
     <div style={sx('border:1px solid var(--line);border-radius:12px;background:var(--surface-2);overflow:hidden')}>
       <div
         style={sx(
-          "padding:10px 14px;border-bottom:1px solid var(--line);font:600 9.5px/1 'JetBrains Mono',monospace;letter-spacing:.13em;text-transform:uppercase;color:var(--ink-faint)",
+          "padding:10px 14px;border-bottom:1px solid var(--line);font:700 10.5px/1 Manrope,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-faint)",
         )}
       >
         {title ?? `What ${venue.name} asks for`}
@@ -38,7 +38,7 @@ export default function VenueSteps({ venue, title }) {
           <li key={cs.title} className="venue-step" style={sx('display:flex;gap:11px;padding:9px 14px')}>
             <span
               style={sx(
-                "flex:none;width:19px;height:19px;border-radius:6px;display:grid;place-items:center;margin-top:1px;background:var(--surface-3);font:700 10px/1 'JetBrains Mono',monospace;color:var(--ink-3)",
+                "flex:none;width:19px;height:19px;border-radius:6px;display:grid;place-items:center;margin-top:1px;background:var(--surface-3);font:700 11px/1 Manrope,sans-serif;color:var(--ink-3)",
               )}
             >
               {n + 1}

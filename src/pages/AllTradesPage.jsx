@@ -12,6 +12,7 @@ import { fmtMoney } from '../lib/session';
 import { getUserZone } from '../lib/userZone';
 import { inference } from '../lib/sample';
 import { sx } from '../components/dashboard/shell/sx';
+import { IconDot, StatTile } from '../components/dashboard/overview/OverviewParts';
 import { instrumentOf, symbolLabel } from '../lib/labels';
 import { isEventful, isUntracked, tradeStatusOf, untrackedAt } from '../lib/tradeStatus';
 
@@ -80,7 +81,7 @@ function Select({ label, value, options, onChange }) {
           uppercase captions cost the width that lets the controls sit in one
           row instead of three. Still announced to screen readers via the
           select's aria-label. */}
-      <span className="tr-sel__label" style={sx("font:600 9.5px/1 'JetBrains Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-faint)")}>{label}</span>
+      <span className="tr-sel__label" style={sx("font:700 10.5px/1 Manrope,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-faint)")}>{label}</span>
       <span style={{ position: 'relative', display: 'inline-block' }}>
         <select value={value} onChange={(e) => onChange(e.target.value)} aria-label={label} style={sx(SEL)}>
           {options.map((o) => <option key={o.key} value={o.key}>{o.label}</option>)}
@@ -239,7 +240,7 @@ export default function AllTradesPage() {
           return (
             <button key={f.key} type="button" role="tab" aria-selected={on} onClick={() => setParam({ view: f.key })} style={sx('display:inline-flex;align-items:center;gap:7px;padding:7px 13px;border-radius:999px;font-size:12.5px;font-weight:600', { border: `1px solid ${on ? 'var(--ink)' : 'var(--line)'}`, background: on ? 'var(--ink)' : 'var(--surface-2)', color: on ? 'var(--surface)' : 'var(--ink-2)' })}>
               {f.label}
-              {rows && <span style={sx("font:500 10.5px/1 'JetBrains Mono',monospace", { color: on ? 'var(--surface)' : 'var(--ink-faint)', opacity: on ? 0.75 : 1 })}>{counts[f.key]}</span>}
+              {rows && <span style={sx("font:700 11.5px/1 Manrope,sans-serif", { color: on ? 'var(--surface)' : 'var(--ink-faint)', opacity: on ? 0.75 : 1 })}>{counts[f.key]}</span>}
             </button>
           );
         })}
@@ -273,11 +274,7 @@ export default function AllTradesPage() {
             { k: 'Win rate', ...inference(stats.closed, stats.winRate, 'closed trades in view', { format: (v) => `${v}%` }), fg: 'var(--ink)' },
             { k: 'Guard acted', v: String(stats.breaks), note: stats.breaks ? 'trades a rule touched, in view' : 'every trade clean', fg: stats.breaks ? 'var(--red)' : 'var(--ink)' },
           ].map((c) => (
-            <div key={c.k} style={sx('padding:12px 14px;border:1px solid var(--line);border-radius:13px;background:var(--surface);box-shadow:var(--shadow-card)')}>
-              <div style={sx("font:600 9.5px/1 'JetBrains Mono',monospace;letter-spacing:.15em;text-transform:uppercase;color:var(--ink-faint)")}>{c.k}</div>
-              <div style={sx("margin-top:8px;font:700 19px/1 'Space Grotesk',sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.03em", { color: c.fg })}>{c.v}</div>
-              <div style={sx('margin-top:5px;font-size:11px;color:var(--ink-3)')}>{c.note}</div>
-            </div>
+            <StatTile key={c.k} stat={c} compact />
           ))}
         </div>
       )}
@@ -290,8 +287,9 @@ export default function AllTradesPage() {
         {rows === null || accountsLoading ? (
           [0, 1, 2, 3, 4].map((i) => <div key={i} style={sx('height:46px;border-bottom:1px solid var(--line);background:var(--surface-2);animation:tgxPulse 1.4s ease-in-out infinite')} />)
         ) : slice.length === 0 ? (
-          <div style={sx('padding:52px 20px;text-align:center')}>
-            <div style={sx('font-size:14px;font-weight:600')}>{rows.length === 0 ? 'No trades yet' : 'Nothing matches these filters'}</div>
+          <div style={sx('padding:46px 20px 52px;text-align:center')}>
+            <span style={sx('display:inline-flex;margin-bottom:14px')}><IconDot name="clock" tone="neutral" size={52} /></span>
+            <div style={sx("font:600 17px/1.25 'Space Grotesk',sans-serif;letter-spacing:-.015em")}>{rows.length === 0 ? 'No trades yet' : 'Nothing matches these filters'}</div>
             <p style={sx('margin:7px auto 0;font-size:12.5px;line-height:1.55;color:var(--ink-3);max-width:46ch')}>{rows.length === 0 ? 'Every fill on this account lands here automatically, tagged with any rules it broke. Nothing to show until you trade.' : 'Widen the range or clear a filter — every fill on this account is still here.'}</p>
           </div>
         ) : slice.map((t) => {
@@ -362,7 +360,7 @@ export default function AllTradesPage() {
             <span style={sx('display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap')}>
               <Select label="Per page" value={String(size)} options={PAGE_SIZES.map((n) => ({ key: String(n), label: String(n) }))} onChange={(v) => setParam({ size: v })} />
               {pageBtn('‹', current - 1, current <= 1, 'Previous page')}
-              <span style={sx("font:500 11.5px/1 'JetBrains Mono',monospace;color:var(--ink-2);padding:0 4px")}>{current} / {pages}</span>
+              <span style={sx("font:700 12.5px/1 Manrope,sans-serif;color:var(--ink-2);padding:0 4px")}>{current} / {pages}</span>
               {pageBtn('›', current + 1, current >= pages, 'Next page')}
             </span>
           </div>

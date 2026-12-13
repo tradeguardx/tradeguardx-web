@@ -49,7 +49,7 @@ export default function MirrorBar() {
     >
       <span
         style={sx(
-          "flex:none;font:600 9.5px/1 'JetBrains Mono',monospace;letter-spacing:.16em;text-transform:uppercase;padding:4px 8px;border-radius:999px",
+          "flex:none;font:700 10.5px/1 Manrope,sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:4px 8px;border-radius:999px",
           { background: dead ? 'var(--red-tint)' : 'color-mix(in srgb, var(--violet) 22%, transparent)', color: dead ? 'var(--red)' : 'var(--violet)' },
         )}
       >

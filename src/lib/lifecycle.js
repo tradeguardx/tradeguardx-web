@@ -192,13 +192,17 @@ export function lifecycleView(id, ctx = {}) {
         ...base,
         /* Six steps (4 Dec 2026): exchange, name, key, score, plan, rules. s2 is at the key, step 3. */
         pill: id === 's0' ? 'Set up · 0 of 6' : 'Not protected',
-        tone: id === 's0' ? 'neutral' : 'red',
+        /* Amber while the key has simply not been connected yet (a step to
+           do). Red only for a key that worked and then stopped. */
+        tone: id === 's0' ? 'neutral' : ctx.keyState === 'failed' ? 'red' : 'amber',
         plan: id === 's0' ? 'Setup · step 1 of 6' : 'Setup · step 3 of 6',
         band: id === 's0'
           ? { tone: 'neutral', title: 'Finish setup to switch your guard on.', body: 'About three minutes. Until then nothing is watching your trades.', cta: 'Continue setup', to: ONBOARDING }
           : ctx.keyState === 'failed'
             ? { tone: 'red', title: `${ctx.accountName || 'This account'}'s key is disconnected.`, body: 'Reconnect it to turn your rules into actions.', cta: 'Reconnect key', to: ONBOARDING }
-            : { tone: 'red', title: `Nothing is watching ${ctx.accountName || 'this account'} yet.`, body: 'Connect the key to turn your rules into actions.', cta: 'Connect key', to: ONBOARDING },
+            /* Amber: a step still to do, nothing broken. Red is the line above,
+               a key that worked and stopped. */
+            : { tone: 'amber', title: `Nothing is watching ${ctx.accountName || 'this account'} yet.`, body: 'Connect the key to turn your rules into actions.', cta: 'Connect key', to: ONBOARDING },
         locks: ['live', 'journal', 'trades', 'tax'],
         lock: {
           eyebrow: id === 's0' ? 'Let’s get you set up' : ctx.keyState === 'failed' ? 'Key disconnected' : 'Almost there',

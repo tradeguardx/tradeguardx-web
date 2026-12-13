@@ -47,7 +47,7 @@ export default function RevengeLocked({ months, onMonths, onUnlock, keyState, ac
           <div style={sx('position:absolute;inset:0;display:grid;place-items:center')}>
             <div>
               <div style={sx("font:700 48px/1 'Space Grotesk',sans-serif;color:var(--mint)")}>?</div>
-              <div style={sx("margin-top:4px;font:500 10.5px/1 'JetBrains Mono',monospace;letter-spacing:.12em;color:var(--ink-faint)")}>OF 100</div>
+              <div style={sx("margin-top:4px;font:700 11.5px/1 Manrope,sans-serif;letter-spacing:.06em;color:var(--ink-faint)")}>OF 100</div>
             </div>
           </div>
         </div>

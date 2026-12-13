@@ -113,41 +113,26 @@ describe('dashboard shell', () => {
     expect(screen.queryByText('Market')).toBeNull();
   });
 
-  it('renders Overview armed, with derived counts and no balance figure', async () => {
+  it('renders Overview armed: loss budget left is the hero, today as tiles, no balance figure', async () => {
     mount('/dashboard/overview');
-    await waitFor(() => expect(screen.getAllByText(/ARMED/i).length).toBeGreaterThan(0));
-    expect(screen.getByText(/1 of your 2 rules is watching every fill/)).toBeTruthy();
-    expect(screen.getAllByText('Kill switch').length).toBeGreaterThan(0);
-    // budget used: 42.5 of 100 (2% of 5000)
-    expect(screen.getAllByText(/\$58/).length).toBeGreaterThan(0); // budget left, 100 − 42.50
+    await waitFor(() => expect(document.querySelector('[data-ov-hero="mint"]')).toBeTruthy());
+    expect(screen.getByText('Protected')).toBeTruthy();
+    // budget used: 42.5 of 100 (2% of 5000) → $58 left
+    await waitFor(() => expect(screen.getAllByText('$58').length).toBeGreaterThan(0));
+    expect(screen.getByText(/left of today\u2019s \$100 loss limit/)).toBeTruthy();
+    for (const k of ['P&L today', 'Trades', 'Worst trade', 'Loss limit']) expect(screen.getAllByText(k).length).toBeGreaterThan(0);
+    // The old blocks are gone: one hero, no dial, no "what to do next" list.
+    for (const gone of ['What to do next', 'Plain English:', 'Discipline cost · 90d']) expect(screen.queryByText(gone)).toBeNull();
     // the brief's hard rule: the sizing balance is never echoed back
     expect(screen.queryByText(/5,000/)).toBeNull();
     expect(screen.queryByText(/4,957/)).toBeNull();
   });
 
-  it('puts the share strip above “What to do next”, not under everything', async () => {
-    /*
-     * The handoff put it at the bottom of Overview. On a phone that is four
-     * stat cards, a task list and a live activity feed of scroll before you
-     * reach it — so the one surface that asks the user to do something FOR us
-     * sat below everything asking them to do something for themselves.
-     *
-     * Asserted on DOM order rather than on a screenshot, because this is the
-     * sort of thing a later refactor silently reverses.
-     */
+  it('lists today\u2019s trades before the share strip', async () => {
     mount('/dashboard/overview');
-    await waitFor(() => expect(screen.getByText('What to do next')).toBeTruthy());
-    const next = screen.getByText('What to do next');
-    const activity = screen.getByText('Activity');
-    const strip = screen.queryByText(/Share your/i) ?? screen.queryByText(/Shareable/i);
-    // The strip only renders for an account with something real to share; when
-    // it is there, it is above both.
-    if (strip) {
-      expect(strip.compareDocumentPosition(next) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-      expect(strip.compareDocumentPosition(activity) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    }
-    // And "What to do next" still comes before "Activity".
-    expect(next.compareDocumentPosition(activity) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    const list = await screen.findByText('Today\u2019s trades');
+    const strip = screen.queryByText(/Your cards/i);
+    if (strip) expect(list.compareDocumentPosition(strip) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
   it('renders Live guard with the limit scale and commitment controls', async () => {
@@ -185,7 +170,9 @@ describe('dashboard shell', () => {
     mount('/dashboard/rules');
     await waitFor(() => expect(screen.getByText('Daily loss protection')).toBeTruthy());
     expect(screen.getByText('How your protection fits together')).toBeTruthy();
-    expect(screen.getByText('1', { selector: 'strong' })).toBeTruthy();
+    // One status, said big: how many rules are on.
+    expect(screen.getByText('Protected')).toBeTruthy();
+    expect(screen.getByText(/^1 of \d+$/)).toBeTruthy();
     expect(screen.getByTitle('Turn this rule off')).toBeTruthy();
     expect(screen.getByTitle('Turn this rule on')).toBeTruthy();
     screen.getByText('Max trades per day').click();

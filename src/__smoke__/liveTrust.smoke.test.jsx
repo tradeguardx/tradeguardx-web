@@ -224,8 +224,8 @@ describe('R2 · no verdict before data; a stale feed says so', () => {
       Object.assign(server.rows['acc-2'], { dailyPnl: null, currentEquity: null, dailyStartingEquity: null, equityUpdatedAt: null, tradeCountToday: null });
       if (holding) server.hold = new Promise(() => {});
       mount('/dashboard/overview');
-      await waitFor(() => expect(screen.getAllByText('Today').length).toBeGreaterThan(0));
-      if (!holding) await waitFor(() => expect(document.querySelector('.ov-stat')?.textContent).toContain('No reading for today yet.'));
+      await waitFor(() => expect(screen.getAllByText('P&L today').length).toBeGreaterThan(0));
+      if (!holding) await waitFor(() => expect(screen.queryByLabelText("Loading today's P&L")).toBeNull());
       else expect(screen.getByLabelText("Loading today's P&L")).toBeTruthy();
       expect(screen.queryByText(/\$0\.00/)).toBeNull();
       expect(screen.queryByText('No trades yet on this account.')).toBeNull();

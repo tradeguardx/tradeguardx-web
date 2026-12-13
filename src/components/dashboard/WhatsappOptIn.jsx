@@ -338,7 +338,7 @@ export function WhatsappConfirmStep({ wa, choices, phone, onDone, onChangeNumber
 
 /* ───────────────────────── Alerts page card ───────────────────────── */
 
-const CHIP = "font:600 9.5px/1 'JetBrains Mono',monospace;letter-spacing:.12em;text-transform:uppercase;padding:4px 8px;border-radius:999px";
+const CHIP = "font:700 10.5px/1 Manrope,sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:4px 8px;border-radius:999px";
 const CHIPS = {
   off: [CHIP + ';background:var(--surface-3);color:var(--ink-3)', 'Off'],
   code: [CHIP + ';background:var(--amber-tint);color:var(--amber)', 'Waiting for code'],
@@ -507,7 +507,7 @@ export function WhatsappCard({ accessToken, savedPhone = null, bare = false, onC
             {wa.phase === 'expired' && <Alert tone="amber">That message code ran out. Send a code instead.</Alert>}
             <WhatsappChoices value={choices} onChange={setChoices} />
             <div>
-              <div style={sx("margin-bottom:7px;font:600 10px/1 'JetBrains Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3)")}>WhatsApp number</div>
+              <div style={sx("margin-bottom:7px;font:700 11px/1 Manrope,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)")}>WhatsApp number</div>
               <PhoneInput
                 variant="settings"
                 label="WhatsApp number"

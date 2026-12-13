@@ -33,13 +33,13 @@ const CSS = `
 .mcp-mark{position:relative;width:44px;height:44px}
 .mcp-tick{position:absolute;right:-4px;bottom:-4px;display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--mint-solid);color:var(--on-mint);font-size:10px;font-weight:900;box-shadow:0 0 0 2px var(--surface)}
 .mcp-title{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;font:600 16px/1.2 'Space Grotesk',sans-serif;letter-spacing:-.01em}
-.mcp-tag{padding:1px 6px;border-radius:6px;font:700 10px/1.5 'JetBrains Mono',monospace;letter-spacing:.08em;border:1px solid rgba(217,119,6,.45);color:#d97706}
+.mcp-tag{padding:1px 6px;border-radius:6px;font:700 11px/1.5 Manrope,sans-serif;letter-spacing:.08em;border:1px solid rgba(217,119,6,.45);color:#d97706}
 .mcp-sub{margin-top:3px;font:500 12px/1.4 'JetBrains Mono',monospace;color:var(--ink-3);overflow-wrap:anywhere}
 /* Fixed amber: the dashboard's --amber token maps to the accent (mint), and a green dot would say "protected". */
 .mcp-status{display:inline-flex;align-items:center;gap:6px;margin-top:7px;padding:3px 9px;border-radius:999px;background:rgba(245,158,11,.12);font-size:12px;font-weight:600;color:var(--ink-2)}
 .mcp-dot{width:7px;height:7px;border-radius:50%;background:#f59e0b}
 .mcp-money{text-align:right}
-.mcp-k{font:600 10px 'JetBrains Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
+.mcp-k{font:700 11px Manrope,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
 .mcp-bal{margin-top:2px;font:700 26px/1.05 'Space Grotesk',sans-serif;letter-spacing:-.02em}
 .mcp-pos{margin-top:3px;font-size:12px;color:var(--ink-3)}
 .mcp-action{grid-column:1/-1}
@@ -56,10 +56,10 @@ const STRIP_CSS = `
 .mcp-strip-l1{display:flex;align-items:center;gap:6px;white-space:nowrap;font-size:14px;line-height:1.3}
 .mcp-strip-login{font:500 12px/1.3 'JetBrains Mono',monospace;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mcp-strip-ok{color:var(--mint);font-weight:600}
-.mcp-tag{padding:1px 6px;border-radius:6px;font:700 10px/1.5 'JetBrains Mono',monospace;letter-spacing:.08em;border:1px solid rgba(217,119,6,.45);color:#d97706}
+.mcp-tag{padding:1px 6px;border-radius:6px;font:700 11px/1.5 Manrope,sans-serif;letter-spacing:.08em;border:1px solid rgba(217,119,6,.45);color:#d97706}
 .mcp-strip-bal{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:2px;white-space:nowrap}
 .mcp-strip-amt{font:700 16px/1.2 'Space Grotesk',sans-serif}
-.mcp-strip-bal .mcp-k{font:600 9.5px 'JetBrains Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
+.mcp-strip-bal .mcp-k{font:700 10.5px Manrope,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
 `;
 
 export default function MtConnectedProof({ preview, action = null, compact = false, variant = 'card' }) {

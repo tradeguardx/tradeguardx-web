@@ -11,7 +11,8 @@ import { journalHistoryDaysForPlan } from '../lib/planLimits';
 import { tagLabel, instrumentOf, symbolsInText } from '../lib/labels';
 import { fmtMoney } from '../lib/session';
 import { sx } from '../components/dashboard/shell/sx';
-import { enoughSample, inference } from '../lib/sample';
+import { IconDot, StatTile } from '../components/dashboard/overview/OverviewParts';
+import { enoughSample, inference, MIN_SAMPLE } from '../lib/sample';
 
 /**
  * Journal — reference lines 1177–1364 plus Part B of the Rules & Journal
@@ -36,7 +37,7 @@ const CARD = 'border:1px solid var(--line);border-radius:18px;background:var(--s
 const TAB_ON = 'padding:8px 16px;border:0;border-radius:999px;font-size:12.5px;font-weight:600;letter-spacing:-.005em;background:var(--ink);color:var(--bg-deep)';
 const TAB_OFF = 'padding:8px 16px;border:0;border-radius:999px;font-size:12.5px;font-weight:600;letter-spacing:-.005em;background:transparent;color:var(--ink-2)';
 const READ = 'padding:14px 21px;border-top:1px solid var(--line);background:var(--surface-2);font-size:12.5px;line-height:1.55;color:var(--ink-2);text-wrap:pretty';
-const MONO_LABEL = "font:500 10.5px/1 'JetBrains Mono',monospace;color:var(--ink-faint)";
+const MONO_LABEL = "font:700 11.5px/1 Manrope,sans-serif;color:var(--ink-faint)";
 const QUESTIONS = ['What did you see that made you enter?', 'Where were you wrong, and what did you do about it?', 'What will you do differently in the next session?'];
 const RULE_NAME = {
   'daily-loss': 'Daily loss protection', 'daily-profit-target': 'Daily profit target', 'stop-loss-alert': 'Stop loss protection', 'risk-per-trade': 'Risk per trade',
@@ -350,13 +351,41 @@ export default function JournalPage() {
       </div>
 
       <div className="jn-stats" style={sx('display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,232px),1fr));gap:14px;margin-bottom:22px')}>
-        {jStats.map((c) => (
-          <div key={c.k} style={sx('padding:17px 18px;border:1px solid var(--line);border-radius:18px;background:var(--surface);background-image:linear-gradient(180deg,rgba(255,255,255,.028),transparent 46%);box-shadow:var(--shadow-card)')}>
-            <div style={sx("font:600 9.5px/1 'JetBrains Mono',monospace;letter-spacing:.17em;text-transform:uppercase;color:var(--ink-faint)")}>{c.k}</div>
-            <div style={sx("margin-top:13px;font:700 27px/1 'Space Grotesk',sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.035em", { color: c.fg })}>{c.v}</div>
-            <div style={sx('margin-top:8px;font-size:11.5px;line-height:1.5;color:var(--ink-3);text-wrap:pretty')}>{c.note}</div>
-          </div>
-        ))}
+        {/* Figures that have nothing to show yet fold into one card that says
+            when they arrive. Eight tiles with six dashes read as a broken page. */}
+        {(() => {
+          const waiting = jStats.filter((c) => c.v === '\u2014');
+          const fold = waiting.length >= 3;
+          const have = Math.min(closed90.length, MIN_SAMPLE);
+          return (
+            <>
+              {(fold ? jStats.filter((c) => c.v !== '\u2014') : jStats).map((c) => <StatTile key={c.k} stat={c} />)}
+              {/* Only on Performance: the other tabs have their own subject. */}
+              {fold && tab === 'perf' && (
+                <div style={sx('grid-column:1/-1;display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:16px 18px;border:1px dashed var(--line-strong);border-radius:18px;background:var(--surface-2)')}>
+                  <IconDot name="clock" tone="neutral" size={38} />
+                  <div style={sx('flex:1 1 260px;min-width:0')}>
+                    <div style={sx('font-size:14px;font-weight:700;color:var(--ink)')}>{waiting.length} more figures on the way</div>
+                    <div style={sx('margin-top:3px;font-size:12.5px;line-height:1.5;color:var(--ink-3)')}>
+                      {blank ? 'They fill in once this account has closed trades.' : `A handful of trades can mislead, so these wait for about ${MIN_SAMPLE} closed trades. You have ${closed90.length}.`}
+                    </div>
+                    <div style={sx('display:flex;flex-wrap:wrap;gap:6px;margin-top:10px')}>
+                      {waiting.map((c) => <span key={c.k} style={sx('padding:4px 9px;border-radius:999px;background:var(--surface);border:1px solid var(--line);font-size:12px;font-weight:600;color:var(--ink-2)')}>{c.k}</span>)}
+                    </div>
+                  </div>
+                  {!blank && (
+                    <div style={sx('flex:0 1 220px;min-width:140px')}>
+                      <div style={sx("font:700 20px/1 'Space Grotesk',sans-serif;font-variant-numeric:tabular-nums;color:var(--ink)")}>{have} <span style={sx('font-size:13px;font-weight:600;color:var(--ink-3)')}>of {MIN_SAMPLE} trades</span></div>
+                      <div aria-hidden style={sx('margin-top:8px;height:6px;border-radius:999px;background:var(--surface-3);overflow:hidden')}>
+                        <div style={sx('height:100%;border-radius:999px;background:var(--ink-2)', { width: `${(have / MIN_SAMPLE) * 100}%` })} />
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
+            </>
+          );
+        })()}
       </div>
 
       {tab === 'perf' && (blank ? (
@@ -399,7 +428,7 @@ export default function JournalPage() {
                 <h3 style={sx(H3)}>Drawdown</h3>
                 <p style={sx('margin:5px 0 0;font-size:12.5px;color:var(--ink-3)')}>Distance below the previous peak, closed P&amp;L</p>
               </div>
-              <span style={sx("padding:5px 10px;border:1px solid var(--red-line);border-radius:999px;background:var(--red-tint);color:var(--red);font:600 10px/1 'JetBrains Mono',monospace;letter-spacing:.06em;text-transform:uppercase")}>Max {maxDdPct != null ? pct(maxDdPct) : money(maxDd, cur, 0)}</span>
+              <span style={sx("padding:5px 10px;border:1px solid var(--red-line);border-radius:999px;background:var(--red-tint);color:var(--red);font:700 11px/1 Manrope,sans-serif;letter-spacing:.06em;text-transform:uppercase")}>Max {maxDdPct != null ? pct(maxDdPct) : money(maxDd, cur, 0)}</span>
             </div>
             <div style={sx('padding:16px 21px 12px')}>
               <div style={sx(MONO_LABEL, { marginBottom: 6 })}>0%</div>
@@ -455,7 +484,7 @@ export default function JournalPage() {
                     <div style={sx('width:100%;height:1px;background:var(--line-strong)')} />
                     <div style={sx('height:72px;width:100%;display:flex;align-items:flex-start')}>{d.v < 0 && <div style={sx('width:100%;border-radius:0 0 4px 4px;background:var(--red-solid);opacity:.8', { height: `${d.px}px` })} />}</div>
                     <div style={sx('height:15px;display:flex;align-items:flex-start;margin-bottom:4px;font-size:10.5px;font-variant-numeric:tabular-nums;color:var(--ink-3);white-space:nowrap')}>{d.v < 0 ? money(d.v, cur, 0) : ''}</div>
-                    <div style={sx("font:500 10.5px/1 'JetBrains Mono',monospace;letter-spacing:.06em;color:var(--ink-faint)")}>{d.day}</div>
+                    <div style={sx("font:700 11.5px/1 Manrope,sans-serif;letter-spacing:.06em;color:var(--ink-faint)")}>{d.day}</div>
                   </div>
                 ))}
               </div>
@@ -478,11 +507,11 @@ export default function JournalPage() {
                   </div>
                   <div style={sx('display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px')}>
                     <div>
-                      <div style={sx("font:600 9.5px/1 'JetBrains Mono',monospace;letter-spacing:.15em;text-transform:uppercase;color:var(--ink-faint)")}>Net P&amp;L</div>
+                      <div style={sx("font:700 10.5px/1 Manrope,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-faint)")}>Net P&amp;L</div>
                       <div style={sx("margin-top:8px;font:700 21px/1 'Space Grotesk',sans-serif;letter-spacing:-.03em;font-variant-numeric:tabular-nums", { color: signFg(s.net) })}>{s.n ? money(s.net, cur, 0) : '—'}</div>
                     </div>
                     <div>
-                      <div style={sx("font:600 9.5px/1 'JetBrains Mono',monospace;letter-spacing:.15em;text-transform:uppercase;color:var(--ink-faint)")}>Win rate</div>
+                      <div style={sx("font:700 10.5px/1 Manrope,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-faint)")}>Win rate</div>
                       <div style={sx("margin-top:8px;font:700 21px/1 'Space Grotesk',sans-serif;letter-spacing:-.03em;font-variant-numeric:tabular-nums")}>{s.wr != null ? `${Math.round(s.wr)}%` : '—'}</div>
                     </div>
                   </div>
@@ -541,7 +570,7 @@ export default function JournalPage() {
               <div className="jn-sum" style={sx('display:flex;gap:18px;flex-wrap:wrap')}>
                 {calSummary.map((c) => (
                   <span key={c.k}>
-                    <span style={sx('display:block;font-size:10px;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-faint);font-weight:600')}>{c.k}</span>
+                    <span style={sx('display:block;font:600 12px/1.2 Manrope,sans-serif;color:var(--ink-3)')}>{c.k}</span>
                     <span style={sx("display:block;margin-top:4px;font:600 14px/1 'Space Grotesk',sans-serif;font-variant-numeric:tabular-nums", { color: c.fg })}>{c.v}</span>
                   </span>
                 ))}
@@ -565,7 +594,7 @@ export default function JournalPage() {
                       <span style={sx('display:flex;align-items:center;justify-content:space-between;gap:4px')}>
                         <span style={sx('font-size:11px;font-variant-numeric:tabular-nums', d.today ? { color: 'var(--accent)', fontWeight: 700 } : { color: 'var(--ink-faint)' })}>{d.today ? <><span className="jn-hide-sm">Today · </span>{d.day}</> : d.day}</span>
                         {d.breaks.length > 0 && (
-                          <span title={plural(d.breaks.length, 'rule break')} style={sx("display:inline-flex;align-items:center;gap:3px;font:600 10px/1 'JetBrains Mono',monospace;color:var(--red)")}>
+                          <span title={plural(d.breaks.length, 'rule break')} style={sx("display:inline-flex;align-items:center;gap:3px;font:700 11px/1 Manrope,sans-serif;color:var(--red)")}>
                             <span style={sx('width:6px;height:6px;border-radius:50%;background:var(--red-solid, var(--red))')} />
                             <span className="jn-hide-sm">{d.breaks.length}</span>
                           </span>
@@ -657,7 +686,7 @@ export default function JournalPage() {
                 <h3 style={sx(H3)}>Habit ledger · {days} days</h3>
                 <p style={sx('margin:5px 0 0;font-size:12.5px;color:var(--ink-3)')}>Ranked by what it cost, not by how often it happened.</p>
               </div>
-              <span style={sx("font:600 18px/1 'Space Grotesk',sans-serif;font-variant-numeric:tabular-nums;color:var(--red)")}>{ledgerTotal < 0 ? money(ledgerTotal, cur, 0) : '—'}</span>
+              {ledgerTotal < 0 && <span style={sx("font:600 18px/1 'Space Grotesk',sans-serif;font-variant-numeric:tabular-nums;color:var(--red)")}>{money(ledgerTotal, cur, 0)}</span>}
             </div>
             {ledger.length === 0 && (
               <div style={sx('padding:46px 20px;text-align:center')}>

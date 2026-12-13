@@ -16,6 +16,7 @@ import MtConnectFlow from '../components/dashboard/MtConnectFlow';
 import { mtCovered } from '../lib/lifecycle';
 import { brokerLabel } from '../lib/labels';
 import { sx } from '../components/dashboard/shell/sx';
+import { Icon as OvIcon } from '../components/dashboard/overview/OverviewParts';
 import AppGuide from '../components/dashboard/AppGuide';
 import SetupVideoHelp from '../components/dashboard/SetupVideoHelp';
 import SetupWithMe, { SetupWithMeOnError, SetupWithMePopup } from '../components/dashboard/SetupWithMe';
@@ -335,7 +336,8 @@ export function ConnectKeyFlow({ embedded = false, onConnected, onChoosePlan }) 
       )}
 
       {g.connection?.status === 'active' && !result && (
-        <div style={sx('display:flex;align-items:flex-start;gap:12px;padding:15px 18px;margin-bottom:16px;border-radius:13px', g.readOnly ? { border: '1px solid var(--amber-line)', background: 'var(--amber-tint)' } : { border: '1px solid var(--mint-line)', background: 'var(--mint-tint)' })}>
+        <div style={sx('display:flex;align-items:flex-start;gap:12px;padding:15px 18px;margin-bottom:16px;border-radius:18px', g.readOnly ? { border: '1px solid var(--amber-line)', background: 'var(--amber-tint)' } : { border: '1px solid var(--mint-line)', background: 'var(--mint-tint)' })}>
+          <span aria-hidden style={sx('flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:var(--surface)', { color: g.readOnly ? 'var(--amber)' : 'var(--mint)' })}><OvIcon name={g.readOnly ? 'alert' : 'shield'} size={18} stroke={2.1} /></span>
           <div style={sx('flex:1')}>
             <div style={sx('font-size:13.5px;font-weight:700', { color: g.readOnly ? 'var(--amber)' : 'var(--mint)' })}>{g.readOnly ? 'Connected, but this key cannot close positions' : 'Connected and able to close positions'}</div>
             <p style={sx('margin:4px 0 0;font-size:12.5px;color:var(--ink-2);max-width:92ch')}>{g.readOnly ? 'Make a new key with trading turned on and we start watching from your next trade.' : replacing ? 'Pasting a new key below replaces it. Nothing changes until the new one is checked.' : 'Checked and working. We are connected to your account and watching it live.'}</p>
@@ -394,7 +396,7 @@ export function ConnectKeyFlow({ embedded = false, onConnected, onChoosePlan }) 
       {showGuide && isMtVenue(v) && mtUnpaid && (
         <section data-mt-plan-first style={sx('border:1px solid var(--line);border-radius:16px;background:var(--surface);padding:22px 24px;display:flex;flex-wrap:wrap;align-items:center;gap:16px')}>
           <div style={sx('flex:1;min-width:240px')}>
-            <p style={sx("margin:0;font:600 11px 'JetBrains Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3)")}>Step 1 of 2 · Choose a plan</p>
+            <p style={sx("margin:0;font:700 12px Manrope,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)")}>Step 1 of 2 · Choose a plan</p>
             <h3 style={sx("margin:8px 0 0;font:600 18px/1.3 'Space Grotesk',sans-serif;color:var(--ink)")}>Choose a plan first, then connect MetaTrader here.</h3>
             <p style={sx('margin:6px 0 0;font-size:13.5px;line-height:1.6;color:var(--ink-3)')}>Each MetaTrader account has its own plan. Once it is paid, this page asks for your platform and broker server, and the connection takes about a minute.</p>
           </div>
@@ -439,7 +441,9 @@ export function ConnectKeyFlow({ embedded = false, onConnected, onChoosePlan }) 
                 ? { border: '1.5px solid var(--ink)', background: 'var(--surface)', boxShadow: 'var(--shadow-card)' }
                 : done
                   ? { border: '1px solid var(--mint-line)', background: 'var(--surface)' }
-                  : { border: '1px solid var(--line)', background: 'var(--surface-2)' },
+                  /* White like the rest: grey read as "disabled" on a step
+                     that is only closed. */
+                  : { border: '1px solid var(--line)', background: 'var(--surface)' },
             )}
           >
             {/* The whole header is the control. A chevron alone is a 15px
@@ -484,7 +488,10 @@ export function ConnectKeyFlow({ embedded = false, onConnected, onChoosePlan }) 
 
                   <div className="cx-actions" style={sx('display:flex;flex-wrap:wrap;gap:9px;margin-top:12px')}>
                     {!inApp && (
-                      <a href={v.keysUrl(exchangeSlug)} target="_blank" rel="noreferrer" className="cx-link" style={sx('display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:9px 13px;border:1px solid var(--line-strong);border-radius:9px;background:var(--surface-2);color:var(--ink);font-size:12.5px;font-weight:700;text-decoration:none')}>
+                      <a href={v.keysUrl(exchangeSlug)} target="_blank" rel="noreferrer" className="cx-link" style={sx('display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:9px 14px;border:1px solid var(--ink);border-radius:9px;background:var(--ink);color:var(--surface);font-size:12.5px;font-weight:700;text-decoration:none')}>
+                        {/* The one thing to do in this step, so the one dark
+                            button: the video and the walkthrough beside it are
+                            help, and looked identical to it. */}
                         {v.openButton ?? 'Open the key page'}
                         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M7 17L17 7M9 7h8v8" /></svg>
                       </a>
@@ -570,7 +577,7 @@ export function ConnectKeyFlow({ embedded = false, onConnected, onChoosePlan }) 
         {/* Only a venue with an app flow has anything to say here. For the
             desktop-only two this repeated step one's callout verbatim. */}
         {!v.desktopOnly && v.mobilePath && (
-          <div style={sx('display:flex;align-items:flex-start;gap:10px;padding:15px 18px;border:1px solid var(--line);border-radius:14px;background:var(--surface-2);font-size:12.5px;line-height:1.55;color:var(--ink-2)')}>
+          <div style={sx('display:flex;align-items:flex-start;gap:8px;font-size:12.5px;line-height:1.55', inApp ? { padding: '15px 18px', border: '1px solid var(--line)', borderRadius: 14, background: 'var(--surface-2)', color: 'var(--ink-2)' } : { padding: '2px 4px', color: 'var(--ink-3)' })}>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" style={{ flex: 'none', marginTop: 2, color: 'var(--ink-faint)' }}><circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 8h.01" /></svg>
             {/* Was "Doing this on your phone?" — asked of someone who is
                 plainly on a phone, and asked of desktop users as an aside about

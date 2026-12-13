@@ -9,7 +9,7 @@ import { sx } from './sx';
 export default function StepsBar({ names, at, done = [], style }) {
   return (
     <div className="steps-sm" style={sx('margin:0 0 18px', style ?? {})}>
-      <div style={sx("font:600 10.5px/1 'JetBrains Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3)")}>
+      <div style={sx("font:700 11.5px/1 Manrope,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)")}>
         Step {at + 1} of {names.length} · <span style={sx('color:var(--ink)')}>{names[at]}</span>
       </div>
       <ol aria-label="Setup progress" style={sx('margin:10px 0 0;padding:0;list-style:none;display:flex;gap:5px')}>

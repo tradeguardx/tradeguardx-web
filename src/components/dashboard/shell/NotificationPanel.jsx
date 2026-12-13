@@ -7,6 +7,9 @@ import { fetchBreaches, acknowledgeBreaches } from '../../../api/breachesApi';
 import { sx } from './sx';
 import { dayKey, getUserZone } from '../../../lib/userZone';
 import { symbolsInText } from '../../../lib/labels';
+import { notifView } from '../../../lib/notifView';
+import { ruleNameOf } from '../../../lib/lifecycle';
+import { IconDot } from '../overview/OverviewParts';
 
 /**
  * The bell. A toast is a moment; this is the record — every rule fire and
@@ -28,8 +31,7 @@ function when(iso) {
   } catch { return ''; }
 }
 function ruleName(b) {
-  const raw = b.ruleSlug || b.breachType || 'Rule';
-  return String(raw).replace(/[_-]+/g, ' ').replace(/^\w/, (c) => c.toUpperCase());
+  return ruleNameOf(b.ruleSlug || b.breachType);
 }
 function toneOf(b) {
   const s = String(b.severity || '').toLowerCase();
@@ -96,10 +98,10 @@ export default function NotificationPanel() {
       </button>
 
       {open && (
-        <div role="dialog" aria-label="Notifications" data-tgx-notifpanel="1" style={sx('position:absolute;top:calc(100% + 8px);right:0;z-index:60;width:400px;max-width:calc(100vw - 30px);border:1px solid var(--line);border-radius:16px;background:var(--surface);box-shadow:var(--shadow-pop);overflow:hidden;animation:tgxSlide .16s ease-out')}>
+        <div role="dialog" aria-label="Notifications" data-tgx-notifpanel="1" style={sx('position:absolute;top:calc(100% + 8px);right:0;z-index:60;width:400px;max-width:calc(100vw - 30px);border:1px solid var(--line);border-radius:18px;background:var(--surface);box-shadow:var(--shadow-pop);overflow:hidden;animation:tgxSlide .16s ease-out')}>
           <div style={sx('display:flex;align-items:center;gap:10px;padding:13px 16px;border-bottom:1px solid var(--line)')}>
             <span style={sx("font:600 14px/1.2 'Space Grotesk',sans-serif")}>Notifications</span>
-            {unreadBreaches > 0 && <span style={sx("font:600 9.5px/1 'JetBrains Mono',monospace;letter-spacing:.1em;padding:4px 7px;border-radius:999px;background:var(--red-tint);color:var(--red)")}>{unreadBreaches} NEW</span>}
+            {unreadBreaches > 0 && <span style={sx("font:700 10.5px/1 Manrope,sans-serif;letter-spacing:.06em;padding:4px 7px;border-radius:999px;background:var(--red-tint);color:var(--red)")}>{unreadBreaches} NEW</span>}
             <span style={{ flex: 1 }} />
             {unreadBreaches > 0 && <button type="button" disabled={busy} onClick={markAll} style={sx('padding:0;border:0;background:none;font-size:12px;font-weight:600;color:var(--ink-3);text-decoration:underline')}>{busy ? 'Marking…' : 'Mark all read'}</button>}
           </div>
@@ -110,19 +112,35 @@ export default function NotificationPanel() {
             ) : items.length === 0 ? (
               <div style={sx('padding:34px 20px;text-align:center')}>
                 <div style={sx('font-size:13.5px;font-weight:600')}>Nothing yet</div>
-                <p style={sx('margin:6px auto 0;font-size:12.5px;line-height:1.55;color:var(--ink-3);max-width:34ch')}>When a rule fires or the guard acts, it lands here and stays — the toast is only the first look.</p>
+                <p style={sx('margin:6px auto 0;font-size:12.5px;line-height:1.55;color:var(--ink-3);max-width:34ch')}>Your trades and every time a rule fires or the guard acts land here, and stay.</p>
               </div>
             ) : items.map((b) => {
-              const unread = !b.acknowledgedAt; const tone = toneOf(b); const acct = nameOf(b.tradingAccountId);
+              /* Trades are a record, not something to act on: the bell's count
+                 leaves them out, so they are not marked unread here either. */
+              const unread = !b.acknowledgedAt && String(b.severity).toLowerCase() !== 'info'; const tone = toneOf(b); const acct = nameOf(b.tradingAccountId);
+              const v = notifView(b);
+              const trade = v.kind !== 'alert';
+              /* Unread is a dot and a heavier title, not a tinted row: with a
+                 day of trades every row was unread, so the whole panel went
+                 green and the colour stopped meaning anything. Colour is kept
+                 for what it says — a loss, a gain, a rule that fired. */
               return (
-                <button key={b.id} type="button" className="ntf-row" onClick={() => openItem(b)} style={sx('width:100%;display:flex;align-items:flex-start;gap:11px;padding:12px 16px;border:0;border-bottom:1px solid var(--line);text-align:left;color:var(--ink)', { background: unread ? `var(--${tone}-tint)` : 'transparent' })}>
-                  <span style={sx('flex:none;width:8px;height:8px;border-radius:50%;margin-top:6px', { background: unread ? `var(--${tone}-solid)` : 'var(--surface-3)' })} aria-hidden />
+                <button key={b.id} type="button" className="ntf-row" onClick={() => openItem(b)} style={sx('width:100%;display:flex;align-items:flex-start;gap:12px;padding:12px 16px;border:0;border-bottom:1px solid var(--line);text-align:left;color:var(--ink);background:transparent')}>
+                  <IconDot name={v.kind === 'closed' ? 'check' : v.kind === 'opened' ? 'trades' : tone === 'mint' ? 'bell' : 'alert'} tone={trade ? 'neutral' : tone} size={32} />
                   <span style={sx('flex:1;min-width:0')}>
                     <span style={sx('display:flex;align-items:baseline;gap:8px')}>
-                      <span style={sx('flex:1;min-width:0;font-size:13px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis', { fontWeight: unread ? 700 : 600 })}>{ruleName(b)}{acct ? ` · ${acct}` : ''}</span>
-                      <span style={sx('flex:none;font-size:11px;color:var(--ink-faint);font-variant-numeric:tabular-nums')}>{when(b.createdAt)}</span>
+                      <span style={sx('flex:1;min-width:0;font-size:13.5px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis', { fontWeight: unread ? 700 : 600 })}>{trade ? v.title : ruleName(b)}</span>
+                      {v.amount && <span style={sx("flex:none;font:700 13.5px/1.35 'Space Grotesk',sans-serif;font-variant-numeric:tabular-nums", { color: v.amountTone === 'neutral' ? 'var(--ink)' : `var(--${v.amountTone})` })}>{v.amount}</span>}
                     </span>
-                    <span style={sx('display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:3px;font-size:12.5px;line-height:1.5;color:var(--ink-2)')}>{symbolsInText(b.message)}</span>
+                    {trade ? (
+                      <span style={sx('display:block;margin-top:2px;font-size:12px;line-height:1.5;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis')}>{[acct, v.detail].filter(Boolean).join(' · ')}</span>
+                    ) : (
+                      <span style={sx('display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:2px;font-size:12.5px;line-height:1.5;color:var(--ink-2)')}>{acct ? `${acct} · ` : ''}{symbolsInText(b.message)}</span>
+                    )}
+                    <span style={sx('display:flex;align-items:center;gap:6px;margin-top:4px;font-size:11.5px;color:var(--ink-faint);font-variant-numeric:tabular-nums')}>
+                      {unread && <span aria-label="Unread" style={sx('width:6px;height:6px;border-radius:50%;background:var(--mint-solid)')} />}
+                      {when(b.createdAt)}
+                    </span>
                   </span>
                 </button>
               );
@@ -130,7 +148,7 @@ export default function NotificationPanel() {
           </div>
 
           <div style={sx('display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 16px;background:var(--surface-2);border-top:1px solid var(--line)')}>
-            <span style={sx('font-size:11.5px;color:var(--ink-3)')}>Every rule fire, across all your accounts.</span>
+            <span style={sx('font-size:11.5px;color:var(--ink-3)')}>Trades and rule alerts, across all your accounts.</span>
             <Link to="/dashboard/alerts" onClick={() => setOpen(false)} style={sx('font-size:12px;font-weight:700;color:var(--mint);text-decoration:none;white-space:nowrap')}>Alert settings →</Link>
           </div>
         </div>

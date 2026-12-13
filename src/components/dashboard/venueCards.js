@@ -35,13 +35,13 @@ export const VP_CSS = `
 .vp-grid{display:grid;gap:12px;grid-template-columns:repeat(3,minmax(0,1fr))}
 @media (max-width:980px){.vp-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:560px){.vp-grid{grid-template-columns:1fr}}
-.vp-pill{display:inline-block;margin-left:8px;padding:2px 7px;border-radius:999px;border:1px solid color-mix(in srgb,var(--vp-accent) 40%,var(--line));background:color-mix(in srgb,var(--vp-accent) 10%,transparent);font:700 9.5px/1.4 'JetBrains Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2);vertical-align:2px;white-space:nowrap}
+.vp-pill{display:inline-block;margin-left:8px;padding:2px 7px;border-radius:999px;border:1px solid color-mix(in srgb,var(--vp-accent) 40%,var(--line));background:color-mix(in srgb,var(--vp-accent) 10%,transparent);font:700 10.5px/1.4 Manrope,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2);vertical-align:2px;white-space:nowrap}
 .vp-find-head{display:flex;align-items:center;gap:13px}
 .vp-find-sub{margin:3px 0 0;font-size:12px;color:var(--ink-3)}
 .vp-find-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-top:12px}
 .vp-continue{display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border:1px solid #2E7BEB;border-radius:10px;background:color-mix(in srgb,#2E7BEB 10%,transparent);font-size:13px;font-weight:650;color:var(--ink);cursor:pointer}
 .vp-continue:hover{background:color-mix(in srgb,#2E7BEB 18%,transparent)}
-.vp-head{display:flex;align-items:baseline;gap:8px;margin:0 0 10px;font:700 10.5px/1.2 'JetBrains Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2)}
+.vp-head{display:flex;align-items:baseline;gap:8px;margin:0 0 10px;font:700 11.5px/1.2 Manrope,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2)}
 .vp-head-note{padding:2px 7px;border-radius:999px;border:1px solid var(--line);color:var(--ink-3);font-size:9.5px;letter-spacing:.1em}
 .vp-card{position:relative;display:flex;align-items:center;gap:13px;width:100%;min-height:78px;padding:14px 16px;border:1px solid var(--line);border-radius:15px;background:var(--surface);color:var(--ink);text-align:left;cursor:pointer;overflow:hidden;transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease}
 .vp-card::before{content:'';position:absolute;left:0;top:12px;bottom:12px;width:3px;border-radius:0 3px 3px 0;background:var(--vp-accent);opacity:0;transition:opacity .16s ease}

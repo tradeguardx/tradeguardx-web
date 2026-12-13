@@ -102,7 +102,7 @@ export default function DashboardSupportPage() {
         )}
       </section>
 
-      <h2 style={sx("margin:28px 0 12px;font:500 11px/1 'JetBrains Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3)")}>Talk to a person</h2>
+      <h2 style={sx("margin:28px 0 12px;font:700 12px/1 Manrope,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)")}>Talk to a person</h2>
 
       <div style={sx('display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:12px')}>
         {people.map((p) => (

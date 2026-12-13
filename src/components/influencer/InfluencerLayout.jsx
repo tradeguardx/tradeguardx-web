@@ -37,27 +37,6 @@ const navItems = [
   },
 ];
 
-function ThemeToggle() {
-  const { isDark, toggleTheme } = useDashboardTheme();
-  return (
-    <button
-      type="button"
-      onClick={toggleTheme}
-      className="relative p-2 rounded-xl transition-all hover:bg-[var(--dash-bg-card-hover)]"
-      aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
-      style={{ color: 'var(--dash-text-muted)' }}
-    >
-      <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        {isDark ? (
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
-        ) : (
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
-        )}
-      </svg>
-    </button>
-  );
-}
-
 function InfluencerSidebar({ profile, onLogout }) {
   return (
     <aside
@@ -124,7 +103,7 @@ function InfluencerSidebar({ profile, onLogout }) {
 
 function InfluencerInner() {
   const { session, logout } = useAuth();
-  const { theme, isDark } = useDashboardTheme();
+  const { theme } = useDashboardTheme();
   const [profile, setProfile] = useState(null);
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -189,9 +168,6 @@ function InfluencerInner() {
       className="flex min-h-screen relative overflow-hidden transition-colors duration-300"
       style={{ backgroundColor: 'var(--dash-bg)' }}
     >
-      {isDark && (
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_80%_60%_at_50%_-20%,rgba(0,212,170,0.06),transparent)]" />
-      )}
 
       <InfluencerSidebar profile={profile} onLogout={logout} />
 
@@ -230,7 +206,6 @@ function InfluencerInner() {
               </div>
 
               <div className="flex flex-shrink-0 items-center gap-2 sm:gap-3">
-                <ThemeToggle />
               </div>
             </div>
           </div>

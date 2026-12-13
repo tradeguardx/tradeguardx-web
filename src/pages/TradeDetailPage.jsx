@@ -5,7 +5,6 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { ShimmerBlock } from '../components/common/LoadingSkeleton';
 import { useAuth } from '../context/AuthContext';
 import { useTradingAccounts } from '../context/TradingAccountContext';
-import { useDashboardTheme } from '../context/DashboardThemeContext';
 import { useShare } from '../context/ShareContext';
 import { useGuard } from '../context/GuardContext';
 import { fetchBreaches } from '../api/breachesApi';
@@ -580,7 +579,7 @@ function StarRating({ value, onChange }) {
 function ChipPicker({ label, options, selected, onToggle }) {
   return (
     <div>
-      <p className="text-[11px] font-semibold uppercase tracking-wider mb-2" style={{ color: 'var(--dash-text-faint)' }}>{label}</p>
+      <p className="text-[12.5px] font-semibold mb-2" style={{ color: 'var(--ink-2)' }}>{label}</p>
       <div className="flex flex-wrap gap-1.5">
         {options.map((opt) => {
           const on = selected.includes(opt);
@@ -629,19 +628,19 @@ function JournalNotesPanel({ tradeUid, trade }) {
     <div className="space-y-5">
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="rounded-2xl border p-4" style={{ borderColor: 'var(--dash-border)', backgroundColor: 'var(--dash-bg-raised)' }}>
-          <p className="text-[11px] font-semibold uppercase tracking-wider mb-2" style={{ color: 'var(--dash-text-faint)' }}>Execution Rating</p>
+          <p className="text-[12.5px] font-semibold mb-2" style={{ color: 'var(--ink-2)' }}>Execution rating</p>
           <StarRating value={ann.rating} onChange={(v) => ann.save({ rating: v })} />
           <p className="mt-1 text-[10px]" style={{ color: 'var(--dash-text-faint)' }}>How well did you execute your plan?</p>
         </div>
         <div className="rounded-2xl border p-4" style={{ borderColor: 'var(--dash-border)', backgroundColor: 'var(--dash-bg-raised)' }}>
-          <p className="text-[11px] font-semibold uppercase tracking-wider mb-2" style={{ color: 'var(--dash-text-faint)' }}>R-Multiple</p>
+          <p className="text-[12.5px] font-semibold mb-2" style={{ color: 'var(--ink-2)' }}>R-multiple</p>
           {rMultiple != null ? (
             <p className={`text-2xl font-bold ${rMultiple >= 0 ? 'text-[var(--mint)]' : 'text-[var(--red)]'}`}>{rMultiple > 0 ? '+' : ''}{rMultiple}R</p>
           ) : (
             <p className="text-sm" style={{ color: 'var(--dash-text-faint)' }}>{rMultipleGap(trade)}</p>
           )}
           <div className="mt-2 flex items-center gap-2">
-            <span className="text-[11px] font-semibold uppercase" style={{ color: 'var(--dash-text-faint)' }}>Plan followed?</span>
+            <span className="text-[12.5px] font-semibold" style={{ color: 'var(--ink-2)' }}>Plan followed?</span>
             <div className="flex gap-1">
               {[{ label: 'Yes', v: true, c: 'var(--mint)' }, { label: 'No', v: false, c: 'var(--red)' }].map((opt) => (
                 <button key={opt.label} type="button" onClick={() => ann.save({ followedPlan: opt.v })}
@@ -656,13 +655,13 @@ function JournalNotesPanel({ tradeUid, trade }) {
       </div>
 
       <div className="rounded-2xl border p-4" style={{ borderColor: 'var(--dash-border)', backgroundColor: 'var(--dash-bg-raised)' }}>
-        <ChipPicker label="Setup / Strategy" options={SETUP_TYPES}
+        <ChipPicker label="Setup or strategy" options={SETUP_TYPES}
           selected={ann.setupType ? [ann.setupType] : []}
           onToggle={(v) => ann.save({ setupType: ann.setupType === v ? '' : v })} />
       </div>
 
       <div className="rounded-2xl border p-4" style={{ borderColor: 'var(--dash-border)', backgroundColor: 'var(--dash-bg-raised)' }}>
-        <ChipPicker label="Emotion Before / During Trade" options={EMOTIONS}
+        <ChipPicker label="How you felt before and during the trade" options={EMOTIONS}
           selected={ann.emotion ? [ann.emotion] : []}
           onToggle={(v) => ann.save({ emotion: ann.emotion === v ? '' : v })} />
       </div>
@@ -674,7 +673,7 @@ function JournalNotesPanel({ tradeUid, trade }) {
       </div>
 
       <div className="rounded-2xl border p-4" style={{ borderColor: 'var(--dash-border)', backgroundColor: 'var(--dash-bg-raised)' }}>
-        <p className="text-[11px] font-semibold uppercase tracking-wider mb-2" style={{ color: 'var(--dash-text-faint)' }}>Trade Notes</p>
+        <p className="text-[12.5px] font-semibold mb-2" style={{ color: 'var(--ink-2)' }}>Trade notes</p>
         <textarea
           value={notes}
           onChange={(e) => { setNotes(e.target.value); setDirty(true); }}
@@ -739,6 +738,8 @@ function NarrativeBlock({ narrative, narrativeBusy, narrativeErr, fetchNarrative
   const vs = analysis?.violationSummary;
   const upt = analysis?.unprotectedTime;
   const mc = analysis?.mistakeCost;
+  // Money, in the trade's own currency: this printed a bare "109.8".
+  const mcMoney = (n) => (Number.isFinite(Number(n)) ? fmtMoney(Number(n), mc?.comparison?.currency || 'USD') : '—');
   const behaviorTags = narrative?.behaviorTags;
   const tts = useNarrativeTTS(parsed.full);
 
@@ -755,19 +756,22 @@ function NarrativeBlock({ narrative, narrativeBusy, narrativeErr, fetchNarrative
             <div className="flex items-center gap-4">
               <ScoreRing score={ds.overall} />
               <div className="flex-1 min-w-0">
-                <p className="text-[9px] font-bold uppercase tracking-widest mb-2" style={{ color: 'var(--dash-text-faint)' }}>Discipline Score</p>
+                <p className="text-[11px] font-bold uppercase tracking-[0.06em] mb-2" style={{ color: 'var(--dash-text-faint)' }}>Discipline Score</p>
                 <div className="space-y-1.5">
                   {[
-                    { label: 'Risk', score: ds.breakdown.riskDiscipline.score, color: 'var(--red)' },
-                    { label: 'Execution', score: ds.breakdown.executionDiscipline.score, color: 'var(--blue)' },
-                    { label: 'Emotional', score: ds.breakdown.emotionalDiscipline.score, color: 'var(--violet)' },
-                  ].map((p) => (
+                    { label: 'Risk', score: ds.breakdown.riskDiscipline.score },
+                    { label: 'Execution', score: ds.breakdown.executionDiscipline.score },
+                    { label: 'Emotional', score: ds.breakdown.emotionalDiscipline.score },
+                  /* The colour is the score (red weak, amber middling, green
+                     good), the same reading as everywhere else, not a hue
+                     per category. */
+                  ].map((p) => ({ ...p, color: p.score >= 80 ? 'var(--mint)' : p.score >= 50 ? 'var(--amber)' : 'var(--red)', bar: p.score >= 80 ? 'var(--mint-solid)' : p.score >= 50 ? 'var(--amber-solid)' : 'var(--red-solid)' })).map((p) => (
                     <div key={p.label} className="flex items-center gap-2">
-                      <span className="text-[9px] font-semibold w-14 shrink-0" style={{ color: 'var(--dash-text-faint)' }}>{p.label}</span>
+                      <span className="text-[11px] font-semibold w-16 shrink-0" style={{ color: 'var(--ink-3)' }}>{p.label}</span>
                       <div className="flex-1 h-1.5 rounded-full overflow-hidden" style={{ backgroundColor: 'var(--line)' }}>
-                        <div className="h-full rounded-full transition-all duration-700" style={{ width: `${p.score}%`, backgroundColor: p.color }} />
+                        <div className="h-full rounded-full transition-all duration-700" style={{ width: `${p.score}%`, backgroundColor: p.bar }} />
                       </div>
-                      <span className="text-[10px] font-bold w-7 text-right" style={{ color: p.color }}>{p.score}</span>
+                      <span className="text-[11px] font-bold w-7 text-right tabular-nums" style={{ color: p.color }}>{p.score}</span>
                     </div>
                   ))}
                 </div>
@@ -777,7 +781,7 @@ function NarrativeBlock({ narrative, narrativeBusy, narrativeErr, fetchNarrative
 
           {/* Violation summary card */}
           <div className="rounded-2xl border p-4" style={{ borderColor: SEVERITY_BORDER[vs?.worstViolation ? (vs.critical > 0 ? 'CRITICAL' : vs.high > 0 ? 'HIGH' : 'MEDIUM') : 'LOW'] || 'var(--dash-border)', backgroundColor: 'var(--dash-bg-raised)' }}>
-            <p className="text-[9px] font-bold uppercase tracking-widest mb-3" style={{ color: 'var(--dash-text-faint)' }}>Violations Found</p>
+            <p className="text-[11px] font-bold uppercase tracking-[0.06em] mb-3" style={{ color: 'var(--dash-text-faint)' }}>Violations Found</p>
             {vs && vs.total > 0 ? (
               <div className="space-y-2">
                 <div className="flex items-center gap-2">
@@ -805,18 +809,20 @@ function NarrativeBlock({ narrative, narrativeBusy, narrativeErr, fetchNarrative
       {analysis?.violations?.length > 0 && (
         <div className="space-y-2">
           {analysis.violations.map((v) => {
-            const sColor = SEVERITY_COLORS[v.severity] || 'var(--ink-3)';
+            const sev = String(v.severity || '').toUpperCase();
+            const sColor = SEVERITY_COLORS[sev] || 'var(--ink-3)';
+            const title = String(v.type || '').replace(/_/g, ' ').toLowerCase().replace(/^\w/, (c) => c.toUpperCase());
             return (
-              <div key={v.id} className="flex items-start gap-3 rounded-xl border p-3" style={{ borderColor: SEVERITY_BORDER[v.severity], backgroundColor: SEVERITY_BG[v.severity] }}>
+              <div key={v.id} className="flex items-start gap-3 rounded-xl border p-3" style={{ borderColor: SEVERITY_BORDER[sev] ?? 'var(--line)', backgroundColor: SEVERITY_BG[sev] ?? 'var(--surface)' }}>
                 <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg text-[10px] font-black" style={{ backgroundColor: mix(sColor, 13), color: sColor }}>
-                  {v.severity === 'CRITICAL' ? '!!' : v.severity === 'HIGH' ? '!' : v.severity === 'MEDIUM' ? '~' : '-'}
+                  {sev === 'CRITICAL' ? '!!' : sev === 'HIGH' ? '!' : sev === 'MEDIUM' ? '~' : '-'}
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className="text-[10px] font-bold" style={{ color: sColor }}>{v.type.replace(/_/g, ' ')}</span>
-                    <span className="text-[9px] font-semibold px-1.5 py-0.5 rounded" style={{ backgroundColor: mix(sColor, 8), color: sColor }}>{v.severity}</span>
+                    <span className="text-[13px] font-bold" style={{ color: 'var(--ink)' }}>{title}</span>
+                    <span className="text-[11px] font-semibold px-1.5 py-0.5 rounded" style={{ backgroundColor: mix(sColor, 10), color: sColor }}>{sev.charAt(0) + sev.slice(1).toLowerCase()}</span>
                     {v.durationSeconds != null && (
-                      <span className="text-[9px]" style={{ color: 'var(--dash-text-faint)' }}>{v.durationSeconds}s</span>
+                      <span className="text-[11px]" style={{ color: 'var(--ink-3)' }}>for {fmtDuration(v.durationSeconds)}</span>
                     )}
                   </div>
                   <p className="text-xs mt-1 leading-relaxed" style={{ color: 'var(--dash-text-muted)' }}>{symbolsInText(v.message)}</p>
@@ -868,7 +874,7 @@ function NarrativeBlock({ narrative, narrativeBusy, narrativeErr, fetchNarrative
                     <div className="flex items-start justify-between gap-3">
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-1.5 mb-1.5">
-                          <span className="text-[10px] font-black uppercase tracking-widest px-1.5 py-0.5 rounded-md" style={{ backgroundColor: mix(tagColor, 12), color: tagColor }}>
+                          <span className="text-[11px] font-black uppercase tracking-[0.06em] px-1.5 py-0.5 rounded-md" style={{ backgroundColor: mix(tagColor, 12), color: tagColor }}>
                             {isPositive ? 'Positive' : bt.severity}
                           </span>
                         </div>
@@ -919,7 +925,7 @@ function NarrativeBlock({ narrative, narrativeBusy, narrativeErr, fetchNarrative
             <div className="rounded-xl border p-3.5" style={{ borderColor: mix('var(--red-solid)', 20), backgroundColor: mix('var(--red-solid)', 4) }}>
               <div className="flex items-center gap-1.5 mb-2">
                 <svg className="h-3.5 w-3.5" style={{ color: 'var(--red)' }} fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4.5c-.77-.833-2.694-.833-3.464 0L3.34 16.5c-.77.833.192 2.5 1.732 2.5z" /></svg>
-                <p className="text-[10px] font-bold uppercase tracking-widest" style={{ color: 'var(--red)' }}>Unprotected Time</p>
+                <p className="text-[11px] font-bold uppercase tracking-[0.06em]" style={{ color: 'var(--red)' }}>Unprotected Time</p>
               </div>
               <p className="text-2xl font-black" style={{ color: 'var(--red)' }}>{upt.timeWithoutSL.percentOfTrade}%</p>
               <p className="text-[10px] mt-1" style={{ color: 'var(--dash-text-muted)' }}>
@@ -936,14 +942,14 @@ function NarrativeBlock({ narrative, narrativeBusy, narrativeErr, fetchNarrative
             <div className="rounded-xl border p-3.5" style={{ borderColor: mix('var(--amber-solid)', 22), backgroundColor: mix('var(--amber-solid)', 5) }}>
               <div className="flex items-center gap-1.5 mb-2">
                 <svg className="h-3.5 w-3.5" style={{ color: 'var(--amber)' }} fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 17h8m0 0V9m0 8l-8-8-4 4-6-6" /></svg>
-                <p className="text-[10px] font-bold uppercase tracking-widest" style={{ color: 'var(--amber)' }}>Mistake Cost</p>
+                <p className="text-[11px] font-bold uppercase tracking-[0.06em]" style={{ color: 'var(--amber)' }}>Mistake Cost</p>
               </div>
-              <p className="text-2xl font-black" style={{ color: 'var(--amber)' }}>{mc.comparison.riskExceededBy}</p>
-              <p className="text-[10px] mt-1" style={{ color: 'var(--dash-text-muted)' }}>risk exceeded vs planned</p>
+              <p className="text-2xl font-black tabular-nums" style={{ color: 'var(--amber)' }}>{mcMoney(mc.comparison.riskExceededBy)}</p>
+              <p className="text-[12px] mt-1" style={{ color: 'var(--ink-3)' }}>lost beyond the risk you planned</p>
               {mc.plannedRisk?.maxLoss != null && (
-                <p className="text-[10px] mt-0.5" style={{ color: 'var(--dash-text-faint)' }}>
-                  Planned max loss: {mc.comparison.currency === 'USD' ? '$' : ''}{mc.plannedRisk.maxLoss}
-                  {mc.comparison.additionalLossFromViolation != null && ` | Extra loss: ${mc.comparison.currency === 'USD' ? '$' : ''}${mc.comparison.additionalLossFromViolation}`}
+                <p className="text-[12px] mt-0.5" style={{ color: 'var(--ink-3)' }}>
+                  Planned max loss {mcMoney(mc.plannedRisk.maxLoss)}
+                  {mc.comparison.additionalLossFromViolation != null && ` · extra loss ${mcMoney(mc.comparison.additionalLossFromViolation)}`}
                 </p>
               )}
             </div>
@@ -1061,7 +1067,7 @@ function NarrativeBlock({ narrative, narrativeBusy, narrativeErr, fetchNarrative
                   <div className="pointer-events-none absolute -right-8 -top-8 h-24 w-24 rounded-full blur-2xl opacity-30" style={{ backgroundColor: verdictColor }} aria-hidden />
                   <div className="relative px-4 py-4">
                     <div className="flex items-center gap-2 mb-2.5">
-                      <span className="text-[9px] font-black uppercase tracking-[0.18em]" style={{ color: mix(verdictColor, 80) }}>Real talk</span>
+                      <span className="text-[11px] font-black uppercase tracking-[0.06em]" style={{ color: mix(verdictColor, 80) }}>Real talk</span>
                     </div>
                     <p className="text-sm leading-relaxed font-medium" style={{ color: 'var(--dash-text-primary)' }}>
                       {parsed.verdict}
@@ -1072,16 +1078,16 @@ function NarrativeBlock({ narrative, narrativeBusy, narrativeErr, fetchNarrative
 
               {/* Timeline */}
               {parsed.timeline.length > 0 && (
-                <div className="rounded-2xl border p-4" style={{ borderColor: mix('var(--blue)', 20), backgroundColor: mix('var(--blue)', 4) }}>
-                  <p className="text-[10px] font-bold uppercase tracking-widest mb-3 flex items-center gap-2" style={{ color: mix('var(--blue)', 75) }}>
-                    <span className="inline-flex h-6 w-6 items-center justify-center rounded-lg text-[12px]" style={{ backgroundColor: mix('var(--blue)', 15) }}>⏱</span>
+                <div className="rounded-2xl border p-4" style={{ borderColor: 'var(--line)', backgroundColor: 'var(--surface)' }}>
+                  <p className="text-[11px] font-bold uppercase tracking-[0.06em] mb-3 flex items-center gap-2" style={{ color: 'var(--ink-3)' }}>
+                    <span className="inline-flex h-6 w-6 items-center justify-center rounded-lg text-[12px]" style={{ backgroundColor: 'var(--surface-2)' }}>⏱</span>
                     What happened
                   </p>
                   <ul className="relative space-y-0 pl-1">
-                    <span className="absolute left-[11px] top-1.5 bottom-1.5 w-px" style={{ background: `linear-gradient(to bottom, ${mix('var(--blue)', 40)}, ${mix('var(--blue)', 20)}, transparent)` }} aria-hidden />
+                    <span className="absolute left-[11px] top-1.5 bottom-1.5 w-px" style={{ background: `linear-gradient(to bottom, ${'var(--line-strong)'}, ${mix('var(--blue)', 20)}, transparent)` }} aria-hidden />
                     {parsed.timeline.map((t, i) => (
                       <li key={i} className="relative flex gap-3 pl-1">
-                        <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: mix('var(--blue)', 80), boxShadow: `0 0 0 4px ${mix('var(--blue)', 10)}` }} aria-hidden />
+                        <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: 'var(--ink-3)', boxShadow: `0 0 0 4px ${mix('var(--blue)', 10)}` }} aria-hidden />
                         <p className="text-xs leading-relaxed flex-1" style={{ color: 'var(--dash-text-muted)' }}>
                           {t.replace(/^[•\-\*]\s*/, '')}
                         </p>
@@ -1095,7 +1101,7 @@ function NarrativeBlock({ narrative, narrativeBusy, narrativeErr, fetchNarrative
               {parsed.violations.length > 0 && (
                 violationsReadClean ? (
                   <div className="rounded-2xl border p-4" style={{ borderColor: mix('var(--mint-solid)', 25), backgroundColor: mix('var(--mint-solid)', 6) }}>
-                    <p className="text-[10px] font-bold uppercase tracking-widest mb-2 flex items-center gap-2" style={{ color: 'var(--mint)' }}>
+                    <p className="text-[11px] font-bold uppercase tracking-[0.06em] mb-2 flex items-center gap-2" style={{ color: 'var(--mint)' }}>
                       <span className="inline-flex h-6 w-6 items-center justify-center rounded-lg text-[12px]" style={{ backgroundColor: mix('var(--mint-solid)', 15) }}>✓</span>
                         Rules check
                     </p>
@@ -1109,7 +1115,7 @@ function NarrativeBlock({ narrative, narrativeBusy, narrativeErr, fetchNarrative
                   </div>
                 ) : (
                   <div className="rounded-2xl border p-4" style={{ borderColor: mix('var(--amber-solid)', 25), backgroundColor: mix('var(--amber-solid)', 5) }}>
-                    <p className="text-[10px] font-bold uppercase tracking-widest mb-2 flex items-center gap-2" style={{ color: 'var(--amber)' }}>
+                    <p className="text-[11px] font-bold uppercase tracking-[0.06em] mb-2 flex items-center gap-2" style={{ color: 'var(--amber)' }}>
                       <span className="inline-flex h-6 w-6 items-center justify-center rounded-lg text-[12px]" style={{ backgroundColor: mix('var(--amber-solid)', 15) }}>→</span>
                       Where it went wrong
                     </p>
@@ -1126,9 +1132,9 @@ function NarrativeBlock({ narrative, narrativeBusy, narrativeErr, fetchNarrative
 
               {/* Cost */}
               {parsed.cost && (
-                <div className="rounded-2xl border px-4 py-3.5" style={{ borderColor: mix('var(--gold)', 25), backgroundColor: mix('var(--gold)', 6) }}>
-                  <p className="text-[10px] font-bold uppercase tracking-widest mb-2 flex items-center gap-2" style={{ color: 'var(--gold)' }}>
-                    <span className="inline-flex h-6 w-6 items-center justify-center rounded-lg text-[12px]" style={{ backgroundColor: mix('var(--gold)', 15) }}>$</span>
+                <div className="rounded-2xl border px-4 py-3.5" style={{ borderColor: 'var(--line)', backgroundColor: 'var(--surface)' }}>
+                  <p className="text-[11px] font-bold uppercase tracking-[0.06em] mb-2 flex items-center gap-2" style={{ color: 'var(--ink-3)' }}>
+                    <span className="inline-flex h-6 w-6 items-center justify-center rounded-lg text-[12px]" style={{ backgroundColor: 'var(--surface-2)' }}>$</span>
                     The numbers
                   </p>
                   <p className="text-xs leading-relaxed" style={{ color: 'var(--dash-text-muted)' }}>
@@ -1153,7 +1159,7 @@ function NarrativeBlock({ narrative, narrativeBusy, narrativeErr, fetchNarrative
                       <div className="flex h-7 w-7 items-center justify-center rounded-xl" style={{ backgroundColor: mix('var(--mint-solid)', 18), color: 'var(--mint)' }}>
                         <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M13 7l5 5m0 0l-5 5m5-5H6" /></svg>
                       </div>
-                      <p className="text-[9px] font-black uppercase tracking-[0.18em]" style={{ color: 'var(--mint)' }}>Try this next</p>
+                      <p className="text-[11px] font-black uppercase tracking-[0.06em]" style={{ color: 'var(--mint)' }}>Try this next</p>
                     </div>
                     <p className="text-sm leading-relaxed font-medium" style={{ color: 'var(--dash-text-primary)' }}>
                       {parsed.fix}
@@ -1186,7 +1192,6 @@ export default function TradeDetailPage() {
   const { tradeUid = '' } = useParams();
   const { session } = useAuth();
   const { selectedTradingAccountId } = useTradingAccounts();
-  const { isDark } = useDashboardTheme();
   const { openShare, canShare } = useShare();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -1276,7 +1281,10 @@ export default function TradeDetailPage() {
     { id: 'overview', label: 'Overview' },
     { id: 'journal', label: 'Journal' },
     { id: 'replay', label: 'Replay' },
-    { id: 'media', label: media.length > 0 ? `Snapshots (${media.length})` : 'Snapshots' },
+    /* Only when this trade actually has snapshots. Nothing captures them on
+       today's connections, so an always-on tab promised something that never
+       arrives; older trades that do have them keep the tab. */
+    ...(media.length > 0 ? [{ id: 'media', label: `Snapshots (${media.length})` }] : []),
     { id: 'timeline', label: 'Timeline' },
   ];
 
@@ -1322,7 +1330,7 @@ export default function TradeDetailPage() {
   const windowText = [clock(trade.openedAt), clock(trade.closedAt)].filter(Boolean).join('–') || (isClosed ? '' : 'open');
   const cell = (label, value, fg) => (
     <div key={label} style={sx('padding:14px 18px')}>
-      <div style={sx('font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-faint);font-weight:600')}>{label}</div>
+      <div style={sx('font:600 12px/1.2 Manrope,sans-serif;color:var(--ink-3)')}>{label}</div>
       <div style={sx("margin-top:6px;font:600 16px/1 'Space Grotesk',sans-serif;font-variant-numeric:tabular-nums", fg ? { color: fg } : undefined)}>{value}</div>
     </div>
   );
@@ -1338,16 +1346,16 @@ export default function TradeDetailPage() {
 
       <section style={sx('margin-bottom:18px;border:1px solid var(--line);border-radius:16px;background:var(--surface);box-shadow:var(--shadow-card);overflow:hidden')}>
         <div style={sx('padding:22px 24px')}>
-          <div style={sx('display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px')}>
+          <div className="td-head" style={sx('display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px')}>
             <span style={sx("font:600 17px/1 'Space Grotesk',sans-serif")}>{symbolLabel(trade.symbol) || 'Unknown'}</span>
             <span style={sx('font-size:11.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase', { color: isLong ? 'var(--mint)' : 'var(--red)' })}>{isLong ? 'Long' : 'Short'} {trade.quantity || ''}</span>
             <span style={sx('font-size:12.5px;color:var(--ink-3)')}>{when}{windowText ? ` · ${windowText}` : ''}</span>
             {!isClosed && <span style={sx('font-size:10.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--amber)')}>Open</span>}
-            <span style={sx("margin-left:auto;font:500 10px/1 'JetBrains Mono',monospace;color:var(--ink-faint)")} title={trade.tradeUid}>{shortId(trade.tradeUid, 14)} · {sourceLabel(trade.source)}</span>
+            <span className="td-id" style={sx("margin-left:auto;font:700 11px/1 Manrope,sans-serif;color:var(--ink-faint)")} title={trade.tradeUid}>{shortId(trade.tradeUid, 14)} · {sourceLabel(trade.source)}</span>
             {isClosed && canShare && (
-              <button type="button" onClick={() => openShare('trade', { tradeUid: trade.tradeUid })} style={sx('display:flex;align-items:center;gap:7px;padding:8px 13px;border:1px solid var(--mint-line);border-radius:9px;background:var(--mint-tint);color:var(--mint);font-size:12.5px;font-weight:700')}>
+              <button type="button" className="td-share" aria-label="Share card" onClick={() => openShare('trade', { tradeUid: trade.tradeUid })} style={sx('display:flex;align-items:center;gap:7px;padding:8px 13px;border:1px solid var(--mint-line);border-radius:9px;background:var(--mint-tint);color:var(--mint);font-size:12.5px;font-weight:700')}>
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round"><path d="M12 15V3M7 8l5-5 5 5" /><path d="M5 13v6h14v-6" /></svg>
-                Share card
+                <span className="td-share__t">Share card</span>
               </button>
             )}
           </div>
@@ -1397,19 +1405,19 @@ export default function TradeDetailPage() {
           {tab === 'overview' && (
             <div className="space-y-5">
               {/* Quick stats */}
-              <div className="grid gap-3 grid-cols-2 sm:grid-cols-4">
+              <div className="grid gap-3" style={sx('grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))')}>
                 {[
                   { label: 'Events', value: events.length, color: 'var(--blue)', icon: <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" /></svg> },
-                  { label: 'Screenshots', value: media.length, color: 'var(--mint)', icon: <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" /><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" /></svg> },
+                  media.length > 0 && { label: 'Screenshots', value: media.length, color: 'var(--mint)', icon: <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" /><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" /></svg> },
                   { label: 'Source', value: sourceLabel(trade.source), color: 'var(--ink-3)', icon: <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" /></svg> },
                   { label: 'Currency', value: trade.currency || 'USD', color: 'var(--ink-3)', icon: <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg> },
-                ].map((s) => (
-                  <div key={s.label} className="rounded-2xl border p-4 transition-all hover:shadow-sm" style={{ borderColor: mix(s.color, 20), backgroundColor: `color-mix(in srgb, ${s.color} 6%, var(--surface))`, boxShadow: 'var(--shadow-card)' }}>
-                    <div className="flex items-center gap-2 mb-3">
-                      <div className="flex h-7 w-7 items-center justify-center rounded-lg" style={{ backgroundColor: mix(s.color, 11), color: s.color }}>{s.icon}</div>
-                      <p className="text-[9px] font-bold uppercase tracking-widest" style={{ color: mix(s.color, 60) }}>{s.label}</p>
+                ].filter(Boolean).map((s) => (
+                  <div key={s.label} style={sx('display:flex;align-items:center;gap:11px;padding:14px 15px;border-radius:18px;border:1px solid var(--line);background:var(--surface);box-shadow:var(--shadow-card);min-width:0')}>
+                    <div style={sx('display:flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:11px;background:var(--surface-2);color:var(--ink-3);flex-shrink:0')}>{s.icon}</div>
+                    <div style={sx('min-width:0')}>
+                      <p style={sx('font:600 12px/1.2 Manrope,sans-serif;color:var(--ink-3);margin:0')}>{s.label}</p>
+                      <p style={sx('font:800 18px/1.25 Manrope,sans-serif;color:var(--ink);margin:2px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums')}>{s.value}</p>
                     </div>
-                    <p className="text-xl font-black" style={{ color: s.color }}>{s.value}</p>
                   </div>
                 ))}
               </div>
@@ -1476,7 +1484,7 @@ export default function TradeDetailPage() {
 
           {tab === 'journal' && <JournalNotesPanel tradeUid={tradeUid} trade={trade} />}
 
-          {tab === 'replay' && <RealReplayChart trade={trade} isDark={isDark} />}
+          {tab === 'replay' && <RealReplayChart trade={trade} />}
 
           {tab === 'media' && <MediaReel media={media} />}
 

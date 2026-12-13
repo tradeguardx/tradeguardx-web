@@ -11,6 +11,7 @@ import { sx } from './sx';
 import { formatRemaining, formatResumes } from './format';
 import { OpenTradeLockChoice, PendingLockPanel } from './LockChoice';
 import { activePending } from '../../../lib/keptLock';
+import { RULE_LOCKS } from '../../../lib/guard';
 
 /**
  * Manual kill switch — reference header button (lines 338–341) and modal
@@ -46,10 +47,12 @@ export function KillSwitchButton({ onOpen }) {
       aria-disabled={usable ? undefined : 'true'}
       title={armed ? undefined : tip}
       style={sx('flex:none;display:flex;align-items:center;gap:8px;height:36px;padding:8px 14px;border-radius:9px;font-size:12.5px;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums', {
-        border: `1px solid ${armed || waiting ? 'var(--red-line)' : 'var(--red-btn)'}`,
-        background: armed || waiting ? 'var(--red-tint)' : 'var(--red-btn)',
-        color: armed || waiting ? 'var(--red)' : '#fff',
-        opacity: usable ? 1 : 0.45,
+        /* Not usable yet (setup, no key): a plain grey button, not a faded
+           red one. Washed-out red still read as an alarm on a page whose
+           whole job is getting to the point where this works. */
+        border: `1px solid ${!usable ? 'var(--line)' : armed || waiting ? 'var(--red-line)' : 'var(--red-btn)'}`,
+        background: !usable ? 'var(--surface-2)' : armed || waiting ? 'var(--red-tint)' : 'var(--red-btn)',
+        color: !usable ? 'var(--ink-faint)' : armed || waiting ? 'var(--red)' : '#fff',
       })}
     >
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" style={{ flex: 'none' }}><path d="M12 4v7" /><path d="M6.8 7.4a7.4 7.4 0 1010.4 0" /></svg>
@@ -170,7 +173,8 @@ export function KillSwitchModal({ open, onClose, returnFocusRef }) {
   const armedBody = readOnly
     ? 'Clears on its own, then the account trades again. Rule and key changes are blocked so you cannot undo it — but the key here is read-only, so we cannot close anything you open in the meantime. This one holds because you decided it does.'
     : 'Clears on its own, then the account trades again. Support can lift it early if something real happens — you cannot.';
-  const reasonLabel = lockReason === 'manual' ? 'Lockout — you started this' : 'Lockout — a rule started this';
+  // Named when we know the rule; never guessed when we do not.
+  const reasonLabel = lockReason === 'manual' ? 'Lockout — you started this' : RULE_LOCKS[lockReason] ? `Lockout — ${RULE_LOCKS[lockReason].name}` : 'Lockout';
 
   return (
     <div data-tgx-modal="1" onClick={onClose} role="presentation" style={sx('position:fixed;inset:0;z-index:60;background:rgba(3,5,10,.72);backdrop-filter:blur(6px);display:grid;place-items:center;padding:24px')}>
@@ -191,7 +195,7 @@ export function KillSwitchModal({ open, onClose, returnFocusRef }) {
         <div style={sx('padding:21px 23px')}>
           {armed && (
             <div style={sx('padding:17px 18px;border:1px solid var(--red-line);border-radius:13px;background:var(--red-tint)')}>
-              <div style={sx("font:600 9.5px/1 'JetBrains Mono',monospace;letter-spacing:.15em;text-transform:uppercase;color:var(--red)")}>{reasonLabel}</div>
+              <div style={sx("font:700 10.5px/1 Manrope,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--red)")}>{reasonLabel}</div>
               <div style={sx("margin-top:10px;font:700 36px/1 'Space Grotesk',sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.03em")}>{formatRemaining(lockRemainingMs)}</div>
               <p style={sx('margin:11px 0 0;font-size:12.5px;line-height:1.55;color:var(--ink-2)')}>{armedBody}</p>
             </div>
@@ -217,7 +221,7 @@ export function KillSwitchModal({ open, onClose, returnFocusRef }) {
                 <p style={sx('margin:0 0 10px;font-size:13px;line-height:1.55;font-weight:600;color:var(--ink)')}>Your rules aren&rsquo;t active right now. This kill switch is.</p>
               )}
               <p style={sx('margin:0 0 15px;font-size:13px;line-height:1.6;color:var(--ink-2)')}>Locks you out of this account for the window you pick. <strong style={sx('color:var(--ink);font-weight:700')}>You can&rsquo;t call it off yourself</strong> — there is no off button, only the clock. Support can lift it if something real happens.</p>
-              <div style={sx("font:600 9.5px/1 'JetBrains Mono',monospace;letter-spacing:.15em;text-transform:uppercase;color:var(--ink-faint);margin-bottom:11px")}>Lock duration</div>
+              <div style={sx("font:700 10.5px/1 Manrope,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-faint);margin-bottom:11px")}>Lock duration</div>
               <div style={sx('margin-bottom:16px')}>
                 <LockDurationPicker hours={hours} setHours={setHours} disabled={stage === 1} firstRef={firstRef} big />
               </div>

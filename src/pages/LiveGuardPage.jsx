@@ -25,6 +25,7 @@ import { RULE_LOCKS, ruleLockNow } from '../lib/guard';
 import { instrumentOf } from '../lib/labels';
 import { ActivityButton, ActivityDrawer } from '../components/dashboard/GuardActivity';
 import { useGuardActivity } from '../hooks/useGuardActivity';
+import { BigClock, IconDot, Ring } from '../components/dashboard/overview/OverviewParts';
 
 /**
  * Live guard — transcribed from the reference (lines 686–1009).
@@ -34,7 +35,7 @@ import { useGuardActivity } from '../hooks/useGuardActivity';
  * not built: the app runs on real state.
  */
 
-const MONO_LABEL = "font:600 9.5px/1 'JetBrains Mono',monospace;letter-spacing:.17em;text-transform:uppercase;color:var(--ink-faint)";
+const MONO_LABEL = "font:700 10.5px/1 Manrope,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-faint)";
 const H3 = "margin:0;font:600 16.5px/1.2 'Space Grotesk',sans-serif;letter-spacing:-.018em";
 const DAY_ON = "padding:11px 4px;border-radius:11px;font:600 13px/1 'Space Grotesk',sans-serif;border:1px solid var(--ink);background:var(--ink);color:var(--surface)";
 const DAY_OFF = "padding:11px 4px;border-radius:11px;font:600 13px/1 'Space Grotesk',sans-serif;border:1px solid var(--line);background:var(--surface-2);color:var(--ink-2)";
@@ -354,11 +355,6 @@ export default function LiveGuardPage() {
   // The sweep speed IS the signal. These three numbers are the spec.
   const SWEEP = { calm: '3.4s', caution: '2.2s', danger: '1.4s' };
 
-  /** HH:MM:SS for the locked countdown. Ticks off the one shared clock. */
-  const hms = (ms) => {
-    const s = Math.max(0, Math.floor((ms ?? 0) / 1000));
-    return [Math.floor(s / 3600), Math.floor((s % 3600) / 60), s % 60].map((n) => String(n).padStart(2, '0')).join(':');
-  };
   /**
    * The spec asks for "{n}% served", which needs the time the lock was
    * ARMED. trading_accounts stores cooldown_until and cooldown_reason and
@@ -381,11 +377,30 @@ export default function LiveGuardPage() {
    */
   const equitySeries = null;
 
+  const gauge = noLiveKey || waiting || s.pnl == null || !enforcing
+    ? null
+    : s.lossLimit
+      ? { pct: 100 - usedPct, tone: usedPct >= 80 ? 'red' : usedPct >= 50 ? 'amber' : 'mint', label: 'of limit left' }
+      : cap != null
+        ? { pct: (Math.max(0, cap - tradesUsed) / cap) * 100, tone: atTradeCap ? 'red' : nearCap ? 'amber' : 'mint', label: 'of trades left' }
+        : null;
+
+  /* Today's closed trades in order, for the dots. Only when the list agrees
+     with the engine's own count: a list that is behind must not colour them. */
+  const todayPnl = (() => {
+    if (!Array.isArray(activity.trades) || activity.dayStart == null) return null;
+    const rows = activity.trades
+      .filter((t) => t?.closedAt && new Date(t.closedAt).getTime() >= activity.dayStart)
+      .sort((a, b) => new Date(a.closedAt) - new Date(b.closedAt))
+      .map((t) => Number(t.realizedPnl ?? t.pnl ?? t.netPnl));
+    return rows.length <= tradesUsed ? rows : null;
+  })();
+
   // ── Tiles (§8) ──────────────────────────────────────────────────────
   const TONE = {
-    neutral: { line: 'var(--line)', bg: 'var(--surface-2)', tagFg: 'var(--ink-3)' },
-    amber: { line: 'var(--amber-line)', bg: 'var(--amber-tint)', tagFg: 'var(--amber)' },
-    red: { line: 'var(--red-line)', bg: 'var(--red-tint)', tagFg: 'var(--red)' },
+    neutral: { tn: 'neutral', line: 'var(--line)', bg: 'var(--surface-2)', tagFg: 'var(--ink-3)' },
+    amber: { tn: 'amber', line: 'var(--amber-line)', bg: 'var(--amber-tint)', tagFg: 'var(--amber)' },
+    red: { tn: 'red', line: 'var(--red-line)', bg: 'var(--red-tint)', tagFg: 'var(--red)' },
   };
   const tone = (name, extra) => ({ ...TONE[name], ...extra });
   const releaseAt = clockAt(g.lockUntil);
@@ -393,7 +408,7 @@ export default function LiveGuardPage() {
 
   const tiles = [
     tone(usedPct > 70 ? 'red' : usedPct > 0 ? 'amber' : 'neutral', {
-      k: 'Loss budget left',
+      k: 'Loss budget left', ic: 'limit',
       tag: hasLimits ? `${Math.round(usedPct)}% used` : null,
       v: budgetLeft,
       bar: `${Math.min(100, Math.max(0, usedPct))}%`,
@@ -403,11 +418,15 @@ export default function LiveGuardPage() {
       noteFg: 'var(--ink-3)',
     }),
     tone(atTradeCap ? 'red' : nearCap ? 'amber' : 'neutral', {
-      k: 'Trades today',
+      k: 'Trades today', ic: 'trades',
       tag: null,
       v: cap != null ? `${tradesUsed} / ${cap}` : String(tradesUsed),
       fg: atTradeCap ? 'var(--red)' : 'var(--ink)',
-      pips: cap != null ? Array.from({ length: Math.min(12, cap) }, (_, i) => i < tradesUsed) : null,
+      /* One dot per allowed trade: green or red for today's closed trades in
+         order, dark for one still open, empty for what is left. */
+      pips: cap != null && cap <= 30
+        ? Array.from({ length: cap }, (_, i) => (i >= tradesUsed ? false : todayPnl && i < todayPnl.length ? (todayPnl[i] > 0 ? 'var(--mint-solid)' : todayPnl[i] < 0 ? 'var(--red-solid)' : 'var(--ink-faint)') : true))
+        : cap != null ? Array.from({ length: 12 }, (_, i) => i < Math.round((tradesUsed / cap) * 12)) : null,
       pipFg: atTradeCap ? 'var(--red-solid)' : 'var(--ink)',
       bar: '0%',
       barBg: 'var(--ink)',
@@ -417,7 +436,7 @@ export default function LiveGuardPage() {
       noteFg: locked ? (g.readOnly ? 'var(--amber)' : 'var(--red)') : atTradeCap ? 'var(--red)' : nearCap ? 'var(--amber)' : 'var(--ink-3)',
     }),
     tone('neutral', {
-      k: 'Toward target',
+      k: 'Toward target', ic: 'target', tn: towardTarget > 0 ? 'mint' : 'neutral',
       tag: null,
       v: s.target ? `${Math.round(towardTarget)}%` : '—',
       bar: `${Math.min(100, Math.max(0, towardTarget))}%`,
@@ -427,8 +446,8 @@ export default function LiveGuardPage() {
       noteFg: 'var(--ink-3)',
     }),
     tone(g.readOnly || rulesOn === 0 ? 'amber' : 'neutral', {
-      k: 'Rules armed',
-      tag: g.readOnly ? 'alert only' : 'server-side',
+      k: 'Rules armed', ic: 'shield', ...(g.readOnly || rulesOn === 0 ? null : { tn: 'mint' }),
+      tag: g.readOnly ? 'alert only' : null,
       v: `${rulesOn} / ${rulesTotal}`,
       bar: `${rulesTotal ? Math.round((rulesOn / rulesTotal) * 100) : 0}%`,
       barBg: g.readOnly ? 'var(--amber-solid)' : 'var(--mint-solid)',
@@ -439,28 +458,40 @@ export default function LiveGuardPage() {
   ];
   /* No key: the three account figures are unknown, not zero. Rules armed stays —
      it is configuration, read from the rules themselves, and still true. */
+  /* Locked: the day is over and nothing here can still go wrong, so the tiles
+     stop shouting. The figures stay; the alarm colours go. */
+  if (locked) {
+    for (const t of tiles) {
+      if (t.noteFg === 'var(--amber)') continue; // a read-only key is still a real warning
+      Object.assign(t, TONE.neutral, { tn: 'neutral', fg: 'var(--ink)', noteFg: 'var(--ink-3)', barBg: 'var(--ink-faint)', pipFg: 'var(--ink-2)' });
+    }
+  }
   if (noLiveKey) {
     for (const t of tiles.slice(0, 3)) {
-      Object.assign(t, TONE.neutral, { v: '—', tag: null, bar: '0%', pips: null, fg: 'var(--ink-3)', note: 'No key connected', noteFg: 'var(--ink-3)' });
+      Object.assign(t, TONE.neutral, { tn: 'neutral', v: '—', tag: null, bar: '0%', pips: null, fg: 'var(--ink-3)', note: 'No key connected', noteFg: 'var(--ink-3)' });
     }
     tiles[3].note = 'Rules are set, but no key is connected to act on them';
   } else if (waiting) {
     /* Not loaded is not zero: skeletons until the first live row lands. */
     for (const t of tiles.slice(0, 3)) {
-      Object.assign(t, TONE.neutral, { v: <SkeletonValue w="3.4ch" label={`Loading ${t.k.toLowerCase()}`} />, tag: null, bar: '0%', pips: null, fg: 'var(--ink-3)', note: 'Reading\u2026', noteFg: 'var(--ink-3)' });
+      Object.assign(t, TONE.neutral, { tn: 'neutral', v: <SkeletonValue w="3.4ch" label={`Loading ${t.k.toLowerCase()}`} />, tag: null, bar: '0%', pips: null, fg: 'var(--ink-3)', note: 'Reading\u2026', noteFg: 'var(--ink-3)' });
     }
   }
 
 
-  const cardLine = locked || band === 'danger' ? 'var(--red-line)' : band === 'caution' ? 'var(--amber-line)' : 'var(--line)';
-  const cardWash = locked || band === 'danger'
+  const cardLine = locked ? 'var(--line-strong)' : band === 'danger' ? 'var(--red-line)' : band === 'caution' ? 'var(--amber-line)' : 'var(--line)';
+  /* A lockout is the guard doing its job, met by someone who has just lost
+     money. It is calm and firm: a plain card, one red mark, the clock. */
+  const cardWash = locked
+    ? 'none'
+    : band === 'danger'
     ? 'radial-gradient(90% 140% at 0% 0%, var(--red-tint), transparent 62%)'
     : band === 'caution'
       ? 'radial-gradient(80% 130% at 0% 0%, var(--amber-tint), transparent 58%)'
       : `radial-gradient(80% 130% at 0% 0%, var(--${pnlSign < 0 ? 'red' : 'mint'}-tint), transparent 58%)`;
 
   const strip = locked
-    ? { label: 'Locked out', meta: g.readOnly ? 'Lockout is a commitment — this key cannot block orders' : 'New orders are rejected on this account', right: `releases ${clockAt(g.lockUntil)}`, tone: 'var(--red)', bg: 'var(--red-tint)' }
+    ? { label: 'Locked out', meta: g.readOnly ? 'Lockout is a commitment — this key cannot block orders' : 'New orders are rejected on this account', right: `releases ${clockAt(g.lockUntil)}`, tone: 'var(--red)', bg: 'var(--surface-2)' }
     : noLiveKey
       ? { label: 'Not watching', meta: 'No key connected — nothing on this account is being watched', right: '', tone: 'var(--ink-3)', bg: 'var(--surface-2)', sweep: SWEEP.calm }
     : waiting
@@ -533,39 +564,41 @@ export default function LiveGuardPage() {
         {/* Status strip */}
         <div style={sx('position:relative;overflow:hidden;display:flex;align-items:center;gap:11px;flex-wrap:wrap;padding:13px 28px', { borderBottom: `1px solid ${cardLine}`, background: strip.bg })}>
           {locked ? (
-            <div aria-hidden style={sx('position:absolute;inset:0;pointer-events:none;background-image:repeating-linear-gradient(-45deg,var(--red-tint) 0 10px,transparent 10px 20px);background-size:40px 40px;animation:tgxStripes 1.6s linear infinite')} />
+            null
           ) : (
             <div aria-hidden style={sx('position:absolute;top:0;bottom:0;left:0;width:26%;pointer-events:none', { background: `linear-gradient(90deg, transparent, ${strip.tone}22, transparent)`, animation: `tgxSweep ${strip.sweep} linear infinite` })} />
           )}
           <span aria-hidden style={sx('position:relative;flex:none;width:8px;height:8px;border-radius:50%;animation:tgxHalo 1.8s ease-out infinite', { background: strip.tone, '--halo-c': strip.tone })} />
-          <span style={sx("position:relative;font:700 10px/1 'JetBrains Mono',monospace;letter-spacing:.17em;text-transform:uppercase", { color: strip.tone })}>{strip.label}</span>
+          <span style={sx("position:relative;font:700 11px/1 Manrope,sans-serif;letter-spacing:.06em;text-transform:uppercase", { color: strip.tone })}>{strip.label}</span>
           <span style={sx('position:relative;font-size:12.5px;color:var(--ink-2)')}>{strip.meta}</span>
           <span style={sx('flex:1')} />
-          <span style={sx("position:relative;font:500 10.5px/1 'JetBrains Mono',monospace;letter-spacing:.06em;color:var(--ink-faint)")}>{strip.right}</span>
+          <span style={sx("position:relative;font:700 11.5px/1 Manrope,sans-serif;letter-spacing:.06em;color:var(--ink-faint)")}>{strip.right}</span>
         </div>
 
-        <div style={sx('position:relative;padding:26px 28px 30px')}>
+        <div className="lg-body" style={sx('position:relative;padding:26px 28px 30px')}>
           {locked ? (
             /* ── Body: locked (§7) ── */
             <div style={sx('display:flex;gap:26px;flex-wrap:wrap;align-items:stretch')}>
               <div style={sx('flex:1.4;min-width:min(300px,100%)')}>
-                <div style={sx("font:600 9.5px/1 'JetBrains Mono',monospace;letter-spacing:.18em;text-transform:uppercase;color:var(--red)")}>Trading resumes in</div>
-                <div style={sx("margin-top:12px;font:700 64px/1 'JetBrains Mono',monospace;font-variant-numeric:tabular-nums;letter-spacing:-.04em;color:var(--ink)")}>{hms(g.lockRemainingMs)}</div>
+                <div style={sx("font:700 10.5px/1 Manrope,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-faint)")}>Trading resumes in</div>
+                {/* "6d 12h 48m", not 156:48:17: a week-long lock in hours ran off
+                    a phone screen, and nobody thinks in 156 hours. */}
+                <div className="lg-clock" style={sx("margin-top:12px;font:700 60px/1 'Space Grotesk',sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.04em;color:var(--ink);white-space:nowrap")}><BigClock ms={g.lockRemainingMs} /></div>
                 <div style={sx('margin-top:12px;font-size:13px;line-height:1.55;color:var(--ink-2)')}>
-                  Releases at <strong style={sx('color:var(--ink);font-weight:700')}>{clockAt(g.lockUntil)} {dayAt(g.lockUntil)}</strong> · {manual ? 'Lockout — you started this' : lockInfo ? `Lockout — ${lockInfo.name}` : 'Lockout — a rule started this'}
+                  Releases at <strong style={sx('color:var(--ink);font-weight:700')}>{clockAt(g.lockUntil)} {dayAt(g.lockUntil)}</strong> · {/* An unknown reason is not guessed at: "a rule started this" showed on
+                      an account with no rules on. */}
+                  {manual ? 'Lockout — you started this' : lockInfo ? `Lockout — ${lockInfo.name}` : 'Lockout'}
                 </div>
-                <div style={sx('margin-top:18px;height:10px;border-radius:999px;background:var(--surface-3);box-shadow:inset 0 1px 2px rgba(0,0,0,.25);overflow:hidden')}>
-                  <div style={sx('position:relative;height:100%;border-radius:999px;overflow:hidden;transition:width .6s ease', { width: remainingPct, background: 'linear-gradient(90deg, var(--red-solid), color-mix(in srgb, var(--red-solid) 70%, #fff))', boxShadow: '0 0 16px -2px var(--red-solid)' })}>
-                    <span aria-hidden style={sx('position:absolute;top:0;bottom:0;left:0;width:40%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);animation:tgxShimmer 2.2s ease-in-out infinite')} />
-                  </div>
+                <div style={sx('margin-top:18px;height:8px;border-radius:999px;background:var(--surface-3);overflow:hidden')}>
+                  <div style={sx('height:100%;border-radius:999px;transition:width .6s ease;background:var(--ink)', { width: remainingPct })} />
                 </div>
-                <div style={sx("display:flex;justify-content:space-between;gap:12px;margin-top:9px;font:500 10px/1 'JetBrains Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-faint)")}>
+                <div style={sx("display:flex;justify-content:space-between;gap:12px;margin-top:9px;font:700 11px/1 Manrope,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-faint)")}>
                   <span>Locked</span><span>{formatRemaining(g.lockRemainingMs)} left</span><span>Released</span>
                 </div>
               </div>
 
               <div style={sx('flex:1;min-width:min(250px,100%);padding:18px 19px;border:1px solid var(--line);border-radius:16px;background:var(--surface)')}>
-                <div style={sx("font:600 9.5px/1 'JetBrains Mono',monospace;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-faint)")}>Session closed at</div>
+                <div style={sx("font:700 10.5px/1 Manrope,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-faint)")}>Session closed at</div>
                 <div style={sx("margin-top:10px;font:700 34px/1 'Space Grotesk',sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.03em", { color: fg })}>{waiting ? <SkeletonValue w="4.5ch" label="Loading today's P&L" /> : <>{pnlMain}{pnlDec != null && <span style={sx('font-size:.52em;letter-spacing:-.02em;opacity:.55')}>.{pnlDec}</span>}</>}</div>
                 <div style={sx('display:flex;flex-direction:column;gap:10px;margin-top:16px')}>
                   {(g.readOnly
@@ -585,9 +618,9 @@ export default function LiveGuardPage() {
             </div>
           ) : (
             /* ── Body: running (§6) ── */
-            <div style={sx('display:flex;align-items:flex-start;justify-content:space-between;gap:26px;flex-wrap:wrap')}>
+            <div style={sx('display:flex;align-items:center;justify-content:space-between;gap:26px;flex-wrap:wrap')}>
               <div style={sx('flex:1;min-width:min(280px,100%)')}>
-                <div style={sx("font:600 9.5px/1 'JetBrains Mono',monospace;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-faint)")}>Today · session P&amp;L</div>
+                <div style={sx("font:700 10.5px/1 Manrope,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-faint)")}>Today · session P&amp;L</div>
                 <div style={sx("margin-top:12px;font:700 62px/1 'Space Grotesk',sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.05em", { color: fg, textShadow: `0 0 48px ${glow}` })}>{waiting ? <SkeletonValue w="4.5ch" label="Loading today's P&L" /> : <>{pnlMain}{pnlDec != null && <span style={sx('font-size:.52em;letter-spacing:-.02em;opacity:.55')}>.{pnlDec}</span>}</>}</div>
                 <div style={sx('margin-top:12px;font-size:13px;line-height:1.55;color:var(--ink-2);max-width:52ch;text-wrap:pretty')}>{summary}</div>
               </div>
@@ -603,6 +636,9 @@ export default function LiveGuardPage() {
                   nothing on a 24/7 crypto account, and an axis under an empty
                   box is furniture for a chart that cannot arrive. Better to
                   show nothing and let the P&L take the width. */}
+              {/* How much of today's limit is left, as a gauge: the same ring
+                  as Overview. Only from a live reading with a limit behind it. */}
+              {gauge && <Ring pct={gauge.pct} tone={gauge.tone} label={gauge.label} />}
               {equitySeries && (
                 <div style={sx('flex:1;min-width:min(260px,100%);max-width:420px;position:relative')}>
                   <svg viewBox="0 0 320 96" preserveAspectRatio="none" style={sx('width:100%;height:96px;display:block')}>
@@ -614,7 +650,7 @@ export default function LiveGuardPage() {
                   )}
                   {/* Whatever builds the series owns these labels — the axis
                       must describe the points actually plotted. */}
-                  <div style={sx("display:flex;justify-content:space-between;font:500 10px/1 'JetBrains Mono',monospace;letter-spacing:.08em;color:var(--ink-faint);margin-top:6px")}>
+                  <div style={sx("display:flex;justify-content:space-between;font:700 11px/1 Manrope,sans-serif;letter-spacing:.08em;color:var(--ink-faint);margin-top:6px")}>
                     <span>{equitySeries.startLabel}</span><span>{equitySeries.resolutionLabel}</span><span>now</span>
                   </div>
                 </div>
@@ -631,15 +667,18 @@ export default function LiveGuardPage() {
               150px fits two from 312px up. */}
           <div className="lg-tiles" style={sx('display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:12px;margin-top:26px')}>
             {tiles.map((tile) => (
-              <div key={tile.k} className="lg-tile" style={sx('padding:15px 16px 14px;border-radius:15px', { border: `1px solid ${tile.line}`, background: tile.bg })}>
-                <div style={sx('display:flex;align-items:baseline;justify-content:space-between;gap:8px')}>
-                  <span style={sx("font:600 9px/1 'JetBrains Mono',monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-faint)")}>{tile.k}</span>
-                  {tile.tag && <span style={sx("font:600 10px/1 'JetBrains Mono',monospace", { color: tile.tagFg })}>{tile.tag}</span>}
+              <div key={tile.k} className="lg-tile" style={sx('padding:15px 16px 14px;border-radius:18px;background:var(--surface);box-shadow:var(--shadow-card)', { border: `1px solid ${tile.line}` })}>
+                <div style={sx('display:flex;align-items:center;gap:9px;min-width:0')}>
+                  <span className="lg-tile__ic" style={sx('display:inline-flex;flex:none')}><IconDot name={tile.ic} tone={tile.tn} size={30} /></span>
+                  <span style={sx('flex:1;min-width:0;font-size:12.5px;font-weight:600;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis')}>{tile.k}</span>
                 </div>
-                <div className="lg-tile__v" style={sx("margin-top:10px;font:700 23px/1 'Space Grotesk',sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.03em", { color: tile.fg })}>{tile.v}</div>
+                <div style={sx('display:flex;align-items:baseline;justify-content:space-between;gap:8px')}>
+                  <div className="lg-tile__v" style={sx("margin-top:13px;font:700 27px/1 'Space Grotesk',sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.03em", { color: tile.fg })}>{tile.v}</div>
+                  {tile.tag && <span style={sx("flex:none;font:700 11px/1 Manrope,sans-serif", { color: tile.tagFg })}>{tile.tag}</span>}
+                </div>
                 {tile.pips ? (
-                  <div style={sx('display:flex;gap:4px;margin-top:11px;flex-wrap:wrap')}>
-                    {tile.pips.map((on, i) => <span key={i} style={sx('width:12px;height:5px;border-radius:999px', { background: on ? tile.pipFg : 'var(--surface-3)' })} />)}
+                  <div style={sx('display:flex;gap:3px;margin-top:11px')}>
+                    {tile.pips.map((on, i) => <span key={i} style={sx('flex:0 1 12px;min-width:3px;height:5px;border-radius:999px', { background: typeof on === 'string' ? on : on ? tile.pipFg : 'var(--surface-3)' })} />)}
                   </div>
                 ) : (
                   <div style={sx('margin-top:11px;height:5px;border-radius:999px;background:var(--surface-3);overflow:hidden')}>
@@ -700,9 +739,9 @@ export default function LiveGuardPage() {
                   The end labels are capped short of centre so they can never
                   run into it. */}
               <div style={sx('position:relative;display:flex;justify-content:space-between;gap:14px;font-size:11.5px;color:var(--ink-3)')}>
-                <span style={sx('max-width:calc(50% - 58px)')}><strong style={sx('color:var(--red);font-weight:700;font-variant-numeric:tabular-nums')}>{lossLimit}</strong> {g.readOnly ? 'loss limit — we alert you, we cannot close' : 'loss limit — guard closes everything'}</span>
-                <span style={sx("position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);white-space:nowrap;font:500 10px/1 'JetBrains Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-faint)")}>Breakeven</span>
-                <span style={sx('max-width:calc(50% - 58px);text-align:right')}><strong style={sx('color:var(--mint);font-weight:700;font-variant-numeric:tabular-nums')}>{target}</strong> {g.readOnly ? 'target — we alert you, nothing locks' : 'target — day locks, gains kept'}</span>
+                <span style={sx('max-width:calc(50% - 58px)')}><strong style={sx('color:var(--red);font-weight:700;font-variant-numeric:tabular-nums')}>{lossLimit}</strong> <span className="lg-track__more">{g.readOnly ? 'loss limit — we alert you, we cannot close' : 'loss limit — guard closes everything'}</span><span className="lg-track__short">loss limit</span></span>
+                <span style={sx("position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);white-space:nowrap;font:700 11px/1 Manrope,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-faint)")}>Breakeven</span>
+                <span style={sx('max-width:calc(50% - 58px);text-align:right')}><strong style={sx('color:var(--mint);font-weight:700;font-variant-numeric:tabular-nums')}>{target}</strong> <span className="lg-track__more">{g.readOnly ? 'target — we alert you, nothing locks' : 'target — day locks, gains kept'}</span><span className="lg-track__short">target</span></span>
               </div>
             </div>
           )}
@@ -731,7 +770,7 @@ export default function LiveGuardPage() {
       )}
 
       {/* ── Commitment controls ───────────────────────────────────────── */}
-      <section style={sx('margin-bottom:18px;border:1px solid var(--line-strong);border-radius:16px;background:var(--surface);box-shadow:var(--shadow-card);overflow:hidden')}>
+      <section style={sx('margin-bottom:18px;border:1px solid var(--line);border-radius:22px;background:var(--surface);box-shadow:var(--shadow-card);overflow:hidden')}>
         {/* Title and chevron on one line, description beneath.
             One wrapping flex row put the chevron next to the description at
             phone width, where it read as a control belonging to that sentence
@@ -754,7 +793,7 @@ export default function LiveGuardPage() {
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M6 9l6 6 6-6" /></svg>
             </button>
           </div>
-          <p style={sx('margin:8px 0 0;font-size:11.5px;line-height:1.5;color:var(--ink-3)')}>{armed && !manual ? 'A rule locked this account — the details are below. These two controls are the ones you throw yourself.' : 'Separate from your rules. Both are switches you throw while calm, and neither has an undo.'}</p>
+          <p style={sx('margin:8px 0 0;font-size:11.5px;line-height:1.5;color:var(--ink-3)')}>{armed && !manual ? `${lockInfo ? 'A rule locked this account' : 'This account is locked'} — the details are below. These two controls are the ones you throw yourself.` : 'Separate from your rules. Both are switches you throw while calm, and neither has an undo.'}</p>
         </div>
         {showControls && (
         <div className="tgx-cells" style={sx('display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))')}>
@@ -767,7 +806,7 @@ export default function LiveGuardPage() {
               {/* A rule-armed lockout renders in this panel too. Calling it
                   "Manual killswitch" while it is showing a lock the engine
                   armed is how a user ends up asking why THEY set 7 hours. */}
-              <h4 style={sx("margin:0;font:600 14.5px/1.2 'Space Grotesk',sans-serif")}>{armed && !manual ? 'Locked by a rule' : 'Manual killswitch'}</h4>
+              <h4 style={sx("margin:0;font:600 14.5px/1.2 'Space Grotesk',sans-serif")}>{armed && !manual ? (lockInfo ? 'Locked by a rule' : 'Locked') : 'Manual killswitch'}</h4>
             </div>
             {!armed && !pendingLock && (
               <p style={sx('margin:0 0 13px;font-size:12.5px;line-height:1.55;color:var(--ink-2)')}>Lock yourself out of this account for a window you choose. <strong style={sx('color:var(--ink);font-weight:700')}>You can&rsquo;t call it off yourself</strong> — there is no off button, only the clock. Support can lift it if something real happens.</p>
@@ -792,7 +831,7 @@ export default function LiveGuardPage() {
             {armable && (
               <div style={sx('margin-top:auto')}>
                 <div style={sx('display:flex;align-items:center;min-height:15px;margin-bottom:11px')}>
-                  <span style={sx("font:600 9.5px/1 'JetBrains Mono',monospace;letter-spacing:.17em;text-transform:uppercase;color:var(--ink-faint)")}>Lock duration</span>
+                  <span style={sx("font:700 10.5px/1 Manrope,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-faint)")}>Lock duration</span>
                 </div>
                 <div style={sx('margin-bottom:14px')}>
                   <LockDurationPicker hours={hours} setHours={setHours} disabled={stage === 1} />
@@ -868,14 +907,14 @@ export default function LiveGuardPage() {
                   </div>
                 )}
                 <div style={sx('display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:15px;margin-bottom:10px')}>
-                  <span style={sx("font:600 9.5px/1 'JetBrains Mono',monospace;letter-spacing:.17em;text-transform:uppercase;color:var(--ink-faint)")}>Choose your commitment</span>
+                  <span style={sx("font:700 10.5px/1 Manrope,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-faint)")}>Choose your commitment</span>
                   <button type="button" onClick={() => setRlHelp((v) => !v)} aria-expanded={rlHelp} aria-controls="rl-help" style={sx('display:inline-flex;align-items:center;gap:6px;padding:0;border:0;background:none;font-size:11.5px;font-weight:600;color:var(--ink-3)')}>
                     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z" /><circle cx="12" cy="12" r="2.6" /></svg>
                     {rlHelp ? 'Hide' : 'What each option means'}
                   </button>
                 </div>
                 <div style={sx('display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:4px')} aria-hidden>
-                  {[0, 3, 7, 30].map((d) => <span key={d} style={sx("text-align:center;font:600 9px/1 'JetBrains Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-faint);min-height:9px")}>{d === 7 ? 'Default' : ''}</span>)}
+                  {[0, 3, 7, 30].map((d) => <span key={d} style={sx("text-align:center;font:700 10.5px/1 Manrope,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-faint);min-height:9px")}>{d === 7 ? 'Default' : ''}</span>)}
                 </div>
                 <div style={sx('display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px')} role="radiogroup" aria-label="Rule lock window">
                   {[0, 3, 7, 30].map((d) => <button key={d} type="button" role="radio" aria-checked={rlPick === d} onClick={() => setPick(d)} style={sx(rlPick === d ? DAY_ON : DAY_OFF)}>{d === 0 ? 'Off' : `${d}d`}</button>)}

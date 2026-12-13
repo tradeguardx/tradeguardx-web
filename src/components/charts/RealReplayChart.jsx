@@ -180,7 +180,6 @@ const DrawingsOverlay = forwardRef(function DrawingsOverlay(
     onPointerDown,
     onPointerMove,
     onRemove,
-    isDark,
   },
   ref,
 ) {
@@ -302,7 +301,7 @@ const DrawingsOverlay = forwardRef(function DrawingsOverlay(
         <g key={d.id || 'preview-text'}>
           {d.type === 'callout' && <line x1={pt.x + w / 2} y1={pt.y + 6} x2={pt.x + w / 2} y2={pt.y + 22} stroke={d.color || '#60a5fa'} strokeWidth={1} />}
           <rect x={pt.x - 2} y={pt.y - 12} width={w} height={18} rx={4}
-            fill={isDark ? 'rgba(30,32,40,0.92)' : 'rgba(255,255,255,0.92)'} stroke={d.color || '#e2e8f0'} strokeWidth={0.5} />
+            fill={'rgba(255,255,255,0.92)'} stroke={d.color || '#e2e8f0'} strokeWidth={0.5} />
           <text x={pt.x + 4} y={pt.y + 1} fontSize={10} fill={d.color || '#e2e8f0'} fontWeight="600">
             {d.label}
           </text>
@@ -450,7 +449,7 @@ const DrawingsOverlay = forwardRef(function DrawingsOverlay(
           {d.p2 && (
             <g>
               <rect x={mid + 12} y={(a.y + b.y) / 2 - 12} width={80} height={24} rx={4}
-                fill={isDark ? 'rgba(13,15,20,0.92)' : 'rgba(255,255,255,0.92)'} stroke={isUp ? '#22c55e' : '#ef4444'} strokeWidth={0.5} />
+                fill={'rgba(255,255,255,0.92)'} stroke={isUp ? '#22c55e' : '#ef4444'} strokeWidth={0.5} />
               <text x={mid + 16} y={(a.y + b.y) / 2 - 1} fontSize={9} fill={isUp ? '#22c55e' : '#ef4444'} fontWeight="bold">
                 {diff.toFixed(2)}
               </text>
@@ -591,7 +590,7 @@ const DRAG_DRAW_TOOLS = new Set([
 ]);
 
 // ─── Component ──────────────────────────────────────────────────────────────
-export default function RealReplayChart({ trade, isDark }) {
+export default function RealReplayChart({ trade }) {
   const wrapperRef = useRef(null);
   const chartContainerRef = useRef(null);
   const chartRef = useRef(null);
@@ -965,19 +964,19 @@ export default function RealReplayChart({ trade, isDark }) {
       width: chartContainerRef.current.clientWidth,
       height: chartContainerRef.current.clientHeight || DEFAULT_REPLAY_HEIGHT,
       layout: {
-        background: { type: 'solid', color: isDark ? '#0d0f14' : '#ffffff' },
-        textColor: isDark ? '#9ca3af' : '#6b7280',
+        background: { type: 'solid', color: '#ffffff' },
+        textColor: '#6b7280',
         fontFamily: "'Inter', -apple-system, sans-serif",
         fontSize: 11,
       },
       grid: {
-        vertLines: { color: isDark ? 'rgba(255,255,255,0.03)' : 'rgba(0,0,0,0.04)' },
-        horzLines: { color: isDark ? 'rgba(255,255,255,0.03)' : 'rgba(0,0,0,0.04)' },
+        vertLines: { color: 'rgba(0,0,0,0.04)' },
+        horzLines: { color: 'rgba(0,0,0,0.04)' },
       },
       crosshair: {
         mode: CrosshairMode.Normal,
-        vertLine: { color: isDark ? 'rgba(255,255,255,0.15)' : 'rgba(0,0,0,0.1)', width: 1, style: 3 },
-        horzLine: { color: isDark ? 'rgba(255,255,255,0.15)' : 'rgba(0,0,0,0.1)', width: 1, style: 3 },
+        vertLine: { color: 'rgba(0,0,0,0.1)', width: 1, style: 3 },
+        horzLine: { color: 'rgba(0,0,0,0.1)', width: 1, style: 3 },
       },
       rightPriceScale: {
         borderVisible: false,
@@ -1033,7 +1032,7 @@ export default function RealReplayChart({ trade, isDark }) {
       candleSeriesRef.current = null;
       volumeSeriesRef.current = null;
     };
-  }, [isDark]);
+  }, []);
 
   // ─── Update chart data ──────────────────────────────────────────────────
   useEffect(() => {
@@ -1047,8 +1046,8 @@ export default function RealReplayChart({ trade, isDark }) {
       time: c.time,
       value: c.volume,
       color: c.close >= c.open
-        ? (isDark ? 'rgba(34,197,94,0.15)' : 'rgba(34,197,94,0.25)')
-        : (isDark ? 'rgba(239,68,68,0.15)' : 'rgba(239,68,68,0.25)'),
+        ? 'rgba(34,197,94,0.25)'
+        : 'rgba(239,68,68,0.25)',
     })));
 
     // ── Price lines ──
@@ -1126,7 +1125,7 @@ export default function RealReplayChart({ trade, isDark }) {
         else chart.timeScale().fitContent();
       }
     }
-  }, [visibleCandles, isDark, entryPrice, exitPrice, openUnix, closeUnix, isLong, playIdx, allCandles, interval, trade?.id, trade?.openedAt]);
+  }, [visibleCandles, entryPrice, exitPrice, openUnix, closeUnix, isLong, playIdx, allCandles, interval, trade?.id, trade?.openedAt]);
 
   // ─── Indicator series management ────────────────────────────────────────
   useEffect(() => {
@@ -1315,7 +1314,7 @@ export default function RealReplayChart({ trade, isDark }) {
       className={`rounded-2xl border overflow-hidden ${isFullscreen ? 'fixed inset-0 z-50 rounded-none flex flex-col' : ''}`}
       style={{
         borderColor: isFullscreen ? 'transparent' : 'var(--dash-border)',
-        backgroundColor: isDark ? '#0d0f14' : '#ffffff',
+        backgroundColor: '#ffffff',
       }}>
 
       {/* ── Header ─────────────────────────────────────────────────────────── */}
@@ -1374,7 +1373,7 @@ export default function RealReplayChart({ trade, isDark }) {
               <>
                 <div className="fixed inset-0 z-40" onClick={() => setShowIndicatorMenu(false)} />
                 <div className="absolute right-0 top-full mt-1 z-50 w-56 rounded-xl border p-2 shadow-xl"
-                  style={{ borderColor: 'var(--dash-border)', backgroundColor: isDark ? '#13151a' : '#fff' }}>
+                  style={{ borderColor: 'var(--dash-border)', backgroundColor: '#fff' }}>
                   <p className="px-2 pb-1.5 text-[10px] font-bold uppercase tracking-wider" style={{ color: 'var(--dash-text-faint)' }}>
                     Overlays
                   </p>
@@ -1563,7 +1562,7 @@ export default function RealReplayChart({ trade, isDark }) {
         <div className="relative">
           {loading && (
             <div className="absolute inset-0 z-10 flex items-center justify-center"
-              style={{ backgroundColor: isDark ? 'rgba(13,15,20,0.85)' : 'rgba(255,255,255,0.85)' }}>
+              style={{ backgroundColor: 'rgba(255,255,255,0.85)' }}>
               <div className="flex flex-col items-center gap-3">
                 <div className="h-8 w-8 animate-spin rounded-full border-2 border-accent/30 border-t-accent" />
                 <p className="text-xs font-semibold" style={{ color: 'var(--dash-text-muted)' }}>
@@ -1574,7 +1573,7 @@ export default function RealReplayChart({ trade, isDark }) {
           )}
           {error && !loading && (
             <div className="absolute inset-0 z-10 flex items-center justify-center"
-              style={{ backgroundColor: isDark ? 'rgba(13,15,20,0.85)' : 'rgba(255,255,255,0.85)' }}>
+              style={{ backgroundColor: 'rgba(255,255,255,0.85)' }}>
               <div className="flex flex-col items-center gap-2 text-center px-6">
                 <svg className="h-8 w-8 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4.5c-.77-.834-2.694-.834-3.464 0L3.34 16.5c-.77.833.192 2.5 1.732 2.5z" />

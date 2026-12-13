@@ -173,7 +173,6 @@ function Shell() {
       data-tgx="1"
       data-dash-theme={theme}
       data-theme={theme}
-      data-accent={prefs.accent}
       data-chrome={prefs.chrome}
       data-density={prefs.density}
       style={sx('display:flex;min-height:100vh;font-size:14px;line-height:1.45;background:var(--bg);color:var(--ink)')}

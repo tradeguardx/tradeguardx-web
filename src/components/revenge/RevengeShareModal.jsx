@@ -140,7 +140,7 @@ export default function RevengeShareModal({ open, onClose, report, handle = null
             </div>
 
             <div>
-              <div style={sx("font:600 10.5px/1 'JetBrains Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-faint);margin-bottom:9px")}>Share to</div>
+              <div style={sx("font:700 11.5px/1 Manrope,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-faint);margin-bottom:9px")}>Share to</div>
               <div style={sx('display:flex;gap:8px;flex-wrap:wrap')}>
                 {shareTargets('card').map((t) => (
                   <button key={t.name} type="button" disabled={busy} onClick={() => shareTo(t.name)} aria-label={`Share to ${t.name}`} title={t.name} style={sx('display:grid;place-items:center;width:46px;height:46px;border:0;border-radius:13px;cursor:pointer', { background: t.bg, color: t.fg, opacity: busy ? 0.6 : 1 })}>
@@ -159,7 +159,7 @@ export default function RevengeShareModal({ open, onClose, report, handle = null
 
             <div style={sx('padding:11px 13px;border-radius:12px;border:1px solid var(--line);background:var(--surface-2)')}>
               <div style={sx('display:flex;align-items:center;gap:8px;margin-bottom:6px')}>
-                <span style={sx("flex:1;font:600 10.5px/1 'JetBrains Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-faint)")}>Caption</span>
+                <span style={sx("flex:1;font:700 11.5px/1 Manrope,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-faint)")}>Caption</span>
                 <button type="button" onClick={copyCaption} style={sx('padding:0;border:0;background:none;color:var(--mint);font-size:12px;font-weight:700;cursor:pointer')}>Copy</button>
               </div>
               <p style={sx('margin:0;font-size:12.5px;line-height:1.5;color:var(--ink-2);user-select:all')}>{caption}</p>

@@ -598,20 +598,20 @@ export default function BillingStep({ onStarted, setupCta, stepsDone: stepsDoneI
         {/* Plan & billing shows the same picker without the setup rail
             (owner, 8 Dec 2026: "show the plan directly"). */}
         {rail && <StepsBar names={names} at={Math.min(stepsDone, last)} done={names.map((_, i) => i < Math.min(stepsDone, last))} style={{ margin: 0 }} />}
-        {rail && <ol className="steps-lg" style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', margin: 0, padding: 0, listStyle: 'none' }}>
+        {rail && <ol className="steps-lg bs-rail" style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', margin: 0, padding: 0, listStyle: 'none' }}>
           {names.map((name, i) => {
             const done = i < Math.min(stepsDone, last);
             const current = i === Math.min(stepsDone, last);
             return (
-              <li key={name} className="bs-step" data-done={done ? '1' : '0'} style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+              <li key={name} className="bs-step" data-done={done ? '1' : '0'} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                 <span
                   aria-current={current ? 'step' : undefined}
                   style={{ width: 26, height: 26, borderRadius: 8, display: 'grid', placeItems: 'center', background: done ? 'var(--mint-solid)' : current ? 'var(--ink)' : 'transparent', color: done ? 'var(--on-mint)' : current ? 'var(--bg)' : 'var(--ink-3)', font: "700 12px/1 'Space Grotesk',sans-serif", boxShadow: done ? 'none' : current ? '0 0 0 4px var(--line-strong)' : 'inset 0 0 0 1px var(--line-strong)' }}
                 >
                   {done ? '✓' : i + 1}
                 </span>
-                <span className="bs-step__label" style={{ fontSize: 13, fontWeight: 600, color: current ? 'var(--ink)' : done ? 'var(--ink-2)' : 'var(--ink-3)' }}>{name}</span>
-                {i < last && <span aria-hidden className="bs-step__bar" style={{ width: 26, height: 1, background: 'var(--line-strong)' }} />}
+                <span className={`bs-step__label${current ? ' bs-step__label--here' : ''}`} style={{ fontSize: 12.5, fontWeight: 600, whiteSpace: 'nowrap', color: current ? 'var(--ink)' : done ? 'var(--ink-2)' : 'var(--ink-3)' }}>{name}</span>
+                {i < last && <span aria-hidden className="bs-step__bar" style={{ width: 14, height: 1, background: 'var(--line-strong)' }} />}
               </li>
             );
           })}
@@ -645,7 +645,7 @@ export default function BillingStep({ onStarted, setupCta, stepsDone: stepsDoneI
                 <span aria-hidden>←</span> Back
               </button>
             ))}
-            <div className="steps-lg" style={{ font: "600 10.5px/1 'JetBrains Mono',monospace", letterSpacing: '.18em', textTransform: 'uppercase', color: 'var(--mint)' }}>
+            <div className="steps-lg" style={{ font: '700 11.5px/1 Manrope,sans-serif', letterSpacing: '.06em', textTransform: 'uppercase', color: 'var(--mint)' }}>
               {rail ? `Step ${Math.min(stepsDone, last) + 1} of ${last + 1}${mt ? ' · MetaTrader' : stepsDone >= last ? ' · Last step' : ''}` : 'Plan & billing'}
             </div>
             <h1 style={{ margin: '10px 0 0', font: "600 clamp(24px,2.4vw,28px)/1.14 'Space Grotesk',sans-serif", letterSpacing: '-.03em', textWrap: 'pretty' }}>
@@ -761,7 +761,7 @@ export default function BillingStep({ onStarted, setupCta, stepsDone: stepsDoneI
                         aria-controls={`prot-${p.id}`}
                         style={{ width: '100%', display: 'flex', gap: 12, padding: '13px 6px', alignItems: 'flex-start', background: 'transparent', border: 0, color: 'var(--ink)', textAlign: 'left' }}
                       >
-                        <span aria-hidden style={{ flex: 'none', width: 28, height: 28, borderRadius: 9, background: p.gradient, color: p.color, display: 'grid', placeItems: 'center', marginTop: 1 }}>
+                        <span aria-hidden style={{ flex: 'none', width: 28, height: 28, borderRadius: 9, background: 'var(--mint-tint)', color: 'var(--mint)', boxShadow: 'inset 0 0 0 1px var(--mint-line)', display: 'grid', placeItems: 'center', marginTop: 1 }}>
                           <Glyph d={GLYPH[p.glyph]} />
                         </span>
                         <span style={{ flex: 1, minWidth: 0 }}>

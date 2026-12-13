@@ -94,7 +94,11 @@ export function bandMessagesOf({ life, selected, user }) {
     if (g.guard === 'watching' && g.readOnly && d.showBand) {
       out.push({ id: 'account:read-only', rank: RANK.CANT_ACT, tone: 'amber', title: d.bandTitle, body: d.bandBody, cta: d.cta, to: d.to, dismissible: false });
     }
-    if (!gap('setup') && !gap('key') && gap('rules')) out.push(fromGap(gap('rules'), RANK.NO_RULES, 'red'));
+    /* Amber, not red: nothing is broken, there is something to do.
+       And not at all while the account is locked — rule edits are blocked
+       until the lock releases, so "Choose rules" would point at a door that
+       is shut, on top of a page already saying the account is locked. */
+    if (!gap('setup') && !gap('key') && gap('rules') && g.guard !== 'locked') out.push(fromGap(gap('rules'), RANK.NO_RULES, 'amber'));
     // Old API (no lifecycle state): the billing gap is the only plan signal.
     if (!life && gap('billing')) out.push(fromGap(gap('billing'), RANK.CANT_ACT, 'red'));
   }

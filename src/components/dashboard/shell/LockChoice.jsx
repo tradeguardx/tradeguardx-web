@@ -63,7 +63,7 @@ export function OpenTradeLockChoice({ symbols, hours, setHours, busy, onArm, fir
         <p style={sx('margin:4px 0 0;font-size:12.5px;line-height:1.5;color:var(--ink-2)')}>{list} {n === 1 ? 'is' : 'are'} open.</p>
       </div>
 
-      <div style={sx("font:600 9.5px/1 'JetBrains Mono',monospace;letter-spacing:.15em;text-transform:uppercase;color:var(--ink-faint);margin-bottom:11px")}>Lock duration</div>
+      <div style={sx("font:700 10.5px/1 Manrope,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-faint);margin-bottom:11px")}>Lock duration</div>
       <div style={sx('margin-bottom:15px')}>
         <LockDurationPicker hours={hours} setHours={setHours} disabled={confirming} firstRef={firstRef} startsNow={choice === 'close_now'} />
       </div>
@@ -90,7 +90,7 @@ export function OpenTradeLockChoice({ symbols, hours, setHours, busy, onArm, fir
               <span style={sx('flex:1;min-width:0')}>
                 <span style={sx('display:flex;align-items:center;gap:7px;flex-wrap:wrap')}>
                   <span style={sx('font-size:13px;font-weight:700;color:var(--ink)')}>{c.title(n)}</span>
-                  {c.tag && <span style={sx("font:600 9px/1 'JetBrains Mono',monospace;letter-spacing:.1em;text-transform:uppercase;padding:3px 6px;border-radius:5px;background:var(--mint-tint);color:var(--mint)")}>{c.tag}</span>}
+                  {c.tag && <span style={sx("font:700 10.5px/1 Manrope,sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:3px 6px;border-radius:5px;background:var(--mint-tint);color:var(--mint)")}>{c.tag}</span>}
                 </span>
                 <span style={sx('display:block;margin-top:4px;font-size:12px;line-height:1.5;color:var(--ink-2)')}>{c.body(hours, list, n)}</span>
               </span>

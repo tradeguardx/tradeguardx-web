@@ -101,7 +101,7 @@ export default function SecuritySettingsPage() {
         {keyRows.map((r) => (
           <div key={r.id} style={sx('display:flex;align-items:center;gap:12px;padding:15px 19px;border-bottom:1px solid var(--line);flex-wrap:wrap')}>
             <span style={sx('flex:1;min-width:min(220px,100%);font-size:13px;color:var(--ink-2)')}><strong style={sx('color:var(--ink);font-weight:600')}>{r.label}</strong> — {r.note}</span>
-            <span style={sx("font:600 9.5px/1 'JetBrains Mono',monospace;letter-spacing:.12em;text-transform:uppercase", { color: r.fg })}>{r.badge}</span>
+            <span style={sx("font:700 10.5px/1 Manrope,sans-serif;letter-spacing:.06em;text-transform:uppercase", { color: r.fg })}>{r.badge}</span>
             {r.act && !anyLocked && (
               <button type="button" onClick={() => navigate('/dashboard/connect')} style={sx('padding:7px 11px;border:1px solid var(--line-strong);border-radius:8px;background:var(--surface);color:var(--ink);font-size:12px;font-weight:700')}>{r.act}</button>
             )}

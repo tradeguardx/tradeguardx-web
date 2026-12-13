@@ -16,12 +16,15 @@ import { sx } from './shell/sx';
  */
 const VENUES = {
   delta: { logo: '/brokers/delta-exchange.svg', accent: '#FD7D02', short: 'DX' },
-  coindcx: { logo: null, accent: '#EF7A18', short: 'CD' },
+  coindcx: { logo: 'https://tradeguardx.com/media/2026/12/venue-coindcx-icon-4eb273dd.png', fill: true, accent: '#EF7A18', short: 'CD' },
   bitget: { logo: '/brokers/bitget.svg', accent: '#00F0FF', short: 'BG' },
-  bybit: { logo: null, accent: '#F7A600', short: 'BY' },
-  shark: { logo: null, accent: '#4DB8E8', short: 'SK' },
+  /* `fill`: a square tile that carries its own background (the venue's
+     own site icon), so it covers the mark edge to edge. Held in the media
+     library. */
+  bybit: { logo: 'https://tradeguardx.com/media/2026/12/venue-bybit-icon-d275b222.png', fill: true, accent: '#F7A600', short: 'BY' },
+  shark: { logo: 'https://tradeguardx.com/media/2026/12/venue-shark-icon-2b9739c2.png', fill: true, accent: '#4DB8E8', short: 'SK' },
   blofin: { logo: null, accent: '#FF8C1A', short: 'BF' },
-  exness: { logo: null, accent: '#E6B800', short: 'EX' },
+  exness: { logo: 'https://tradeguardx.com/media/2026/12/venue-exness-icon-cfe52cbb.png', fill: true, accent: '#E6B800', short: 'EX' },
   mt: { logo: '/brokers/metatrader.png', accent: '#2E7BEB', short: 'MT' },
 };
 
@@ -48,7 +51,7 @@ export function VenueBetaBadge({ slug }) {
   return (
     <span
       title="Live, but newly added — tell us straight away if anything looks wrong."
-      style={sx("font:700 8.5px/1 'JetBrains Mono',monospace;letter-spacing:.14em;text-transform:uppercase;padding:3px 6px;border-radius:5px;background:var(--amber-tint);color:var(--amber);border:1px solid var(--amber-line);white-space:nowrap")}
+      style={sx("font:700 10.5px/1 Manrope,sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:3px 6px;border-radius:5px;background:var(--amber-tint);color:var(--amber);border:1px solid var(--amber-line);white-space:nowrap")}
     >
       Beta
     </span>
@@ -75,9 +78,9 @@ export default function VenueMark({ slug, name, size = 38, radius = 11, accent: 
       })}
     >
       {logo ? (
-        <img src={logo} alt="" onError={() => setImgFailed(true)} style={{ width: size * 0.56, height: size * 0.56, objectFit: 'contain' }} />
+        <img src={logo} alt="" onError={() => setImgFailed(true)} style={venue?.fill ? { width: '100%', height: '100%', objectFit: 'cover' } : { width: size * 0.56, height: size * 0.56, objectFit: 'contain' }} />
       ) : (
-        <span style={sx("font:700 11px/1 'JetBrains Mono',monospace;letter-spacing:.04em", { color: accent })}>{short}</span>
+        <span style={sx("font:700 12px/1 Manrope,sans-serif;letter-spacing:.04em", { color: accent })}>{short}</span>
       )}
     </span>
   );

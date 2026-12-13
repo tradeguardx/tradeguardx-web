@@ -51,7 +51,7 @@ export default function LifecycleLock({ lock, from, children }) {
               </span>
 
               {lock.eyebrow && (
-                <div style={sx("margin-top:16px;font:600 10.5px/1 'JetBrains Mono',monospace;letter-spacing:.18em;text-transform:uppercase;color:var(--mint)")}>{lock.eyebrow}</div>
+                <div style={sx("margin-top:16px;font:700 11.5px/1 Manrope,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--mint)")}>{lock.eyebrow}</div>
               )}
               <div id="tgx-lock-title" style={sx(`margin-top:${lock.eyebrow ? 9 : 16}px;font:600 21px/1.22 'Space Grotesk',sans-serif;letter-spacing:-.025em;text-wrap:balance`)}>{lock.title}</div>
               {lock.body && (
@@ -74,7 +74,7 @@ export default function LifecycleLock({ lock, from, children }) {
                           fontWeight: current ? 700 : 500,
                         })}
                       >
-                        <span aria-hidden style={sx("flex:none;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;font:700 11px/1 'JetBrains Mono',monospace", {
+                        <span aria-hidden style={sx("flex:none;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;font:700 12px/1 Manrope,sans-serif", {
                           background: done ? 'var(--mint-tint)' : current ? 'var(--mint-solid)' : 'transparent',
                           color: done ? 'var(--mint)' : current ? 'var(--on-mint)' : 'var(--ink-3)',
                           boxShadow: done || current ? 'none' : 'inset 0 0 0 1.5px var(--line-strong)',
@@ -85,7 +85,7 @@ export default function LifecycleLock({ lock, from, children }) {
                           ) : i + 1}
                         </span>
                         <span style={sx('flex:1;min-width:0', { textDecoration: done ? 'line-through' : 'none' })}>{s.label}</span>
-                        {current && <span style={sx("flex:none;font:600 9.5px/1 'JetBrains Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--mint)")}>Next</span>}
+                        {current && <span style={sx("flex:none;font:700 10.5px/1 Manrope,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--mint)")}>Next</span>}
                       </li>
                     );
                   })}

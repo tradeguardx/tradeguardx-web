@@ -611,7 +611,7 @@ export default function TaxPage() {
                   className="flex w-fit items-center gap-3"
                 >
                   <span
-                    className="font-mono text-[46px] font-bold leading-none tracking-[-0.05em]"
+                    className="font-display tabular-nums text-[46px] font-bold leading-none tracking-[-0.05em]"
                     style={{ color: view.losing ? RED : GREEN }}
                   >
                     {money(view.economic, currency)}
@@ -772,7 +772,7 @@ export default function TaxPage() {
                 <div className="text-[9.5px] font-extrabold tracking-wider" style={{ color: FAINT }}>
                   TRADING &amp; ACCOUNTING COSTS
                 </div>
-                <div className="mt-1 whitespace-nowrap font-mono text-[15px] font-bold" style={{ color: RED }}>
+                <div className="mt-1 whitespace-nowrap font-display tabular-nums text-[15px] font-bold" style={{ color: RED }}>
                   {money(view.costs, currency)}
                 </div>
               </div>
@@ -1016,7 +1016,7 @@ export default function TaxPage() {
                     DIFFERENCE
                   </div>
                   <div
-                    className="mt-1 whitespace-nowrap font-mono text-xl font-bold tracking-tight"
+                    className="mt-1 whitespace-nowrap font-display tabular-nums text-xl font-bold tracking-tight"
                     style={{ color: VIOLET }}
                   >
                     {money0(view.gap, currency)}
@@ -1044,7 +1044,7 @@ export default function TaxPage() {
                 </div>
                 <div className="mb-1.5 flex items-baseline gap-2">
                   <span
-                    className="whitespace-nowrap font-mono text-[29px] font-bold tracking-tight"
+                    className="whitespace-nowrap font-display tabular-nums text-[29px] font-bold tracking-tight"
                     style={{ color: view.losing ? GREEN : PRIMARY }}
                   >
                     {money(view.taxableBusinessIncome, currency)}
@@ -1115,7 +1115,7 @@ export default function TaxPage() {
                 </div>
                 <div className="mb-1.5 flex items-baseline gap-2">
                   <span
-                    className="whitespace-nowrap font-mono text-[29px] font-bold tracking-tight"
+                    className="whitespace-nowrap font-display tabular-nums text-[29px] font-bold tracking-tight"
                     style={{ color: view.vdaIsHypothetical ? FAINT : AMBER }}
                   >
                     {view.vdaIsHypothetical ? '—' : money0(view.vdaTax, currency)}
@@ -1315,7 +1315,7 @@ export default function TaxPage() {
                 </span>
               </div>
               <div className="flex items-baseline gap-2">
-                <span className="font-mono text-[29px] font-bold tracking-tight" style={{ color: PRIMARY }}>
+                <span className="font-display tabular-nums text-[29px] font-bold tracking-tight" style={{ color: PRIMARY }}>
                   {money(view.v.tds ?? 0, currency)}
                 </span>
                 <span className="text-xs" style={{ color: MUTED }}>

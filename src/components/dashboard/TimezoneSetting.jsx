@@ -27,7 +27,7 @@ import { sx } from './shell/sx';
  * for Dubai.
  */
 
-const MONO = "font:600 9.5px/1 'JetBrains Mono',monospace;letter-spacing:.15em;text-transform:uppercase;color:var(--ink-faint);margin-bottom:9px";
+const MONO = "font:700 10.5px/1 Manrope,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-faint);margin-bottom:9px";
 const H3 = "margin:0;font:600 16.5px/1.2 'Space Grotesk',sans-serif;letter-spacing:-.018em";
 const CARD = 'margin-bottom:16px;border:1px solid var(--line);border-radius:18px;background:var(--surface);box-shadow:var(--shadow-card);overflow:hidden';
 
@@ -173,7 +173,7 @@ export default function TimezoneSetting() {
           <div style={sx(MONO)}>Current</div>
           <div style={sx('display:flex;align-items:baseline;gap:8px;flex-wrap:wrap')}>
             <span style={sx('font-size:14px;font-weight:600;overflow-wrap:anywhere')}>{zonePlace(saved)}</span>
-            <span style={sx("font:500 11.5px/1.3 'JetBrains Mono',monospace;color:var(--ink-3);overflow-wrap:anywhere")}>{saved} · {offsetText(saved)}</span>
+            <span style={sx("font:700 12.5px/1.3 Manrope,sans-serif;color:var(--ink-3);overflow-wrap:anywhere")}>{saved} · {offsetText(saved)}</span>
           </div>
         </div>
 
@@ -213,7 +213,7 @@ export default function TimezoneSetting() {
                   style={sx('display:flex;width:100%;align-items:baseline;gap:10px;padding:9px 13px;border:0;border-bottom:1px solid var(--line);text-align:left', { background: on ? 'var(--mint-tint)' : 'transparent' })}
                 >
                   <span style={sx('flex:1;min-width:0;font-size:13px;overflow-wrap:anywhere', { color: on ? 'var(--mint)' : 'var(--ink)', fontWeight: on ? 600 : 500 })}>{zoneRowLabel(tz)}</span>
-                  <span style={sx("flex:none;font:500 11px/1.3 'JetBrains Mono',monospace;color:var(--ink-3)")}>{zoneOffsetLabel(tz)}</span>
+                  <span style={sx("flex:none;font:700 12px/1.3 Manrope,sans-serif;color:var(--ink-3)")}>{zoneOffsetLabel(tz)}</span>
                 </button>
               );
             })}

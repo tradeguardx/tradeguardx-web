@@ -267,7 +267,7 @@ export default function RevengeReportPage() {
 
 function PageShell({ sub, right, children }) {
   return (
-    <div style={sx('max-width:1040px;margin:0 auto;padding-bottom:48px')}>
+    <div style={sx('padding-bottom:48px')}>
       <header style={sx('display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap')}>
         <div style={sx('flex:1;min-width:min(320px,100%)')}>
           <h1 style={sx("margin:0;font:600 29px/1.08 'Space Grotesk',sans-serif;letter-spacing:-.035em")}>Revenge report</h1>

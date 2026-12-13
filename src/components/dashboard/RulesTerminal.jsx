@@ -6,7 +6,7 @@ import { useToast } from '../common/ToastProvider';
 import { fetchRulesBundle, saveRuleInstance, cancelPendingRuleChange } from '../../api/rulesApi';
 import { openSupport } from '../support/supportBus';
 import { useCooldown } from '../../hooks/useCooldown';
-import { useGuard } from '../../context/GuardContext';
+import { useGuard, useSelectedLiveRow } from '../../context/GuardContext';
 import { ruleLockNow } from '../../lib/guard';
 import { keyStateOf } from '../../lib/lifecycle';
 import { Icon, RULE_GLYPH, ICON, ruleAccent } from './shell/icons';
@@ -14,7 +14,9 @@ import { sx } from './shell/sx';
 import DailyResetLine from './DailyResetLine';
 import VideoLink from '../tutorials/VideoLink';
 import NoticeCard from './shell/NoticeCard';
-import { currencySymbol } from '../../lib/session';
+import { currencySymbol, fmtMoney, sessionOf } from '../../lib/session';
+import { formatResumes } from './shell/format';
+import { BigClock, Hero, Icon as OvIcon, Tiles } from './overview/OverviewParts';
 import { profitLockExamples, profitLockSettings, TARGET_ACTIONS, targetActionOf } from '../../lib/profitLock';
 
 /**
@@ -143,13 +145,14 @@ function ordinal(n) {
 // on every venue before, including Shark, which settles in INR — so a limit
 // the engine enforces as ₹500 was described as $500, roughly eighty times
 // larger. The percentage variants are currency-free and unchanged.
+const n$ = (v) => (Number.isFinite(Number(v)) && v !== '' ? Number(v).toLocaleString('en-US', { maximumFractionDigits: 2 }) : v);
 const SUMMARY_FORMATTERS = {
   'daily-loss': (v, sym = '$') =>
     v.mode === 'amount'
-      ? `${sym}${v.dailyLossAmount} · warns at ${sym}${v.warningAmount} · flattens and locks`
+      ? `${sym}${n$(v.dailyLossAmount)} · warns at ${sym}${n$(v.warningAmount)} · flattens and locks`
       : `${v.dailyLossPct}% · warns at ${v.warningPct}% · flattens and locks`,
   'daily-profit-target': (v, sym = '$') => {
-    const target = v.mode === 'amount' ? `${sym}${v.dailyTargetAmount}` : `${v.dailyTargetPct}%`;
+    const target = v.mode === 'amount' ? `${sym}${n$(v.dailyTargetAmount)}` : `${v.dailyTargetPct}%`;
     const action = targetActionOf(v);
     if (action === 'close_at_target') return `${target} target · closes and locks at the target`;
     if (action === 'trail') {
@@ -277,7 +280,7 @@ function fieldDisplay(field, value, sym = '$') {
   return `${pre ? `${pre}` : ''}${value}${field.suffix ? ` ${field.suffix}` : ''}`;
 }
 
-function RuleRow({ rule, accessToken, tradingAccountId, isRetail, onSaved, cooled, ruleLocked, lockNote, frozenNote, cooldownNote, expanded, onToggleExpand, enforcement, currency, viewOnly = false, viewOnlyWhy = 'plan', onViewOnlyPoke }) {
+function RuleRow({ rule, accessToken, tradingAccountId, isRetail, onSaved, cooled, ruleLocked, lockNote, frozenNote, cooldownNote, expanded, onToggleExpand, enforcement, currency, viewOnly = false, viewOnlyWhy = 'plan', onViewOnlyPoke, startHere = false }) {
   // The account's settlement currency, not a constant: rule templates are
   // shared across venues but an amount is only meaningful in the currency the
   // account actually settles in.
@@ -289,7 +292,15 @@ function RuleRow({ rule, accessToken, tradingAccountId, isRetail, onSaved, coole
   const status = { off: 'Off', on: 'On', alerts: 'Alerts only', inactive: 'Not working yet' }[state];
   // Colour follows the STATE, not the words. Keying it on the label meant any
   // rewording of user-facing copy quietly turned the pill grey.
-  const tone = state === 'on' ? { bg: 'var(--mint-tint)', fg: 'var(--mint)' } : state === 'alerts' ? { bg: 'var(--amber-tint)', fg: 'var(--amber)' } : { bg: 'var(--surface-3)', fg: 'var(--ink-3)' };
+  /* Said three ways — colour, icon, word — for people who glance (Dec 2026).
+     A frozen rule is still On; the lock icon says it cannot change. */
+  const tone = state === 'on' ? { bg: 'var(--mint-tint)', fg: 'var(--mint)' } : state === 'alerts' ? { bg: 'var(--ov-warn-tint)', fg: 'var(--ov-warn)' } : { bg: 'var(--surface-3)', fg: 'var(--ink-3)' };
+  const pillIcon = state === 'on' ? (ruleLocked || cooled ? 'lock' : 'check') : state === 'alerts' ? 'eye' : state === 'inactive' ? 'alert' : 'off';
+  /* Plain On / Off is already said by the group heading and the switch, so
+     the pill only appears when it adds something: frozen, alerts only, not
+     working. Three "Off"s on one row was noise, and on a phone it wrapped. */
+  /* Frozen is said by the page's status card and the lock in the switch. */
+  const showPill = state === 'alerts' || (state === 'inactive' && enforcement !== 'loading');
   /* viewOnly: no active plan. The rules are saved and shown as they are,
      but nothing here changes them — editing a rule nothing enforces gives a
      false sense of being covered. The rule lock keeps its own clock. */
@@ -389,13 +400,19 @@ function RuleRow({ rule, accessToken, tradingAccountId, isRetail, onSaved, coole
   const summary = ruleSummaryLine(rule.id, values, rule.description, sym);
 
   return (
-    <div style={sx('border-bottom:1px solid var(--line)')}>
-      <button type="button" onClick={onToggleExpand} className="rx-row" style={sx('width:100%;display:flex;align-items:center;gap:13px;padding:15px 18px;border:0;background:transparent;text-align:left;color:var(--ink)')}>
-        <span style={sx('flex:none;width:32px;height:32px;border-radius:9px;display:grid;place-items:center', { background: accent.tint, color: accent.color })}>
+    <div id={`rule-${rule.id}`} style={sx('border-bottom:1px solid var(--line);scroll-margin-top:90px')}>
+      <button type="button" onClick={onToggleExpand} aria-label={`${rule.name}: ${status}`} className="rx-row" style={sx('width:100%;display:flex;align-items:center;gap:13px;padding:15px 18px;border:0;background:transparent;text-align:left;color:var(--ink)')}>
+        <span className="rx-ico" style={sx('flex:none;width:32px;height:32px;border-radius:9px;display:grid;place-items:center', { background: accent.tint, color: accent.color })}>
           <Icon d1={glyph[0]} d2={glyph[1]} stroke={1.7} size={17} />
         </span>
         <span style={sx('flex:1;min-width:0')}>
-          <span style={sx('display:block;font-size:14px;font-weight:600;letter-spacing:-.005em')}>{rule.name}</span>
+          <span style={sx('display:flex;align-items:center;gap:8px;flex-wrap:wrap')}>
+            <span style={sx('font-size:14px;font-weight:600;letter-spacing:-.005em')}>{rule.name}</span>
+            {showPill && <span data-tgx-rxpill="1" style={sx('display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:700;padding:3px 8px 3px 6px;border-radius:999px', { background: tone.bg, color: tone.fg })}>
+              <OvIcon name={pillIcon} size={12} stroke={2.6} />{status}
+            </span>}
+            {startHere && <span style={sx('font-size:11.5px;font-weight:700;padding:3px 8px;border-radius:999px;background:var(--ov-warn-tint);color:var(--ov-warn)')}>Start here</span>}
+          </span>
           <span style={sx('display:block;font-size:12.5px;color:var(--ink-3);margin-top:3px')}>{summary}</span>
         </span>
         {rule.pendingEffectiveAt && (
@@ -404,7 +421,6 @@ function RuleRow({ rule, accessToken, tradingAccountId, isRetail, onSaved, coole
             <span role="button" tabIndex={0} onClick={cancelPending} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') cancelPending(e); }} title="Keep the current, stricter setting" style={sx('font-size:10.5px;font-weight:700;padding:4px 8px;border-radius:999px;border:1px solid var(--line-strong);color:var(--ink-2)')}>{cancelling ? 'Cancelling…' : 'Cancel'}</span>
           </span>
         )}
-        <span data-tgx-rxstatus="1" style={sx('flex:none;font-size:10.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;padding:4px 9px;border-radius:999px', { background: tone.bg, color: tone.fg })}>{status}</span>
 
         {viewOnly ? (
           <span role="switch" aria-checked={isOn} aria-disabled="true" title={viewOnlyWhy === 'setup' ? 'Switches on once setup is finished' : 'Saved, not enforced while your plan is inactive'} onClick={(e) => { e.stopPropagation(); onViewOnlyPoke?.(); }} style={sx('flex:none;position:relative;display:block;width:38px;height:22px;border-radius:999px;border:1px solid var(--line);background:var(--surface-3);cursor:not-allowed;opacity:.6')}>
@@ -437,7 +453,6 @@ function RuleRow({ rule, accessToken, tradingAccountId, isRetail, onSaved, coole
 
       {expanded && (
         <div data-tgx-rxpanel="1" style={sx('padding:2px 18px 19px 63px')}>
-          <span data-tgx-rxstatus-sm="1" style={sx('display:none;margin-bottom:12px;font-size:10.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;padding:4px 9px;border-radius:999px', { background: tone.bg, color: tone.fg })}>{status}</span>
           <p style={sx('margin:0 0 15px;font-size:13px;line-height:1.6;color:var(--ink-2);max-width:82ch')}>{plain}</p>
 
           <div style={sx('display:flex;gap:10px;flex-wrap:wrap;margin-bottom:15px')}>
@@ -495,8 +510,8 @@ function RuleRow({ rule, accessToken, tradingAccountId, isRetail, onSaved, coole
           </div>
 
           {PARTIAL.has(slug) && (
-            <div style={sx('padding:12px 14px;margin-bottom:14px;border:1px solid var(--amber-line);border-radius:10px;background:var(--amber-tint);font-size:12.5px;line-height:1.5;color:var(--ink-2)')}>
-              <strong style={sx('color:var(--amber);font-weight:700')}>Honest caveat:</strong> this rule is not finished. Today it alerts you rather than closing anything, and we would rather tell you than let you assume otherwise.
+            <div style={sx('padding:12px 14px;margin-bottom:14px;border:1px solid var(--ov-warn-line);border-radius:10px;background:var(--ov-warn-tint);font-size:12.5px;line-height:1.5;color:var(--ink-2)')}>
+              <strong style={sx('color:var(--ov-warn);font-weight:700')}>Honest caveat:</strong> this rule is not finished. Today it alerts you rather than closing anything, and we would rather tell you than let you assume otherwise.
             </div>
           )}
 
@@ -603,6 +618,7 @@ export default function RulesTerminal() {
   // them rather than letting someone type a change that cannot save.
   const { locked: cooldownLocked, untilMs: cooldownUntilMs, reason: cooldownReason } = useCooldown({ accessToken: session?.access_token, tradingAccountId: selectedTradingAccountId, account: selectedAccount });
   const { selected: guardSel, now: guardNow, subscribeTick, life } = useGuard();
+  const liveRow = useSelectedLiveRow();
   // No edit CTA here: the shell's band already offers Pay / Subscribe.
   /* Setup not finished (no account, no key, or never started a trial): every
      rule is shown, none can be switched — the card above them names the one
@@ -621,7 +637,7 @@ export default function RulesTerminal() {
   const ruleLock = ruleLockNow(bundle?.ruleLock ?? null, guardNow);
   const ruleLocked = Boolean(ruleLock?.locked);
   // Tick every second while a lock or its setup window runs.
-  useEffect(() => (ruleLock?.locked || ruleLock?.settling ? subscribeTick() : undefined), [ruleLock?.locked, ruleLock?.settling, subscribeTick]);
+  useEffect(() => (ruleLock?.locked || ruleLock?.settling || cooled ? subscribeTick() : undefined), [ruleLock?.locked, ruleLock?.settling, cooled, subscribeTick]);
   const [bundleLoading, setBundleLoading] = useState(false);
   const [loadError, setLoadError] = useState('');
   const [reloadNonce, setReloadNonce] = useState(0);
@@ -666,7 +682,6 @@ export default function RulesTerminal() {
   // Lock label (spec A3): locked → time left; unlocked → the chosen window.
   const lockTarget = ruleLock?.locked ? ruleLock.lockedUntil : ruleLock?.settling ? ruleLock.locksAt : null;
   const { label: lockLeft, ms: lockMs } = useCountdown(lockTarget);
-  const lockLabel = ruleLock?.locked ? `${lockLeft} left` : ruleLock?.days ? `${ruleLock.days} days` : 'Off — daily';
   const graceShow = Boolean(ruleLock?.settling && !ruleLock?.locked && !cooled);
   const dayMode = ruleLock?.mode === 'day';
   // Said before the click, not learned from a 423 afterwards.
@@ -735,7 +750,6 @@ export default function RulesTerminal() {
   const graceSec = Math.floor(lockMs / 1000);
   // MM:SS inside the hour; d/h/m beyond it (never a five-digit minute count).
   const graceClock = graceSec >= 3600 ? lockLeft : `${String(Math.floor(graceSec / 60)).padStart(2, '0')}:${String(graceSec % 60).padStart(2, '0')}`;
-  const gracePct = `${Math.min(100, Math.max(0, (1 - lockMs / SETTLE_MS) * 100))}%`;
 
   const showSkeleton = Boolean(session?.access_token) && !loadError && (accountsLoading || (Boolean(selectedTradingAccountId) && bundleLoading));
 
@@ -751,31 +765,219 @@ export default function RulesTerminal() {
     currency: selectedAccount?.accountCurrency,
   });
 
+  /* Open one rule from anywhere on the page (a tile, the hero). */
+  const openRule = (id) => {
+    setExpandedRuleId(id);
+    setTimeout(() => { try { document.getElementById(`rule-${id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch { /* jsdom */ } }, 30);
+  };
+  const sym = currencySymbol(selectedAccount?.accountCurrency);
+  const ruleOf = (id) => availableRules.find((r) => r.id === id) ?? null;
+  const valuesOf = (r) => {
+    const v = Object.fromEntries((r?.fields ?? []).map((f) => [f.key, f.value]));
+    if ((r?.fields ?? []).some((f) => f.key === 'mode')) v.mode = bundle?.isRetail ? 'amount' : 'percent';
+    return v;
+  };
+  const loaded = Boolean(bundle) && !showSkeleton;
+  const supportLink = (msg, label) => (
+    <button type="button" onClick={() => openSupport(msg)} style={sx('display:inline;padding:0;border:0;background:none;font:inherit;font-weight:700;color:var(--mint);text-decoration:underline;cursor:pointer')}>{label}</button>
+  );
+
+  /* ── The one status, said big (same build as Overview) ──────────────── */
+  let hero = null;
+  /* The ring beside the status: the three rules that end a bad day (loss
+     limit, trade cap, close after losses), how many of them are on. */
+  const core = ['daily-loss', 'max-trades-day', 'close-after-losses'].map(ruleOf).filter(Boolean);
+  const coreOn = core.filter((r) => r.enabled).length;
+  const coreRing = core.length ? { pct: (coreOn / core.length) * 100, text: `${coreOn}/${core.length}`, label: 'key rules on' } : null;
+  if (loaded && !inSetup) {
+    const onOf = `${onCount} of ${total} rules on`;
+    if (rulesViewOnly) {
+      hero = {
+        tone: 'neutral', icon: 'eye', word: 'Not enforced', big: `${onCount} of ${total}`, ring: coreRing,
+        line: 'Your rules are saved. They act on your trades again once your plan is on.',
+        action: life?.band?.cta && life?.band?.to ? { label: life.band.cta, to: life.band.to } : { label: 'Choose a plan', to: '/dashboard/account/billing' },
+      };
+    } else if (cooled) {
+      const left = cooldownUntilMs ? Math.max(0, cooldownUntilMs - guardNow) : Math.max(0, guardSel.lockRemainingMs ?? 0);
+      hero = {
+        tone: 'red', icon: 'lock', word: 'Locked out', chip: onOf,
+        big: left ? <BigClock ms={left} /> : 'Locked', small: !left,
+        line: cooldownUntilMs ? `Trading resumes ${formatResumes(cooldownUntilMs)}. Rules can\u2019t change until then.` : 'Rules can\u2019t change until trading resumes.',
+        why: <>{cooldownNote.body} {supportLink('My account is locked out and I would like it released early.\n\nReason: ', 'Ask support to release it')} · we usually reply within 30 minutes.</>,
+      };
+    } else if (onCount > 0 && guardSel.enforcement === 'unprotected' && (guardSel.gaps ?? []).some((x) => x.key === 'key' || x.key === 'setup')) {
+      /* Rules on, but nothing can act: the key is not working. The rows say
+         "Not working yet"; this card says why and where to fix it. */
+      const fix = guardSel.gap?.cta && guardSel.gap?.to ? { label: guardSel.gap.cta, to: guardSel.gap.to } : { label: 'Reconnect key', to: '/dashboard/connect' };
+      hero = {
+        tone: 'red', icon: 'key', word: 'Not working', big: `${onCount} of ${total}`, ring: coreRing,
+        line: 'rules on, but your key is not connected, so no rule can act on your trades.',
+        action: fix,
+      };
+    } else if (ruleLocked) {
+      hero = {
+        tone: 'mint', icon: 'lock', word: dayMode ? 'Set for today' : 'Frozen', chip: onOf,
+        big: <BigClock ms={lockMs} />,
+        /* How much of the lock you chose is still to run. A day lock has no
+           start we know, so it keeps the plain clock. */
+        ring: !dayMode && ruleLock?.days && ruleLock?.lockedUntil ? { pct: (lockMs / (ruleLock.days * 86_400_000)) * 100, label: 'of lock left' } : null,
+        line: dayMode
+          ? 'until your daily reset. You can still turn on a rule that is off.'
+          : `left on the ${ruleLock?.days ? `${ruleLock.days}-day ` : ''}lock you chose. You can still turn on a rule that is off.`,
+        why: <>{dayMode
+          ? 'You have traded today, so the rules that are on hold until the daily reset. Tomorrow, set your rules before your first trade.'
+          : 'You can read every rule but not change one, not even to make it stricter. That is the point of the lock: no changes in the heat of the moment.'}{' '}
+          {supportLink(`I'd like my rule lock released early. It's locked until ${fmtLockDate(ruleLock?.lockedUntil)}. Reason: `, 'Need it lifted? Ask support')}
+          <span style={sx('display:block;margin-top:8px')}><VideoLink lesson="rule-lock" label="Rule lock explained" source="rules_lock" /></span></>,
+      };
+    } else if (graceShow) {
+      hero = {
+        tone: 'amber', icon: 'alert', word: 'Setup window', chip: onOf,
+        big: graceClock,
+        bar: { pct: (lockMs / SETTLE_MS) * 100 },
+        ring: { pct: (lockMs / SETTLE_MS) * 100, label: 'of window left' },
+        line: `Change anything you like. When the clock runs out your rules lock for ${ruleLock?.days ? `${ruleLock.days} days` : 'the session'}.`,
+        action: { label: 'Change the lock', to: '/dashboard/live' },
+        why: firstLock ? 'First time setting rules, so you get fifteen minutes to adjust freely before the lock takes hold.' : 'You saved just now, so you have fifteen minutes to finish any other changes before the lock takes hold.',
+      };
+    } else if (onCount === 0) {
+      hero = {
+        tone: 'amber', icon: 'alert', word: 'No rules on', big: `0 of ${total}`, ring: coreRing,
+        line: 'Nothing stops a bad day yet. Start with a daily loss limit.',
+        action: ruleOf('daily-loss') ? { label: 'Set a loss limit', onClick: () => openRule('daily-loss') } : null,
+      };
+    } else if (guardSel.enforcement === 'loading') {
+      /* No verdict before data: the key and plan are still being checked. */
+      hero = { tone: 'neutral', icon: 'shield', word: 'Checking', big: `${onCount} of ${total}`, line: 'rules on. Checking your key\u2026' };
+    } else if (guardSel.enforcement === 'watching') {
+      hero = guardSel.readOnly
+        ? {
+            tone: 'amber', icon: 'eye', word: 'Alerts only', big: `${onCount} of ${total}`, ring: coreRing,
+            line: 'rules on. Your key is read-only, so rules alert but cannot close trades.',
+            action: { label: 'Replace key', to: '/dashboard/connect' },
+          }
+        : {
+            tone: 'amber', icon: 'eye', word: 'Alerts only', big: `${onCount} of ${total}`, ring: coreRing,
+            line: 'rules on. Your plan does not let us close trades right now, so rules only alert.',
+            action: { label: 'Plan & billing', to: '/dashboard/account/billing' },
+          };
+    } else {
+      hero = {
+        tone: 'mint', icon: 'shield', word: 'Protected', big: `${onCount} of ${total}`, ring: coreRing,
+        line: ruleLock?.days
+          ? `rules on. They lock for ${ruleLock.days} days, 15 minutes after you save.`
+          : dayMode ? 'Rules are set for the day once you take your first trade.' : 'Changes you save apply right away.',
+      };
+    }
+  }
+
+  /* ── Four tiles: the numbers that stop a bad day, tap to open the rule ── */
+  /* Today, from the engine's own row: shown on a tile only once the server
+     has answered and the key is live, never a guess. */
+  const live = guardSel.keyLive === false || liveRow?.source !== 'server' ? null : liveRow;
+  const today = sessionOf(live, bundle);
+  const tradesToday = live?.tradeCountToday ?? null;
+  const tile = (id, icon, label, fmt, more) => {
+    const r = ruleOf(id);
+    if (!r) return null;
+    if (!r.enabled) return { icon, tone: 'amber', label, value: 'None set', fg: 'var(--ov-warn)', sub: 'Tap to set one', onClick: () => openRule(id) };
+    const v = valuesOf(r);
+    const [value, sub] = fmt(v);
+    return { icon, tone: 'mint', label, value, sub, onClick: () => openRule(id), ...(more?.(v) ?? null) };
+  };
+  const lossUsed = () => {
+    if (today.lossLimit == null || today.budgetPct == null) return null;
+    const p = today.budgetPct;
+    return {
+      sub: `${fmtMoney(today.budgetUsed, today.currency, { decimals: 0 })} used today`,
+      bar: p, barColor: p >= 80 ? 'var(--red-solid)' : p >= 50 ? 'var(--ov-warn-solid)' : 'var(--ink-2)',
+      subFg: p >= 80 ? 'var(--red)' : undefined,
+    };
+  };
+  const capUsed = (v) => {
+    const cap = Number(v.maxTrades);
+    if (tradesToday == null || !cap || cap > 30) return null;
+    const over = tradesToday >= cap;
+    return {
+      sub: `${tradesToday} used today`, subFg: over ? 'var(--red)' : undefined,
+      pips: Array.from({ length: cap }, (_, i) => (i < tradesToday ? (over ? 'var(--red-solid)' : 'var(--ink-2)') : false)),
+    };
+  };
+  const tiles = loaded && !inSetup ? [
+    tile('daily-loss', 'limit', 'Loss limit', (v) => [v.mode === 'amount' ? `${sym}${Number(v.dailyLossAmount).toLocaleString()}` : `${v.dailyLossPct}%`, 'a day'], lossUsed),
+    tile('max-trades-day', 'trades', 'Trade cap', (v) => [`${v.maxTrades}`, 'trades a day'], capUsed),
+    tile('close-after-losses', 'streak', 'Close after losses', (v) => [`${v.consecutiveLosses} in a row`, `then a ${v.cooldownHours}h break`]),
+    {
+      icon: 'lock', tone: ruleLocked ? 'mint' : 'neutral', label: 'Rule lock', to: '/dashboard/live',
+      value: dayMode ? (ruleLocked ? 'Today' : 'Daily') : ruleLock?.days ? `${ruleLock.days} days` : 'Off',
+      sub: dayMode ? (ruleLocked ? 'Set until the reset' : 'Set at your first trade') : ruleLocked ? 'Frozen now' : ruleLock?.days ? 'after you save' : 'Change on Live guard',
+    },
+  ].filter(Boolean) : [];
+
+  const onRules = availableRules.filter((r) => r.enabled);
+  const offRules = availableRules.filter((r) => !r.enabled);
+  const groupHead = (icon, tone, title, n) => (
+    <div style={sx('display:flex;align-items:center;gap:9px;margin:0 0 10px')}>
+      <span style={sx('display:grid;place-items:center;width:24px;height:24px;border-radius:50%', tone === 'mint' ? { background: 'var(--mint-tint)', color: 'var(--mint)' } : { background: 'var(--surface-3)', color: 'var(--ink-3)' })}><OvIcon name={icon} size={13} stroke={2.6} /></span>
+      <h2 style={sx("margin:0;font:600 16px/1.2 'Space Grotesk',sans-serif;letter-spacing:-.015em")}>{title}</h2>
+      <span style={sx('font-size:12.5px;font-weight:600;color:var(--ink-3)')}>{n}</span>
+    </div>
+  );
+
   return (
-    <div style={sx('animation:tgxSlide .22s ease-out')}>
-      <div style={sx('margin-bottom:18px;max-width:78ch')}>
-        <h1 style={sx("margin:0;font:600 29px/1.08 'Space Grotesk',sans-serif;letter-spacing:-.035em")}>Rules</h1>
-        <p style={sx('margin:6px 0 0;font-size:13.5px;color:var(--ink-3)')}>Switch on the ones you want. Every rule is on every plan — set them while calm, because they only matter when you are not.</p>
+    <div className="ovx" style={sx('animation:tgxSlide .22s ease-out')}>
+      <div style={sx('margin-bottom:16px;max-width:78ch')}>
+        <h1 style={sx("margin:0;font:600 26px/1.1 'Space Grotesk',sans-serif;letter-spacing:-.03em")}>Rules</h1>
         <DailyResetLine account={selectedAccount} />
-        {rulesViewOnly && (
-          <p style={sx('margin:10px 0 0;font-size:13px;font-weight:600;color:var(--ink-2)')}>Rules are saved but not enforced while your plan is inactive.</p>
-        )}
       </div>
 
       {inSetup && <SetupGate ref={gateRef} pulse={gatePulse} lifeId={life.id} keyState={keyStateOf(guardSel?.connection)} onGo={() => navigate('/dashboard/setup')} />}
 
-      <section style={sx('margin-bottom:18px;border:1px solid var(--line);border-radius:18px;background:var(--surface);box-shadow:var(--shadow-card);overflow:hidden')}>
-        <div style={sx('display:flex;align-items:center;gap:12px;padding:15px 21px;border-bottom:1px solid var(--line);flex-wrap:wrap')}>
-          <h2 style={sx("margin:0;font:600 15px/1.2 'Space Grotesk',sans-serif;letter-spacing:-.015em")}>How your protection fits together</h2>
-          <span style={{ flex: 1 }} />
-          <span style={sx('font-size:12px;color:var(--ink-3)')}><strong style={sx('color:var(--mint);font-weight:700;font-variant-numeric:tabular-nums')}>{onCount}</strong> of {total} rules on</span>
-          <span style={sx('font-size:12px;color:var(--ink-3)')}>rule lock <strong style={sx('font-weight:700', { color: ruleLocked ? 'var(--mint)' : 'var(--ink-2)' })}>{lockLabel}</strong></span>
+      {loadError && <p style={sx('margin:0 0 16px;font-size:12.5px;color:var(--ov-warn)')}>{loadError}</p>}
+
+      {session?.access_token && !accountsLoading && accounts.length === 0 && (
+        <p style={sx('margin:0 0 16px;padding:13px 15px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2);font-size:12.5px;color:var(--ink-2)')}>
+          Add a trading account to save rules for it. <Link to="/dashboard/account/trading" style={sx('color:var(--mint);font-weight:700;text-decoration:underline')}>Trading accounts</Link>
+        </p>
+      )}
+
+      {hero && (
+        <div className="ovx-top">
+          <Hero hero={hero} />
+          {tiles.length > 0 && <div className="rx-tiles"><Tiles tiles={tiles} /></div>}
         </div>
-        {/* Three columns on desktop, one swipeable rail on a phone. Stacked,
-            these three short explanations filled a screen before a single rule
-            could be seen — on the page whose job is switching rules on. They
-            are read once and then never again, so they should cost one screen
-            at most, not push the actual controls below the fold forever. */}
+      )}
+
+      {showSkeleton ? (
+        <div style={sx('border:1px solid var(--line);border-radius:22px;background:var(--surface);box-shadow:var(--shadow-card);overflow:hidden')}>
+          {[0, 1, 2, 3].map((i) => <div key={i} style={sx('height:64px;border-bottom:1px solid var(--line);background:var(--surface-2);animation:tgxPulse 1.4s ease-in-out infinite')} />)}
+        </div>
+      ) : (
+        <>
+          {onRules.length > 0 && (
+            <section aria-label="Rules that are on" style={sx('margin-bottom:20px')}>
+              {groupHead('check', 'mint', 'On', onRules.length)}
+              <div className="rx-group" style={sx('border:1px solid var(--line);border-radius:22px;background:var(--surface);box-shadow:var(--shadow-card);overflow:hidden')}>
+                {onRules.map((rule) => <RuleRow {...rowProps(rule)} />)}
+              </div>
+            </section>
+          )}
+          {offRules.length > 0 && (
+            <section aria-label="Rules that are off" style={sx('margin-bottom:20px')}>
+              {groupHead('off', 'neutral', 'Off', offRules.length)}
+              <div className="rx-group" style={sx('border:1px solid var(--line);border-radius:22px;background:var(--surface);box-shadow:var(--shadow-card);overflow:hidden')}>
+                {offRules.map((rule) => <RuleRow {...rowProps(rule)} startHere={onCount === 0 && !rulesViewOnly && rule.id === 'daily-loss'} />)}
+              </div>
+            </section>
+          )}
+        </>
+      )}
+
+      {/* Read once, then never again: below the rules, not above them. */}
+      <section style={sx('margin-bottom:18px;border:1px solid var(--line);border-radius:22px;background:var(--surface);box-shadow:var(--shadow-card);overflow:hidden')}>
+        <div style={sx('display:flex;align-items:center;gap:12px;padding:15px 21px;border-bottom:1px solid var(--line)')}>
+          <h2 style={sx("margin:0;font:600 15px/1.2 'Space Grotesk',sans-serif;letter-spacing:-.015em")}>How your protection fits together</h2>
+        </div>
         <div className="rt-explain" style={sx('display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))')}>
           {[
             ['1', 'Switch on the rules you want', <>Every rule is off until you turn it on. Off rules do nothing at all — no alerts, no closing. Start with two.<span style={sx('display:block;margin-top:9px')}><VideoLink lesson="set-up-rules" label="How to set up your kill switch" source="rules_setup" /></span></>],
@@ -792,63 +994,6 @@ export default function RulesTerminal() {
           ))}
         </div>
       </section>
-
-      {loadError && <p style={sx('margin:0 0 16px;font-size:12.5px;color:var(--amber)')}>{loadError}</p>}
-
-      {session?.access_token && !accountsLoading && accounts.length === 0 && (
-        <p style={sx('margin:0 0 16px;padding:13px 15px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2);font-size:12.5px;color:var(--ink-2)')}>
-          Add a trading account to save rules for it. <Link to="/dashboard/account/trading" style={sx('color:var(--mint);font-weight:700;text-decoration:underline')}>Trading accounts</Link>
-        </p>
-      )}
-
-      {graceShow && (
-        <div style={sx('display:flex;align-items:center;gap:14px;padding:16px 19px;margin-bottom:16px;border:1px solid var(--amber-line);border-radius:18px;background:var(--amber-tint);flex-wrap:wrap')}>
-          <div style={sx("flex:none;font:700 26px/1 'Space Grotesk',sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.03em;color:var(--amber)")}>{graceClock}</div>
-          <div style={sx('flex:1;min-width:min(260px,100%)')}>
-            <div style={sx('font-size:13.5px;font-weight:700;color:var(--amber)')}>Setup window — change anything you like</div>
-            <p style={sx('margin:4px 0 0;font-size:12.5px;line-height:1.55;color:var(--ink-2);max-width:88ch')}>{firstLock ? 'First time setting rules, so you get fifteen minutes to adjust freely before the lock takes hold.' : 'You saved just now, so you have fifteen minutes to finish any other changes before the lock takes hold.'} When the clock runs out your <strong style={sx('color:var(--ink);font-weight:700')}>{ruleLock?.days ? `${ruleLock.days}-day` : 'session'} {firstLock ? 'default' : 'window'}</strong> starts. <button type="button" onClick={() => navigate('/dashboard/live')} style={sx('padding:0;border:0;background:none;color:var(--mint);font:inherit;font-weight:700;text-decoration:underline')}>Change the window on Live guard</button> if {ruleLock?.days === 7 ? 'a week' : 'that'} is wrong for you.</p>
-            <div style={sx('margin-top:10px;height:4px;border-radius:999px;background:var(--surface-3);overflow:hidden')}>
-              <div style={sx('height:100%;border-radius:999px;background:var(--amber-solid)', { width: gracePct })} />
-            </div>
-          </div>
-          {/* TODO(api): no endpoint ends the settling window early ("Lock them in now"); the lock engages when the clock runs out. */}
-        </div>
-      )}
-
-      {ruleLocked && (
-        <div style={sx('display:flex;align-items:flex-start;gap:12px;padding:15px 18px;margin-bottom:16px;border:1px solid var(--mint-line);border-radius:13px;background:var(--mint-tint)')}>
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--mint)" strokeWidth="1.8" strokeLinecap="round" style={{ flex: 'none', marginTop: 1 }}><path d="M6 11V8.4a6 6 0 1112 0V11" /><path d="M5 11h14v9H5z" /></svg>
-          <div style={{ flex: 1 }}>
-            <div style={sx('font-size:13.5px;font-weight:700;color:var(--mint)')}>{dayMode ? `Rules are set for today's session — ${lockLeft} to the reset` : `Rules are frozen for another ${lockLeft}`}</div>
-            <p style={sx('margin:4px 0 0;font-size:12.5px;color:var(--ink-2);max-width:92ch')}>{dayMode
-              ? 'You have traded today, so the rules that are on hold until the daily reset. You can still turn on a rule that is off. Tomorrow, set your rules before your first trade.'
-              : 'You can read every rule and see exactly what is armed. You cannot change one — including making it stricter, because the point of the freeze is not touching them at all. This is the rule lock you set on Live guard.'}</p>
-            <button type="button" onClick={() => openSupport(`I'd like my rule lock released early. It's locked until ${fmtLockDate(ruleLock?.lockedUntil)}. Reason: `)} style={sx('margin-top:8px;padding:0;border:0;background:none;font-size:12px;color:var(--ink-3);text-decoration:underline')}>Need it lifted? Ask support</button>
-            <span style={sx('display:block;margin-top:4px;font-size:11.5px;color:var(--ink-faint)')}>We usually reply within 30 minutes, here or at support@tradeguardx.com</span>
-          </div>
-        </div>
-      )}
-
-      {showSkeleton ? (
-        <div style={sx('border:1px solid var(--line);border-radius:18px;background:var(--surface);box-shadow:var(--shadow-card);overflow:hidden')}>
-          {[0, 1, 2, 3].map((i) => <div key={i} style={sx('height:64px;border-bottom:1px solid var(--line);background:var(--surface-2);animation:tgxPulse 1.4s ease-in-out infinite')} />)}
-        </div>
-      ) : (
-        <>
-          {availableRules.length > 0 && (
-            <section style={sx('margin-bottom:22px')}>
-              <div style={sx('display:flex;align-items:baseline;gap:12px;margin-bottom:10px;flex-wrap:wrap')}>
-                <h2 style={sx("margin:0;font:600 16px/1.2 'Space Grotesk',sans-serif")}>Your rules</h2>
-                <span style={sx('font-size:12.5px;color:var(--ink-3)')}>Every rule is on every plan, on every account.</span>
-              </div>
-              <div className="rx-group" style={sx('border:1px solid var(--line);border-radius:18px;background:var(--surface);box-shadow:var(--shadow-card);overflow:hidden')}>
-                {availableRules.map((rule) => <RuleRow {...rowProps(rule)} />)}
-              </div>
-            </section>
-          )}
-
-        </>
-      )}
     </div>
   );
 }

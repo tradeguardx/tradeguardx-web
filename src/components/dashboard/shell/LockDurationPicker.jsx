@@ -17,7 +17,7 @@ import { LOCK_BREAK_HOURS, LOCK_SESSION_HOURS, durationLong, durationShort, isBr
  * for it) says how long it lasts instead of a clock time nobody can know yet.
  */
 
-const GROUP_LABEL = "font:600 9px/1 'JetBrains Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-faint);margin-bottom:7px";
+const GROUP_LABEL = "font:700 10.5px/1 Manrope,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-faint);margin-bottom:7px";
 
 function chip(on, big) {
   return sx(

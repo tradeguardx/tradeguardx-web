@@ -93,7 +93,7 @@ export function ActivityDrawer({ open, onClose, items, counts, dayStart = null, 
             <div style={sx('display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px')}>
               {[[dayStart == null ? 'Trades' : 'Trades today', counts.trades, 'var(--ink)'], [dayStart == null ? 'Guard acted' : 'Acted today', counts.acted, counts.acted ? 'var(--amber)' : 'var(--ink)'], [dayStart == null ? 'Locks' : 'Locks today', counts.locks, counts.locks ? 'var(--red)' : 'var(--ink)']].map(([k, v, fg]) => (
                 <div key={k} style={sx('padding:9px 11px;border:1px solid var(--line);border-radius:11px;background:var(--surface-2)')}>
-                  <div style={sx("font:600 9.5px/1 'JetBrains Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-faint)")}>{k}</div>
+                  <div style={sx("font:600 12px/1.2 Manrope,sans-serif;color:var(--ink-3)")}>{k}</div>
                   <div style={sx("margin-top:6px;font:600 20px/1 'Space Grotesk',sans-serif;font-variant-numeric:tabular-nums", { color: fg })}>{v}</div>
                 </div>
               ))}
@@ -147,9 +147,14 @@ function Timeline({ items, dayStart = null, currency, keyLive, onNavigate }) {
       {rows.map(({ it, day, carried, showDay }, i) => {
         const k = it.kind === 'lock' ? KIND.lock : KIND[it.status.key] ?? KIND.clean;
         const last = i === items.length - 1;
+        // A closed trade no rule touched needs one line, not a card of its own:
+        // a day of twelve clean trades should scan in a glance, and the trades
+        // a rule acted on should be the ones that stand out.
+        const quiet = it.kind !== 'lock' && it.status.key === 'clean' && !it.status.detail && !carried
+          && (String(it.trade?.status || '').toUpperCase() === 'CLOSED' || !!it.trade?.closedAt);
         return (
           <li key={`${it.kind}${i}`} className="ga-row" style={{ animation: `gaRow .35s ease ${Math.min(i, 10) * 0.03}s both` }}>
-            {showDay && <div style={sx("padding:16px 0 8px 52px;font:600 10px/1 'JetBrains Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-faint)")}>{day}</div>}
+            {showDay && <div style={sx("padding:16px 0 8px 52px;font:700 11px/1 Manrope,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-faint)")}>{day}</div>}
             <div style={sx('display:grid;grid-template-columns:40px 1fr;gap:12px')}>
               {/* rail + node */}
               <div style={sx('position:relative;display:flex;justify-content:center')}>
@@ -171,7 +176,8 @@ function Timeline({ items, dayStart = null, currency, keyLive, onNavigate }) {
                   type="button"
                   onClick={() => { if (it.trade.tradeUid) { onNavigate?.(); navigate(`/dashboard/trades/${encodeURIComponent(it.trade.tradeUid)}`); } }}
                   className="ga-card"
-                  style={sx('margin:4px 0 10px;padding:11px 13px;border:1px solid var(--line);border-radius:12px;background:var(--surface);text-align:left;color:var(--ink);cursor:pointer;width:100%')}
+                  title={quiet ? it.why : undefined}
+                  style={sx('padding:11px 13px;border:1px solid var(--line);border-radius:12px;background:var(--surface);text-align:left;color:var(--ink);cursor:pointer;width:100%', { margin: quiet ? '4px 0 6px' : '4px 0 10px' })}
                 >
                   <div style={sx('display:flex;justify-content:space-between;gap:10px;align-items:center')}>
                     <span style={sx('display:flex;align-items:center;gap:8px;min-width:0;flex-wrap:wrap')}>
@@ -179,15 +185,16 @@ function Timeline({ items, dayStart = null, currency, keyLive, onNavigate }) {
                       <span style={sx('font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase', { color: /^(buy|long)$/i.test(it.trade.side) ? 'var(--mint)' : 'var(--red)' })}>
                         {/^(buy|long)$/i.test(it.trade.side) ? 'Long' : 'Short'}
                       </span>
+                      {quiet && <span style={sx('font-size:11.5px;font-weight:600;color:var(--ink-3)')}>· {it.status.label}</span>}
                     </span>
                     <span style={sx('display:flex;align-items:center;gap:10px;flex:none')}>
                       <Pnl trade={it.trade} currency={currency} />
                       <span style={sx('font-size:11.5px;color:var(--ink-3);font-variant-numeric:tabular-nums')}>{clock(it.t)}</span>
                     </span>
                   </div>
-                  <span style={sx('display:inline-block;margin-top:8px;font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px', CHIP[it.status.tone] ?? CHIP.neutral)}>{it.status.label}</span>
+                  {!quiet && <span style={sx('display:inline-block;margin-top:8px;font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px', CHIP[it.status.tone] ?? CHIP.neutral)}>{it.status.label}</span>}
                   {it.status.detail && <span style={sx('display:inline-block;margin:8px 0 0 8px;font-size:11.5px;color:var(--ink-3)')}>{it.status.detail}</span>}
-                  <p style={sx('margin:7px 0 0;font-size:12.5px;line-height:1.5;color:var(--ink-3)')}>{it.why}</p>
+                  {!quiet && <p style={sx('margin:7px 0 0;font-size:12.5px;line-height:1.5;color:var(--ink-3)')}>{it.why}</p>}
                   {carried && (
                     <p style={sx('margin:5px 0 0;font-size:12px;line-height:1.5;color:var(--ink-3)')}>
                       Opened before {clock(dayStart)}, so it is not in today&apos;s trade count, and only what it made after {clock(dayStart)} is in today&apos;s P&amp;L.
@@ -215,7 +222,7 @@ function RulesExplained({ rules, currency, equity }) {
           <h3 style={sx("margin:0;font:600 15px/1.25 'Space Grotesk',sans-serif")}>{e.name}</h3>
           <p style={sx('margin:6px 0 0;font-size:12.5px;line-height:1.6;color:var(--ink-2)')}>{e.how}</p>
           <div style={sx('margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--surface-2);border:1px dashed var(--line-strong)')}>
-            <div style={sx("font:700 9.5px/1 'JetBrains Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-faint)")}>Example</div>
+            <div style={sx("font:700 10.5px/1 Manrope,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-faint)")}>Example</div>
             <p style={sx('margin:6px 0 0;font-size:12.5px;line-height:1.55;color:var(--ink-2)')}>{e.example}</p>
           </div>
         </section>

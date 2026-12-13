@@ -15,7 +15,10 @@ export const DEFAULT_PREFS = {
   soundOnRuleFire: false,
   // §6 tweak props — root attributes with token overrides
   // House look from 3 Dec 2026 (owner): light theme, Mint accent, Depth chrome.
-  accent: 'mint', // 'mint' | 'signal' | 'ion'
+  /* Kept so stored prefs still parse. Not applied since 13 Dec 2026: green
+     means safe, amber means warning, red means stop, on every screen. An
+     amber or blue accent made "Protected" look like a warning. */
+  accent: 'mint',
   /*
    * 'print' is the house chrome: hairlines and tight radii rather than shadows
    * and washes. It is the look the product is designed around, so it is what

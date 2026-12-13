@@ -74,7 +74,7 @@ import { getUserZone } from '../lib/userZone';
 
 const CARD = 'padding:20px;border-radius:20px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line)';
 const H3 = "margin:0;font:600 16px/1.2 'Space Grotesk',sans-serif;letter-spacing:-.015em";
-const KICKER = "font:600 9.5px/1 'JetBrains Mono',monospace;letter-spacing:.16em;color:var(--ink-faint)";
+const KICKER = "font:700 10.5px/1 Manrope,sans-serif;letter-spacing:.06em;color:var(--ink-faint)";
 
 /* Said wherever a plan change is: a bigger debit arriving on an AutoPay
    they approved as "monthly" reads like fraud, and a mandate cancelled in
@@ -590,7 +590,7 @@ export default function BillingPage() {
         <div style={sxw('position:relative;display:flex;flex-wrap:wrap')}>
           <div style={sxw('flex:1.4 1 380px;min-width:0;padding:24px')}>
             <div style={sxw('display:flex;align-items:center;gap:9px;flex-wrap:wrap')}>
-              <span style={sxw(`display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;background:${chip.bg};color:${chip.fg};font:700 10px/1 'JetBrains Mono',monospace;letter-spacing:.1em`)}>
+              <span style={sxw(`display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;background:${chip.bg};color:${chip.fg};font:700 11px/1 Manrope,sans-serif;letter-spacing:.06em`)}>
                 <span aria-hidden style={sxw(`width:6px;height:6px;border-radius:50%;background:${chip.fg}`)} />
                 {chip.label}
               </span>
@@ -598,12 +598,12 @@ export default function BillingPage() {
             </div>
 
             <div style={sxw('margin-top:14px;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap')}>
-              <h2 style={sxw("margin:0;font:600 26px/1.1 'Space Grotesk',sans-serif;letter-spacing:-.03em")}>{state === 'comp' ? 'Pro · complimentary' : state === 'unknown' ? 'Pro' : `Pro · ${cur?.name ?? '—'}`}</h2>
+              <h2 style={sxw("margin:0;font:600 26px/1.1 'Space Grotesk',sans-serif;letter-spacing:-.03em")}>{state === 'comp' ? 'Pro · complimentary' : state === 'unknown' ? 'Pro' : cur?.name ? `Pro · ${cur.name}` : 'Pro'}</h2>
               {/* A cancelled plan that still prices itself per month reads as
                   a live subscription. The price is no longer a recurring fact
                   about them, so the date they lose it takes its place. */}
               <span style={sxw(`font:600 15px/1 'Space Grotesk',sans-serif;color:${state === 'cancelled' ? 'var(--amber)' : 'var(--ink-2)'}`)}>
-                {state === 'cancelled' ? `Ends ${nextDate ?? 'soon'}` : state === 'comp' || state === 'unknown' ? '' : `${inr(cur?.price)} ${PER[interval]}`}
+                {state === 'cancelled' ? `Ends ${nextDate ?? 'soon'}` : state === 'comp' || state === 'unknown' || cur?.price == null ? '' : `${inr(cur.price)} ${PER[interval]}`}
               </span>
             </div>
 
@@ -637,7 +637,7 @@ export default function BillingPage() {
               )}
               {state === 'failed' && (
                 <button type="button" disabled={busy === 'card'} onClick={() => { trackBilling('billing_pay_now_clicked'); portal('card'); }} style={sxw('min-height:44px;padding:11px 18px;border:0;border-radius:11px;background:var(--red-btn);color:#fff;font-size:13.5px;font-weight:800')}>
-                  {busy === 'card' ? 'Opening…' : `Pay ${inr(cur?.price)} now`}
+                  {busy === 'card' ? 'Opening…' : cur?.price != null ? `Pay ${inr(cur.price)} now` : 'Pay now'}
                 </button>
               )}
               {state === 'cancelled' && (
@@ -830,12 +830,12 @@ export default function BillingPage() {
                 <div style={sxw('display:flex;align-items:center;gap:8px;flex-wrap:wrap')}>
                   <span style={sxw('font-size:14px;font-weight:700')}>{o.name}</span>
                   {isCur && (
-                    <span style={sxw(`font:700 9px/1 'JetBrains Mono',monospace;letter-spacing:.08em;padding:4px 6px;border-radius:5px;background:${state === 'cancelled' ? 'var(--amber-tint)' : 'var(--mint-tint)'};color:${state === 'cancelled' ? 'var(--amber)' : 'var(--mint)'}`)}>
+                    <span style={sxw(`font:700 10.5px/1 Manrope,sans-serif;letter-spacing:.08em;padding:4px 6px;border-radius:5px;background:${state === 'cancelled' ? 'var(--amber-tint)' : 'var(--mint-tint)'};color:${state === 'cancelled' ? 'var(--amber)' : 'var(--mint)'}`)}>
                       {state === 'cancelled' ? 'ENDING' : 'CURRENT'}
                     </span>
                   )}
-                  {isPending && <span style={sxw("font:700 9px/1 'JetBrains Mono',monospace;letter-spacing:.08em;padding:4px 6px;border-radius:5px;background:var(--amber-tint);color:var(--amber)")}>SCHEDULED</span>}
-                  {!isCur && !isPending && saving > 0 && <span style={sxw("font:700 9px/1 'JetBrains Mono',monospace;letter-spacing:.08em;padding:4px 6px;border-radius:5px;background:var(--amber-tint);color:var(--amber)")}>{`SAVE ${inr(saving)}`}</span>}
+                  {isPending && <span style={sxw("font:700 10.5px/1 Manrope,sans-serif;letter-spacing:.08em;padding:4px 6px;border-radius:5px;background:var(--amber-tint);color:var(--amber)")}>SCHEDULED</span>}
+                  {!isCur && !isPending && saving > 0 && <span style={sxw("font:700 10.5px/1 Manrope,sans-serif;letter-spacing:.08em;padding:4px 6px;border-radius:5px;background:var(--amber-tint);color:var(--amber)")}>{`SAVE ${inr(saving)}`}</span>}
                 </div>
                 <div>
                   {payable(o) !== o.price && <s style={sxw('margin-right:6px;font-size:13px;color:var(--ink-faint)')}>{inr(o.price)}</s>}
@@ -924,7 +924,7 @@ export default function BillingPage() {
               <span style={sxw('display:block;margin-top:2px;font-size:11.5px;color:var(--ink-faint)')}>Invoice is issued once the payment confirms</span>
             </span>
             <span style={sxw("font:600 13px/1 'Space Grotesk',sans-serif")}>{inr(cur.price)}</span>
-            <span style={sxw("font:700 9.5px/1 'JetBrains Mono',monospace;letter-spacing:.08em;padding:5px 7px;border-radius:6px;background:var(--amber-tint);color:var(--amber)")}>PENDING</span>
+            <span style={sxw("font:700 10.5px/1 Manrope,sans-serif;letter-spacing:.08em;padding:5px 7px;border-radius:6px;background:var(--amber-tint);color:var(--amber)")}>PENDING</span>
           </div>
         )}
         <div style={sxw('padding:22px 20px;text-align:center;font-size:13px;color:var(--ink-3)')}>
@@ -1139,7 +1139,7 @@ function MtBillingView({ account, accessToken, email, rulesOn, rulesTotal, now, 
         <div style={sxw('position:relative;display:flex;flex-wrap:wrap')}>
           <div style={sxw('flex:1.4 1 380px;min-width:0;padding:24px')}>
             <div style={sxw('display:flex;align-items:center;gap:9px;flex-wrap:wrap')}>
-              <span style={sxw(`display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;background:${look.chip.bg};color:${look.chip.fg};font:700 10px/1 'JetBrains Mono',monospace;letter-spacing:.1em`)}>
+              <span style={sxw(`display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;background:${look.chip.bg};color:${look.chip.fg};font:700 11px/1 Manrope,sans-serif;letter-spacing:.06em`)}>
                 <span aria-hidden style={sxw(`width:6px;height:6px;border-radius:50%;background:${look.chip.fg}`)} />
                 {look.chip.label}
               </span>
@@ -1274,8 +1274,8 @@ function MtBillingView({ account, accessToken, email, rulesOn, rulesTotal, now, 
               <div key={iv} data-mt-option={iv} style={sxw(`display:flex;flex-direction:column;gap:10px;padding:15px;border-radius:15px;background:${isCur ? 'color-mix(in srgb, var(--mint-solid) 6%, transparent)' : 'var(--surface-2)'};box-shadow:${isCur ? 'inset 0 0 0 1.5px var(--mint-solid)' : 'inset 0 0 0 1px var(--line-strong)'}`)}>
                 <div style={sxw('display:flex;align-items:center;gap:8px;flex-wrap:wrap')}>
                   <span style={sxw('font-size:14px;font-weight:700')}>{MT_INTERVAL_NAME[iv]}</span>
-                  {isCur && <span style={sxw("font:700 9px/1 'JetBrains Mono',monospace;letter-spacing:.08em;padding:4px 6px;border-radius:5px;background:var(--mint-tint);color:var(--mint)")}>{st === 'ending' ? 'ENDING' : 'CURRENT'}</span>}
-                  {!isCur && saving > 0 && <span style={sxw("font:700 9px/1 'JetBrains Mono',monospace;letter-spacing:.08em;padding:4px 6px;border-radius:5px;background:var(--amber-tint);color:var(--amber)")}>{`SAVE ${buyMoney(saving)}`}</span>}
+                  {isCur && <span style={sxw("font:700 10.5px/1 Manrope,sans-serif;letter-spacing:.08em;padding:4px 6px;border-radius:5px;background:var(--mint-tint);color:var(--mint)")}>{st === 'ending' ? 'ENDING' : 'CURRENT'}</span>}
+                  {!isCur && saving > 0 && <span style={sxw("font:700 10.5px/1 Manrope,sans-serif;letter-spacing:.08em;padding:4px 6px;border-radius:5px;background:var(--amber-tint);color:var(--amber)")}>{`SAVE ${buyMoney(saving)}`}</span>}
                 </div>
                 <div>
                   <span style={sxw("font:700 22px/1 'Space Grotesk',sans-serif;letter-spacing:-.025em")}>{buyMoney(price)}</span>{' '}

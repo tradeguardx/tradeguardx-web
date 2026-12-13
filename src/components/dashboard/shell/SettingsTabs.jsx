@@ -15,7 +15,7 @@ export function SettingsTabs({ wide = false }) {
 
   return (
     <div style={sx(wide ? 'max-width:1120px;margin:0 auto 20px' : 'max-width:760px;margin-bottom:20px')}>
-      <div style={sx("font:600 9.5px/1 'JetBrains Mono',monospace;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-faint);margin-bottom:10px")}>
+      <div style={sx("font:700 10.5px/1 Manrope,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-faint);margin-bottom:10px")}>
         Settings
       </div>
       <nav
@@ -38,7 +38,7 @@ export function SettingsTabs({ wide = false }) {
             >
               {t.label}
               {flag ? (
-                <span aria-label="Needs attention" style={sx("font:700 10px/1 'JetBrains Mono',monospace;color:var(--red)")}>{flag}</span>
+                <span aria-label="Needs attention" style={sx("font:700 11px/1 Manrope,sans-serif;color:var(--red)")}>{flag}</span>
               ) : null}
             </NavLink>
           );

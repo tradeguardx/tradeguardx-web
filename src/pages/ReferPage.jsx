@@ -21,7 +21,7 @@ import { sx } from '../components/dashboard/shell/sx';
 
 const H3 = "margin:0;font:600 16.5px/1.2 'Space Grotesk',sans-serif;letter-spacing:-.018em";
 const CARD = 'border:1px solid var(--line);border-radius:18px;background:var(--surface);box-shadow:var(--shadow-card)';
-const MONO_LABEL = "font:600 9.5px/1 'JetBrains Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-faint)";
+const MONO_LABEL = "font:700 10.5px/1 Manrope,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-faint)";
 const BTN = 'display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:9px 13px;border:1px solid var(--line-strong);border-radius:9px;background:var(--surface);color:var(--ink);font-size:12.5px;font-weight:700;text-decoration:none;cursor:pointer;white-space:nowrap';
 const BTN_PRIMARY = 'display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:9px 15px;border:1px solid var(--ink);border-radius:9px;background:var(--ink);color:var(--surface);font-size:12.5px;font-weight:700;cursor:pointer;white-space:nowrap';
 
@@ -30,7 +30,7 @@ const PLAN_LABEL = { monthly: 'Monthly', quarterly: 'Quarterly', yearly: 'Yearly
 const inr = (n) => `₹${Math.round(Number(n) || 0).toLocaleString('en-IN')}`;
 /** ₹ for Amazon India vouchers, $ for referrers abroad (voucherCurrency from the server). */
 const formatMoney = (n, cur) => (cur === 'USD' ? `$${Math.round(Number(n) || 0).toLocaleString('en-US')}` : inr(n));
-const MONO = "font:600 9.5px/1 'JetBrains Mono',monospace;letter-spacing:.16em;text-transform:uppercase";
+const MONO = "font:700 10.5px/1 Manrope,sans-serif;letter-spacing:.06em;text-transform:uppercase";
 const STRIPES = 'repeating-linear-gradient(-45deg,var(--mint-solid) 0 4px,transparent 4px 8px)';
 const STRIPES_AMBER = 'repeating-linear-gradient(-45deg,var(--amber-solid) 0 4px,transparent 4px 8px)';
 
@@ -167,7 +167,7 @@ function VoucherTicket({ amount, label = 'Amazon voucher' }) {
       <div style={sx('position:absolute;inset:10px -8px -8px 10px;border-radius:16px;background:var(--mint-tint);border:1px solid var(--mint-line)')} />
       <div style={sx('position:relative;border-radius:16px;overflow:hidden;background:var(--surface);border:1px solid var(--line-strong);box-shadow:0 18px 40px -18px rgba(0,0,0,.35)')}>
         <div style={sx('padding:14px 16px 12px;background:linear-gradient(135deg,var(--mint-solid),color-mix(in srgb,var(--mint-solid) 55%,#000))')}>
-          <div style={sx("font:600 9px/1 'JetBrains Mono',monospace;letter-spacing:.18em;text-transform:uppercase;color:var(--on-mint);opacity:.8")}>{label}</div>
+          <div style={sx("font:700 10.5px/1 Manrope,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--on-mint);opacity:.8")}>{label}</div>
           <div style={sx("margin-top:8px;font:700 30px/1 'Space Grotesk',sans-serif;letter-spacing:-.04em;color:var(--on-mint)")}>{amount}</div>
         </div>
         <div style={sx('position:relative;height:0;border-top:2px dashed var(--line-strong)')}>
@@ -195,7 +195,7 @@ function Step({ n, title, body }) {
 function TierTile({ plan, amount, best, compact }) {
   return (
     <div style={sx(`position:relative;padding:${compact ? '12px 11px' : '15px 16px'};border-radius:14px;min-width:0;border:1px solid ${best ? 'var(--mint-line)' : 'var(--line)'};background:${best ? 'var(--mint-tint)' : 'var(--surface-2)'}`)}>
-      {best && !compact ? <span style={sx("position:absolute;top:12px;right:12px;padding:3px 7px;border-radius:999px;background:var(--mint-solid);color:var(--on-mint);font:700 9px/1 'JetBrains Mono',monospace;letter-spacing:.1em;text-transform:uppercase")}>Most</span> : null}
+      {best && !compact ? <span style={sx("position:absolute;top:12px;right:12px;padding:3px 7px;border-radius:999px;background:var(--mint-solid);color:var(--on-mint);font:700 10.5px/1 Manrope,sans-serif;letter-spacing:.06em;text-transform:uppercase")}>Most</span> : null}
       <div style={sx('font-size:12px;font-weight:600;color:var(--ink-3)')}>{compact ? plan.charAt(0).toUpperCase() + plan.slice(1) : `Friend picks ${plan}`}</div>
       <div style={sx("margin-top:7px;font:700 24px/1 'Space Grotesk',sans-serif;letter-spacing:-.035em;color:var(--ink)", compact ? { fontSize: 20 } : null)}>{amount}</div>
       {compact ? null : <div style={sx('margin-top:5px;font-size:11.5px;color:var(--ink-3)')}>Amazon voucher</div>}

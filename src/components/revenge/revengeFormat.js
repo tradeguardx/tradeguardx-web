@@ -35,7 +35,7 @@ export const RULE_NAME = {
 };
 
 export const CARD = 'border:1px solid var(--line);border-radius:18px;background:var(--surface);box-shadow:var(--shadow-card)';
-export const LABEL = "font:600 10.5px/1 'JetBrains Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-faint)";
+export const LABEL = "font:700 11.5px/1 Manrope,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-faint)";
 export const GRID = 'display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px';
 
 export const toneFg = (t) => (t === 'neutral' ? 'var(--ink-3)' : `var(--${t})`);
