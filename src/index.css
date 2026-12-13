@@ -5,16 +5,26 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ── Site colours (13 Dec 2026): the public site is white ──────────────────
+   Tailwind's white / slate / surface read these. :root holds the LIGHT
+   meaning ("text-white" is ink, "bg-surface-950" is the white page);
+   the dashboard and any block that must stay dark get the true values. */
+:root{--tw-accent-text:0 117 95;--tw-white:10 17 32;--tw-slate-50:10 17 32;--tw-slate-100:10 17 32;--tw-slate-200:28 39 56;--tw-slate-300:47 61 82;--tw-slate-400:71 86 108;--tw-slate-500:91 106 128;--tw-slate-600:122 134 152;--tw-slate-700:203 213 225;--tw-slate-800:226 232 240;--tw-slate-900:241 245 249;--tw-slate-950:248 250 252;--tw-surface-50:13 15 20;--tw-surface-100:26 30 39;--tw-surface-200:37 42 53;--tw-surface-300:58 67 83;--tw-surface-400:80 93 115;--tw-surface-500:101 117 140;--tw-surface-600:203 210 220;--tw-surface-700:223 227 234;--tw-surface-800:238 240 244;--tw-surface-900:246 247 249;--tw-surface-950:255 255 255;--tw-emerald-200:4 120 87;--tw-emerald-300:4 120 87;--tw-emerald-400:5 150 105;--tw-teal-200:15 118 110;--tw-teal-300:15 118 110;--tw-teal-400:13 148 136;--tw-violet-200:109 40 217;--tw-violet-300:109 40 217;--tw-violet-400:124 58 237;--tw-purple-200:126 34 206;--tw-purple-300:126 34 206;--tw-purple-400:147 51 234;--tw-rose-200:190 18 60;--tw-rose-300:190 18 60;--tw-rose-400:225 29 72;--tw-red-200:185 28 28;--tw-red-300:185 28 28;--tw-red-400:220 38 38;--tw-amber-200:180 83 9;--tw-amber-300:180 83 9;--tw-amber-400:217 119 6;--tw-sky-200:3 105 161;--tw-sky-300:3 105 161;--tw-sky-400:2 132 199;--tw-green-200:21 128 61;--tw-green-300:21 128 61;--tw-green-400:22 163 74;--tw-yellow-200:161 98 7;--tw-yellow-300:161 98 7;--tw-yellow-400:202 138 4;--tw-orange-200:194 65 12;--tw-orange-300:194 65 12;--tw-orange-400:234 88 12;--tw-blue-200:29 78 216;--tw-blue-300:29 78 216;--tw-blue-400:37 99 235}
+[data-tgx],.tw-dark{--tw-accent-text:0 212 170;--tw-white:255 255 255;--tw-slate-50:248 250 252;--tw-slate-100:241 245 249;--tw-slate-200:226 232 240;--tw-slate-300:203 213 225;--tw-slate-400:148 163 184;--tw-slate-500:100 116 139;--tw-slate-600:71 85 105;--tw-slate-700:51 65 85;--tw-slate-800:30 41 59;--tw-slate-900:15 23 42;--tw-slate-950:2 6 23;--tw-surface-50:247 248 250;--tw-surface-100:238 240 244;--tw-surface-200:213 218 226;--tw-surface-300:176 185 199;--tw-surface-400:133 147 167;--tw-surface-500:101 117 140;--tw-surface-600:80 93 115;--tw-surface-700:58 67 83;--tw-surface-800:37 42 53;--tw-surface-900:26 30 39;--tw-surface-950:13 15 20;--tw-emerald-200:167 243 208;--tw-emerald-300:110 231 183;--tw-emerald-400:52 211 153;--tw-teal-200:153 246 228;--tw-teal-300:94 234 212;--tw-teal-400:45 212 191;--tw-violet-200:221 214 254;--tw-violet-300:196 181 253;--tw-violet-400:167 139 250;--tw-purple-200:233 213 255;--tw-purple-300:216 180 254;--tw-purple-400:192 132 252;--tw-rose-200:254 205 211;--tw-rose-300:253 164 175;--tw-rose-400:251 113 133;--tw-red-200:254 202 202;--tw-red-300:252 165 165;--tw-red-400:248 113 113;--tw-amber-200:253 230 138;--tw-amber-300:252 211 77;--tw-amber-400:251 191 36;--tw-sky-200:186 230 253;--tw-sky-300:125 211 252;--tw-sky-400:56 189 248;--tw-green-200:187 247 208;--tw-green-300:134 239 172;--tw-green-400:74 222 128;--tw-yellow-200:254 240 138;--tw-yellow-300:253 224 71;--tw-yellow-400:250 204 21;--tw-orange-200:254 215 170;--tw-orange-300:253 186 116;--tw-orange-400:251 146 60;--tw-blue-200:191 219 254;--tw-blue-300:147 197 253;--tw-blue-400:96 165 250}
+
+/* Public headings: Inter needs tighter tracking at display sizes. */
+.font-display:not([data-tgx] .font-display){letter-spacing:-0.025em}
+
 @layer base {
   html {
     scroll-behavior: smooth;
     /* Without this, Chrome paints scrollbars, form controls, and the macOS
        rubber-band overscroll area in light mode on our dark surfaces. */
-    color-scheme: dark;
+    color-scheme: light;
   }
 
   body {
-    @apply bg-surface-950 text-slate-200 antialiased;
+    @apply bg-surface-950 text-slate-300 antialiased;
     font-feature-settings: "rlig" 1, "calt" 1;
   }
 
@@ -61,16 +71,17 @@
     @apply bg-white/[0.03] backdrop-blur-2xl border border-white/[0.08];
   }
   .glass-card {
-    @apply bg-surface-900/50 backdrop-blur-xl border border-white/[0.06] shadow-lg shadow-black/20;
+    @apply bg-surface-900/50 backdrop-blur-xl border border-white/[0.06] shadow-lg shadow-black/5;
   }
   .glass-card-hover {
     @apply hover:border-accent/20 hover:shadow-accent/5 hover:bg-surface-800/50 transition-all duration-500;
   }
   .gradient-text {
-    @apply bg-gradient-to-r from-white via-white to-slate-400 bg-clip-text text-transparent;
+    @apply bg-gradient-to-r from-white via-white to-slate-300 bg-clip-text text-transparent;
   }
   .gradient-text-accent {
-    @apply bg-gradient-to-r from-accent via-emerald-400 to-teal-300 bg-clip-text text-transparent;
+    /* One solid readable green on white; the neon gradient was for dark. */
+    color: #008f73;
   }
   .section-padding {
     @apply py-24 md:py-32 lg:py-40;
@@ -87,36 +98,36 @@
      - Section shells with consistent rhythm
      ========================================================================== */
   .font-display-serif {
-    font-family: 'Fraunces', 'Inter', system-ui, sans-serif;
+    font-family: 'Inter', system-ui, sans-serif;
     font-feature-settings: "ss01", "ss02";
-    letter-spacing: -0.02em;
+    letter-spacing: -0.03em;
   }
   .display-2xl {
-    font-family: 'Fraunces', 'Inter', system-ui, sans-serif;
-    font-weight: 500;
-    letter-spacing: -0.025em;
+    font-family: 'Inter', system-ui, sans-serif;
+    font-weight: 700;
+    letter-spacing: -0.03em;
     line-height: 0.95;
     font-size: clamp(3rem, 8vw, 7rem);
   }
   .display-xl {
-    font-family: 'Fraunces', 'Inter', system-ui, sans-serif;
-    font-weight: 500;
-    letter-spacing: -0.02em;
+    font-family: 'Inter', system-ui, sans-serif;
+    font-weight: 700;
+    letter-spacing: -0.03em;
     line-height: 1;
     font-size: clamp(2.5rem, 6vw, 5rem);
   }
   .display-lg {
-    font-family: 'Fraunces', 'Inter', system-ui, sans-serif;
-    font-weight: 500;
-    letter-spacing: -0.02em;
+    font-family: 'Inter', system-ui, sans-serif;
+    font-weight: 700;
+    letter-spacing: -0.03em;
     line-height: 1.05;
     font-size: clamp(2rem, 4.5vw, 3.5rem);
   }
   .eyebrow {
     @apply inline-flex items-center gap-2 text-[11px] font-semibold uppercase;
-    font-family: 'Space Grotesk', monospace;
+    font-family: 'Inter', system-ui, sans-serif;
     letter-spacing: 0.16em;
-    color: #6ee7b7;
+    color: #00755f;
   }
   .eyebrow::before {
     content: "";
@@ -135,7 +146,7 @@
   }
 
   .section-shell {
-    @apply relative mx-auto w-full max-w-7xl px-6 py-24 md:py-32 lg:py-40;
+    @apply relative mx-auto w-full max-w-7xl px-6 py-16 md:py-20 lg:py-24;
   }
   .section-shell-tight {
     @apply relative mx-auto w-full max-w-6xl px-6 py-20 md:py-28;
@@ -156,7 +167,8 @@
   .gradient-card {
     position: relative;
     border-radius: 1.25rem;
-    background: linear-gradient(180deg, rgba(13, 18, 30, 0.78), rgba(7, 10, 18, 0.78));
+    background: #ffffff;
+    box-shadow: 0 1px 2px rgba(10, 17, 32, 0.04), 0 12px 32px -18px rgba(10, 17, 32, 0.14);
     transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.4s ease;
     isolation: isolate;
   }
@@ -170,7 +182,7 @@
       140deg,
       rgba(0, 212, 170, 0.55) 0%,
       rgba(110, 231, 183, 0.35) 25%,
-      rgba(255, 255, 255, 0.06) 50%,
+      rgba(10, 17, 32, 0.08) 50%,
       rgba(0, 212, 170, 0.15) 75%,
       rgba(0, 212, 170, 0.45) 100%
     );
@@ -193,7 +205,7 @@
   .gradient-card:hover {
     transform: translateY(-2px);
     box-shadow:
-      0 28px 60px -30px rgba(0, 212, 170, 0.45),
+      0 28px 60px -30px rgba(0, 150, 120, 0.35),
       0 0 0 1px rgba(0, 212, 170, 0.05);
   }
   .gradient-card:hover::before {
@@ -209,7 +221,7 @@
       140deg,
       rgba(244, 63, 94, 0.45) 0%,
       rgba(251, 146, 60, 0.30) 30%,
-      rgba(255, 255, 255, 0.06) 55%,
+      rgba(10, 17, 32, 0.08) 55%,
       rgba(244, 63, 94, 0.18) 80%,
       rgba(244, 63, 94, 0.40) 100%
     );
@@ -226,7 +238,7 @@
       140deg,
       rgba(56, 189, 248, 0.45) 0%,
       rgba(139, 92, 246, 0.30) 30%,
-      rgba(255, 255, 255, 0.06) 55%,
+      rgba(10, 17, 32, 0.08) 55%,
       rgba(56, 189, 248, 0.18) 80%,
       rgba(56, 189, 248, 0.40) 100%
     );
@@ -268,18 +280,17 @@
   /* "Code" / data block styling — used for product-feel mockups */
   .data-pane {
     border-radius: 1rem;
-    background: linear-gradient(180deg, rgba(8, 12, 22, 0.95), rgba(4, 7, 13, 0.95));
-    border: 1px solid rgba(255, 255, 255, 0.06);
+    background: #ffffff;
+    border: 1px solid rgba(10, 17, 32, 0.09);
     box-shadow:
-      0 1px 0 rgba(255, 255, 255, 0.04) inset,
-      0 30px 80px -30px rgba(0, 0, 0, 0.7),
-      0 0 0 1px rgba(0, 212, 170, 0.04);
-    font-family: 'Space Grotesk', 'IBM Plex Mono', monospace;
+      0 1px 2px rgba(10, 17, 32, 0.04),
+      0 24px 60px -34px rgba(10, 17, 32, 0.22);
+    font-family: 'Inter', system-ui, sans-serif;
   }
 
   /* Subtle inner top hairline used on hero / mockups */
   .hairline-top {
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    box-shadow: inset 0 1px 0 rgba(10, 17, 32, 0.06);
   }
 
   /* Sentry-style wavy divider — thin sine wave that tiles horizontally.
@@ -287,7 +298,7 @@
   .wave-divider {
     width: 100%;
     height: 14px;
-    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 8' width='30' height='8' preserveAspectRatio='none'><path d='M0 4 Q 7.5 0 15 4 T 30 4' fill='none' stroke='rgba(255,255,255,0.55)' stroke-width='1.2' stroke-linecap='round' /></svg>");
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 8' width='30' height='8' preserveAspectRatio='none'><path d='M0 4 Q 7.5 0 15 4 T 30 4' fill='none' stroke='rgba(10,17,32,0.22)' stroke-width='1.2' stroke-linecap='round' /></svg>");
     background-repeat: repeat-x;
     background-position: center;
     background-size: 30px 8px;
@@ -307,13 +318,13 @@
     inset: 0;
     z-index: -1;
     pointer-events: none;
-    background-color: #060a14;
+    background-color: #ffffff;
     /* Two soft radial glows (top horizon + bottom-right counter) for depth.
        The SVG scatter tile that used to sit on top of these was removed —
        the background is flat colour plus glow now. */
     background-image:
-      radial-gradient(80vmax 40vmax at 50% -10%, rgba(0, 212, 170, 0.10), transparent 70%),
-      radial-gradient(60vmax 40vmax at 95% 95%, rgba(56, 189, 248, 0.06), transparent 70%);
+      radial-gradient(80vmax 40vmax at 50% -10%, rgba(0, 184, 148, 0.07), transparent 70%),
+      radial-gradient(60vmax 40vmax at 95% 95%, rgba(79, 110, 247, 0.04), transparent 70%);
     background-size:
       100% 100%,
       100% 100%;
@@ -326,6 +337,7 @@
     position: absolute;
     inset: 0;
     pointer-events: none;
+    display: none;
     opacity: 0.4;
     background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.06 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
     mix-blend-mode: screen;
@@ -337,6 +349,7 @@
      Use the data-attr `data-delay` on each (via inline style) to stagger.
      ========================================================================== */
   /* Star base — share radius/animation, override size + glow per variant. */
+  .star, .shooting-star { display: none !important; }
   .star {
     position: absolute;
     border-radius: 9999px;
@@ -1674,7 +1687,7 @@ html:has([data-tgx]),html:has([data-tgx]) body{color-scheme:light;background:#f4
 .rv-faq[open]{border-color:rgba(0,212,170,.3)!important;background:rgba(0,212,170,.04)!important}
 .rv-faq[open] summary > span:first-child{background:#00d4aa}
 .rv-faq summary::-webkit-details-marker{display:none}
-.rv-land-card:hover{border-color:rgba(255,255,255,.16)!important;box-shadow:0 24px 50px -30px rgba(0,0,0,.8)}
+.rv-land-card:hover{border-color:rgba(10,17,32,.17)!important;box-shadow:0 1px 2px rgba(10,17,32,.04),0 12px 32px -18px rgba(10,17,32,.14)}
 @media (prefers-reduced-motion:reduce){.rv-land-card{transition:none}.rv-land-card:hover{transform:none}}
 
 /* Setup billing step — the site offer applied (12 Nov 2026): the chip pops
@@ -1879,3 +1892,8 @@ html:has([data-tgx]),html:has([data-tgx]) body{color-scheme:light;background:#f4
 /* Breach toast: the bar on top is the time left before it tucks itself away. */
 @keyframes tgxToastBar{from{transform:scaleX(1)}to{transform:scaleX(0)}}
 @media (prefers-reduced-motion:reduce){[data-tgx-toast] .tgx-toast__bar{animation:none!important}}
+
+/* Login / signup: the demo card keeps one height through its loop (same figures as the homepage hero, see landing/tgx.scoped.css). */
+.auth-demo { zoom: 0.88; }
+.auth-demo .tgx-demo-card { min-height: 490px; box-shadow: 0 1px 2px rgba(10,17,32,.05), 0 30px 60px -30px rgba(10,17,32,.28) !important; }
+.auth-demo .tgx-demo-status { min-height: 132px; display: flex; flex-direction: column; justify-content: center; }

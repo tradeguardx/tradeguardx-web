@@ -138,7 +138,7 @@ export default function CryptoTaxIndiaPage() {
   });
 
   return (
-    <div className="relative min-h-screen overflow-hidden" style={{ backgroundColor: '#07090f' }}>
+    <div className="relative min-h-screen overflow-hidden" style={{ backgroundColor: '#ffffff' }}>
       <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden>
         <div
           className="absolute left-1/2 top-0 h-[500px] w-[900px] -translate-x-1/2 rounded-full blur-[160px]"
@@ -148,7 +148,7 @@ export default function CryptoTaxIndiaPage() {
 
       <div className="relative mx-auto max-w-3xl px-6 pb-24 pt-24">
         <header className="mb-14">
-          <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-accent">Crypto tax · India</p>
+          <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#00755f]">Crypto tax · India</p>
           <h1 className="mt-3 font-display text-4xl font-bold leading-tight text-white md:text-5xl">
             Crypto tax in India, without paying 30% on a loss
           </h1>
@@ -194,7 +194,7 @@ export default function CryptoTaxIndiaPage() {
                 </p>
               ))}
               {s.table && (
-                <div className="mt-5 overflow-x-auto rounded-xl border" style={{ borderColor: 'rgba(255,255,255,0.07)' }}>
+                <div className="mt-5 overflow-x-auto rounded-xl border" style={{ borderColor: 'rgba(10,17,32,0.09)' }}>
                   <table className="w-full min-w-[520px] border-collapse text-left text-sm">
                     <thead>
                       <tr>
@@ -203,8 +203,8 @@ export default function CryptoTaxIndiaPage() {
                             key={cell || ci}
                             className="px-4 py-3 font-mono text-[11px] uppercase tracking-wider"
                             style={{
-                              color: ci === 1 ? 'var(--tax-pos, #00d4aa)' : ci === 2 ? '#fbbf24' : '#64748b',
-                              borderBottom: '1px solid rgba(255,255,255,0.07)',
+                              color: ci === 1 ? 'var(--tax-pos, #00755f)' : ci === 2 ? '#a15600' : '#5b6a80',
+                              borderBottom: '1px solid rgba(10,17,32,0.09)',
                             }}
                           >
                             {cell}
@@ -219,7 +219,7 @@ export default function CryptoTaxIndiaPage() {
                             <td
                               key={ci}
                               className={`px-4 py-3 text-[14px] ${ci === 0 ? 'font-medium text-slate-300' : 'text-slate-400'}`}
-                              style={{ borderTop: '1px solid rgba(255,255,255,0.05)' }}
+                              style={{ borderTop: '1px solid rgba(10,17,32,0.09)' }}
                             >
                               {cell}
                             </td>
@@ -241,7 +241,7 @@ export default function CryptoTaxIndiaPage() {
               <details
                 key={f.q}
                 className="group rounded-xl border px-5 py-4"
-                style={{ borderColor: 'rgba(255,255,255,0.07)', backgroundColor: 'rgba(255,255,255,0.02)' }}
+                style={{ borderColor: 'rgba(10,17,32,0.09)', backgroundColor: 'rgba(10,17,32,0.025)' }}
               >
                 <summary className="cursor-pointer list-none text-[15px] font-semibold text-slate-100 marker:hidden">
                   {f.q}
@@ -252,26 +252,26 @@ export default function CryptoTaxIndiaPage() {
           </div>
         </section>
 
-        <section className="mt-16 border-t pt-10" style={{ borderColor: 'rgba(255,255,255,0.07)' }}>
+        <section className="mt-16 border-t pt-10" style={{ borderColor: 'rgba(10,17,32,0.09)' }}>
           <h2 className="mb-4 font-display text-lg font-bold text-white">Read next</h2>
           <ul className="space-y-2.5 text-[15px]">
             <li>
-              <Link to="/crypto-kill-switch" className="text-accent hover:underline">
+              <Link to="/crypto-kill-switch" className="text-[#00755f] hover:underline">
                 The kill switch: how server-side enforcement works
               </Link>
             </li>
             <li>
-              <Link to="/help/getting-started" className="text-accent hover:underline">
+              <Link to="/exchanges" className="text-[#00755f] hover:underline">
                 Connecting Delta Exchange or CoinDCX
               </Link>
             </li>
             <li>
-              <Link to="/security" className="text-accent hover:underline">
+              <Link to="/security" className="text-[#00755f] hover:underline">
                 Security: how your API key is stored and scoped
               </Link>
             </li>
             <li>
-              <Link to="/pricing" className="text-accent hover:underline">
+              <Link to="/pricing" className="text-[#00755f] hover:underline">
                 Pricing — the tax centre is on every plan
               </Link>
             </li>

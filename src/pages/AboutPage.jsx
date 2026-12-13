@@ -61,17 +61,13 @@ export default function AboutPage() {
   });
 
   return (
-    <div className="relative min-h-screen overflow-hidden" style={{ backgroundColor: '#07090f' }}>
+    <div className="relative min-h-screen overflow-hidden" style={{ backgroundColor: '#ffffff' }}>
       <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden>
-        <div
-          className="absolute left-1/2 top-0 h-[500px] w-[900px] -translate-x-1/2 rounded-full blur-[160px]"
-          style={{ background: 'radial-gradient(ellipse, rgba(0,212,170,0.06), transparent 65%)' }}
-        />
       </div>
 
       <div className="relative mx-auto max-w-3xl px-6 pb-24 pt-24">
         <header className="mb-12">
-          <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-accent">About</p>
+          <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#00755f]">About</p>
           <h1 className="mt-3 font-display text-4xl font-bold leading-tight text-white md:text-5xl">
             Who builds TradeGuardX
           </h1>
@@ -92,12 +88,12 @@ export default function AboutPage() {
                   height={84}
                   loading="eager"
                   className="h-[84px] w-[84px] flex-none rounded-2xl border object-cover"
-                  style={{ borderColor: 'rgba(255,255,255,0.12)', backgroundColor: 'rgba(255,255,255,0.03)' }}
+                  style={{ borderColor: 'rgba(10,17,32,0.09)', backgroundColor: 'rgba(10,17,32,0.03)' }}
                 />
               )}
               <div className="min-w-0">
                 <h2 className="font-display text-2xl font-bold text-white">Prashant Pathak</h2>
-                <p className="mt-1 text-[13px] font-semibold uppercase tracking-[0.14em] text-accent">
+                <p className="mt-1 text-[13px] font-semibold uppercase tracking-[0.14em] text-[#00755f]">
                   Founder, TradeGuardX
                 </p>
               </div>
@@ -117,7 +113,7 @@ export default function AboutPage() {
               <a
                 href={`mailto:${FOUNDER_EMAIL}`}
                 className="inline-flex items-center gap-2 rounded-xl border px-4 py-2.5 text-[14px] font-semibold text-slate-200 transition-colors hover:border-white/25"
-                style={{ borderColor: 'rgba(255,255,255,0.12)', backgroundColor: 'rgba(255,255,255,0.02)' }}
+                style={{ borderColor: 'rgba(10,17,32,0.09)', backgroundColor: 'rgba(10,17,32,0.025)' }}
               >
                 <Glyph d="M3 7l9 6 9-6M3 7v10h18V7H3z" />
                 {FOUNDER_EMAIL}
@@ -129,7 +125,7 @@ export default function AboutPage() {
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-2 rounded-xl border px-4 py-2.5 text-[14px] font-semibold text-slate-200 transition-colors hover:border-white/25"
-                  style={{ borderColor: 'rgba(255,255,255,0.12)', backgroundColor: 'rgba(255,255,255,0.02)' }}
+                  style={{ borderColor: 'rgba(10,17,32,0.09)', backgroundColor: 'rgba(10,17,32,0.025)' }}
                 >
                   <Glyph d="M6.5 8v9M6.5 5v.01M11 17v-5a2.5 2.5 0 015 0v5M11 17V8" />
                   LinkedIn
@@ -142,7 +138,7 @@ export default function AboutPage() {
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-2 rounded-xl border px-4 py-2.5 text-[14px] font-semibold transition-colors hover:border-white/25"
-                  style={{ borderColor: 'rgba(255,255,255,0.12)', backgroundColor: 'rgba(255,255,255,0.02)', color: '#5ec2ee' }}
+                  style={{ borderColor: 'rgba(10,17,32,0.09)', backgroundColor: 'rgba(10,17,32,0.025)', color: '#1d4ed8' }}
                 >
                   <Glyph d="M21 4L3 11l6 2 2 6 3-4 5 4 2-15z" />
                   Telegram
@@ -188,13 +184,13 @@ export default function AboutPage() {
           </motion.section>
         </div>
 
-        <section className="mt-16 border-t pt-10" style={{ borderColor: 'rgba(255,255,255,0.07)' }}>
+        <section className="mt-16 border-t pt-10" style={{ borderColor: 'rgba(10,17,32,0.09)' }}>
           <h2 className="mb-4 font-display text-lg font-bold text-white">More</h2>
           <ul className="space-y-2.5 text-[15px]">
-            <li><Link to="/security" className="text-accent hover:underline">How your API key is stored and scoped</Link></li>
-            <li><Link to="/exchanges" className="text-accent hover:underline">The exchanges we support</Link></li>
-            <li><Link to="/roadmap" className="text-accent hover:underline">What we are building next</Link></li>
-            <li><Link to="/support" className="text-accent hover:underline">Support</Link></li>
+            <li><Link to="/security" className="text-[#00755f] hover:underline">How your API key is stored and scoped</Link></li>
+            <li><Link to="/exchanges" className="text-[#00755f] hover:underline">The exchanges we support</Link></li>
+            <li><Link to="/roadmap" className="text-[#00755f] hover:underline">What we are building next</Link></li>
+            <li><Link to="/support" className="text-[#00755f] hover:underline">Support</Link></li>
           </ul>
         </section>
       </div>

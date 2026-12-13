@@ -81,17 +81,13 @@ export default function RiskDisclosurePage() {
   });
 
   return (
-    <div className="relative min-h-screen overflow-hidden" style={{ backgroundColor: '#07090f' }}>
+    <div className="relative min-h-screen overflow-hidden" style={{ backgroundColor: '#ffffff' }}>
       <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden>
-        <div
-          className="absolute left-1/2 top-0 h-[500px] w-[900px] -translate-x-1/2 rounded-full blur-[160px]"
-          style={{ background: 'radial-gradient(ellipse, rgba(244,63,94,0.04), transparent 65%)' }}
-        />
       </div>
 
       <div className="relative mx-auto max-w-3xl px-6 pb-20 pt-24">
         <header className="mb-12 text-center">
-          <p className="text-[11px] font-bold uppercase tracking-[0.18em]" style={{ color: '#fb7185' }}>
+          <p className="text-[11px] font-bold uppercase tracking-[0.18em]" style={{ color: '#b8271f' }}>
             Risk disclosure
           </p>
           <h1 className="mt-3 font-display text-4xl font-bold leading-tight text-white md:text-5xl">
@@ -105,9 +101,9 @@ export default function RiskDisclosurePage() {
         <div
           className="mb-10 rounded-2xl border p-5 text-sm leading-relaxed sm:p-6"
           style={{
-            borderColor: 'rgba(244,63,94,0.25)',
-            backgroundColor: 'rgba(244,63,94,0.05)',
-            color: '#fbcaca',
+            borderColor: 'rgba(217,45,32,0.25)',
+            backgroundColor: 'rgba(217,45,32,0.08)',
+            color: '#b8271f',
           }}
         >
           <p>
@@ -140,8 +136,8 @@ export default function RiskDisclosurePage() {
               )}
               {section.afterListNote && (
                 <p
-                  className="mt-4 rounded-xl border px-4 py-3 text-xs leading-relaxed text-rose-200"
-                  style={{ borderColor: 'rgba(244,63,94,0.25)', backgroundColor: 'rgba(244,63,94,0.06)' }}
+                  className="mt-4 rounded-xl border px-4 py-3 text-xs leading-relaxed text-[#b8271f]"
+                  style={{ borderColor: 'rgba(217,45,32,0.25)', backgroundColor: 'rgba(217,45,32,0.08)' }}
                 >
                   <strong>Important:</strong> {section.afterListNote}
                 </p>
@@ -152,12 +148,12 @@ export default function RiskDisclosurePage() {
 
         <div
           className="mt-14 rounded-2xl border p-6 text-center"
-          style={{ borderColor: 'rgba(255,255,255,0.07)', backgroundColor: 'rgba(255,255,255,0.02)' }}
+          style={{ borderColor: 'rgba(10,17,32,0.09)', backgroundColor: 'rgba(10,17,32,0.025)' }}
         >
           <p className="text-sm font-semibold text-white">Last updated: November 6, 2026</p>
           <p className="mt-1.5 text-xs text-slate-500">
             Questions about this disclosure? Email{' '}
-            <a href="mailto:support@tradeguardx.com" className="text-accent hover:underline">
+            <a href="mailto:support@tradeguardx.com" className="text-[#00755f] hover:underline">
               support@tradeguardx.com
             </a>
             .

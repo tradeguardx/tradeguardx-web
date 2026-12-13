@@ -108,7 +108,7 @@ function Prices({ band }) {
     <div className="mt-6">
       <div className="grid gap-3 sm:grid-cols-3">
         {rows.map((r) => (
-          <div key={r.name} className="rounded-xl border px-4 py-4" style={{ borderColor: 'rgba(255,255,255,0.08)', backgroundColor: 'rgba(255,255,255,0.02)' }}>
+          <div key={r.name} className="rounded-xl border px-4 py-4" style={{ borderColor: 'rgba(10,17,32,0.09)', backgroundColor: 'rgba(10,17,32,0.025)' }}>
             <p className="text-[13px] font-semibold text-slate-400">{r.name}</p>
             <p className="mt-1 font-display text-2xl font-bold text-white">{r.price}</p>
             <p className="mt-1 text-[12.5px] text-slate-500">{r.sub}</p>
@@ -153,7 +153,7 @@ export default function MetaTraderKillSwitchPage() {
   const band = useBand();
 
   return (
-    <div className="relative min-h-screen overflow-hidden" style={{ backgroundColor: '#07090f' }}>
+    <div className="relative min-h-screen overflow-hidden" style={{ backgroundColor: '#ffffff' }}>
       <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden>
         <div
           className="absolute left-1/2 top-0 h-[500px] w-[900px] -translate-x-1/2 rounded-full blur-[160px]"
@@ -163,7 +163,7 @@ export default function MetaTraderKillSwitchPage() {
 
       <div className="relative mx-auto max-w-3xl px-6 pb-24 pt-24">
         <header className="mb-14">
-          <p className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.18em] text-accent">
+          <p className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.18em] text-[#00755f]">
             <img src="/brokers/metatrader.png" alt="" width={18} height={18} /> MetaTrader 4 &amp; 5
           </p>
           <h1 className="mt-3 font-display text-4xl font-bold leading-tight text-white md:text-5xl">
@@ -214,7 +214,7 @@ export default function MetaTraderKillSwitchPage() {
           <h2 className="mb-6 font-display text-2xl font-bold text-white">Common questions</h2>
           <div className="space-y-3">
             {FAQ.map((f) => (
-              <details key={f.q} className="group rounded-xl border px-5 py-4" style={{ borderColor: 'rgba(255,255,255,0.07)', backgroundColor: 'rgba(255,255,255,0.02)' }}>
+              <details key={f.q} className="group rounded-xl border px-5 py-4" style={{ borderColor: 'rgba(10,17,32,0.09)', backgroundColor: 'rgba(10,17,32,0.025)' }}>
                 <summary className="cursor-pointer list-none text-[15px] font-semibold text-slate-100 marker:hidden">{f.q}</summary>
                 <p className="mt-3 text-sm leading-relaxed text-slate-400">{f.a}</p>
               </details>
@@ -222,16 +222,16 @@ export default function MetaTraderKillSwitchPage() {
           </div>
         </section>
 
-        <section className="mt-16 border-t pt-10" style={{ borderColor: 'rgba(255,255,255,0.07)' }}>
+        <section className="mt-16 border-t pt-10" style={{ borderColor: 'rgba(10,17,32,0.09)' }}>
           <h2 className="mb-4 font-display text-lg font-bold text-white">Read next</h2>
           <ul className="space-y-2.5 text-[15px]">
-            <li><Link to="/exchanges/metatrader" className="text-accent hover:underline">MetaTrader 4 &amp; 5: what TradeGuardX enforces, and how</Link></li>
-            <li><Link to="/exchanges/metatrader/connect" className="text-accent hover:underline">How to connect MT4 or MT5, step by step</Link></li>
-            <li><Link to="/blog/connect-metatrader-tradeguardx" className="text-accent hover:underline">The full MetaTrader walkthrough, with screenshots and a live test on a phone</Link></li>
-            <li><Link to="/blog/best-mt5-kill-switch" className="text-accent hover:underline">Best MT5 kill switch in 2027: the options compared</Link></li>
-            <li><Link to="/help/kill-switch" className="text-accent hover:underline">How the kill switch works, step by step</Link></li>
-            <li><Link to="/help/rules" className="text-accent hover:underline">Every rule you can set, and what each one prevents</Link></li>
-            <li><Link to="/security" className="text-accent hover:underline">Security: how your account is protected</Link></li>
+            <li><Link to="/exchanges/metatrader" className="text-[#00755f] hover:underline">MetaTrader 4 &amp; 5: what TradeGuardX enforces, and how</Link></li>
+            <li><Link to="/exchanges/metatrader/connect" className="text-[#00755f] hover:underline">How to connect MT4 or MT5, step by step</Link></li>
+            <li><Link to="/blog/connect-metatrader-tradeguardx" className="text-[#00755f] hover:underline">The full MetaTrader walkthrough, with screenshots and a live test on a phone</Link></li>
+            <li><Link to="/blog/best-mt5-kill-switch" className="text-[#00755f] hover:underline">Best MT5 kill switch in 2027: the options compared</Link></li>
+            <li><Link to="/help/kill-switch" className="text-[#00755f] hover:underline">How the kill switch works, step by step</Link></li>
+            <li><Link to="/help/rules" className="text-[#00755f] hover:underline">Every rule you can set, and what each one prevents</Link></li>
+            <li><Link to="/security" className="text-[#00755f] hover:underline">Security: how your account is protected</Link></li>
           </ul>
         </section>
       </div>

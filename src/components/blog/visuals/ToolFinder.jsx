@@ -47,7 +47,7 @@ export default function ToolFinder() {
   const [a, setA] = useState({});
   const done = QUESTIONS.every((q) => a[q.id] || (q.id !== 'what' && a.what === 'spot'));
   const result = done ? answerFor(a) : null;
-  const color = result?.tone === 'act' ? '#00d4aa' : result?.tone === 'mid' ? '#f59e0b' : '#818cf8';
+  const color = result?.tone === 'act' ? '#00a080' : result?.tone === 'mid' ? '#b76e00' : '#6366f1';
 
   return (
     <Figure label="Quiz: which crypto risk tool do you actually need" caption="Two of the four answers tell you not to buy anything. That’s on purpose.">
@@ -92,7 +92,7 @@ export default function ToolFinder() {
           <p className="font-display text-[18px] font-bold text-white">{result.title}</p>
           <p className="mt-2 text-[14px] leading-relaxed text-slate-300">{result.body}</p>
           {result.cta && (
-            <Link to="/signup" className="mt-3 inline-block text-[14px] font-semibold text-accent hover:underline">
+            <Link to="/signup" className="mt-3 inline-block text-[14px] font-semibold text-[#00755f] hover:underline">
               Try TradeGuardX for 3 days →
             </Link>
           )}

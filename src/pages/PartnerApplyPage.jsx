@@ -87,17 +87,9 @@ export default function PartnerApplyPage() {
   }
 
   return (
-    <div className="relative min-h-screen overflow-hidden" style={{ backgroundColor: '#07090f' }}>
+    <div className="relative min-h-screen overflow-hidden" style={{ backgroundColor: '#ffffff' }}>
       {/* Ambient background — same vibe as PricingPage */}
       <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden>
-        <div
-          className="absolute left-1/2 top-0 h-[600px] w-[1000px] -translate-x-1/2 rounded-full blur-[160px]"
-          style={{ background: 'radial-gradient(ellipse, rgba(0,212,170,0.06), transparent 65%)' }}
-        />
-        <div
-          className="absolute right-[-10%] top-[40%] h-[400px] w-[500px] rounded-full blur-[130px]"
-          style={{ background: 'radial-gradient(ellipse, rgba(139,92,246,0.04), transparent 70%)' }}
-        />
       </div>
 
       <div className="relative mx-auto max-w-5xl px-6 pb-20 pt-28">
@@ -110,10 +102,10 @@ export default function PartnerApplyPage() {
         >
           <div
             className="mb-6 inline-flex items-center gap-2 rounded-full border px-4 py-1.5"
-            style={{ borderColor: 'rgba(0,212,170,0.22)', backgroundColor: 'rgba(0,212,170,0.07)' }}
+            style={{ borderColor: 'rgba(0,160,128,0.36)', backgroundColor: 'rgba(0,184,148,0.10)' }}
           >
-            <span className="h-1.5 w-1.5 rounded-full bg-accent" style={{ boxShadow: '0 0 6px rgba(0,212,170,0.8)' }} />
-            <span className="text-[11px] font-bold uppercase tracking-[0.18em]" style={{ color: '#00d4aa' }}>
+            <span className="h-1.5 w-1.5 rounded-full bg-accent" />
+            <span className="text-[11px] font-bold uppercase tracking-[0.18em]" style={{ color: '#00755f' }}>
               Partner program
             </span>
           </div>
@@ -138,13 +130,13 @@ export default function PartnerApplyPage() {
               transition={{ delay: i * 0.08, duration: 0.4 }}
               className="rounded-2xl p-6"
               style={{
-                border: '1px solid rgba(255,255,255,0.07)',
-                backgroundColor: 'rgba(255,255,255,0.02)',
+                border: '1px solid rgba(10,17,32,0.07)',
+                backgroundColor: 'rgba(10,17,32,0.025)',
               }}
             >
               <p
                 className="font-display text-sm font-bold tracking-[0.18em]"
-                style={{ color: '#00d4aa' }}
+                style={{ color: '#00755f' }}
               >
                 {step.n}
               </p>
@@ -162,11 +154,10 @@ export default function PartnerApplyPage() {
           transition={{ duration: 0.5 }}
           className="overflow-hidden rounded-3xl p-[1px]"
           style={{
-            background:
-              'linear-gradient(135deg, rgba(0,212,170,0.30) 0%, rgba(0,212,170,0.06) 50%, rgba(139,92,246,0.20) 100%)',
+            background: 'rgba(10,17,32,0.09)',
           }}
         >
-          <div className="rounded-[calc(1.5rem-1px)] p-8 sm:p-10" style={{ backgroundColor: '#0d1425' }}>
+          <div className="rounded-[calc(1.5rem-1px)] p-8 sm:p-10" style={{ backgroundColor: '#ffffff', boxShadow: '0 1px 2px rgba(10,17,32,.04), 0 12px 32px -18px rgba(10,17,32,.14)' }}>
             {success ? (
               <SuccessState onReset={() => setSuccess(false)} />
             ) : (
@@ -175,7 +166,7 @@ export default function PartnerApplyPage() {
                   Apply to the program
                 </h2>
                 <p className="mt-2 max-w-xl text-sm text-slate-400">
-                  We'll review and reply within 3 business days. Required fields are marked with <span className="text-accent">*</span>.
+                  We'll review and reply within 3 business days. Required fields are marked with <span className="text-[#00755f]">*</span>.
                 </p>
 
                 <form onSubmit={onSubmit} className="mt-8 grid gap-5">
@@ -186,7 +177,7 @@ export default function PartnerApplyPage() {
                       required
                       placeholder="Alice Trader"
                       autoComplete="name"
-                      className="w-full rounded-xl border border-white/[0.08] bg-white/[0.03] px-4 py-3 text-sm text-white placeholder-slate-500 transition focus:border-accent/40 focus:bg-white/[0.04] focus:outline-none"
+                      className="w-full rounded-xl border border-white/[0.17] bg-white/[0.03] px-4 py-3 text-sm text-white placeholder-slate-500 transition focus:border-accent/40 focus:bg-white/[0.04] focus:outline-none"
                     />
                   </Field>
 
@@ -197,7 +188,7 @@ export default function PartnerApplyPage() {
                       required
                       placeholder="alice@example.com"
                       autoComplete="email"
-                      className="w-full rounded-xl border border-white/[0.08] bg-white/[0.03] px-4 py-3 text-sm text-white placeholder-slate-500 transition focus:border-accent/40 focus:bg-white/[0.04] focus:outline-none"
+                      className="w-full rounded-xl border border-white/[0.17] bg-white/[0.03] px-4 py-3 text-sm text-white placeholder-slate-500 transition focus:border-accent/40 focus:bg-white/[0.04] focus:outline-none"
                     />
                   </Field>
 
@@ -207,7 +198,7 @@ export default function PartnerApplyPage() {
                         name="primary_channel"
                         required
                         defaultValue=""
-                        className="w-full rounded-xl border border-white/[0.08] bg-white/[0.03] px-4 py-3 text-sm text-white transition focus:border-accent/40 focus:bg-white/[0.04] focus:outline-none"
+                        className="w-full rounded-xl border border-white/[0.17] bg-white/[0.03] px-4 py-3 text-sm text-white transition focus:border-accent/40 focus:bg-white/[0.04] focus:outline-none"
                       >
                         <option value="" disabled>Select…</option>
                         {CHANNELS.map((c) => (
@@ -221,7 +212,7 @@ export default function PartnerApplyPage() {
                         name="audience_size"
                         type="text"
                         placeholder="e.g. 25k subs, 10k newsletter"
-                        className="w-full rounded-xl border border-white/[0.08] bg-white/[0.03] px-4 py-3 text-sm text-white placeholder-slate-500 transition focus:border-accent/40 focus:bg-white/[0.04] focus:outline-none"
+                        className="w-full rounded-xl border border-white/[0.17] bg-white/[0.03] px-4 py-3 text-sm text-white placeholder-slate-500 transition focus:border-accent/40 focus:bg-white/[0.04] focus:outline-none"
                       />
                     </Field>
                   </div>
@@ -232,7 +223,7 @@ export default function PartnerApplyPage() {
                       type="url"
                       required
                       placeholder="https://youtube.com/@yourchannel"
-                      className="w-full rounded-xl border border-white/[0.08] bg-white/[0.03] px-4 py-3 text-sm text-white placeholder-slate-500 transition focus:border-accent/40 focus:bg-white/[0.04] focus:outline-none"
+                      className="w-full rounded-xl border border-white/[0.17] bg-white/[0.03] px-4 py-3 text-sm text-white placeholder-slate-500 transition focus:border-accent/40 focus:bg-white/[0.04] focus:outline-none"
                     />
                   </Field>
 
@@ -242,7 +233,7 @@ export default function PartnerApplyPage() {
                       type="text"
                       required
                       placeholder="e.g. crypto futures, risk management, trading education…"
-                      className="w-full rounded-xl border border-white/[0.08] bg-white/[0.03] px-4 py-3 text-sm text-white placeholder-slate-500 transition focus:border-accent/40 focus:bg-white/[0.04] focus:outline-none"
+                      className="w-full rounded-xl border border-white/[0.17] bg-white/[0.03] px-4 py-3 text-sm text-white placeholder-slate-500 transition focus:border-accent/40 focus:bg-white/[0.04] focus:outline-none"
                     />
                   </Field>
 
@@ -252,7 +243,7 @@ export default function PartnerApplyPage() {
                       required
                       rows={4}
                       placeholder="Tell us a bit about how this lines up with what your audience needs."
-                      className="w-full resize-y rounded-xl border border-white/[0.08] bg-white/[0.03] px-4 py-3 text-sm text-white placeholder-slate-500 transition focus:border-accent/40 focus:bg-white/[0.04] focus:outline-none"
+                      className="w-full resize-y rounded-xl border border-white/[0.17] bg-white/[0.03] px-4 py-3 text-sm text-white placeholder-slate-500 transition focus:border-accent/40 focus:bg-white/[0.04] focus:outline-none"
                     />
                   </Field>
 
@@ -262,7 +253,7 @@ export default function PartnerApplyPage() {
                       type="text"
                       pattern="[A-Za-z0-9]{3,16}"
                       placeholder="e.g. ALICE10"
-                      className="w-full rounded-xl border border-white/[0.08] bg-white/[0.03] px-4 py-3 text-sm uppercase tracking-wider text-white placeholder-slate-500 transition focus:border-accent/40 focus:bg-white/[0.04] focus:outline-none"
+                      className="w-full rounded-xl border border-white/[0.17] bg-white/[0.03] px-4 py-3 text-sm uppercase tracking-wider text-white placeholder-slate-500 transition focus:border-accent/40 focus:bg-white/[0.04] focus:outline-none"
                     />
                   </Field>
 
@@ -273,9 +264,9 @@ export default function PartnerApplyPage() {
                     <p
                       className="rounded-xl border px-4 py-3 text-sm"
                       style={{
-                        borderColor: 'rgba(244,63,94,0.25)',
-                        backgroundColor: 'rgba(244,63,94,0.06)',
-                        color: '#fb7185',
+                        borderColor: 'rgba(217,45,32,0.25)',
+                        backgroundColor: 'rgba(217,45,32,0.08)',
+                        color: '#b8271f',
                       }}
                     >
                       {error}
@@ -290,7 +281,7 @@ export default function PartnerApplyPage() {
                       style={{
                         background: 'linear-gradient(135deg, #00d4aa 0%, #10b981 100%)',
                         color: '#07090f',
-                        boxShadow: '0 4px 20px rgba(0,212,170,0.30)',
+                        boxShadow: '0 4px 20px rgba(0,160,128,0.36)',
                       }}
                     >
                       {submitting ? 'Submitting…' : 'Submit application'}
@@ -301,7 +292,7 @@ export default function PartnerApplyPage() {
                       )}
                     </button>
                     <p className="text-xs text-slate-500">
-                      Already a partner? <Link to="/influencer/overview" className="text-accent hover:underline">Sign in →</Link>
+                      Already a partner? <Link to="/influencer/overview" className="text-[#00755f] hover:underline">Sign in →</Link>
                     </p>
                   </div>
                 </form>
@@ -319,7 +310,7 @@ function Field({ label, name, required, hint, children }) {
     <div>
       <label htmlFor={name} className="mb-2 block text-xs font-bold uppercase tracking-[0.12em] text-slate-300">
         {label}
-        {required && <span className="ml-1 text-accent">*</span>}
+        {required && <span className="ml-1 text-[#00755f]">*</span>}
       </label>
       {children}
       {hint && <p className="mt-1.5 text-xs text-slate-500">{hint}</p>}
@@ -341,7 +332,6 @@ function SuccessState({ onReset }) {
         className="flex h-14 w-14 items-center justify-center rounded-full"
         style={{
           background: 'linear-gradient(135deg, #00d4aa 0%, #10b981 100%)',
-          boxShadow: '0 0 30px rgba(0,212,170,0.45)',
         }}
       >
         <svg className="h-6 w-6" fill="none" stroke="#07090f" strokeWidth={3} viewBox="0 0 24 24">
@@ -354,7 +344,7 @@ function SuccessState({ onReset }) {
       <p className="mt-3 max-w-md text-sm leading-relaxed text-slate-400">
         Thanks — we'll review and reply within 3 business days. If you don't hear back,
         check your spam folder, then email{' '}
-        <a href="mailto:partners@tradeguardx.com" className="text-accent hover:underline">
+        <a href="mailto:partners@tradeguardx.com" className="text-[#00755f] hover:underline">
           partners@tradeguardx.com
         </a>
         .

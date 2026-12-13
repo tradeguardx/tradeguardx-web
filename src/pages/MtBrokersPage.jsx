@@ -81,13 +81,13 @@ export default function MtBrokersPage() {
   const servers = (e) => [...e.mt5, ...e.mt4].filter((s, i, a) => a.indexOf(s) === i);
 
   return (
-    <div className="relative min-h-screen overflow-hidden" style={{ backgroundColor: '#07090f' }}>
+    <div className="relative min-h-screen overflow-hidden" style={{ backgroundColor: '#ffffff' }}>
       <div className="relative mx-auto max-w-4xl px-4 pb-24 pt-24 sm:px-6">
         <nav className="mb-6 text-[13px] text-slate-500" aria-label="Breadcrumb">
           <Link to="/metatrader" className="hover:text-slate-300">MetaTrader</Link> <span aria-hidden>›</span> Brokers
         </nav>
         <header className="mb-10">
-          <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-accent">MetaTrader 4 &amp; 5</p>
+          <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#00755f]">MetaTrader 4 &amp; 5</p>
           <h1 className="mt-3 font-display text-3xl font-bold leading-tight text-white md:text-5xl">
             MT4 &amp; MT5 brokers that work with TradeGuardX
           </h1>
@@ -117,7 +117,7 @@ export default function MtBrokersPage() {
         {q && catalogue && shownBrands.length === 0 && shownRest.length === 0 && (
           <p className="mt-4 text-[14px] text-slate-400">
             Not in this list. If your broker gives you an MT4 or MT5 login it most likely still works: the connect step
-            searches every broker server live. <Link to="/exchanges/metatrader/connect" className="text-accent">How connecting works</Link>
+            searches every broker server live. <Link to="/exchanges/metatrader/connect" className="text-[#00755f]">How connecting works</Link>
           </p>
         )}
 
@@ -150,7 +150,7 @@ export default function MtBrokersPage() {
             <h2 id="all" className="font-display text-2xl font-bold text-white">All brokers, A–Z</h2>
             {letters.map(([L, list]) => (
               <div key={L} className="mt-6">
-                <h3 className="font-mono text-[13px] font-bold text-accent">{L}</h3>
+                <h3 className="font-mono text-[13px] font-bold text-[#00755f]">{L}</h3>
                 <ul className="mt-2 divide-y divide-white/5">
                   {list.map((e) => (
                     <li key={e.company} className="py-2">

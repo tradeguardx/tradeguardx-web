@@ -89,7 +89,7 @@ export default function SupportPage() {
           transition={{ delay: 0.05 }}
           className="mb-16"
         >
-          <span className="inline-block text-accent text-sm font-semibold tracking-wider uppercase mb-4">Support</span>
+          <span className="inline-block text-[#00755f] text-sm font-semibold tracking-wider uppercase mb-4">Support</span>
           <h1 className="font-display text-3xl md:text-4xl lg:text-5xl font-bold text-white mb-4">How can we help?</h1>
           <p className="text-slate-400 text-lg max-w-2xl">
             Got a question, bug report, or feature idea? We&apos;re here to help you get the most out of TradeGuardX.
@@ -126,7 +126,7 @@ export default function SupportPage() {
               <div className="flex items-center gap-3">
                 <a
                   href={method.href}
-                  className="text-accent font-medium text-sm inline-flex items-center gap-1.5 group-hover:gap-2.5 transition-all"
+                  className="text-[#00755f] font-medium text-sm inline-flex items-center gap-1.5 group-hover:gap-2.5 transition-all"
                 >
                   {method.action}
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -158,7 +158,7 @@ export default function SupportPage() {
               {helpItems.map((item) => (
                 <li key={item} className="flex items-center gap-3 text-slate-400 text-sm">
                   <span className="flex-shrink-0 w-5 h-5 rounded-full bg-accent/10 flex items-center justify-center">
-                    <svg className="w-3 h-3 text-accent" fill="currentColor" viewBox="0 0 20 20">
+                    <svg className="w-3 h-3 text-[#00755f]" fill="currentColor" viewBox="0 0 20 20">
                       <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
                     </svg>
                   </span>

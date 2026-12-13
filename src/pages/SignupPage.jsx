@@ -12,7 +12,7 @@ import { pwStrength, validatePassword, MIN_PASSWORD_LENGTH } from '../lib/passwo
 
 const planMeta = {
   proplus: { label: 'Pro+', cls: 'bg-purple-500/15 text-purple-300 border-purple-500/25' },
-  pro:     { label: 'Pro',  cls: 'bg-accent/15 text-accent border-accent/25' },
+  pro:     { label: 'Pro',  cls: 'bg-accent/15 text-[#00755f] border-accent/25' },
   free:    { label: 'Free', cls: 'bg-slate-500/15 text-slate-300 border-slate-500/25' },
 };
 
@@ -108,7 +108,7 @@ export default function SignupPage() {
     <AuthSplit>
       {isSubmitting && <AppLoader />}
       {/* bg */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
+      <div className="absolute inset-0 overflow-hidden pointer-events-none lg:hidden">
         <div className="absolute -top-40 left-1/2 -translate-x-1/2 w-[700px] h-[700px] rounded-full bg-accent/[0.07] blur-[160px]" />
         <div className="absolute bottom-0 left-0 w-[500px] h-[500px] rounded-full bg-purple-500/[0.04] blur-[140px]" />
       </div>
@@ -239,7 +239,7 @@ export default function SignupPage() {
         {/* Footer */}
         <p className="text-slate-500 text-[14px] mt-7">
           Already have an account?{' '}
-          <Link to="/login" className="text-accent hover:text-accent-hover font-medium transition-colors">Sign in</Link>
+          <Link to="/login" className="text-[#00755f] hover:text-[#005c4b] font-medium transition-colors">Sign in</Link>
         </p>
 
         <div className="flex flex-wrap items-center gap-x-5 gap-y-2 mt-8">

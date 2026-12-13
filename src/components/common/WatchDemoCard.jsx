@@ -69,7 +69,7 @@ export default function WatchDemoCard({
         className={`group flex w-full items-center gap-4 rounded-2xl border p-3 text-left transition-colors sm:gap-5 sm:p-4 ${className}`}
         style={app
           ? { borderColor: 'var(--mint-line)', background: 'var(--surface-2)', cursor: 'pointer' }
-          : { borderColor: 'rgba(0,212,170,0.20)', background: 'rgba(0,212,170,0.04)' }}
+          : { borderColor: 'rgba(0,160,128,0.36)', background: 'rgba(0,184,148,0.06)' }}
       >
         <span className="relative block w-[132px] flex-shrink-0 overflow-hidden rounded-xl sm:w-[180px]">
           <span className="block aspect-video w-full bg-black">
@@ -92,7 +92,7 @@ export default function WatchDemoCard({
         </span>
 
         <span className="min-w-0">
-          <span className="block text-[10px] font-bold uppercase tracking-[0.14em]" style={{ color: app ? 'var(--mint)' : 'var(--accent, #00d4aa)' }}>
+          <span className="block text-[10px] font-bold uppercase tracking-[0.14em]" style={{ color: app ? 'var(--mint)' : '#00755f' }}>
             {/* The language belongs here, not inside the lightbox. Someone who
                 does not speak it should find out before they commit a click. */}
             {video?.lang ? `Video guide · ${video.lang}` : 'Video guide'}
@@ -130,7 +130,7 @@ export function VideoLightbox({ video, title, onClose }) {
 
   return (
         <div
-          className="fixed inset-0 z-[120] flex items-center justify-center p-4 sm:p-8"
+          className="tw-dark fixed inset-0 z-[120] flex items-center justify-center p-4 sm:p-8"
           style={{ background: 'rgba(3,5,9,0.86)', backdropFilter: 'blur(6px)' }}
           onClick={onClose}
           role="dialog"

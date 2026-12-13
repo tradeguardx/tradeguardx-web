@@ -74,6 +74,36 @@ export function useLandingAnimations(refs) {
 
       observers.push(io, termIo, countIo, scIo);
 
+      /* Pointer craft (13 Dec 2026), mouse only: the hero card leans a few
+         degrees toward the cursor, and cards light up under it. Both are a
+         CSS variable written on pointermove; the styling is in tgx.scoped.css. */
+      if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+        qAll('.hero').forEach((hero) => {
+          const visual = hero.querySelector('.hero-visual');
+          if (!visual) return;
+          const onMove = (e) => {
+            const r = hero.getBoundingClientRect();
+            const x = (e.clientX - r.left) / r.width - 0.5;
+            const y = (e.clientY - r.top) / r.height - 0.5;
+            visual.style.setProperty('--ry', `${(x * 5).toFixed(2)}deg`);
+            visual.style.setProperty('--rx', `${(-y * 4).toFixed(2)}deg`);
+          };
+          const onLeave = () => { visual.style.removeProperty('--ry'); visual.style.removeProperty('--rx'); };
+          hero.addEventListener('pointermove', onMove);
+          hero.addEventListener('pointerleave', onLeave);
+          cleanups.push(() => { hero.removeEventListener('pointermove', onMove); hero.removeEventListener('pointerleave', onLeave); });
+        });
+        qAll('.key-card, .rv-card, .scenario-card, .mt-promo').forEach((card) => {
+          const onMove = (e) => {
+            const r = card.getBoundingClientRect();
+            card.style.setProperty('--mx', `${e.clientX - r.left}px`);
+            card.style.setProperty('--my', `${e.clientY - r.top}px`);
+          };
+          card.addEventListener('pointermove', onMove);
+          cleanups.push(() => card.removeEventListener('pointermove', onMove));
+        });
+      }
+
       qAll('[data-cooldown]').forEach((el) => {
         const base = parseInt(el.dataset.cooldown, 10) || 14400;
         let seconds = base;

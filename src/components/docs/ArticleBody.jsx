@@ -17,7 +17,7 @@ function Shots({ shots, inStep = false }) {
           target="_blank"
           rel="noreferrer"
           className="relative z-[2] block overflow-hidden rounded-lg border transition-colors hover:border-white/20"
-          style={{ borderColor: 'rgba(255,255,255,0.08)', backgroundColor: '#07090f' }}
+          style={{ borderColor: 'rgba(10,17,32,.09)', backgroundColor: '#f3f5f8' }}
         >
           <img src={sh.src} alt={sh.alt} width={sh.w ?? 1600} height={sh.h ?? 900} loading="lazy" decoding="async" className="block h-auto w-full" />
         </a>
@@ -65,11 +65,11 @@ export default function ArticleBody({ article, showDemo = false, video, children
                 {s.steps.map((step, i) => (
                   <li key={i} id={`step-${i + 1}`} className="relative flex scroll-mt-24 gap-4">
                     {i < s.steps.length - 1 && (
-                      <span className="absolute left-[15px] top-9 bottom-[-24px] w-px" style={{ backgroundColor: 'rgba(255,255,255,0.08)' }} aria-hidden />
+                      <span className="absolute left-[15px] top-9 bottom-[-24px] w-px" style={{ backgroundColor: 'rgba(10,17,32,.09)' }} aria-hidden />
                     )}
                     <span
                       className="relative z-[1] flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-bold"
-                      style={{ backgroundColor: 'rgba(0,212,170,0.12)', color: '#00d4aa', border: '1px solid rgba(0,212,170,0.35)' }}
+                      style={{ backgroundColor: 'rgba(0,212,170,0.12)', color: '#00755f', border: '1px solid rgba(0,160,128,.36)' }}
                     >
                       {i + 1}
                     </span>
@@ -89,7 +89,7 @@ export default function ArticleBody({ article, showDemo = false, video, children
                       {step.note && (
                         <p
                           className="mt-2.5 rounded-lg border px-3 py-2 text-[13px] leading-relaxed text-slate-300"
-                          style={{ borderColor: 'rgba(245,158,11,0.2)', backgroundColor: 'rgba(245,158,11,0.05)' }}
+                          style={{ borderColor: 'rgba(183,110,0,.30)', backgroundColor: 'rgba(183,110,0,.08)' }}
                         >
                           {step.note}
                         </p>
@@ -122,7 +122,7 @@ export default function ArticleBody({ article, showDemo = false, video, children
                 className="mt-4 rounded-xl border px-4 py-3 text-[13px] leading-relaxed text-slate-300"
                 style={{ borderColor: 'rgba(0,212,170,0.18)', backgroundColor: 'rgba(0,212,170,0.05)' }}
               >
-                <span className="font-semibold text-accent">Note: </span>
+                <span className="font-semibold text-[#00755f]">Note: </span>
                 {s.note}
               </p>
             )}
@@ -132,10 +132,10 @@ export default function ArticleBody({ article, showDemo = false, video, children
 
       <div
         className="mt-12 rounded-2xl border px-5 py-5 text-sm text-slate-400"
-        style={{ borderColor: 'rgba(255,255,255,0.08)', backgroundColor: 'rgba(255,255,255,0.02)' }}
+        style={{ borderColor: 'rgba(10,17,32,.09)', backgroundColor: 'rgba(10,17,32,0.02)' }}
       >
         Still stuck? Email{' '}
-        <a href="mailto:support@tradeguardx.com" className="font-semibold text-accent hover:underline">
+        <a href="mailto:support@tradeguardx.com" className="font-semibold text-[#00755f] hover:underline">
           support@tradeguardx.com
         </a>{' '}
         and we&apos;ll help you get protected.

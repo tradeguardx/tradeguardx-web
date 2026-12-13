@@ -105,7 +105,7 @@ function PostView({ post, mod }) {
           <header className="mt-5">
             <Link
               to={categoryPath(post.category)}
-              className="inline-block rounded-full border border-accent/40 bg-accent/10 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-accent"
+              className="inline-block rounded-full border border-accent/40 bg-accent/10 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-[#00755f]"
             >
               {cat?.name}
             </Link>
@@ -123,7 +123,7 @@ function PostView({ post, mod }) {
           </header>
 
           {toc.length > 0 && (
-            <details className="mt-8 rounded-xl border px-5 py-4 xl:hidden" style={{ borderColor: 'rgba(255,255,255,.08)', background: 'rgba(255,255,255,.02)' }}>
+            <details className="mt-8 rounded-xl border px-5 py-4 xl:hidden" style={{ borderColor: 'rgba(10,17,32,.09)', background: 'rgba(10,17,32,.02)' }}>
               <summary className="cursor-pointer list-none text-[14px] font-semibold text-slate-200 marker:hidden">
                 In this article <span className="text-slate-400">({toc.length})</span>
               </summary>
@@ -148,11 +148,11 @@ function PostView({ post, mod }) {
                   <details
                     key={f.q}
                     className="group rounded-xl border px-5 py-4 transition-colors open:border-white/15"
-                    style={{ borderColor: 'rgba(255,255,255,0.07)', backgroundColor: 'rgba(255,255,255,0.02)' }}
+                    style={{ borderColor: 'rgba(10,17,32,.09)', backgroundColor: 'rgba(10,17,32,0.02)' }}
                   >
                     <summary className="flex cursor-pointer list-none items-start justify-between gap-4 text-[15px] font-semibold text-slate-100 marker:hidden">
                       {f.q}
-                      <span className="mt-0.5 text-accent transition-transform group-open:rotate-45" aria-hidden>+</span>
+                      <span className="mt-0.5 text-[#00755f] transition-transform group-open:rotate-45" aria-hidden>+</span>
                     </summary>
                     <p className="mt-3 text-[15px] leading-relaxed text-slate-400">{f.a}</p>
                   </details>
@@ -163,9 +163,9 @@ function PostView({ post, mod }) {
 
           <section
             className="bv-glow relative mt-16 overflow-hidden rounded-2xl border px-6 py-8 text-center sm:px-10"
-            style={{ borderColor: 'rgba(0,212,170,.25)', background: 'linear-gradient(160deg, rgba(0,212,170,.10), rgba(255,255,255,.01) 60%)' }}
+            style={{ borderColor: 'rgba(0,160,128,.36)', background: 'rgba(0,184,148,.08)' }}
           >
-            <p className="text-[12px] font-bold uppercase tracking-[0.16em] text-accent">{cta.eyebrow}</p>
+            <p className="text-[12px] font-bold uppercase tracking-[0.16em] text-[#00755f]">{cta.eyebrow}</p>
             <h2 className="mx-auto mt-3 max-w-lg font-display text-2xl font-bold text-white md:text-3xl">{cta.heading}</h2>
             <p className="mx-auto mt-3 max-w-md text-[15px] leading-relaxed text-slate-400">{cta.body}</p>
             <div className="mt-6 flex flex-wrap justify-center gap-3">
@@ -179,7 +179,7 @@ function PostView({ post, mod }) {
           </section>
 
           {(related.length > 0 || planned.length > 0) && (
-            <section className="mt-16 border-t pt-10" style={{ borderColor: 'rgba(255,255,255,0.07)' }}>
+            <section className="mt-16 border-t pt-10" style={{ borderColor: 'rgba(10,17,32,.09)' }}>
               <h2 className="mb-5 font-display text-lg font-bold text-white">More on {cat?.name.toLowerCase()}</h2>
               <div className="grid gap-4 sm:grid-cols-2">
                 {related.map((p) => (
@@ -189,7 +189,7 @@ function PostView({ post, mod }) {
                   <PlannedCard key={p.title} item={p} />
                 ))}
               </div>
-              <Link to="/blog" className="mt-6 inline-block text-[14px] font-semibold text-accent hover:underline">
+              <Link to="/blog" className="mt-6 inline-block text-[14px] font-semibold text-[#00755f] hover:underline">
                 All articles →
               </Link>
             </section>

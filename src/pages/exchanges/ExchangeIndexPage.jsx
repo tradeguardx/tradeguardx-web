@@ -17,7 +17,7 @@ import { splitByRegion, useVisitorRegion, venueRegion } from '../../lib/venueReg
  */
 
 const STATUS = {
-  live: { label: 'Live', color: '#00d4aa', bg: 'rgba(0,212,170,0.12)', border: 'rgba(0,212,170,0.3)' },
+  live: { label: 'Live', color: '#00755f', bg: 'rgba(0,212,170,0.12)', border: 'rgba(0,160,128,0.36)' },
 };
 
 /* The intro by region (lib/venueRegions.js). Unknown region: everything. */
@@ -71,7 +71,7 @@ export default function ExchangeIndexPage() {
   });
 
   return (
-    <div className="relative min-h-screen overflow-hidden" style={{ backgroundColor: '#07090f' }}>
+    <div className="relative min-h-screen overflow-hidden" style={{ backgroundColor: '#ffffff' }}>
       <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden>
         <div
           className="absolute left-1/2 top-0 h-[500px] w-[900px] -translate-x-1/2 rounded-full blur-[160px]"
@@ -81,7 +81,7 @@ export default function ExchangeIndexPage() {
 
       <div className="relative mx-auto max-w-3xl px-6 pb-24 pt-24">
         <header className="mb-12">
-          <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-accent">Exchanges</p>
+          <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#00755f]">Exchanges</p>
           <h1 className="mt-3 font-display text-4xl font-bold leading-tight text-white md:text-5xl">
             Which exchanges TradeGuardX protects
           </h1>
@@ -113,7 +113,7 @@ export default function ExchangeIndexPage() {
               >
                 <div
                   className="rounded-2xl border px-6 py-5 transition-colors hover:border-white/20"
-                  style={{ borderColor: 'rgba(255,255,255,0.08)', backgroundColor: 'rgba(255,255,255,0.02)' }}
+                  style={{ borderColor: 'rgba(10,17,32,0.09)', backgroundColor: 'rgba(10,17,32,0.025)' }}
                 >
                   <Link to={`/exchanges/${v.slug}`} className="block">
                   <div className="flex flex-wrap items-center gap-2.5">
@@ -127,7 +127,7 @@ export default function ExchangeIndexPage() {
                     {v.beta && (
                       <span
                         className="rounded-md border px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider"
-                        style={{ color: '#f59e0b', borderColor: 'rgba(245,158,11,0.3)', backgroundColor: 'rgba(245,158,11,0.1)' }}
+                        style={{ color: '#a15600', borderColor: 'rgba(183,110,0,0.3)', backgroundColor: 'rgba(183,110,0,0.1)' }}
                       >
                         Beta
                       </span>
@@ -139,7 +139,7 @@ export default function ExchangeIndexPage() {
                     <ul className="mt-3 space-y-1.5 text-[14px]">
                       {guides.map((g) => (
                         <li key={g.slug}>
-                          <Link to={`/exchanges/${v.slug}/${g.slug}`} className="text-accent hover:underline">
+                          <Link to={`/exchanges/${v.slug}/${g.slug}`} className="text-[#00755f] hover:underline">
                             {g.title}
                           </Link>
                         </li>
@@ -164,37 +164,37 @@ export default function ExchangeIndexPage() {
           </p>
         )}
 
-        <section className="mt-16 border-t pt-10" style={{ borderColor: 'rgba(255,255,255,0.07)' }}>
+        <section className="mt-16 border-t pt-10" style={{ borderColor: 'rgba(10,17,32,0.09)' }}>
           <h2 className="mb-4 font-display text-lg font-bold text-white">Read next</h2>
           <ul className="space-y-2.5 text-[15px]">
             <li>
-              <Link to="/crypto-kill-switch" className="text-accent hover:underline">
+              <Link to="/crypto-kill-switch" className="text-[#00755f] hover:underline">
                 What a crypto kill switch is, and how to judge one
               </Link>
             </li>
             <li>
-              <Link to="/metatrader-kill-switch" className="text-accent hover:underline">
+              <Link to="/metatrader-kill-switch" className="text-[#00755f] hover:underline">
                 What an MT5 kill switch is, and how a daily loss limit works on MetaTrader
               </Link>
             </li>
             <li>
-              <Link to="/blog/connect-metatrader-tradeguardx" className="text-accent hover:underline">
+              <Link to="/blog/connect-metatrader-tradeguardx" className="text-[#00755f] hover:underline">
                 How to connect MetaTrader 4 or 5, with screenshots and a live test
               </Link>
             </li>
             <li>
-              <Link to="/help/kill-switch" className="text-accent hover:underline">
+              <Link to="/help/kill-switch" className="text-[#00755f] hover:underline">
                 How the kill switch works, step by step
               </Link>
             </li>
             <li>
-              <Link to="/help/rules" className="text-accent hover:underline">
+              <Link to="/help/rules" className="text-[#00755f] hover:underline">
                 Every rule you can set, and what each one prevents
               </Link>
             </li>
             {region !== 'global' && (
               <li>
-                <Link to="/crypto-tax-india" className="text-accent hover:underline">
+                <Link to="/crypto-tax-india" className="text-[#00755f] hover:underline">
                   Crypto tax in India: F&amp;O vs VDA, and why they stay separate
                 </Link>
               </li>

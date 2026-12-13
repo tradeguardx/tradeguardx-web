@@ -8,9 +8,9 @@ import Figure from '../Figure';
  * not the brief's four.
  */
 
-const GOOD = { bg: 'rgba(0,212,170,.08)', border: 'rgba(0,212,170,.28)', text: '#5eead4' };
-const MID = { bg: 'rgba(245,158,11,.08)', border: 'rgba(245,158,11,.28)', text: '#fbbf24' };
-const BAD = { bg: 'rgba(244,63,94,.08)', border: 'rgba(244,63,94,.28)', text: '#fb7185' };
+const GOOD = { bg: 'rgba(0,184,148,.10)', border: 'rgba(0,160,128,.36)', text: '#00755f' };
+const MID = { bg: 'rgba(183,110,0,.10)', border: 'rgba(183,110,0,.32)', text: '#a15600' };
+const BAD = { bg: 'rgba(217,45,32,.08)', border: 'rgba(217,45,32,.30)', text: '#b8271f' };
 
 const OPTIONS = [
   { key: 'cloud', name: 'Cloud guard', sub: 'TradeGuardX', tone: GOOD },
@@ -197,14 +197,14 @@ export function WhereItRunsFigure() {
           ))}
         </svg>
         <div className="absolute left-1/2 top-1/2 w-[32%] -translate-x-1/2 -translate-y-1/2">
-          <div className="rounded-xl border border-white/25 bg-[#0b0f17] p-4 text-center">
+          <div className="rounded-xl border border-white/25 bg-[#ffffff] p-4 text-center">
             <p className="font-display text-[16px] font-bold leading-snug text-white">Your broker’s MT5 server</p>
             <p className="mt-1 text-[12.5px] text-slate-400">Where your trades actually live</p>
           </div>
         </div>
         {NODES.map((n, i) => (
           <div key={n.name} className="absolute w-[40%] -translate-x-1/2 -translate-y-1/2" style={{ left: `${n.x}%`, top: `${n.y}%` }}>
-            <div className="bv-row rounded-xl border bg-[#0b0f17] p-3.5" style={{ '--delay': `${0.15 * i}s`, borderColor: n.tone.border }}>
+            <div className="bv-row rounded-xl border bg-[#ffffff] p-3.5" style={{ '--delay': `${0.15 * i}s`, borderColor: n.tone.border }}>
               <p className="font-display text-[15px] font-bold text-white">
                 <span aria-hidden>{n.icon} </span>
                 {n.name}
@@ -239,7 +239,7 @@ export function SevenChecksFigure() {
         {CHECKS.map((c, i) => (
           <li
             key={c}
-            className="bv-row flex items-center gap-3 rounded-xl border border-white/[.08] bg-white/[.02] px-3 py-2.5"
+            className="bv-row flex items-center gap-3 rounded-xl border border-white/[.08] bg-[#ffffff] px-3 py-2.5"
             style={{ '--delay': `${0.07 * i}s` }}
           >
             <span
@@ -262,7 +262,7 @@ const FITS = [
   ['You revenge-trade on your phone after a loss', 'A cloud guard (TradeGuardX)', GOOD],
   ['iPhone only, and you won’t share your trading password', 'A Screen Time app lock (read-only)', MID],
   ['You trade at a desk, your PC or VPS is always on, and you want a one-time cost', 'A risk EA', MID],
-  ['You’ve never broken your own loss rule', 'Probably none of these', { bg: 'rgba(255,255,255,.03)', border: 'rgba(255,255,255,.15)', text: '#94a3b8' }],
+  ['You’ve never broken your own loss rule', 'Probably none of these', { bg: 'rgba(10,17,32,.05)', border: 'rgba(10,17,32,.17)', text: '#5b6a80' }],
 ];
 
 export function WhichOneFigure() {
@@ -273,7 +273,7 @@ export function WhichOneFigure() {
       <div className="space-y-2.5">
         {FITS.map(([who, pick, tone], i) => (
           <div key={who} className="bv-row grid items-center gap-2 sm:grid-cols-[1fr_auto_1fr] sm:gap-3" style={{ '--delay': `${0.1 * i}s` }}>
-            <div className="rounded-xl border border-white/[.08] bg-white/[.02] px-4 py-3 text-[14px] font-medium text-slate-200">{who}</div>
+            <div className="rounded-xl border border-white/[.08] bg-[#ffffff] px-4 py-3 text-[14px] font-medium text-slate-200">{who}</div>
             <span className="hidden text-slate-500 sm:block" aria-hidden>
               →
             </span>

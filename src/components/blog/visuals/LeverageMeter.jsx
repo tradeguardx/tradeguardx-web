@@ -30,7 +30,7 @@ export default function LeverageMeter() {
     >
       <div className="flex items-baseline justify-between gap-3">
         <p className="bv-eyebrow">Drag the leverage</p>
-        <p className="bv-num font-display text-3xl font-bold" style={{ color: hot ? '#f43f5e' : '#00d4aa' }}>
+        <p className="bv-num font-display text-3xl font-bold" style={{ color: hot ? '#b8271f' : '#00755f' }}>
           {lev}×
         </p>
       </div>
@@ -72,7 +72,7 @@ export default function LeverageMeter() {
           Price move that erases the whole ₹20,000:{' '}
           <span className="bv-num font-bold text-white">{wipeMove < 1 ? wipeMove.toFixed(2) : wipeMove.toFixed(1)}%</span>
         </p>
-        <div className="relative mt-3 h-8 rounded-lg" style={{ background: 'rgba(255,255,255,.04)' }}>
+        <div className="relative mt-3 h-8 rounded-lg" style={{ background: 'rgba(10,17,32,.06)' }}>
           <div className="absolute inset-y-0 left-1/2 w-px bg-white/20" />
           <div
             className="bv-tween absolute inset-y-1 right-1/2 rounded-l-md"
@@ -100,9 +100,9 @@ export default function LeverageMeter() {
 }
 
 function Stat({ label, value, sub, tone = 'ok' }) {
-  const color = tone === 'red' ? '#f43f5e' : tone === 'amber' ? '#f59e0b' : '#e2e8f0';
+  const color = tone === 'red' ? '#b8271f' : tone === 'amber' ? '#a15600' : '#0a1120';
   return (
-    <div className="rounded-xl border px-4 py-3" style={{ borderColor: 'rgba(255,255,255,.07)', background: 'rgba(255,255,255,.02)' }}>
+    <div className="rounded-xl border px-4 py-3" style={{ borderColor: 'rgba(10,17,32,.09)', background: '#ffffff' }}>
       <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">{label}</p>
       <p className="bv-num mt-1 font-display text-xl font-bold transition-colors" style={{ color }}>
         {value}

@@ -55,7 +55,7 @@ export default function LossLimitCalculator() {
                   type="button"
                   onClick={() => setCapital(p)}
                   className={`rounded-lg border px-2.5 py-1 text-[12px] font-semibold transition-colors ${
-                    capital === p ? 'border-accent/60 text-accent' : 'border-white/10 text-slate-400 hover:text-slate-200'
+                    capital === p ? 'border-accent/60 text-[#00755f]' : 'border-white/10 text-slate-400 hover:text-slate-200'
                   }`}
                 >
                   {inr(p)}
@@ -89,9 +89,9 @@ export default function LossLimitCalculator() {
         </div>
 
         {/* Output */}
-        <div className="rounded-2xl border px-4 pb-4 pt-3 text-center" style={{ borderColor: 'rgba(255,255,255,.08)', background: 'rgba(7,9,15,.6)' }}>
+        <div className="rounded-2xl border px-4 pb-4 pt-3 text-center" style={{ borderColor: 'rgba(10,17,32,.09)', background: '#ffffff' }}>
           <svg viewBox="0 0 200 116" className="bv-svg mx-auto max-w-[220px]" aria-hidden>
-            <path d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke="rgba(255,255,255,.07)" strokeWidth="14" strokeLinecap="round" />
+            <path d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke="rgba(10,17,32,.09)" strokeWidth="14" strokeLinecap="round" />
             <path
               className="bv-gauge-arc"
               d="M20 100 A80 80 0 0 1 180 100"
@@ -103,9 +103,9 @@ export default function LossLimitCalculator() {
               strokeDashoffset={ARC * (1 - frac)}
             />
             <g className="bv-needle" style={{ transform: `rotate(${-90 + frac * 180}deg)` }}>
-              <line x1="100" y1="100" x2="100" y2="34" stroke="#e2e8f0" strokeWidth="3" strokeLinecap="round" />
+              <line x1="100" y1="100" x2="100" y2="34" stroke="#0a1120" strokeWidth="3" strokeLinecap="round" />
             </g>
-            <circle cx="100" cy="100" r="6" fill="#e2e8f0" />
+            <circle cx="100" cy="100" r="6" fill="#0a1120" />
           </svg>
           <p className="text-[12px] font-bold uppercase tracking-wider" style={{ color: v.color }}>
             {v.label}
@@ -135,7 +135,7 @@ export default function LossLimitCalculator() {
       </div>
       <p className="mt-4 text-[13px] text-slate-400">
         Want this enforced instead of remembered?{' '}
-        <Link to="/signup" className="font-semibold text-accent hover:underline">
+        <Link to="/signup" className="font-semibold text-[#00755f] hover:underline">
           Set it as your daily loss rule in TradeGuardX →
         </Link>
       </p>

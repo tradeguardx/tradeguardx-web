@@ -12,13 +12,13 @@ import { H2, H3, P, B, Callout, Table, Figure } from '../../../components/blog/P
  */
 
 const A = ({ to, children }) => (
-  <Link to={to} className="font-semibold text-accent hover:underline">
+  <Link to={to} className="font-semibold text-[#00755f] hover:underline">
     {children}
   </Link>
 );
 
 const OL = ({ children }) => (
-  <ol className="mb-5 list-decimal space-y-2.5 pl-6 text-[16px] leading-[1.75] text-slate-300 marker:font-semibold marker:text-accent">
+  <ol className="mb-5 list-decimal space-y-2.5 pl-6 text-[16px] leading-[1.75] text-slate-300 marker:font-semibold marker:text-[#00755f]">
     {children}
   </ol>
 );

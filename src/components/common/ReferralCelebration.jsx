@@ -31,7 +31,7 @@ export default function ReferralCelebration({ code, onClose }) {
           aria-live="polite"
         >
           <div
-            className="relative overflow-hidden"
+            className="tw-dark relative overflow-hidden"
             style={{
               background:
                 'linear-gradient(90deg, #07090f 0%, #0d2a23 18%, #0a4f3e 50%, #0d2a23 82%, #07090f 100%)',

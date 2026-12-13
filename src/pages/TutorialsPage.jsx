@@ -53,7 +53,7 @@ export default function TutorialsPage() {
   return (
     // overflow-x clip, not overflow hidden: hidden would stop the lesson
     // outline from sticking as the page scrolls.
-    <div className="relative min-h-screen" style={{ backgroundColor: '#07090f', overflowX: 'clip' }}>
+    <div className="relative min-h-screen" style={{ backgroundColor: '#ffffff', overflowX: 'clip' }}>
       <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden>
         <div
           className="absolute left-1/2 top-0 h-[500px] w-[900px] -translate-x-1/2 rounded-full blur-[160px]"
@@ -63,7 +63,7 @@ export default function TutorialsPage() {
 
       <div className="relative mx-auto max-w-[1240px] px-[18px] pb-20 pt-24 sm:px-7">
         <header className="max-w-[66ch]">
-          <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-accent">Free video course</p>
+          <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#00755f]">Free video course</p>
           <h1 className="mt-3 font-display text-4xl font-bold leading-tight text-white md:text-5xl">
             Crypto kill switch tutorials
           </h1>
@@ -78,7 +78,7 @@ export default function TutorialsPage() {
           <TutorialsLibrary tone="site" />
         </div>
 
-        <div className="mt-14 flex flex-wrap items-center gap-3 border-t pt-10" style={{ borderColor: 'rgba(255,255,255,0.07)' }}>
+        <div className="mt-14 flex flex-wrap items-center gap-3 border-t pt-10" style={{ borderColor: 'rgba(10,17,32,0.08)' }}>
           <Link to="/signup" className="rounded-xl bg-accent px-6 py-3.5 text-[15px] font-bold text-surface-950 transition-transform hover:scale-[1.02]">
             Start free trial
           </Link>

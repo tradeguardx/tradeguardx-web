@@ -41,45 +41,45 @@ const PLAN_THEME = {
   free: {
     border: 'from-slate-700/35 via-slate-700/15 to-slate-800/10',
     glow: null,
-    iconBg: 'rgba(100,116,139,0.12)',
-    iconColor: '#94a3b8',
-    badgeBg: 'rgba(100,116,139,0.10)',
-    badgeBorder: 'rgba(100,116,139,0.22)',
-    badgeText: '#94a3b8',
+    iconBg: 'rgba(10,17,32,0.06)',
+    iconColor: '#5b6a80',
+    badgeBg: 'rgba(10,17,32,0.05)',
+    badgeBorder: 'rgba(10,17,32,0.12)',
+    badgeText: '#47566c',
     tagline: 'Start with a free day, then choose a plan.',
-    ctaBg: 'rgba(255,255,255,0.06)',
-    ctaBorder: 'rgba(255,255,255,0.08)',
-    ctaText: '#e2e8f0',
-    ctaHoverBg: 'rgba(255,255,255,0.10)',
-    checkColor: '#94a3b8',
+    ctaBg: '#ffffff',
+    ctaBorder: 'rgba(10,17,32,0.17)',
+    ctaText: '#0a1120',
+    ctaHoverBg: 'rgba(10,17,32,0.05)',
+    checkColor: '#5b6a80',
   },
   pro: {
     border: 'from-accent/55 via-accent/22 to-accent/06',
-    glow: 'rgba(0,212,170,0.16)',
-    iconBg: 'rgba(0,212,170,0.14)',
-    iconColor: '#00d4aa',
-    badgeBg: 'rgba(0,212,170,0.14)',
-    badgeBorder: 'rgba(0,212,170,0.30)',
-    badgeText: '#00d4aa',
+    glow: null,
+    iconBg: 'rgba(0,184,148,0.12)',
+    iconColor: '#00755f',
+    badgeBg: 'rgba(0,184,148,0.12)',
+    badgeBorder: 'rgba(0,160,128,0.36)',
+    badgeText: '#00755f',
     tagline: 'For traders who can\'t afford another bad day.',
     ctaGradient: 'linear-gradient(135deg, #00d4aa 0%, #10b981 100%)',
     ctaText: '#07090f',
-    ctaShadow: '0 4px 20px rgba(0,212,170,0.30)',
-    checkColor: '#00d4aa',
+    ctaShadow: '0 1px 2px rgba(10,17,32,0.10)',
+    checkColor: '#00755f',
   },
   proplus: {
     border: 'from-violet-500/55 via-violet-500/22 to-violet-500/06',
-    glow: 'rgba(139,92,246,0.14)',
-    iconBg: 'rgba(139,92,246,0.14)',
-    iconColor: '#a78bfa',
-    badgeBg: 'rgba(139,92,246,0.14)',
-    badgeBorder: 'rgba(139,92,246,0.30)',
-    badgeText: '#c4b5fd',
+    glow: null,
+    iconBg: 'rgba(109,40,217,0.09)',
+    iconColor: '#6d28d9',
+    badgeBg: 'rgba(109,40,217,0.09)',
+    badgeBorder: 'rgba(109,40,217,0.25)',
+    badgeText: '#6d28d9',
     tagline: 'When discipline isn\'t optional anymore.',
     ctaGradient: 'linear-gradient(135deg, #8b5cf6 0%, #d946ef 100%)',
     ctaText: '#ffffff',
-    ctaShadow: '0 4px 20px rgba(139,92,246,0.28)',
-    checkColor: '#a78bfa',
+    ctaShadow: '0 1px 2px rgba(10,17,32,0.10)',
+    checkColor: '#6d28d9',
   },
 };
 
@@ -203,8 +203,8 @@ const ACCOUNTS_BY_REGION = {
 
 function IncludedPanel({ checkColor, groups = INCLUDED, region }) {
   return (
-    <div className="rounded-[1.5rem] border px-6 py-7 md:px-8" style={{ borderColor: 'rgba(255,255,255,0.07)', backgroundColor: 'rgba(255,255,255,0.02)' }}>
-      <p className="text-[11px] font-bold uppercase tracking-[0.16em] mb-6" style={{ color: 'rgba(0,212,170,0.75)' }}>Everything is included, on every interval</p>
+    <div className="rounded-[1.5rem] border px-6 py-7 md:px-8" style={{ borderColor: 'rgba(10,17,32,0.07)', backgroundColor: 'rgba(10,17,32,0.025)' }}>
+      <p className="text-[11px] font-bold uppercase tracking-[0.16em] mb-6" style={{ color: '#00755f' }}>Everything is included, on every interval</p>
       <div className="grid gap-8 md:grid-cols-3 md:gap-10">
         {groups.map((g) => (
           <div key={g.group}>
@@ -220,8 +220,8 @@ function IncludedPanel({ checkColor, groups = INCLUDED, region }) {
                     </svg>
                   </span>
                   <span className="flex-1 min-w-0">
-                    <span className="block text-sm font-medium leading-snug" style={{ color: '#e2e8f0' }}>{title}</span>
-                    <span className="block text-[12.5px] leading-relaxed mt-0.5" style={{ color: '#7a8aa1' }}>{body}</span>
+                    <span className="block text-sm font-medium leading-snug" style={{ color: '#0a1120' }}>{title}</span>
+                    <span className="block text-[12.5px] leading-relaxed mt-0.5" style={{ color: '#5b6a80' }}>{body}</span>
                   </span>
                 </li>
                 );
@@ -488,7 +488,7 @@ export default function PricingPage() {
     // the interval cards need one for the two cards that aren't "Best value".
     const secondaryStyle = t.ctaBg
       ? { backgroundColor: t.ctaBg, color: t.ctaText, border: `1px solid ${t.ctaBorder}` }
-      : { backgroundColor: 'rgba(255,255,255,0.06)', color: '#e2e8f0', border: '1px solid rgba(255,255,255,0.10)' };
+      : { backgroundColor: '#ffffff', color: '#0a1120', border: '1px solid rgba(10,17,32,0.17)' };
 
     if (plan.key === 'free' && session?.access_token) {
       if (subscriptionLoading) return <button disabled className={`${baseClass} opacity-60 cursor-wait`} style={secondaryStyle}>Loading plan…</button>;
@@ -502,7 +502,7 @@ export default function PricingPage() {
       if (paidElig && !paidElig.allowed && paidElig.reason === 'current') {
         // Same tier. A comp has nothing to buy; a paid subscriber can still
         // move between intervals (Dodo prorates via the customer portal).
-        const currentStyle = { backgroundColor: 'rgba(0,212,170,0.10)', color: '#00d4aa', border: '1px solid rgba(0,212,170,0.35)' };
+        const currentStyle = { backgroundColor: 'rgba(0,184,148,0.10)', color: '#00755f', border: '1px solid rgba(0,160,128,0.36)' };
         const source = user?.subscriptionSource;
         if (source !== 'payment') {
           // Comped on this tier: monthly is what they effectively hold, so it
@@ -552,7 +552,7 @@ export default function PricingPage() {
                 ? `Start ${freeDays} day${freeDays === 1 ? '' : 's'} free`
                 : plan.cta}
           </button>
-          {offer ? <OfferLine text={offer} color={t.subtleText || 'rgba(226,232,240,0.6)'} /> : null}
+          {offer ? <OfferLine text={offer} color={t.subtleText || '#5b6a80'} /> : null}
         </>
       );
     }
@@ -566,21 +566,17 @@ export default function PricingPage() {
         <Link to={signupLink(plan, iv)} className={`block text-center ${baseClass}`} style={isPrimary ? primaryStyle : secondaryStyle}>
           {plan.cta}
         </Link>
-        {amount ? <OfferLine text={`${amount} today · renews until you cancel`} color="rgba(226,232,240,0.6)" /> : null}
+        {amount ? <OfferLine text={`${amount} today · renews until you cancel`} color="#5b6a80" /> : null}
       </>
     );
   }
 
   return (
-    <div className="relative min-h-screen overflow-hidden" style={{ backgroundColor: '#07090f' }}>
+    <div className="relative min-h-screen overflow-hidden" style={{ backgroundColor: '#ffffff' }}>
 
       {/* ── Ambient background ──────────────────────────────────────────────── */}
       <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden>
-        <div className="absolute left-1/2 top-0 -translate-x-1/2 h-[700px] w-[1100px] rounded-full blur-[160px]" style={{ background: 'radial-gradient(ellipse, rgba(0,212,170,0.055), transparent 65%)' }} />
-        <div className="absolute right-[-10%] top-[40%] h-[500px] w-[600px] rounded-full blur-[130px]" style={{ background: 'radial-gradient(ellipse, rgba(139,92,246,0.04), transparent 70%)' }} />
-        <div className="absolute left-[-5%] bottom-[10%] h-[400px] w-[500px] rounded-full blur-[120px]" style={{ background: 'radial-gradient(ellipse, rgba(0,212,170,0.03), transparent 70%)' }} />
-        {/* Subtle dot-grid overlay */}
-        <div className="absolute inset-0 opacity-[0.025]" style={{ backgroundImage: 'radial-gradient(circle, #ffffff 1px, transparent 1px)', backgroundSize: '32px 32px' }} />
+        
       </div>
 
       <div className="relative mx-auto max-w-7xl px-6 pt-24 pb-16">
@@ -594,20 +590,20 @@ export default function PricingPage() {
         >
           <div
             className="inline-flex items-center gap-2 rounded-full border px-4 py-1.5 mb-5"
-            style={{ borderColor: 'rgba(0,212,170,0.22)', backgroundColor: 'rgba(0,212,170,0.07)' }}
+            style={{ borderColor: 'rgba(0,160,128,0.36)', backgroundColor: 'rgba(0,184,148,0.10)' }}
           >
-            <span className="h-1.5 w-1.5 rounded-full bg-accent" style={{ boxShadow: '0 0 6px rgba(0,212,170,0.8)' }} />
-            <span className="text-[11px] font-bold tracking-[0.18em] uppercase" style={{ color: '#00d4aa' }}>
+            <span className="h-1.5 w-1.5 rounded-full bg-accent" />
+            <span className="text-[11px] font-bold tracking-[0.18em] uppercase" style={{ color: '#00755f' }}>
               Pricing
             </span>
           </div>
 
           <div className="mb-6 flex justify-center">
-            <div role="tablist" aria-label="What you trade on" className="inline-flex items-center gap-1 rounded-full border p-1" style={{ borderColor: 'rgba(255,255,255,0.10)', backgroundColor: 'rgba(255,255,255,0.04)' }}>
+            <div role="tablist" aria-label="What you trade on" className="inline-flex items-center gap-1 rounded-full border p-1" style={{ borderColor: 'rgba(10,17,32,0.10)', backgroundColor: 'rgba(10,17,32,0.04)' }}>
               {[['crypto', 'Crypto exchanges', null], ['mt', 'MetaTrader 4 & 5', '/brokers/metatrader.png']].map(([key, label, logo]) => {
                 const on = platform === key;
                 return (
-                  <button key={key} type="button" role="tab" aria-selected={on} data-platform-tab={key} onClick={() => choosePlatform(key)} className="inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition-colors" style={{ backgroundColor: on ? '#00d4aa' : 'transparent', color: on ? '#05221c' : '#94a3b8' }}>
+                  <button key={key} type="button" role="tab" aria-selected={on} data-platform-tab={key} onClick={() => choosePlatform(key)} className="inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition-colors" style={{ backgroundColor: on ? '#00d4aa' : 'transparent', color: on ? '#05221c' : '#47566c' }}>
                     {logo && <img src={logo} alt="" width="16" height="16" className="h-4 w-4" />}
                     {label}
                   </button>
@@ -618,7 +614,7 @@ export default function PricingPage() {
 
           <h1 className="font-display text-4xl md:text-5xl font-bold tracking-tight text-white mb-4 leading-[1.1]" style={isMt ? { textWrap: 'balance' } : undefined}>
             {isMt ? 'One plan per account.' : 'One plan.'}{' '}
-            <span className="text-transparent bg-clip-text" style={{ backgroundImage: 'linear-gradient(135deg, #00d4aa 0%, #10b981 100%)' }}>
+            <span className="text-transparent bg-clip-text" style={{ backgroundImage: 'linear-gradient(135deg, #008f73 0%, #00755f 100%)' }}>
               Pick how you pay.
             </span>
           </h1>
@@ -637,9 +633,9 @@ export default function PricingPage() {
               <span
                 key={i}
                 className="flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-medium"
-                style={{ borderColor: 'rgba(255,255,255,0.07)', color: '#7a8aa1', backgroundColor: 'rgba(255,255,255,0.025)' }}
+                style={{ borderColor: 'rgba(10,17,32,0.07)', color: '#5b6a80', backgroundColor: 'rgba(10,17,32,0.03)' }}
               >
-                <span style={{ color: 'rgba(0,212,170,0.65)' }}>{b.icon}</span>
+                <span style={{ color: '#00755f' }}>{b.icon}</span>
                 {typeof b.label === 'function' ? b.label({ money, isInr }) : b.label}
               </span>
             ))}
@@ -665,7 +661,7 @@ export default function PricingPage() {
         {isMt && (
           <>
             <div className="max-w-5xl mx-auto mt-6">
-              <IncludedPanel checkColor="#00d4aa" groups={MT_INCLUDED} />
+              <IncludedPanel checkColor="#00755f" groups={MT_INCLUDED} />
             </div>
             <MtTrialStrip signedIn={Boolean(session?.access_token)} />
           </>
@@ -673,14 +669,14 @@ export default function PricingPage() {
 
         {!isMt && plans.some((p) => p.intervals.length > 1) && (
           <div className={`${intervalView ? 'md:hidden ' : ''}mb-8 flex justify-center`}>
-            <div role="tablist" aria-label="Billing interval" className="inline-flex items-center gap-1 rounded-full border p-1" style={{ borderColor: 'rgba(255,255,255,0.10)', backgroundColor: 'rgba(255,255,255,0.04)' }}>
+            <div role="tablist" aria-label="Billing interval" className="inline-flex items-center gap-1 rounded-full border p-1" style={{ borderColor: 'rgba(10,17,32,0.10)', backgroundColor: 'rgba(10,17,32,0.04)' }}>
               {BILLING_INTERVALS.map((iv) => {
                 const on = iv === interval;
                 const best = plans.flatMap((p) => p.intervals).filter((x) => x.interval === iv).reduce((m, x) => Math.max(m, x.savingsPct), 0);
                 return (
-                  <button key={iv} type="button" role="tab" aria-selected={on} onClick={() => setInterval_(iv)} className="inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition-colors" style={{ backgroundColor: on ? '#00d4aa' : 'transparent', color: on ? '#05221c' : '#94a3b8' }}>
+                  <button key={iv} type="button" role="tab" aria-selected={on} onClick={() => setInterval_(iv)} className="inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition-colors" style={{ backgroundColor: on ? '#00d4aa' : 'transparent', color: on ? '#05221c' : '#47566c' }}>
                     {iv === 'monthly' ? 'Monthly' : iv === 'quarterly' ? 'Quarterly' : 'Yearly'}
-                    {best > 0 && <span className="rounded-full px-1.5 py-0.5 text-[10px] font-bold" style={{ backgroundColor: on ? 'rgba(5,34,28,0.18)' : 'rgba(0,212,170,0.12)', color: on ? '#05221c' : '#00d4aa' }}>−{best}%</span>}
+                    {best > 0 && <span className="rounded-full px-1.5 py-0.5 text-[10px] font-bold" style={{ backgroundColor: on ? 'rgba(5,34,28,0.18)' : 'rgba(0,184,148,0.10)', color: on ? '#05221c' : '#00755f' }}>−{best}%</span>}
                   </button>
                 );
               })}
@@ -706,33 +702,33 @@ export default function PricingPage() {
                   const firstLabel = promoPrice != null ? firstPeriodLabel(activePromo, iv) : null;
                   return (
                     <div key={iv} className={`relative flex rounded-[1.5rem] p-[1.5px] bg-gradient-to-b ${isBest ? t.border : 'from-slate-700/35 via-slate-700/15 to-slate-800/10'}`}>
-                      <div className="flex flex-col flex-1 rounded-[1.4rem] p-7" style={{ backgroundColor: isBest ? '#0d1627' : '#0b1020' }}>
+                      <div className="flex flex-col flex-1 rounded-[1.4rem] p-7" style={{ backgroundColor: '#ffffff', boxShadow: '0 1px 2px rgba(10,17,32,.04), 0 12px 32px -18px rgba(10,17,32,.14)' }}>
                         <div className="flex items-center justify-between gap-2 mb-5 min-h-[26px]">
                           <h2 className="font-display text-xl font-bold text-white tracking-tight">{NAME[iv]}</h2>
                           {isBest ? (
                             <span className="rounded-full border px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide" style={{ backgroundColor: t.badgeBg, borderColor: t.badgeBorder, color: t.badgeText }}>Best value</span>
                           ) : line.savingsPct > 0 ? (
-                            <span className="rounded-full px-2 py-0.5 text-[11px] font-bold" style={{ backgroundColor: 'rgba(0,212,170,0.12)', color: '#00d4aa' }}>save {line.savingsPct}%</span>
+                            <span className="rounded-full px-2 py-0.5 text-[11px] font-bold" style={{ backgroundColor: 'rgba(0,184,148,0.10)', color: '#00755f' }}>save {line.savingsPct}%</span>
                           ) : null}
                         </div>
                         <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1 mb-1.5">
                           <span className="font-display text-[44px] leading-none font-black text-white tracking-tight">{money(promoPrice ?? line.price)}</span>
-                          <span className="text-sm font-medium" style={{ color: '#7a8aa1' }}>{firstLabel ?? PER[iv]}</span>
-                          {promoPrice != null && <span className="text-base font-semibold line-through" style={{ color: '#7a8aa1' }}>{money(line.price)}</span>}
+                          <span className="text-sm font-medium" style={{ color: '#5b6a80' }}>{firstLabel ?? PER[iv]}</span>
+                          {promoPrice != null && <span className="text-base font-semibold line-through" style={{ color: '#5b6a80' }}>{money(line.price)}</span>}
                         </div>
                         {promoPrice != null && (
-                          <p data-offer-note className="text-[12px] font-semibold leading-relaxed" style={{ color: '#fbbf24' }}>
+                          <p data-offer-note className="text-[12px] font-semibold leading-relaxed" style={{ color: '#a15600' }}>
                             {offerLabel(activePromo)}: {discountWording(activePromo)}. {activePromo.code} applied at checkout.
                           </p>
                         )}
-                        <p className="text-[12.5px] leading-relaxed min-h-[20px]" style={{ color: '#94a3b8' }}>
+                        <p className="text-[12.5px] leading-relaxed min-h-[20px]" style={{ color: '#47566c' }}>
                           {promoPrice != null && activePromo.cycles === 1
                             ? `Then ${money(line.price)}${PER[iv]}.`
                             : iv === 'monthly'
                               ? 'Most flexible. Cancel any month.'
                               : `That's ${money(line.perMonth)}/mo, ${line.savingsPct}% less than monthly.`}
                         </p>
-                        <p className="text-[11px] font-medium mt-1" style={{ color: '#7a8aa1' }}>Billed {iv} · {taxNote}</p>
+                        <p className="text-[11px] font-medium mt-1" style={{ color: '#5b6a80' }}>Billed {iv} · {taxNote}</p>
                         <div className="mt-auto pt-7">{renderCta({ ...plan, primary: isBest }, iv)}</div>
                       </div>
                     </div>
@@ -783,7 +779,7 @@ export default function PricingPage() {
                     {/* Card inner */}
                     <div
                       className="relative flex flex-col flex-1 overflow-hidden rounded-[1.5rem]"
-                      style={{ backgroundColor: isPrimary ? '#0d1627' : '#0b1020' }}
+                      style={{ backgroundColor: '#ffffff', boxShadow: '0 1px 2px rgba(10,17,32,.04), 0 12px 32px -18px rgba(10,17,32,.14)' }}
                     >
                       {/* Per-plan inner top glow */}
                       {t.glow && (
@@ -816,7 +812,7 @@ export default function PricingPage() {
 
                         {/* Plan name + tagline */}
                         <h2 className="font-display text-2xl font-bold text-white mb-1.5 tracking-tight">{plan.name}</h2>
-                        <p className="text-[12px] leading-relaxed mb-6 min-h-[32px]" style={{ color: '#7a8aa1' }}>{t.tagline}</p>
+                        <p className="text-[12px] leading-relaxed mb-6 min-h-[32px]" style={{ color: '#5b6a80' }}>{t.tagline}</p>
 
                         {/* Price.
                             When a first-month promo is running, the DISCOUNTED
@@ -843,22 +839,22 @@ export default function PricingPage() {
                                 </motion.span>
                               </AnimatePresence>
                               {firstLabel && (
-                                <span className="text-sm font-medium" style={{ color: '#94a3b8' }}>
+                                <span className="text-sm font-medium" style={{ color: '#47566c' }}>
                                   {firstLabel}
                                 </span>
                               )}
-                              <span className="text-lg font-semibold line-through" style={{ color: '#7a8aa1' }}>
+                              <span className="text-lg font-semibold line-through" style={{ color: '#5b6a80' }}>
                                 {money(price)}
                               </span>
                             </div>
 
                             {activePromo.cycles === 1 && (
-                              <p className="text-[12px] leading-relaxed mb-1" style={{ color: '#94a3b8' }}>
+                              <p className="text-[12px] leading-relaxed mb-1" style={{ color: '#47566c' }}>
                                 Then {money(price)}{perLabel} after that. Cancel before it renews
                                 and you pay nothing more.
                               </p>
                             )}
-                            <p className="text-[11px] mb-3 font-medium" style={{ color: '#7a8aa1' }}>
+                            <p className="text-[11px] mb-3 font-medium" style={{ color: '#5b6a80' }}>
                               {isInr ? 'Incl. 18% GST' : 'Incl. tax'} · {billedLabel.toLowerCase()}
                             </p>
 
@@ -872,14 +868,14 @@ export default function PricingPage() {
                             <div
                               className="mb-6 flex items-start gap-2 rounded-xl border px-3 py-2.5"
                               style={{
-                                borderColor: 'rgba(0,212,170,0.28)',
-                                backgroundColor: 'rgba(0,212,170,0.07)',
+                                borderColor: 'rgba(0,160,128,0.36)',
+                                backgroundColor: 'rgba(0,184,148,0.10)',
                               }}
                             >
-                              <svg className="mt-0.5 h-4 w-4 flex-shrink-0" fill="none" stroke="#00d4aa" strokeWidth={2.4} viewBox="0 0 24 24">
+                              <svg className="mt-0.5 h-4 w-4 flex-shrink-0" fill="none" stroke="#00755f" strokeWidth={2.4} viewBox="0 0 24 24">
                                 <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
                               </svg>
-                              <p className="text-[12px] leading-snug" style={{ color: '#00d4aa' }}>
+                              <p className="text-[12px] leading-snug" style={{ color: '#00755f' }}>
                                 {offerLabel(activePromo)}:{' '}
                                 <span className="font-mono font-bold tracking-wider">{activePromo.code}</span>{' '}
                                 is applied automatically at checkout — nothing to enter.
@@ -900,17 +896,17 @@ export default function PricingPage() {
                                   {money(price)}
                                 </motion.span>
                               </AnimatePresence>
-                              {price > 0 && <span className="text-sm font-medium" style={{ color: '#7a8aa1' }}>{perLabel}</span>}
+                              {price > 0 && <span className="text-sm font-medium" style={{ color: '#5b6a80' }}>{perLabel}</span>}
                               {price > 0 && line.interval !== 'monthly' && (
-                                <span className="ml-1 rounded-full px-2 py-0.5 text-[11px] font-bold" style={{ backgroundColor: 'rgba(0,212,170,0.12)', color: '#00d4aa' }}>save {line.savingsPct}%</span>
+                                <span className="ml-1 rounded-full px-2 py-0.5 text-[11px] font-bold" style={{ backgroundColor: 'rgba(0,184,148,0.10)', color: '#00755f' }}>save {line.savingsPct}%</span>
                               )}
                             </div>
                             {price > 0 && line.interval !== 'monthly' && (
-                              <p className="text-[12px] leading-relaxed mb-1" style={{ color: '#94a3b8' }}>
+                              <p className="text-[12px] leading-relaxed mb-1" style={{ color: '#47566c' }}>
                                 That&rsquo;s {money(line.perMonth)}/mo — against {money(plan.monthlyPrice)} billed monthly.
                               </p>
                             )}
-                            <p className="text-[11px] mb-6 font-medium" style={{ color: '#7a8aa1' }}>
+                            <p className="text-[11px] mb-6 font-medium" style={{ color: '#5b6a80' }}>
                               {`${billedLabel} · ${taxNote}`}
                             </p>
                           </>
@@ -922,7 +918,7 @@ export default function PricingPage() {
                         </motion.div>
 
                         {/* Divider */}
-                        <div className={`mb-5 h-px ${plans.length === 1 ? 'hidden' : ''}`} style={{ background: 'linear-gradient(to right, transparent, rgba(255,255,255,0.08), transparent)' }} />
+                        <div className={`mb-5 h-px ${plans.length === 1 ? 'hidden' : ''}`} style={{ background: 'linear-gradient(to right, transparent, rgba(10,17,32,0.08), transparent)' }} />
 
                         {/* Feature list — a single plan uses the grouped panel below instead. */}
                         <ul className={`space-y-3 flex-1 ${plans.length === 1 ? 'hidden' : ''}`}>
@@ -940,9 +936,9 @@ export default function PricingPage() {
                               ) : (
                                 <span
                                   className="mt-0.5 inline-flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-full"
-                                  style={{ backgroundColor: 'rgba(255,255,255,0.04)' }}
+                                  style={{ backgroundColor: 'rgba(10,17,32,0.04)' }}
                                 >
-                                  <svg className="h-2.5 w-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" style={{ color: '#7a8aa1' }}>
+                                  <svg className="h-2.5 w-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" style={{ color: '#5b6a80' }}>
                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M12 15v2m0-12a4 4 0 014 4v3H8V9a4 4 0 014-4z" />
                                   </svg>
                                 </span>
@@ -950,7 +946,7 @@ export default function PricingPage() {
                               <span
                                 className={`flex-1 text-sm leading-snug ${f.included ? '' : 'line-through'}`}
                                 style={{
-                                  color: f.included ? (f.highlight ? '#ffffff' : '#cbd5e1') : '#7a8aa1',
+                                  color: f.included ? (f.highlight ? '#0a1120' : '#2f3d52') : '#5b6a80',
                                   fontWeight: f.highlight ? 600 : 400,
                                 }}
                               >
@@ -960,7 +956,7 @@ export default function PricingPage() {
                               {f.included && f.comingSoon && (
                                 <span
                                   className="shrink-0 rounded-md px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider"
-                                  style={{ backgroundColor: 'rgba(251,191,36,0.10)', color: '#fbbf24', border: '1px solid rgba(251,191,36,0.20)' }}
+                                  style={{ backgroundColor: 'rgba(183,110,0,0.10)', color: '#a15600', border: '1px solid rgba(183,110,0,0.25)' }}
                                 >
                                   Soon
                                 </span>
@@ -972,13 +968,13 @@ export default function PricingPage() {
                                   style={{
                                     backgroundColor:
                                       f.lockedTier === 'Pro+'
-                                        ? 'rgba(139,92,246,0.10)'
-                                        : 'rgba(0,212,170,0.10)',
-                                    color: f.lockedTier === 'Pro+' ? '#a78bfa' : '#00d4aa',
+                                        ? 'rgba(109,40,217,0.08)'
+                                        : 'rgba(0,184,148,0.10)',
+                                    color: f.lockedTier === 'Pro+' ? '#6d28d9' : '#00755f',
                                     border:
                                       f.lockedTier === 'Pro+'
-                                        ? '1px solid rgba(139,92,246,0.22)'
-                                        : '1px solid rgba(0,212,170,0.22)',
+                                        ? '1px solid rgba(109,40,217,0.25)'
+                                        : '1px solid rgba(0,160,128,0.36)',
                                   }}
                                 >
                                   {f.lockedTier}
@@ -990,10 +986,10 @@ export default function PricingPage() {
 
                         {/* Limitations */}
                         {plan.limitations.length > 0 && (
-                          <ul className="mt-5 pt-4 space-y-1.5" style={{ borderTop: '1px solid rgba(255,255,255,0.04)' }}>
+                          <ul className="mt-5 pt-4 space-y-1.5" style={{ borderTop: '1px solid rgba(10,17,32,0.04)' }}>
                             {plan.limitations.map((l) => (
-                              <li key={l} className="flex items-start gap-2 text-[11px]" style={{ color: '#7a8aa1' }}>
-                                <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full" style={{ backgroundColor: '#334155' }} />
+                              <li key={l} className="flex items-start gap-2 text-[11px]" style={{ color: '#5b6a80' }}>
+                                <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full" style={{ backgroundColor: 'rgba(10,17,32,0.25)' }} />
                                 {l}
                               </li>
                             ))}
@@ -1015,20 +1011,20 @@ export default function PricingPage() {
         )}
 
         {!isMt && plans.length > 0 && (
-          <div data-free-day-strip className="max-w-5xl mx-auto mt-8 rounded-2xl px-5 py-5 md:px-7 flex flex-col md:flex-row md:items-center gap-4" style={{ border: '1px solid rgba(0,212,170,0.22)', backgroundColor: 'rgba(0,212,170,0.05)' }}>
+          <div data-free-day-strip className="max-w-5xl mx-auto mt-8 rounded-2xl px-5 py-5 md:px-7 flex flex-col md:flex-row md:items-center gap-4" style={{ border: '1px solid rgba(0,160,128,0.36)', backgroundColor: 'rgba(0,184,148,0.10)' }}>
             <div className="flex-1 min-w-0">
-              <p className="text-[11px] font-bold tracking-[0.18em] uppercase" style={{ color: '#00d4aa' }}>Free trial</p>
+              <p className="text-[11px] font-bold tracking-[0.18em] uppercase" style={{ color: '#00755f' }}>Free trial</p>
               <p className="mt-1.5 font-display text-xl font-bold text-white tracking-tight">
                 1 day of everything, free
               </p>
-              <p className="mt-1 text-[13px] leading-relaxed" style={{ color: '#94a3b8' }}>
+              <p className="mt-1 text-[13px] leading-relaxed" style={{ color: '#47566c' }}>
                 No card, nothing to pay, one per person. You start it in setup. When it ends, protection switches off until you choose a plan — your rules stay saved.
               </p>
             </div>
             <Link
               to={freeDayLink}
               className="shrink-0 rounded-xl px-6 py-3 text-center text-sm font-bold"
-              style={{ backgroundColor: 'rgba(255,255,255,0.06)', color: '#e2e8f0', border: '1px solid rgba(255,255,255,0.12)' }}
+              style={{ backgroundColor: '#ffffff', color: '#0a1120', border: '1px solid rgba(10,17,32,0.17)' }}
             >
               Start free trial
             </Link>
@@ -1036,7 +1032,7 @@ export default function PricingPage() {
         )}
 
         {!isMt && plans.length > 0 && (
-          <p className="mx-auto mb-12 mt-8 max-w-xl text-center text-[12.5px] leading-relaxed" style={{ color: '#7a8aa1' }}>
+          <p className="mx-auto mb-12 mt-8 max-w-xl text-center text-[12.5px] leading-relaxed" style={{ color: '#5b6a80' }}>
             Not sure? Try everything free for a day first. Pro payments are final.{' '}
             <Link to="/refund" className="underline underline-offset-2 hover:text-slate-300">Refund policy</Link>
           </p>
@@ -1044,7 +1040,7 @@ export default function PricingPage() {
 
         {/* Empty state */}
         {!isMt && !isLoading && plans.length === 0 && (
-          <div className="max-w-3xl mx-auto mb-12 rounded-2xl px-6 py-10 text-center" style={{ border: '1px solid rgba(255,255,255,0.07)', backgroundColor: 'rgba(255,255,255,0.02)' }}>
+          <div className="max-w-3xl mx-auto mb-12 rounded-2xl px-6 py-10 text-center" style={{ border: '1px solid rgba(10,17,32,0.07)', backgroundColor: 'rgba(10,17,32,0.025)' }}>
             <p className="text-slate-300 text-base">Unable to load pricing plans right now.</p>
             <p className="text-slate-500 text-sm mt-2">Please refresh the page or try again in a few minutes.</p>
           </div>
@@ -1060,21 +1056,19 @@ export default function PricingPage() {
           viewport={{ once: true }}
           transition={{ duration: 0.5 }}
           className="relative mt-20 mb-8 overflow-hidden rounded-3xl p-[1px]"
-          style={{ background: 'linear-gradient(135deg, rgba(0,212,170,0.30) 0%, rgba(0,212,170,0.06) 50%, rgba(139,92,246,0.20) 100%)' }}
+          style={{ background: 'rgba(10,17,32,0.09)' }}
         >
-          <div className="relative overflow-hidden rounded-[1.4rem] px-8 py-16 text-center" style={{ backgroundColor: '#0d1425' }}>
+          <div className="relative overflow-hidden rounded-[1.4rem] px-8 py-16 text-center" style={{ backgroundColor: '#f6f7f9' }}>
             {/* Ambient blobs */}
-            <div className="pointer-events-none absolute left-1/4 top-0 h-48 w-48 rounded-full blur-3xl" style={{ background: 'rgba(0,212,170,0.07)' }} aria-hidden />
-            <div className="pointer-events-none absolute right-1/4 bottom-0 h-40 w-40 rounded-full blur-3xl" style={{ background: 'rgba(139,92,246,0.06)' }} aria-hidden />
 
             <div className="relative">
-              <p className="text-xs font-bold uppercase tracking-[0.2em] mb-4" style={{ color: 'rgba(0,212,170,0.75)' }}>
+              <p className="text-xs font-bold uppercase tracking-[0.2em] mb-4" style={{ color: '#00755f' }}>
                 Get started today
               </p>
               <h2 className="font-display text-3xl md:text-4xl font-bold text-white mb-4">
                 Ready to protect your trades?
               </h2>
-              <p className="text-base mb-10 max-w-md mx-auto" style={{ color: '#7a8aa1' }}>
+              <p className="text-base mb-10 max-w-md mx-auto" style={{ color: '#5b6a80' }}>
                 {session?.access_token && !subscriptionLoading && isPaidPlan(user?.billingPlan)
                   ? 'You are on a paid plan. Manage billing anytime from your account.'
                   : 'Try everything free for a day. No card, nothing to pay.'}
@@ -1089,7 +1083,7 @@ export default function PricingPage() {
                   className="inline-flex items-center gap-2.5 rounded-2xl px-8 py-4 text-base font-bold text-[#07090f] transition-all duration-200"
                   style={{
                     background: 'linear-gradient(135deg, #00d4aa 0%, #10b981 100%)',
-                    boxShadow: '0 4px 24px rgba(0,212,170,0.30)',
+                    boxShadow: '0 1px 2px rgba(10,17,32,0.10)',
                   }}
                 >
                   {session?.access_token ? 'Open dashboard' : 'Start free trial'}

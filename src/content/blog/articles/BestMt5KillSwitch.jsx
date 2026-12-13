@@ -28,7 +28,7 @@ import { MT_SCREENS } from '../../mtScreens';
  * information, as in the brief. No prices, and never "free".
  */
 
-const LINK = 'font-semibold text-accent hover:underline';
+const LINK = 'font-semibold text-[#00755f] hover:underline';
 
 export const toc = [
   { id: 'picks', label: 'Our 2027 picks' },
@@ -211,7 +211,7 @@ export default function BestMt5KillSwitch() {
       <H2 id="seven-checks">7 checks before you pick any MT5 kill switch</H2>
       <SevenChecksFigure />
       <P>Whatever you choose, ask these seven questions about it:</P>
-      <ol className="mb-5 list-decimal space-y-2.5 pl-6 text-[16px] leading-[1.75] text-slate-300 marker:font-semibold marker:text-accent">
+      <ol className="mb-5 list-decimal space-y-2.5 pl-6 text-[16px] leading-[1.75] text-slate-300 marker:font-semibold marker:text-[#00755f]">
         <li>
           <B>Does it see trades from every device?</B> The phone app, the web terminal and your PC. If it only sees one,
           that’s where you’ll stop trading and the others are where you’ll lose.

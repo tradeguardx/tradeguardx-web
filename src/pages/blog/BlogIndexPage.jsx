@@ -39,7 +39,7 @@ export default function BlogIndexPage() {
     <BlogBackdrop>
       <div className="mx-auto max-w-6xl px-6 pb-24 pt-24">
         <header className="max-w-3xl">
-          <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-accent">TradeGuardX Blog</p>
+          <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#00755f]">TradeGuardX Blog</p>
           <h1 className="mt-3 font-display text-4xl font-bold leading-tight text-white md:text-5xl">
             Risk management for crypto futures traders
           </h1>
@@ -78,10 +78,10 @@ export default function BlogIndexPage() {
                   key={c.slug}
                   to={categoryPath(c.slug)}
                   className="group rounded-2xl border px-5 py-5 transition-all hover:-translate-y-0.5 hover:border-white/20"
-                  style={{ borderColor: 'rgba(255,255,255,0.08)', backgroundColor: 'rgba(255,255,255,0.02)' }}
+                  style={{ borderColor: 'rgba(10,17,32,.09)', backgroundColor: 'rgba(10,17,32,0.02)' }}
                 >
                   <p className="flex items-center justify-between">
-                    <span className="font-display text-[17px] font-bold text-white group-hover:text-accent">{c.name}</span>
+                    <span className="font-display text-[17px] font-bold text-white group-hover:text-[#00755f]">{c.name}</span>
                     <span className="text-[12px] text-slate-400">{n ? `${n} article${n > 1 ? 's' : ''}` : 'Coming soon'}</span>
                   </p>
                   <p className="mt-2 text-[14px] leading-relaxed text-slate-400">{c.blurb}</p>

@@ -68,7 +68,7 @@ function ToolCard({ name, tag, good, stops, cost, us = false }) {
   return (
     <div
       className="mb-4 rounded-2xl border px-5 py-5"
-      style={{ borderColor: us ? 'rgba(0,212,170,.3)' : 'rgba(255,255,255,.07)', background: us ? 'rgba(0,212,170,.04)' : 'rgba(255,255,255,.02)' }}
+      style={{ borderColor: us ? 'rgba(0,212,170,.3)' : 'rgba(10,17,32,.09)', background: us ? 'rgba(0,212,170,.04)' : 'rgba(10,17,32,.02)' }}
     >
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h3 className="font-display text-[19px] font-bold text-white">{name}</h3>
@@ -77,11 +77,11 @@ function ToolCard({ name, tag, good, stops, cost, us = false }) {
       <p className="mt-1 text-[14px] italic text-slate-400">{tag}</p>
       <div className="mt-4 grid gap-4 sm:grid-cols-2">
         <div>
-          <p className="text-[11px] font-bold uppercase tracking-wider text-accent">Good at</p>
+          <p className="text-[11px] font-bold uppercase tracking-wider text-[#00755f]">Good at</p>
           <p className="mt-1 text-[14px] leading-relaxed text-slate-300">{good}</p>
         </div>
         <div>
-          <p className="text-[11px] font-bold uppercase tracking-wider text-rose-400">Where it stops</p>
+          <p className="text-[11px] font-bold uppercase tracking-wider text-[#b8271f]">Where it stops</p>
           <p className="mt-1 text-[14px] leading-relaxed text-slate-300">{stops}</p>
         </div>
       </div>
@@ -249,14 +249,14 @@ export default function BestCryptoRiskManagementToolsIndia() {
         <LI>
           <B>It can’t touch your money.</B> The key it uses can trade and read, but it can’t withdraw. Your funds stay
           in your own exchange wallet. More on that on our{' '}
-          <Link to="/security" className="text-accent hover:underline">security page</Link>.
+          <Link to="/security" className="text-[#00755f] hover:underline">security page</Link>.
         </LI>
       </UL>
 
       <Callout tone="tip" title="If you want to try it">
         Connect a trade-only API key, set your daily loss limit, and you’re covered from that minute. The first 3 days are
-        free. See <Link to="/pricing" className="text-accent hover:underline">pricing</Link>, or start with{' '}
-        <Link to="/blog/daily-loss-limit-crypto-futures" className="text-accent hover:underline">
+        free. See <Link to="/pricing" className="text-[#00755f] hover:underline">pricing</Link>, or start with{' '}
+        <Link to="/blog/daily-loss-limit-crypto-futures" className="text-[#00755f] hover:underline">
           how to pick your daily loss limit
         </Link>{' '}
         so you know what number to type in.
@@ -270,7 +270,7 @@ export default function BestCryptoRiskManagementToolsIndia() {
       <P>
         Everything we say about other tools comes from their own public pages, as of October 2026. Things change. If
         something here is out of date, tell us at{' '}
-        <a href="mailto:support@tradeguardx.com" className="text-accent hover:underline">support@tradeguardx.com</a>{' '}
+        <a href="mailto:support@tradeguardx.com" className="text-[#00755f] hover:underline">support@tradeguardx.com</a>{' '}
         and we’ll fix it.
       </P>
       <P>

@@ -28,12 +28,8 @@ export default function NotFoundPage() {
   }, []);
 
   return (
-    <div className="relative flex min-h-[70vh] items-center justify-center overflow-hidden px-6" style={{ backgroundColor: '#07090f' }}>
+    <div className="relative flex min-h-[70vh] items-center justify-center overflow-hidden px-6" style={{ backgroundColor: '#ffffff' }}>
       <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden>
-        <div
-          className="absolute left-1/2 top-1/4 h-[500px] w-[800px] -translate-x-1/2 rounded-full blur-[160px]"
-          style={{ background: 'radial-gradient(ellipse, rgba(244,63,94,0.05), transparent 65%)' }}
-        />
       </div>
 
       <motion.div
@@ -42,7 +38,7 @@ export default function NotFoundPage() {
         transition={{ duration: 0.45 }}
         className="relative max-w-lg text-center"
       >
-        <p className="text-[11px] font-bold uppercase tracking-[0.18em]" style={{ color: '#fb7185' }}>
+        <p className="text-[11px] font-bold uppercase tracking-[0.18em]" style={{ color: '#b8271f' }}>
           404 · Not found
         </p>
         <h1 className="mt-3 font-display text-5xl font-bold leading-tight text-white md:text-6xl">
@@ -78,7 +74,7 @@ export default function NotFoundPage() {
 
         <p className="mt-8 text-xs text-slate-500">
           Found a broken link? Email{' '}
-          <a href="mailto:support@tradeguardx.com" className="text-accent hover:underline">
+          <a href="mailto:support@tradeguardx.com" className="text-[#00755f] hover:underline">
             support@tradeguardx.com
           </a>{' '}
           and we'll fix it.

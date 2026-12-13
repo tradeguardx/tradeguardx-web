@@ -66,7 +66,7 @@ function GuideShots({ steps, venueName }) {
             <li key={s.alt}>
               <figure
                 className="m-0 overflow-hidden rounded-xl border"
-                style={{ borderColor: 'rgba(255,255,255,0.08)', backgroundColor: 'rgba(255,255,255,0.02)' }}
+                style={{ borderColor: 'rgba(10,17,32,0.09)', backgroundColor: 'rgba(10,17,32,0.025)' }}
               >
                 {/*
                  * The caption goes ABOVE the picture, and the picture is capped
@@ -82,7 +82,7 @@ function GuideShots({ steps, venueName }) {
                 <figcaption className="flex items-start gap-3 px-4 py-3.5">
                   <span
                     className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[12px] font-bold"
-                    style={{ backgroundColor: 'rgba(0,212,170,0.12)', color: '#00d4aa', border: '1px solid rgba(0,212,170,0.35)' }}
+                    style={{ backgroundColor: 'rgba(0,212,170,0.12)', color: '#00755f', border: '1px solid rgba(0,160,128,0.36)' }}
                   >
                     {i + 1}
                   </span>
@@ -94,7 +94,7 @@ function GuideShots({ steps, venueName }) {
                     target="_blank"
                     rel="noreferrer"
                     className="group relative block border-t"
-                    style={{ borderColor: 'rgba(255,255,255,0.06)' }}
+                    style={{ borderColor: 'rgba(10,17,32,0.09)' }}
                   >
                     {/*
                      * Sized by HEIGHT, not width: the venues' captures are
@@ -143,7 +143,7 @@ export default function ExchangeGuidePage() {
   return (
     <>
       <GuideHead venue={venue} guide={guide} url={url} shots={shots} />
-      <div className="relative min-h-screen overflow-hidden" style={{ backgroundColor: '#07090f' }}>
+      <div className="relative min-h-screen overflow-hidden" style={{ backgroundColor: '#ffffff' }}>
         <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden>
           <div
             className="absolute left-1/2 top-0 h-[500px] w-[900px] -translate-x-1/2 rounded-full blur-[160px]"
@@ -153,9 +153,9 @@ export default function ExchangeGuidePage() {
 
         <div className="relative mx-auto max-w-4xl px-6 pb-24 pt-24">
           <nav aria-label="Breadcrumb" className="mb-6 text-[12px] text-slate-500">
-            <Link to="/exchanges" className="hover:text-accent">Exchanges</Link>
+            <Link to="/exchanges" className="hover:text-[#00755f]">Exchanges</Link>
             <span className="px-2">/</span>
-            <Link to={`/exchanges/${venue.slug}`} className="hover:text-accent">{venue.longName}</Link>
+            <Link to={`/exchanges/${venue.slug}`} className="hover:text-[#00755f]">{venue.longName}</Link>
             <span className="px-2">/</span>
             <span className="text-slate-400">{guide.navLabel}</span>
           </nav>
@@ -167,55 +167,55 @@ export default function ExchangeGuidePage() {
             <GuideShots steps={shots} venueName={venue.name} />
           </ArticleBody>
 
-          <section className="mt-14 border-t pt-10" style={{ borderColor: 'rgba(255,255,255,0.07)' }}>
+          <section className="mt-14 border-t pt-10" style={{ borderColor: 'rgba(10,17,32,0.09)' }}>
             <h2 className="mb-4 font-display text-lg font-bold text-white">Read next</h2>
             <ul className="space-y-2.5 text-[15px]">
               {guide.fullGuide && (
                 <li>
-                  <Link to={guide.fullGuide.to} className="text-accent hover:underline">
+                  <Link to={guide.fullGuide.to} className="text-[#00755f] hover:underline">
                     {guide.fullGuide.label}
                   </Link>
                 </li>
               )}
               <li>
-                <Link to={`/exchanges/${venue.slug}`} className="text-accent hover:underline">
+                <Link to={`/exchanges/${venue.slug}`} className="text-[#00755f] hover:underline">
                   {venue.h1} — what it does when you breach a limit
                 </Link>
               </li>
               {lessonFor(venue.slug)?.video && (
                 <li>
-                  <Link to={`/tutorials#${lessonFor(venue.slug).key}`} className="text-accent hover:underline">
+                  <Link to={`/tutorials#${lessonFor(venue.slug).key}`} className="text-[#00755f] hover:underline">
                     {noApiKey ? 'Every setup video in one course' : 'Crypto kill switch tutorials: every setup video in one course'}
                   </Link>
                 </li>
               )}
               {siblings.map((g) => (
                 <li key={g.slug}>
-                  <Link to={`/exchanges/${venue.slug}/${g.slug}`} className="text-accent hover:underline">
+                  <Link to={`/exchanges/${venue.slug}/${g.slug}`} className="text-[#00755f] hover:underline">
                     {g.title}
                   </Link>
                 </li>
               ))}
               <li>
-                <Link to="/help/rules" className="text-accent hover:underline">
+                <Link to="/help/rules" className="text-[#00755f] hover:underline">
                   Every rule you can set, and what each one prevents
                 </Link>
               </li>
               {noApiKey ? (
                 <li>
-                  <Link to="/metatrader" className="text-accent hover:underline">
+                  <Link to="/metatrader" className="text-[#00755f] hover:underline">
                     TradeGuardX for MetaTrader: plans and what is included
                   </Link>
                 </li>
               ) : (
                 <>
                   <li>
-                    <Link to="/help/troubleshooting" className="text-accent hover:underline">
+                    <Link to="/help/troubleshooting" className="text-[#00755f] hover:underline">
                       Troubleshooting a rejected key
                     </Link>
                   </li>
                   <li>
-                    <Link to="/security" className="text-accent hover:underline">
+                    <Link to="/security" className="text-[#00755f] hover:underline">
                       Security: how your API key is stored and scoped
                     </Link>
                   </li>

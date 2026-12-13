@@ -125,7 +125,7 @@ export default function TermsPage() {
         </motion.div>
 
         <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 }} className="mb-12">
-          <span className="inline-block text-accent text-sm font-semibold tracking-wider uppercase mb-4">Legal</span>
+          <span className="inline-block text-[#00755f] text-sm font-semibold tracking-wider uppercase mb-4">Legal</span>
           <h1 className="font-display text-3xl md:text-4xl font-bold text-white mb-3">Terms and Conditions</h1>
           <p className="text-slate-500 text-sm">Last updated: {LAST_UPDATED}</p>
         </motion.div>
@@ -155,7 +155,7 @@ export default function TermsPage() {
                 <p className="mt-4 text-sm leading-relaxed text-slate-400">{section.afterList}</p>
               )}
               {section.email && (
-                <a href={`mailto:${section.email}`} className="inline-flex items-center gap-2 text-accent hover:text-accent-hover transition-colors text-sm font-medium mt-3">
+                <a href={`mailto:${section.email}`} className="inline-flex items-center gap-2 text-[#00755f] hover:text-[#005e4c] transition-colors text-sm font-medium mt-3">
                   {section.email}
                   <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />

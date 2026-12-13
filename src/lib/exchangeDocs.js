@@ -77,9 +77,9 @@ export const HELP_ARTICLES = [
       },
       {
         heading: 'Manual — you fire it yourself',
-        body: 'On Live guard, "Arm the lockout" closes the account to you for a window you pick: 3, 6 or 12 hours. Use it when you can feel the tilt coming and would rather not test your own discipline. The red Kill switch button in the top bar opens the same dialog from any screen.',
+        body: 'On Live guard, "Arm the lockout" closes the account to you for a window you pick: 3, 6 or 12 hours, or a break of 1, 3 or 7 days. Use it when you can feel the tilt coming and would rather not test your own discipline. The red Kill switch button in the top bar opens the same dialog from any screen.',
         list: [
-          { bold: 'You must be flat first:', text: 'it refuses to arm while a position is open — "a lockout can\'t be started mid-trade". Close your position, then arm it. This is the one way the manual switch differs from a rule breach, which closes for you.' },
+          { bold: 'With a trade open, you choose:', text: 'keep the trade, with its stop loss and target, while every new trade is closed, or close everything and lock now.' },
           { bold: 'There is no cancel:', text: 'once armed you cannot call it off. Only the clock lifts it. Support can lift it if something real has happened.' },
           { bold: 'You can extend, never shorten:', text: 'arming again for longer pushes the release out. Arming for less keeps the lock you already have — otherwise re-arming for one hour would be an off button.' },
           { bold: 'It asks twice:', text: 'a confirm step spells out the window before it arms, because you cannot undo it afterwards.' },
@@ -102,9 +102,9 @@ export const HELP_ARTICLES = [
           { bold: 'Daily loss / profit target / max trades:', text: 'until your next daily reset, early morning your time (05:00; 05:30 in India).' },
           { bold: 'Loss streak, soft tier:', text: 'a fixed window from when it fired — 3 hours by default.' },
           { bold: 'Loss streak, hard tier:', text: 'a longer fixed window — 12 hours by default. When it lifts, your session resets.' },
-          { bold: 'Manual lockout:', text: 'exactly the 3, 6 or 12 hours you picked.' },
+          { bold: 'Manual lockout:', text: 'exactly the window you picked: 3, 6 or 12 hours, or a break of 1, 3 or 7 days.' },
         ],
-        note: 'Fixed-duration locks are clamped to a maximum of 24 hours, so no configuration can lock you out indefinitely.',
+        note: 'A losing-streak lock can never be set longer than 24 hours, so no rule setting can lock you out indefinitely. The longest lock is a 7-day break, and only you can start one.',
       },
       {
         heading: 'While a lock is running',
@@ -117,29 +117,101 @@ export const HELP_ARTICLES = [
       },
       {
         heading: 'Where to watch it',
-        body: 'The Live dashboard shows the countdown to release, and the header carries a "Locked" pill from any page so you can see it without going looking. The activity feed names the rule that fired and the trades it closed.',
+        body: 'Live guard shows the countdown to release, and the header carries a "Locked" pill from any page so you can see it without going looking. The activity feed names the rule that fired and the trades it closed.',
       },
     ],
   },
   {
-    slug: 'rules',
-    navTitle: 'Your rules',
-    title: 'Which trading rules can be automated?',
-    intro:
-      'Rules are configured per account on the Rules page — each has its own "How it works" toggle with full detail. In short:',
-    sections: [
+    "slug": "rules",
+    "navTitle": "Your rules",
+    "title": "Which trading rules can be automated?",
+    "intro": "TradeGuardX has seven rules. You switch on the ones you want for each account on the Rules page, set your numbers once, and the engine checks every fill against them. Four of them close your trades and lock the account. One closes a single trade. Two only alert you.",
+    "sections": [
       {
-        list: [
-          { bold: 'Daily Loss Protection:', text: 'closes everything and locks the day when your trading loss hits the limit (deposits are ignored).' },
-          { bold: 'Daily Profit Target:', text: 'a soft lock — once you BOOK your target and are flat, the day locks. It never force-closes an open winner.' },
-          { bold: 'Risk Per Trade:', text: 'auto-closes a single position whose stop-loss implies more risk than your limit.' },
-          { bold: 'Max Trades / Day:', text: 'locks new trades once you hit your daily count (blocked trades don\'t count).' },
-          { bold: 'Close After N Losses:', text: 'pauses trading after a run of losing trades; a win resets the streak.' },
-          { bold: 'Max Drawdown:', text: 'an account-life floor that alerts on deep drawdown (doesn\'t reset daily).' },
-          { bold: 'Stop-Loss Protection:', text: 'warns when a position sits open without a stop attached.' },
-        ],
+        "heading": "Rules that close everything and lock the account",
+        "body": "These four fire the kill switch: open orders are cancelled, open positions are closed, and the account is locked. Anything you open during the lock is closed straight away.",
+        "list": [
+          {
+            "bold": "Daily Loss Protection:",
+            "text": "you set the most you are willing to lose in a day, and a warning level before it. When today's trading loss reaches the limit, everything is closed and the account stays locked until your next daily reset. Open trades count as well as closed ones, and deposits are ignored."
+          },
+          {
+            "bold": "Max Trades Per Day:",
+            "text": "you set how many trades you allow yourself. Once you reach the count, the account locks until your next daily reset. Trades that are closed during a lock do not count against you."
+          },
+          {
+            "bold": "Close After N Losses:",
+            "text": "a break after a run of losing trades. It has two levels: a short lock after a few losses in a row (3 losses and 3 hours unless you change them) and a longer one if the run continues (5 losses and 12 hours). A winning trade resets the count. The number of losses has to be lower than your max trades per day."
+          },
+          {
+            "bold": "Daily Profit Target:",
+            "text": "locks the day once you have made what you set out to make, so a good day stays a good day. You choose what happens at the target; the three choices are below."
+          }
+        ]
       },
-    ],
+      {
+        "heading": "Daily Profit Target: three ways to end a winning day",
+        "list": [
+          {
+            "bold": "Lock once you are flat:",
+            "text": "the default. When your profit reaches the target, the day locks as soon as you have no open trade. We never close a winning trade for you."
+          },
+          {
+            "bold": "Close and lock at the target:",
+            "text": "the moment today's profit, booked plus open, touches the target, we close your open trades and lock the day."
+          },
+          {
+            "bold": "Trail, then close and lock:",
+            "text": "at the target we protect part of the profit and raise that level as profit grows. If profit falls back to it, we close your open trades and lock the day."
+          }
+        ]
+      },
+      {
+        "heading": "The rule that closes one trade",
+        "list": [
+          {
+            "bold": "Risk Per Trade:",
+            "text": "you set the most you will risk on a single trade as a share of your account. If a position's stop loss puts more than that at risk, that one position is closed. Your other trades and orders are left alone and the account is not locked."
+          }
+        ]
+      },
+      {
+        "heading": "Rules that only alert you",
+        "body": "These two never close a trade and never lock the account. Do not rely on them to stop a loss.",
+        "list": [
+          {
+            "bold": "Stop Loss Protection:",
+            "text": "tells you when a new position has been open for a short while without a stop loss attached. You choose how long it waits."
+          },
+          {
+            "bold": "Max Drawdown Lock:",
+            "text": "tells you when the account has fallen past your chosen percentage. Despite the name, today it is alert only."
+          }
+        ]
+      },
+      {
+        "heading": "What a rule needs before it can act",
+        "list": [
+          {
+            "bold": "A key that can trade:",
+            "text": "with a read-only key every rule shows \"Alerts only\". We can see the breach and tell you, but we cannot close anything."
+          },
+          {
+            "bold": "A working connection:",
+            "text": "if the key is removed or rejected, rules show \"Not working yet\" until you reconnect."
+          },
+          {
+            "bold": "An active plan:",
+            "text": "without one, rules are saved but not enforced."
+          }
+        ],
+        "note": "The Rules page says which of these you are in at the top: Protected, Alerts only, Not working or No rules on."
+      },
+      {
+        "heading": "Changing a rule later",
+        "body": "Rules are meant to be set while you are calm and left alone. Once rule lock is on, a rule that is switched on cannot be loosened, tightened or switched off until the lock ends. Switching on a new rule is always allowed. The Rule lock article explains the options."
+      }
+    ]
   },
   {
     slug: 'changing-rules',
@@ -169,33 +241,227 @@ export const HELP_ARTICLES = [
     ],
   },
   {
-    slug: 'live-dashboard',
-    navTitle: 'The Live dashboard',
-    title: 'Watching a trading session in real time',
-    intro:
-      'The Live tab is your session cockpit — everything about the current trading day in one place.',
-    sections: [
+    "slug": "live-dashboard",
+    "navTitle": "Live guard",
+    "title": "Watching a trading session in real time",
+    "intro": "Live guard is the screen to keep open while you trade. It shows where today stands against your limits, what is open right now, and what each rule is doing, and it updates as your trades fill.",
+    "sections": [
       {
-        body:
-          'It shows a state-driven hero (clear / cooldown / day-locked / target-hit) with your day\'s P&L and an unlock countdown, three at-a-glance meters (trades left, losses before cooldown, loss buffer), and a card for every active guardrail with its live status. The Activity tab groups today\'s trades with their lifecycle events and exactly which rules fired on each.',
+        "heading": "The status line",
+        "body": "A strip at the top says in a word or two what the guard is doing right now.",
+        "list": [
+          {
+            "bold": "Guard live:",
+            "text": "your rules are armed and we can close positions from our servers."
+          },
+          {
+            "bold": "Getting close:",
+            "text": "you have used half of today's loss budget, or you have one trade left."
+          },
+          {
+            "bold": "Near the limit:",
+            "text": "you have used 80% or more of the loss budget, or reached your trade cap."
+          },
+          {
+            "bold": "Locked out:",
+            "text": "a rule or your own lockout has closed the day. New trades on this account are closed."
+          },
+          {
+            "bold": "Watching:",
+            "text": "your key is read-only, so we can alert you but cannot close anything."
+          },
+          {
+            "bold": "Not watching:",
+            "text": "no key is connected, so nothing on this account is being watched."
+          },
+          {
+            "bold": "Delayed or Reconnecting:",
+            "text": "no update has arrived for a while with a position open. The figures shown are the last ones we received."
+          }
+        ]
       },
-    ],
+      {
+        "heading": "Today's numbers",
+        "body": "The main card shows today's profit or loss for the session with a one-line summary, for example how far into the loss budget you are. Four tiles sit beside it:",
+        "list": [
+          {
+            "bold": "Loss budget left:",
+            "text": "how much more you can lose before the day is closed."
+          },
+          {
+            "bold": "Trades today:",
+            "text": "trades taken against your cap, with a dot for each one."
+          },
+          {
+            "bold": "Toward target:",
+            "text": "how close you are to your daily profit target."
+          },
+          {
+            "bold": "Rules armed:",
+            "text": "how many of your rules are switched on."
+          }
+        ],
+        "note": "Under the tiles, one bar runs from your loss limit on the left, through breakeven, to your profit target on the right, with a marker for where you are now."
+      },
+      {
+        "heading": "Open positions and the rule panel",
+        "list": [
+          {
+            "bold": "Open positions:",
+            "text": "every open trade with its side, size, entry, stop and unrealised profit or loss. Open trades count toward your loss budget. When you have nothing open it says you are flat."
+          },
+          {
+            "bold": "Rule panel:",
+            "text": "one card for each rule you switched on, with its status against this account: Armed, Close, Triggered, Target hit or Alerts only, and a line such as how many trades you have left today."
+          }
+        ]
+      },
+      {
+        "heading": "When the account is locked",
+        "body": "The main card changes to a countdown: \"Trading resumes in\", the time the lock releases, and whether a rule started it or you did. While it runs, new orders are closed, rule and key changes are blocked, and your journal and reviews stay open."
+      },
+      {
+        "heading": "The activity drawer",
+        "body": "The Activity button opens a list of what the guard did in the last 24 hours: every trade and every lock, each with a one-line reason, such as \"Daily loss limit hit — account locked until your reset\". A second tab explains how each rule works."
+      },
+      {
+        "heading": "Commitment controls",
+        "body": "Two switches you set while calm. Neither can be undone by you.",
+        "list": [
+          {
+            "bold": "Manual kill switch:",
+            "text": "lock yourself out of the account for 3, 6 or 12 hours, or take a break of 1, 3 or 7 days. If a trade is open you choose between keeping it, with its stop loss and target, while every new trade is closed, or closing everything and locking now. There is no cancel. Only the clock ends it, or support if something real has happened."
+          },
+          {
+            "bold": "Rule lock:",
+            "text": "how long your active rules hold before you can edit them: Off, 3, 7 or 30 days. Seven days is the default."
+          }
+        ],
+        "note": "The red Kill switch button in the top bar opens the same lockout from any page."
+      }
+    ]
   },
   {
-    slug: 'troubleshooting',
-    navTitle: 'Troubleshooting',
-    title: 'Why is my exchange API key not working?',
-    intro: 'Why an exchange API key gets rejected or stops enforcing, and how to fix it: a region mismatch, a read-only key, a disconnected key or a delayed feed.',
-    sections: [
+    "slug": "troubleshooting",
+    "navTitle": "Troubleshooting",
+    "title": "Why is my exchange API key not working?",
+    "intro": "Why an exchange API key gets rejected or stops enforcing, and how to fix it: a region mismatch, a read-only key, a disconnected key or a delayed feed.",
+    "sections": [
       {
-        list: [
-          { bold: '"The exchange rejected the API credentials":', text: 'on Delta, usually a region mismatch (India vs Global key), a brand-new key (Delta needs ~5 minutes), or the Trading permission not enabled. On CoinDCX, usually the IP binding — the key must be bound to our IP, or bound to nothing at all.' },
-          { bold: '"Unprotected" banner:', text: 'no enforcing key is connected — the key was disconnected or is read-only. Reconnect a Trading-scoped, IP-whitelisted key.' },
-          { bold: 'Rules not enforcing:', text: 'confirm the account shows "Protected" in the header and that the key is allowed to trade and pinned to our IP.' },
-          { bold: 'CoinDCX spot trades missing:', text: 'expected — we read futures only. Spot is neither enforced nor carried into the tax centre.' },
-          { bold: 'Feed delayed:', text: 'a brief note that the last known equity is shown; it clears automatically when the feed catches up.' },
+        "heading": "The exchange rejected the key when you connected",
+        "body": "The connect screen names the reason when the exchange gives one. The usual causes:",
+        "list": [
+          {
+            "bold": "Trading permission is not selected:",
+            "text": "the key can read your account but cannot place or close orders. Make a new key with trading turned on. Never turn on withdrawals; we refuse a key that can withdraw."
+          },
+          {
+            "bold": "Our IP is not whitelisted:",
+            "text": "Delta Exchange, Shark Exchange, Bybit and Exness need our address, 13.205.214.83, added to the key. On CoinDCX it is optional, but if you bind the key to an IP it must be ours."
+          },
+          {
+            "bold": "Wrong Delta region:",
+            "text": "a Delta India key will not work as a Delta Global key, or the other way round. The error looks the same as a bad key, so check which site you made it on."
+          },
+          {
+            "bold": "Brand-new Delta key:",
+            "text": "Delta takes about five minutes to activate a new key. Wait, then try again."
+          },
+          {
+            "bold": "Bybit demo or another Bybit site:",
+            "text": "a Demo Trading key, or a key made on a different Bybit site, is not accepted. Make the key on the Bybit site you trade on."
+          }
         ],
+        "note": "Each exchange has its own step-by-step guide with screenshots. They are linked from the Setting up box on this page."
       },
-    ],
+      {
+        "heading": "It says \"Alerts only\" or \"Watching only\"",
+        "body": "Your key is connected but read-only. Everything looks normal and alerts still arrive, but we cannot close a position or lock the account. Replace it with a key that has trading permission and protection starts from your next trade.",
+        "note": "If your plan has ended you see the same wording with a different explanation: the key is fine and the kill switch is off until the plan is active again."
+      },
+      {
+        "heading": "\"Your API key was rejected\" after it had been working",
+        "body": "The exchange has started refusing the key. It was revoked, deleted or has expired. We stop watching the account, so trades you open are not protected and we cannot see them close. Connect a new key on the Connect key page to switch the guard back on.",
+        "list": [
+          {
+            "bold": "Trades marked \"Not tracked\":",
+            "text": "the key stopped working while the trade was open, so we never saw it close. Its exit and result are unknown."
+          },
+          {
+            "bold": "Trades marked \"Not blocked\":",
+            "text": "a trade was opened during a lockout and we could not close it, for example because the key had been removed or the exchange refused the close. It counts as a trade."
+          },
+          {
+            "bold": "Trades marked \"Not closed\":",
+            "text": "a rule should have closed the trade but nothing could act on it."
+          }
+        ]
+      },
+      {
+        "heading": "MetaTrader 4 or 5 will not connect",
+        "list": [
+          {
+            "bold": "Use the trading password:",
+            "text": "the main (master) password for the account, not the investor password. The investor password can only read, so we could not close a trade for you."
+          },
+          {
+            "bold": "Copy the server name exactly:",
+            "text": "it must match what MetaTrader shows on its login screen. If we cannot find it, we suggest the closest names to pick from."
+          },
+          {
+            "bold": "Give it time:",
+            "text": "the first connection can take up to 10 minutes. The page moves on by itself when the broker answers."
+          },
+          {
+            "bold": "Still waiting after 10 minutes:",
+            "text": "check the server name and password, then start over. It usually means the broker did not accept the login."
+          }
+        ]
+      },
+      {
+        "heading": "Alerts are not arriving",
+        "body": "Alerts are set up on the Alert channels page, in the menu under your name.",
+        "list": [
+          {
+            "bold": "Telegram shows \"Waiting for Start\":",
+            "text": "open the bot and press Start to finish linking."
+          },
+          {
+            "bold": "WhatsApp shows \"Stopped\":",
+            "text": "you replied STOP, so we stopped all messages. Send START to us on WhatsApp or switch it on again, then use Send test message."
+          },
+          {
+            "bold": "Email is slow:",
+            "text": "email often lands after the position is already closed. Use Telegram or WhatsApp for anything urgent."
+          },
+          {
+            "bold": "You only get some alerts:",
+            "text": "check \"How much to send\". On \"Critical only\" you will not get warnings."
+          }
+        ],
+        "note": "The guard acts whether or not an alert reaches you. Alerts are how you find out that it did."
+      },
+      {
+        "heading": "Other things you may see",
+        "list": [
+          {
+            "bold": "Delayed or Reconnecting on Live guard:",
+            "text": "no update has arrived for a few seconds while a position is open. The figures are the last ones we received, and the note clears by itself when the feed catches up."
+          },
+          {
+            "bold": "CoinDCX spot trades missing:",
+            "text": "expected. We read futures only. Spot is neither enforced nor carried into the tax centre."
+          },
+          {
+            "bold": "An Exness index trade was not closed:",
+            "text": "Exness does not let apps close index trades through its API, so no rule or lock can close one."
+          },
+          {
+            "bold": "The kill switch button is greyed out:",
+            "text": "it works once a key that can trade is connected and your plan is active."
+          }
+        ]
+      }
+    ]
   },
 ];

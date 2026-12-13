@@ -9,9 +9,9 @@ import { MOMENTS, TOOLS } from './badMoments';
  * article's summary table is built from the same verdicts and cannot drift.
  */
 const VERDICT = {
-  yes: { label: 'Steps in', color: '#00d4aa', bg: 'rgba(0,212,170,.10)', icon: '✓' },
-  some: { label: 'Partly', color: '#f59e0b', bg: 'rgba(245,158,11,.10)', icon: '~' },
-  no: { label: 'Doesn’t', color: '#94a3b8', bg: 'rgba(148,163,184,.06)', icon: '✕' },
+  yes: { label: 'Steps in', color: '#00755f', bg: 'rgba(0,212,170,.10)', icon: '✓' },
+  some: { label: 'Partly', color: '#a15600', bg: 'rgba(245,158,11,.10)', icon: '~' },
+  no: { label: 'Doesn’t', color: '#5b6a80', bg: 'rgba(10,17,32,.05)', icon: '✕' },
 };
 
 export default function BadMomentTest() {
@@ -56,13 +56,13 @@ export default function BadMomentTest() {
                 className="bv-cell grid grid-cols-[1fr_auto] items-start gap-3 rounded-xl border px-3.5 py-3 sm:grid-cols-[11rem_1fr_auto]"
                 style={{
                   '--delay': `${0.2 + i * 0.12}s`,
-                  borderColor: t.us ? 'rgba(0,212,170,.25)' : 'rgba(255,255,255,.06)',
-                  background: 'rgba(255,255,255,.02)',
+                  borderColor: t.us ? 'rgba(0,160,128,.36)' : 'rgba(10,17,32,.08)',
+                  background: '#ffffff',
                 }}
               >
                 <span className="text-[14px] font-semibold text-white">
                   {t.name}
-                  {t.us && <span className="ml-1.5 text-[10px] font-bold uppercase tracking-wider text-accent">ours</span>}
+                  {t.us && <span className="ml-1.5 text-[10px] font-bold uppercase tracking-wider text-[#00755f]">ours</span>}
                 </span>
                 <span
                   className="bv-stamp inline-flex items-center gap-1.5 self-start whitespace-nowrap rounded-full px-2.5 py-1 text-[12px] font-bold sm:order-last"

@@ -64,12 +64,12 @@ export default function ForgotPasswordPage() {
           </p>
         </div>
 
-        <div className="rounded-2xl border border-surface-700/50 bg-surface-900/70 p-7 shadow-xl shadow-black/25 backdrop-blur-xl sm:p-8">
+        <div className="rounded-2xl border border-surface-700/50 bg-surface-900/70 p-7 shadow-[0_1px_2px_rgba(10,17,32,.04),0_12px_32px_-18px_rgba(10,17,32,.14)] backdrop-blur-xl sm:p-8">
           {sent ? (
             <div className="text-center">
               <span
                 className="mx-auto mb-5 flex h-12 w-12 items-center justify-center rounded-full"
-                style={{ backgroundColor: 'rgba(0,212,170,0.12)', color: 'var(--accent, #00d4aa)' }}
+                style={{ backgroundColor: 'rgba(0,212,170,0.12)', color: '#00755f' }}
               >
                 <svg width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75" />
@@ -84,7 +84,7 @@ export default function ForgotPasswordPage() {
                 <button
                   type="button"
                   onClick={() => setSent(false)}
-                  className="text-accent transition-colors hover:text-accent-hover"
+                  className="text-[#00755f] transition-colors hover:text-[#005c4b]"
                 >
                   try another address
                 </button>
@@ -128,7 +128,7 @@ export default function ForgotPasswordPage() {
         </div>
 
         <p className="mt-7 text-center text-[14px] text-slate-600">
-          <Link to="/login" className="font-medium text-accent transition-colors hover:text-accent-hover">
+          <Link to="/login" className="font-medium text-[#00755f] transition-colors hover:text-[#005c4b]">
             Back to sign in
           </Link>
         </p>

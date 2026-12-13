@@ -26,15 +26,15 @@ export default function ReviewLinkPage() {
   }, [token]);
 
   return (
-    <div className="min-h-screen" style={{ backgroundColor: '#07090f' }}>
+    <div className="min-h-screen" style={{ backgroundColor: '#ffffff' }}>
       <div className="mx-auto max-w-2xl px-4 pb-24 pt-24 sm:px-6">
-        <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-accent">TradeGuardX reviews</p>
+        <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#00755f]">TradeGuardX reviews</p>
         <p className="mt-2 text-[15px] leading-relaxed text-slate-400">Takes a minute. Good or bad, it goes up as you write it.</p>
-        <div className="mt-8 rounded-2xl border p-5 sm:p-6" style={{ borderColor: 'rgba(255,255,255,0.08)', background: 'rgba(255,255,255,0.02)' }}>
+        <div className="mt-8 rounded-2xl border p-5 sm:p-6" style={{ borderColor: 'rgba(10,17,32,0.09)', background: '#ffffff' }}>
           {error ? (
             <div>
               <p className="text-[15px] text-rose-400" role="alert">{error}</p>
-              <Link to="/dashboard/review" className="mt-4 inline-block text-[14px] font-semibold text-accent hover:underline">
+              <Link to="/dashboard/review" className="mt-4 inline-block text-[14px] font-semibold text-[#00755f] hover:underline">
                 Sign in and review from your dashboard →
               </Link>
             </div>

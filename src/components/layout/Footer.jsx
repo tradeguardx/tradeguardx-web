@@ -93,25 +93,28 @@ export default function Footer() {
   return (
     <footer className="relative">
       {/* Top callout band — small CTA strip above the link grid. */}
-      <div className="border-y border-white/[0.05] bg-white/[0.01]">
+      {/* The closing ask: one lit panel, the last thing on every public page. */}
+      <div className="px-6 pb-4">
         <motion.div
           initial={{ opacity: 0, y: 12 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          className="mx-auto flex max-w-7xl flex-col items-start gap-5 px-6 py-10 md:flex-row md:items-center md:justify-between md:py-8"
+          className="relative mx-auto flex max-w-7xl flex-col items-center gap-7 overflow-hidden rounded-[28px] border border-[rgba(0,160,128,0.22)] px-6 py-14 text-center md:py-16"
+          style={{ background: 'radial-gradient(60% 120% at 50% 0%, rgba(0,184,148,0.16), transparent 70%), radial-gradient(40% 90% at 92% 100%, rgba(79,110,247,0.10), transparent 70%), #ffffff', boxShadow: '0 1px 2px rgba(10,17,32,.05), 0 30px 60px -36px rgba(10,17,32,.22)' }}
         >
           <div>
-            <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-accent">
+            <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-accent">
               Ready when you are
             </p>
-            <h3 className="mt-2 font-display text-xl font-bold text-white md:text-2xl">
+            <h3 className="mx-auto mt-3 max-w-2xl font-display text-3xl font-extrabold text-white md:text-[44px] md:leading-[1.08]" style={{ textWrap: 'balance' }}>
               Stop the next mistake before it happens.
             </h3>
           </div>
           <div className="flex items-center gap-3">
             <Link
               to="/signup"
-              className="inline-flex items-center gap-2 rounded-xl bg-accent px-5 py-2.5 text-sm font-semibold text-[#0a0c10] shadow-lg shadow-accent/20 transition hover:bg-accent/90 active:scale-[0.98]"
+              className="inline-flex items-center gap-2 rounded-xl px-6 py-3.5 text-[15px] font-semibold text-[#052418] transition hover:-translate-y-0.5 active:translate-y-0"
+              style={{ background: 'linear-gradient(180deg,#14e0b6,#00c9a2)', boxShadow: 'inset 0 1px 0 rgba(255,255,255,.45), 0 0 0 1px rgba(0,140,112,.55), 0 10px 22px -10px rgba(0,150,120,.65)' }}
             >
               Start free trial
               <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -120,7 +123,7 @@ export default function Footer() {
             </Link>
             <Link
               to="/support"
-              className="inline-flex items-center gap-2 rounded-xl border border-white/[0.08] bg-white/[0.03] px-5 py-2.5 text-sm font-semibold text-slate-300 transition hover:border-white/[0.15] hover:text-white"
+              className="inline-flex items-center gap-2 rounded-xl border border-white/[0.12] bg-surface-950 px-6 py-3.5 text-[15px] font-semibold text-slate-300 transition hover:border-white/[0.2] hover:text-white"
             >
               Talk to us
             </Link>

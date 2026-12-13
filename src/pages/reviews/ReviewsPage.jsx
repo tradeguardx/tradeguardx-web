@@ -77,14 +77,14 @@ export default function ReviewsPage() {
   const max = stats ? Math.max(1, ...Object.values(stats.histogram)) : 1;
 
   return (
-    <div className="rvw relative min-h-screen overflow-hidden" style={{ backgroundColor: '#07090f' }}>
+    <div className="rvw relative min-h-screen overflow-hidden" style={{ backgroundColor: '#ffffff' }}>
       <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden>
         <div className="absolute left-1/2 top-0 h-[480px] w-[900px] -translate-x-1/2 rounded-full blur-[160px]" style={{ background: 'radial-gradient(ellipse, rgba(245,179,1,0.06), transparent 65%)' }} />
       </div>
 
       <div className="relative mx-auto max-w-5xl px-4 pb-24 pt-24 sm:px-6">
         <header className="max-w-3xl">
-          <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-accent">Reviews</p>
+          <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#00755f]">Reviews</p>
           <h1 className="mt-3 font-display text-4xl font-bold leading-tight text-white md:text-5xl">TradeGuardX reviews: what traders say, unfiltered</h1>
           <p className="mt-4 text-lg leading-relaxed text-slate-400">
             Every review here is from someone who connected a real exchange or MetaTrader account, and every one is published as
@@ -150,7 +150,7 @@ export default function ReviewsPage() {
                       onClick={() => setExchange(e.name)}
                       aria-pressed={exchange === e.name}
                       className={`rounded-full border px-3 py-1.5 text-[12.5px] font-semibold transition-colors ${
-                        exchange === e.name ? 'border-accent/60 bg-accent/10 text-accent' : 'border-white/10 text-slate-400 hover:text-slate-200'
+                        exchange === e.name ? 'border-accent/60 bg-accent/10 text-[#00755f]' : 'border-white/10 text-slate-400 hover:text-slate-200'
                       }`}
                     >
                       {e.name || 'All'}
@@ -164,7 +164,7 @@ export default function ReviewsPage() {
             <Link
               to="/dashboard/review"
               className="block rounded-2xl border px-5 py-4 transition-colors hover:border-white/20"
-              style={{ borderColor: 'rgba(0,212,170,.3)', background: 'rgba(0,212,170,.05)' }}
+              style={{ borderColor: 'rgba(0,160,128,.36)', background: 'rgba(0,184,148,.06)' }}
             >
               <p className="text-[14px] font-bold text-white">Trade with TradeGuardX?</p>
               <p className="mt-1 text-[13px] text-slate-400">Leave your review. It goes up as written. →</p>
@@ -180,7 +180,7 @@ export default function ReviewsPage() {
               <p className="mb-4 text-[13px] text-slate-400">
                 Showing {data?.total ?? 0} {rating ? `${rating}-star ` : ''}review{data?.total === 1 ? '' : 's'}
                 {exchange ? ` from ${exchange} traders` : ''}.{' '}
-                <button type="button" className="font-semibold text-accent hover:underline" onClick={() => { setRating(0); setExchange(''); }}>
+                <button type="button" className="font-semibold text-[#00755f] hover:underline" onClick={() => { setRating(0); setExchange(''); }}>
                   Show all
                 </button>
               </p>
@@ -218,17 +218,17 @@ export default function ReviewsPage() {
               <h2 className="font-display text-xl font-bold text-white">Questions about these reviews</h2>
               <div className="mt-4 space-y-3">
                 {REVIEW_FAQ.map((f) => (
-                  <details key={f.q} className="group rounded-xl border px-5 py-4" style={{ borderColor: 'rgba(255,255,255,0.07)', backgroundColor: 'rgba(255,255,255,0.02)' }}>
+                  <details key={f.q} className="group rounded-xl border px-5 py-4" style={{ borderColor: 'rgba(10,17,32,0.09)', backgroundColor: '#ffffff' }}>
                     <summary className="flex cursor-pointer list-none items-start justify-between gap-4 text-[15px] font-semibold text-slate-100 marker:hidden">
                       {f.q}
-                      <span className="mt-0.5 text-accent transition-transform group-open:rotate-45" aria-hidden>+</span>
+                      <span className="mt-0.5 text-[#00755f] transition-transform group-open:rotate-45" aria-hidden>+</span>
                     </summary>
                     <p className="mt-3 text-[14px] leading-relaxed text-slate-400">
                       {f.a}
                       {f.q.startsWith('Is TradeGuardX safe') && (
                         <>
                           {' '}
-                          <Link to="/security" className="text-accent hover:underline">How we store and scope your key →</Link>
+                          <Link to="/security" className="text-[#00755f] hover:underline">How we store and scope your key →</Link>
                         </>
                       )}
                     </p>
@@ -237,7 +237,7 @@ export default function ReviewsPage() {
               </div>
               <p className="mt-5 text-[12.5px] text-slate-400">
                 Think a review shouldn’t be here, or that we got one wrong? Email{' '}
-                <a href="mailto:support@tradeguardx.com" className="text-accent underline underline-offset-2">support@tradeguardx.com</a>.
+                <a href="mailto:support@tradeguardx.com" className="text-[#00755f] underline underline-offset-2">support@tradeguardx.com</a>.
               </p>
             </div>
           </section>

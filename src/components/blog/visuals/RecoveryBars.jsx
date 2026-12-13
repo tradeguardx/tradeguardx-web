@@ -24,9 +24,9 @@ export default function RecoveryBars() {
           const over = gain >= 99.5;
           return (
             <div key={loss} className="grid grid-cols-[3.5rem_1fr_1fr] items-center gap-2 sm:grid-cols-[4rem_1fr_1fr] sm:gap-3">
-              <p className="bv-num text-right text-[13px] font-bold text-rose-400">−{loss}%</p>
+              <p className="bv-num text-right text-[13px] font-bold text-[#b8271f]">−{loss}%</p>
               {/* loss bar grows right-to-left toward the centre */}
-              <div className="flex h-5 justify-end rounded-l-md" style={{ background: 'rgba(255,255,255,.03)' }}>
+              <div className="flex h-5 justify-end rounded-l-md" style={{ background: 'rgba(10,17,32,.05)' }}>
                 <div
                   className="bv-bar h-5 rounded-l-md"
                   style={{
@@ -37,7 +37,7 @@ export default function RecoveryBars() {
                   }}
                 />
               </div>
-              <div className="relative flex h-5 items-center rounded-r-md" style={{ background: 'rgba(255,255,255,.03)' }}>
+              <div className="relative flex h-5 items-center rounded-r-md" style={{ background: 'rgba(10,17,32,.05)' }}>
                 <div
                   className="bv-bar h-5 rounded-r-md"
                   style={{
@@ -54,7 +54,7 @@ export default function RecoveryBars() {
                     '--delay': `${1 + i * 0.12}s`,
                     left: over ? 'auto' : `calc(${Math.min(gain, 100)}% + 6px)`,
                     right: over ? '6px' : 'auto',
-                    color: over ? '#07090f' : '#e2e8f0',
+                    color: '#0a1120',
                   }}
                 >
                   +{fmt(gain)}%{gain > 100 ? ' →' : ''}

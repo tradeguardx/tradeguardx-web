@@ -6,10 +6,10 @@ const ToastContext = createContext(null);
 
 const TONE = {
   success: {
-    bar: 'bg-[var(--mint-solid,#34d399)]',
-    iconBg: 'bg-[var(--mint-tint,rgba(52,211,153,0.15))]',
-    iconColor: 'text-[var(--mint,#34d399)]',
-    glow: 'var(--glow-mint, 0 14px 40px -10px rgba(16, 185, 129, 0.35))',
+    bar: 'bg-[var(--mint-solid,#00b894)]',
+    iconBg: 'bg-[var(--mint-tint,rgba(0,184,148,0.13))]',
+    iconColor: 'text-[var(--mint,#00755f)]',
+    glow: 'var(--shadow-pop, 0 18px 60px -12px rgba(15,23,42,0.28), 0 0 0 1px rgba(15,23,42,0.06))',
     icon: (
       <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.4} d="M5 13l4 4L19 7" />
@@ -17,10 +17,10 @@ const TONE = {
     ),
   },
   error: {
-    bar: 'bg-[var(--red-solid,#fb7185)]',
-    iconBg: 'bg-[var(--red-tint,rgba(251,113,133,0.15))]',
-    iconColor: 'text-[var(--red,#fb7185)]',
-    glow: 'var(--shadow-pop, 0 14px 40px -10px rgba(244, 63, 94, 0.35))',
+    bar: 'bg-[var(--red-solid,#e5463c)]',
+    iconBg: 'bg-[var(--red-tint,rgba(217,45,32,0.08))]',
+    iconColor: 'text-[var(--red,#b8271f)]',
+    glow: 'var(--shadow-pop, 0 18px 60px -12px rgba(15,23,42,0.28), 0 0 0 1px rgba(15,23,42,0.06))',
     icon: (
       <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.4} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -28,10 +28,10 @@ const TONE = {
     ),
   },
   info: {
-    bar: 'bg-[var(--mint-solid,#22d3ee)]',
-    iconBg: 'bg-[var(--mint-tint,rgba(34,211,238,0.15))]',
-    iconColor: 'text-[var(--mint,#22d3ee)]',
-    glow: 'var(--shadow-pop, 0 14px 40px -10px rgba(34, 211, 238, 0.35))',
+    bar: 'bg-[var(--mint-solid,#00b894)]',
+    iconBg: 'bg-[var(--mint-tint,rgba(0,184,148,0.13))]',
+    iconColor: 'text-[var(--mint,#00755f)]',
+    glow: 'var(--shadow-pop, 0 18px 60px -12px rgba(15,23,42,0.28), 0 0 0 1px rgba(15,23,42,0.06))',
     icon: (
       <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.4} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -53,9 +53,9 @@ function ToastItem({ toast, onClose }) {
       transition={{ type: 'spring', stiffness: 320, damping: 28 }}
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
-      className="relative w-full overflow-hidden rounded-2xl border border-[var(--line-strong,rgba(255,255,255,0.08))] backdrop-blur-xl"
+      className="relative w-full overflow-hidden rounded-2xl border border-[var(--line-strong,rgba(10,17,32,0.12))] backdrop-blur-xl"
       style={{
-        background: 'color-mix(in srgb, var(--surface, #12161e) 92%, transparent)',
+        background: 'color-mix(in srgb, var(--surface, #ffffff) 92%, transparent)',
         boxShadow: tone.glow,
       }}
     >
@@ -74,17 +74,17 @@ function ToastItem({ toast, onClose }) {
         </div>
 
         <div className="flex-1 min-w-0">
-          <p className="text-[13px] font-semibold text-[var(--ink,#fff)] leading-snug tracking-[-0.005em]">
+          <p className="text-[13px] font-semibold text-[var(--ink,#0a1120)] leading-snug tracking-[-0.005em]">
             {toast.title}
           </p>
           {toast.description && (
-            <p className="text-xs text-[var(--ink-3,#94a3b8)] mt-1 leading-relaxed">{toast.description}</p>
+            <p className="text-xs text-[var(--ink-3,#47566c)] mt-1 leading-relaxed">{toast.description}</p>
           )}
         </div>
 
         <button
           onClick={() => onClose(toast.id)}
-          className="text-[var(--ink-faint,#64748b)] hover:text-[var(--ink,#fff)] transition-colors flex-shrink-0 -mr-1 -mt-0.5 p-1 rounded-md hover:bg-[var(--surface-2,rgba(255,255,255,0.05))]"
+          className="text-[var(--ink-faint,#5b6a80)] hover:text-[var(--ink,#0a1120)] transition-colors flex-shrink-0 -mr-1 -mt-0.5 p-1 rounded-md hover:bg-[var(--surface-2,rgba(10,17,32,0.05))]"
           aria-label="Close notification"
         >
           <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -94,7 +94,7 @@ function ToastItem({ toast, onClose }) {
       </div>
 
       {/* Auto-dismiss progress bar — pauses on hover */}
-      <div className="absolute left-0 bottom-0 right-0 h-[2px] bg-[var(--line,rgba(255,255,255,0.06))]">
+      <div className="absolute left-0 bottom-0 right-0 h-[2px] bg-[var(--line,rgba(10,17,32,0.08))]">
         <motion.div
           className={`h-full ${tone.bar}`}
           initial={{ scaleX: 1 }}
@@ -156,7 +156,7 @@ export function ToastProvider({ children }) {
   /*
    * Inside the dashboard the stack is portalled into the shell root
    * ([data-tgx]) so the theme / accent / chrome tokens resolve; elsewhere
-   * the var() fallbacks reproduce the original dark toast.
+   * the var() fallbacks give the same light toast on the white public site.
    */
   const host = typeof document !== 'undefined' ? document.querySelector('[data-tgx]') : null;
   const stack = (

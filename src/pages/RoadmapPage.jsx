@@ -42,27 +42,27 @@ const ROADMAP = {
 const LANE_STYLES = {
   shipped: {
     label: 'Shipped',
-    color: '#00d4aa',
-    border: 'rgba(0,212,170,0.30)',
-    background: 'rgba(0,212,170,0.06)',
-    badgeBg: 'rgba(0,212,170,0.15)',
-    badgeBorder: 'rgba(0,212,170,0.30)',
+    color: '#00755f',
+    border: 'rgba(0,160,128,0.36)',
+    background: 'rgba(0,184,148,0.10)',
+    badgeBg: 'rgba(0,184,148,0.10)',
+    badgeBorder: 'rgba(0,160,128,0.36)',
   },
   inProgress: {
     label: 'In progress',
-    color: '#fbbf24',
-    border: 'rgba(251,191,36,0.28)',
-    background: 'rgba(251,191,36,0.05)',
-    badgeBg: 'rgba(251,191,36,0.13)',
-    badgeBorder: 'rgba(251,191,36,0.28)',
+    color: '#a15600',
+    border: 'rgba(183,110,0,0.30)',
+    background: 'rgba(183,110,0,0.06)',
+    badgeBg: 'rgba(183,110,0,0.10)',
+    badgeBorder: 'rgba(183,110,0,0.30)',
   },
   planned: {
     label: 'Planned',
-    color: '#a78bfa',
-    border: 'rgba(167,139,250,0.28)',
-    background: 'rgba(167,139,250,0.05)',
-    badgeBg: 'rgba(167,139,250,0.13)',
-    badgeBorder: 'rgba(167,139,250,0.30)',
+    color: '#6d28d9',
+    border: 'rgba(109,40,217,0.25)',
+    background: 'rgba(109,40,217,0.05)',
+    badgeBg: 'rgba(109,40,217,0.09)',
+    badgeBorder: 'rgba(109,40,217,0.25)',
   },
 };
 
@@ -112,17 +112,13 @@ export default function RoadmapPage() {
   });
 
   return (
-    <div className="relative min-h-screen overflow-hidden" style={{ backgroundColor: '#07090f' }}>
+    <div className="relative min-h-screen overflow-hidden" style={{ backgroundColor: '#ffffff' }}>
       <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden>
-        <div
-          className="absolute left-1/2 top-0 h-[500px] w-[900px] -translate-x-1/2 rounded-full blur-[160px]"
-          style={{ background: 'radial-gradient(ellipse, rgba(0,212,170,0.05), transparent 65%)' }}
-        />
       </div>
 
       <div className="relative mx-auto max-w-4xl px-6 pb-20 pt-24">
         <header className="mb-12 text-center">
-          <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-accent">Roadmap</p>
+          <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#00755f]">Roadmap</p>
           <h1 className="mt-3 font-display text-4xl font-bold leading-tight text-white md:text-5xl">
             What we're building next
           </h1>
@@ -139,12 +135,12 @@ export default function RoadmapPage() {
 
         <div
           className="mt-14 rounded-2xl border p-6 text-center"
-          style={{ borderColor: 'rgba(255,255,255,0.07)', backgroundColor: 'rgba(255,255,255,0.02)' }}
+          style={{ borderColor: 'rgba(10,17,32,0.09)', backgroundColor: 'rgba(10,17,32,0.025)' }}
         >
           <p className="text-sm font-semibold text-white">Got a request?</p>
           <p className="mt-1.5 text-sm text-slate-400">
             Tell us what's missing — email{' '}
-            <a href="mailto:support@tradeguardx.com" className="text-accent hover:underline">
+            <a href="mailto:support@tradeguardx.com" className="text-[#00755f] hover:underline">
               support@tradeguardx.com
             </a>{' '}
             with your use case. The roadmap is shaped by what users actually ask for.

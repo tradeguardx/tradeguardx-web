@@ -136,13 +136,7 @@ function HelpArticle({ article, activeSlug }) {
   const liveVenues = VENUE_PAGE_LIST.filter((v) => v.status === 'live');
 
   return (
-    <div className="relative min-h-screen overflow-hidden" style={{ backgroundColor: '#07090f' }}>
-      <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden>
-        <div
-          className="absolute left-1/2 top-0 h-[500px] w-[900px] -translate-x-1/2 rounded-full blur-[160px]"
-          style={{ background: 'radial-gradient(ellipse, rgba(0,212,170,0.05), transparent 65%)' }}
-        />
-      </div>
+    <div className="relative min-h-screen overflow-hidden" style={{ backgroundColor: '#ffffff' }}>
 
       <div className="relative mx-auto max-w-6xl px-6 pb-20 pt-24">
         <div className="grid gap-10 lg:grid-cols-[240px_1fr] lg:gap-12">
@@ -158,8 +152,8 @@ function HelpArticle({ article, activeSlug }) {
                     className="rounded-lg px-3 py-2 text-sm font-medium transition-colors"
                     style={{
                       backgroundColor: isActive ? 'rgba(0,212,170,0.10)' : 'transparent',
-                      color: isActive ? '#00d4aa' : '#94a3b8',
-                      border: `1px solid ${isActive ? 'rgba(0,212,170,0.20)' : 'transparent'}`,
+                      color: isActive ? '#00755f' : '#47566c',
+                      border: `1px solid ${isActive ? 'rgba(0,160,128,.36)' : 'transparent'}`,
                     }}
                   >
                     {a.navTitle ?? a.title}
@@ -174,7 +168,7 @@ function HelpArticle({ article, activeSlug }) {
               className="mt-8 rounded-xl border p-4"
               style={{ borderColor: 'rgba(0,212,170,0.18)', backgroundColor: 'rgba(0,212,170,0.04)' }}
             >
-              <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-accent">Setting up</p>
+              <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#00755f]">Setting up</p>
               <p className="mt-2 text-xs leading-relaxed text-slate-400">
                 Connecting a key is different on each exchange.
               </p>
@@ -182,8 +176,8 @@ function HelpArticle({ article, activeSlug }) {
                 {liveVenues.map((v) => (
                   <Link
                     key={v.slug}
-                    to={`/exchanges/${v.slug}/api-key`}
-                    className="text-xs font-semibold text-accent hover:underline"
+                    to={v.slug === 'metatrader' ? '/exchanges/metatrader/connect' : `/exchanges/${v.slug}/api-key`}
+                    className="text-xs font-semibold text-[#00755f] hover:underline"
                   >
                     {v.longName} setup →
                   </Link>
@@ -193,12 +187,12 @@ function HelpArticle({ article, activeSlug }) {
 
             <div
               className="mt-6 rounded-xl border p-4 text-xs leading-relaxed"
-              style={{ borderColor: 'rgba(255,255,255,0.07)', backgroundColor: 'rgba(255,255,255,0.02)', color: '#64748b' }}
+              style={{ borderColor: 'rgba(10,17,32,.09)', backgroundColor: 'rgba(10,17,32,0.02)', color: '#5b6a80' }}
             >
               <p className="font-semibold text-slate-300">Need real help?</p>
               <p className="mt-1.5">
                 Email{' '}
-                <a href="mailto:support@tradeguardx.com" className="text-accent hover:underline">
+                <a href="mailto:support@tradeguardx.com" className="text-[#00755f] hover:underline">
                   support@tradeguardx.com
                 </a>
                 {' '}— we read every message.

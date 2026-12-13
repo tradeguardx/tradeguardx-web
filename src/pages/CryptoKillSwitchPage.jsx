@@ -174,14 +174,14 @@ const SECTIONS = [
  * rule the engine does not have.
  */
 const FIRES = {
-  full: { label: 'Closes & locks', color: '#00d4aa', bg: 'rgba(0,212,170,0.12)', border: 'rgba(0,212,170,0.3)' },
-  'one position': { label: 'Closes one position', color: '#f59e0b', bg: 'rgba(245,158,11,0.1)', border: 'rgba(245,158,11,0.28)' },
-  'alert only': { label: 'Alert only', color: '#94a3b8', bg: 'rgba(148,163,184,0.1)', border: 'rgba(148,163,184,0.25)' },
+  full: { label: 'Closes & locks', color: '#00755f', bg: 'rgba(0,212,170,0.12)', border: 'rgba(0,160,128,0.36)' },
+  'one position': { label: 'Closes one position', color: '#a15600', bg: 'rgba(183,110,0,0.1)', border: 'rgba(183,110,0,0.28)' },
+  'alert only': { label: 'Alert only', color: '#5b6a80', bg: 'rgba(10,17,32,0.05)', border: 'rgba(10,17,32,0.14)' },
 };
 
 export function RulesTable() {
   return (
-    <div className="mt-6 overflow-hidden rounded-2xl border" style={{ borderColor: 'rgba(255,255,255,0.08)' }}>
+    <div className="mt-6 overflow-hidden rounded-2xl border" style={{ borderColor: 'rgba(10,17,32,0.09)' }}>
       {ENFORCED_RULES.map((r, i) => {
         const f = FIRES[r.fires];
         return (
@@ -189,8 +189,8 @@ export function RulesTable() {
             key={r.name}
             className="flex flex-col gap-2 px-5 py-4 sm:flex-row sm:items-start sm:gap-5"
             style={{
-              borderTop: i === 0 ? 'none' : '1px solid rgba(255,255,255,0.06)',
-              backgroundColor: i % 2 ? 'rgba(255,255,255,0.015)' : 'transparent',
+              borderTop: i === 0 ? 'none' : '1px solid rgba(10,17,32,0.09)',
+              backgroundColor: i % 2 ? 'rgba(10,17,32,0.025)' : 'transparent',
             }}
           >
             <div className="sm:w-[185px] sm:shrink-0">
@@ -221,7 +221,7 @@ export function RulesTable() {
 function BrokerTable() {
   const head = ['', 'Delta Exchange', 'CoinDCX', 'Shark Exchange'];
   return (
-    <div className="mt-6 overflow-x-auto rounded-2xl border" style={{ borderColor: 'rgba(255,255,255,0.08)' }}>
+    <div className="mt-6 overflow-x-auto rounded-2xl border" style={{ borderColor: 'rgba(10,17,32,0.09)' }}>
       <table className="w-full min-w-[640px] border-collapse text-left">
         <thead>
           <tr>
@@ -229,7 +229,7 @@ function BrokerTable() {
               <th
                 key={h || 'blank'}
                 className="px-4 py-3 text-[12px] font-bold uppercase tracking-wider"
-                style={{ color: h ? '#00d4aa' : 'transparent', borderBottom: '1px solid rgba(255,255,255,0.08)' }}
+                style={{ color: h ? '#00755f' : 'transparent', borderBottom: '1px solid rgba(10,17,32,0.09)' }}
               >
                 {h || '·'}
               </th>
@@ -238,12 +238,12 @@ function BrokerTable() {
         </thead>
         <tbody>
           {BROKER_ROWS.map((r, i) => (
-            <tr key={r.k} style={{ backgroundColor: i % 2 ? 'rgba(255,255,255,0.015)' : 'transparent' }}>
-              <th scope="row" className="px-4 py-3 text-[13px] font-semibold text-slate-300" style={{ borderTop: '1px solid rgba(255,255,255,0.05)' }}>
+            <tr key={r.k} style={{ backgroundColor: i % 2 ? 'rgba(10,17,32,0.025)' : 'transparent' }}>
+              <th scope="row" className="px-4 py-3 text-[13px] font-semibold text-slate-300" style={{ borderTop: '1px solid rgba(10,17,32,0.09)' }}>
                 {r.k}
               </th>
               {[r.delta, r.coindcx, r.shark].map((v, j) => (
-                <td key={j} className="px-4 py-3 text-[13px] text-slate-400" style={{ borderTop: '1px solid rgba(255,255,255,0.05)' }}>
+                <td key={j} className="px-4 py-3 text-[13px] text-slate-400" style={{ borderTop: '1px solid rgba(10,17,32,0.09)' }}>
                   {v}
                 </td>
               ))}
@@ -263,7 +263,7 @@ function VenueLinks() {
           <Link
             to={`/exchanges/${v.slug}`}
             className="flex h-full flex-col rounded-xl border px-4 py-3.5 transition-colors hover:border-white/20"
-            style={{ borderColor: 'rgba(255,255,255,0.08)', backgroundColor: 'rgba(255,255,255,0.02)' }}
+            style={{ borderColor: 'rgba(10,17,32,0.09)', backgroundColor: 'rgba(10,17,32,0.025)' }}
           >
             <span className="flex flex-wrap items-center gap-2">
               <span className="text-[15px] font-bold text-white">{v.longName}</span>
@@ -302,7 +302,7 @@ export default function CryptoKillSwitchPage() {
   });
 
   return (
-    <div className="relative min-h-screen overflow-hidden" style={{ backgroundColor: '#07090f' }}>
+    <div className="relative min-h-screen overflow-hidden" style={{ backgroundColor: '#ffffff' }}>
       <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden>
         <div
           className="absolute left-1/2 top-0 h-[500px] w-[900px] -translate-x-1/2 rounded-full blur-[160px]"
@@ -312,7 +312,7 @@ export default function CryptoKillSwitchPage() {
 
       <div className="relative mx-auto max-w-3xl px-6 pb-24 pt-24">
         <header className={HERO ? 'mb-8' : 'mb-14'}>
-          <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-accent">Crypto kill switch · India</p>
+          <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#00755f]">Crypto kill switch · India</p>
           <h1 className="mt-3 font-display text-4xl font-bold leading-tight text-white md:text-5xl">
             The crypto kill switch for Delta, CoinDCX and Shark
           </h1>
@@ -349,7 +349,7 @@ export default function CryptoKillSwitchPage() {
                someone's first. */
             loading="eager"
             className="mb-14 w-full rounded-2xl border"
-            style={{ borderColor: 'rgba(255,255,255,0.08)', backgroundColor: 'rgba(255,255,255,0.02)' }}
+            style={{ borderColor: 'rgba(10,17,32,0.09)', backgroundColor: 'rgba(10,17,32,0.025)' }}
           />
         )}
 
@@ -382,7 +382,7 @@ export default function CryptoKillSwitchPage() {
               <details
                 key={f.q}
                 className="group rounded-xl border px-5 py-4"
-                style={{ borderColor: 'rgba(255,255,255,0.07)', backgroundColor: 'rgba(255,255,255,0.02)' }}
+                style={{ borderColor: 'rgba(10,17,32,0.09)', backgroundColor: 'rgba(10,17,32,0.025)' }}
               >
                 <summary className="cursor-pointer list-none text-[15px] font-semibold text-slate-100 marker:hidden">
                   {f.q}
@@ -395,48 +395,48 @@ export default function CryptoKillSwitchPage() {
 
         {/* Internal links — these pages already rank for long-tail queries and
             passing authority between them beats leaving each one isolated. */}
-        <section className="mt-16 border-t pt-10" style={{ borderColor: 'rgba(255,255,255,0.07)' }}>
+        <section className="mt-16 border-t pt-10" style={{ borderColor: 'rgba(10,17,32,0.09)' }}>
           <h2 className="mb-4 font-display text-lg font-bold text-white">Read next</h2>
           <ul className="space-y-2.5 text-[15px]">
             <li>
-              <Link to="/help/kill-switch" className="text-accent hover:underline">
+              <Link to="/help/kill-switch" className="text-[#00755f] hover:underline">
                 How to set up a crypto kill switch, with a video of it firing live
               </Link>
             </li>
             <li>
-              <Link to="/tutorials" className="text-accent hover:underline">
+              <Link to="/tutorials" className="text-[#00755f] hover:underline">
                 Crypto kill switch tutorials: free setup videos
               </Link>
             </li>
             <li>
-              <Link to="/exchanges" className="text-accent hover:underline">
+              <Link to="/exchanges" className="text-[#00755f] hover:underline">
                 Every exchange we support, and what each one can enforce
               </Link>
             </li>
             {VENUE_PAGE_LIST.filter((v) => guidesFor(v.slug).some((g) => g.slug === 'api-key')).map((v) => (
               <li key={v.slug}>
-                <Link to={`/exchanges/${v.slug}/api-key`} className="text-accent hover:underline">
+                <Link to={`/exchanges/${v.slug}/api-key`} className="text-[#00755f] hover:underline">
                   How to create a {v.longName} API key
                 </Link>
               </li>
             ))}
             <li>
-              <Link to="/help/kill-switch" className="text-accent hover:underline">
+              <Link to="/help/kill-switch" className="text-[#00755f] hover:underline">
                 How the kill switch works, step by step
               </Link>
             </li>
             <li>
-              <Link to="/help/rules" className="text-accent hover:underline">
+              <Link to="/help/rules" className="text-[#00755f] hover:underline">
                 Every rule you can set, and what each one prevents
               </Link>
             </li>
             <li>
-              <Link to="/security" className="text-accent hover:underline">
+              <Link to="/security" className="text-[#00755f] hover:underline">
                 Security: how your API key is stored and scoped
               </Link>
             </li>
             <li>
-              <Link to="/help/cooldowns" className="text-accent hover:underline">
+              <Link to="/help/cooldowns" className="text-[#00755f] hover:underline">
                 Cooldowns and why you can’t loosen a rule mid-session
               </Link>
             </li>

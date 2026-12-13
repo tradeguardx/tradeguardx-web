@@ -236,7 +236,7 @@ function PnlCalendar() {
           style={{
             borderColor: monthTotal >= 0 ? 'rgba(0,212,170,0.3)' : 'rgba(244,63,94,0.3)',
             background: monthTotal >= 0 ? 'rgba(0,212,170,0.08)' : 'rgba(244,63,94,0.08)',
-            color: monthTotal >= 0 ? '#6ee7b7' : '#fda4af',
+            color: monthTotal >= 0 ? '#00755f' : '#b8271f',
           }}
         >
           {monthTotal >= 0 ? '+' : '−'}{m.example(Math.abs(monthTotal))} MTD
@@ -263,22 +263,22 @@ function PnlCalendar() {
           const isProfit = c.pnl > 0;
           const isLoss = c.pnl < 0;
           const noTrades = c.pnl == null;
-          let bg = 'rgba(255,255,255,0.025)';
-          let border = 'rgba(255,255,255,0.04)';
-          let textColor = '#475569';
+          let bg = 'rgba(10,17,32,0.025)';
+          let border = 'rgba(10,17,32,0.06)';
+          let textColor = '#5b6a80';
           if (isProfit) {
-            bg = `rgba(0, 212, 170, ${0.15 + intensity * 0.45})`;
-            border = `rgba(0, 212, 170, ${0.25 + intensity * 0.4})`;
-            textColor = '#a7f3d0';
+            bg = `rgba(0, 184, 148, ${0.10 + intensity * 0.22})`;
+            border = `rgba(0, 160, 128, ${0.22 + intensity * 0.3})`;
+            textColor = '#005c4b';
           } else if (isLoss) {
-            bg = `rgba(244, 63, 94, ${0.15 + intensity * 0.4})`;
-            border = `rgba(244, 63, 94, ${0.25 + intensity * 0.4})`;
-            textColor = '#fda4af';
+            bg = `rgba(217, 45, 32, ${0.07 + intensity * 0.16})`;
+            border = `rgba(198, 45, 36, ${0.2 + intensity * 0.25})`;
+            textColor = '#9f1f18';
           } else if (!noTrades) {
             // 0 P&L (flat day)
-            bg = 'rgba(255,255,255,0.04)';
-            border = 'rgba(255,255,255,0.08)';
-            textColor = '#94a3b8';
+            bg = 'rgba(10,17,32,0.04)';
+            border = 'rgba(10,17,32,0.09)';
+            textColor = '#47566c';
           }
           return (
             <motion.div
@@ -290,8 +290,8 @@ function PnlCalendar() {
               className="aspect-square rounded-md border p-1 text-left"
               style={{
                 background: bg,
-                borderColor: c.today ? '#6ee7b7' : border,
-                boxShadow: c.today ? '0 0 0 1px #6ee7b7, 0 0 14px -4px rgba(0,212,170,0.6)' : 'none',
+                borderColor: c.today ? '#00a685' : border,
+                boxShadow: c.today ? '0 0 0 1px #00a685' : 'none',
               }}
             >
               <p className="font-mono text-[10px] font-semibold tabular-nums" style={{ color: textColor }}>

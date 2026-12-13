@@ -66,7 +66,7 @@ export default function FairWallet() {
 
       <div key={mode} className="mt-5">
         {/* The wallet */}
-        <div className="flex flex-wrap items-center gap-2 rounded-2xl border px-4 py-4" style={{ borderColor: 'rgba(255,255,255,.07)', background: 'rgba(7,9,15,.5)' }}>
+        <div className="flex flex-wrap items-center gap-2 rounded-2xl border px-4 py-4" style={{ borderColor: 'rgba(10,17,32,.09)', background: '#ffffff' }}>
           {Array.from({ length: COINS }, (_, i) => {
             // Coins leave from the right, one per game played.
             const spentAt = COINS - 1 - i;
@@ -84,7 +84,7 @@ export default function FairWallet() {
           })}
           <span className="ml-auto pl-2 text-right">
             <span className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500">Left</span>
-            <span className={`bv-num bv-fade block font-display text-2xl font-bold ${m.tone === 'ok' ? 'text-accent' : 'text-rose-400'}`} style={{ '--delay': `${m.played * STEP + 0.4}s` }}>
+            <span className={`bv-num bv-fade block font-display text-2xl font-bold ${m.tone === 'ok' ? 'text-[#00755f]' : 'text-[#b8271f]'}`} style={{ '--delay': `${m.played * STEP + 0.4}s` }}>
               ₹{left * 50}
             </span>
           </span>
@@ -102,16 +102,16 @@ export default function FairWallet() {
                 className="bv-row flex items-center justify-between gap-3 rounded-lg px-3 py-2 text-[13px]"
                 style={{
                   '--delay': `${(played ? i : m.played) * STEP + 0.3}s`,
-                  background: skipped ? 'transparent' : 'rgba(255,255,255,.025)',
+                  background: skipped ? 'transparent' : 'rgba(10,17,32,.025)',
                   opacity: skipped ? 0.35 : 1,
                   textDecoration: skipped ? 'line-through' : 'none',
                 }}
               >
                 <span className="text-slate-300">
                   {i + 1}. {g}
-                  {pastSign && <span className="ml-2 rounded bg-amber-400/15 px-1.5 py-0.5 text-[11px] font-semibold text-amber-300">“just one more”</span>}
+                  {pastSign && <span className="ml-2 rounded bg-amber-400/15 px-1.5 py-0.5 text-[11px] font-semibold text-[#a15600]">“just one more”</span>}
                 </span>
-                <span className={played ? 'font-semibold text-rose-400' : 'text-slate-600'}>{played ? '−₹50' : 'not played'}</span>
+                <span className={played ? 'font-semibold text-[#b8271f]' : 'text-slate-500'}>{played ? '−₹50' : 'not played'}</span>
               </li>
             );
           })}

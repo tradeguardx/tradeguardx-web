@@ -34,12 +34,12 @@ const EXAMPLE = {
 };
 
 const ANSWERS = [
-  { q: 'How fast you trade again after a loss', a: 'Every loss, and how many minutes until your next trade.', eg: '9 of 45 losses → back in <5 min', tone: '#ff8a7a', art: 'gaps' },
-  { q: 'Whether you size up to win it back', a: 'Your size right after a loss, against your own usual size on calm trades.', eg: '2.4× your usual size after a loss', tone: '#f8b26a', art: 'size' },
-  { q: 'The coin you keep going back to', a: 'The losses you answered by jumping straight back into the same coin.', eg: 'SOLUSDT · 6 times in 30 min', tone: '#f8b26a', art: 'coin' },
-  { q: 'Your worst hour and your worst day', a: 'When you lose the most, and the day trading after a loss made it all worse.', eg: '23:00–00:00 · costliest hour', tone: '#ff8a7a', art: 'hours' },
-  { q: 'What revenge trades cost you', a: 'Money lost on trades taken in the heat of a loss, against everything else.', eg: '19% of all you lost', tone: '#ff8a7a', art: 'split' },
-  { q: 'The rules that would stop it', a: 'A short plan picked from your own trades — the limits to set while you are calm.', eg: 'Close after 2 losses · daily limit', tone: '#3ae8c0', art: 'rules' },
+  { q: 'How fast you trade again after a loss', a: 'Every loss, and how many minutes until your next trade.', eg: '9 of 45 losses → back in <5 min', tone: '#b8271f', art: 'gaps' },
+  { q: 'Whether you size up to win it back', a: 'Your size right after a loss, against your own usual size on calm trades.', eg: '2.4× your usual size after a loss', tone: '#a15600', art: 'size' },
+  { q: 'The coin you keep going back to', a: 'The losses you answered by jumping straight back into the same coin.', eg: 'SOLUSDT · 6 times in 30 min', tone: '#a15600', art: 'coin' },
+  { q: 'Your worst hour and your worst day', a: 'When you lose the most, and the day trading after a loss made it all worse.', eg: '23:00–00:00 · costliest hour', tone: '#b8271f', art: 'hours' },
+  { q: 'What revenge trades cost you', a: 'Money lost on trades taken in the heat of a loss, against everything else.', eg: '19% of all you lost', tone: '#b8271f', art: 'split' },
+  { q: 'The rules that would stop it', a: 'A short plan picked from your own trades — the limits to set while you are calm.', eg: 'Close after 2 losses · daily limit', tone: '#00755f', art: 'rules' },
 ];
 
 const FAQ = [
@@ -131,26 +131,21 @@ export default function RevengeLandingPage() {
   };
 
   return (
-    <div className="relative min-h-screen overflow-hidden" style={{ backgroundColor: '#07090f', color: '#eef3fa' }}>
-      <div className="pointer-events-none absolute inset-0" aria-hidden>
-        <div className="absolute -left-40 -top-40 h-[560px] w-[760px] rounded-full blur-[150px]" style={{ background: 'radial-gradient(ellipse, rgba(255,110,90,0.13), transparent 65%)' }} />
-        <div className="absolute -right-40 top-[420px] h-[520px] w-[720px] rounded-full blur-[160px]" style={{ background: 'radial-gradient(ellipse, rgba(0,212,170,0.07), transparent 65%)' }} />
-      </div>
-
+    <div className="relative min-h-screen overflow-hidden" style={{ backgroundColor: '#ffffff', color: '#0a1120' }}>
       <div className="relative mx-auto max-w-6xl px-5 pb-24 pt-24 md:px-8">
         {/* ── Hero ─────────────────────────────────────────────────────── */}
         <div className="grid items-center gap-10 lg:grid-cols-[1.15fr_1fr]">
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-[0.18em]" style={{ color: '#ff9a87' }}>Revenge report · free</p>
+            <p className="text-[11px] font-bold uppercase tracking-[0.18em]" style={{ color: '#b8271f' }}>Revenge report · free</p>
             <h1 className="mt-4 font-display text-[40px] font-bold leading-[1.05] tracking-tight md:text-[64px]">
               What does revenge trading{' '}
-              <span style={{ background: 'linear-gradient(90deg,#ff8a7a,#f8b26a)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' }}>actually cost you?</span>
+              <span style={{ background: 'linear-gradient(90deg,#d92d20,#b76e00)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' }}>actually cost you?</span>
             </h1>
-            <p className="mt-5 max-w-xl text-[17px] leading-relaxed" style={{ color: '#a9b4c6' }}>
+            <p className="mt-5 max-w-xl text-[17px] leading-relaxed" style={{ color: '#47566c' }}>
               See every trade you opened right after a loss, what it cost, and your revenge score out of 100 — read from your own exchange. Takes about 3 minutes.
             </p>
 
-            <p className="mt-8 text-[11px] font-bold uppercase tracking-[0.18em]" style={{ color: '#7d8aa0' }}><span className="sm:hidden">Works with</span><span className="hidden sm:inline">Pick your exchange</span></p>
+            <p className="mt-8 text-[11px] font-bold uppercase tracking-[0.18em]" style={{ color: '#5b6a80' }}><span className="sm:hidden">Works with</span><span className="hidden sm:inline">Pick your exchange</span></p>
             <div className="mt-3 flex flex-wrap gap-2.5" role="radiogroup" aria-label="Your exchange">
               {EXCHANGES.map((e) => {
                 const on = e.slug === pick.slug;
@@ -163,11 +158,11 @@ export default function RevengeLandingPage() {
                     onClick={() => setPick(e)}
                     /* On a phone, Delta only: one clean row instead of three wrapping pills. */
                     className={`${e.slug === 'delta_india' ? 'flex' : 'hidden sm:flex'} items-center gap-2.5 rounded-full py-2 pl-2 pr-4 transition-colors`}
-                    style={{ border: `1.5px solid ${on ? '#00d4aa' : 'rgba(255,255,255,0.1)'}`, background: on ? 'rgba(0,212,170,0.08)' : 'rgba(255,255,255,0.03)' }}
+                    style={{ border: `1.5px solid ${on ? '#00a884' : 'rgba(10,17,32,0.12)'}`, background: on ? 'rgba(0,184,148,0.10)' : '#ffffff' }}
                   >
                     <VenueMark slug={e.slug} name={e.name} size={30} radius={15} />
                     <span className="text-[15px] font-semibold">{e.name}</span>
-                    <span className="font-mono text-[10px] tracking-wider" style={{ color: '#7d8aa0' }}>{e.cur}</span>
+                    <span className="font-mono text-[10px] tracking-wider" style={{ color: '#5b6a80' }}>{e.cur}</span>
                   </button>
                 );
               })}
@@ -175,35 +170,35 @@ export default function RevengeLandingPage() {
           </div>
 
           {/* The example — labelled, so nobody reads it as their own. */}
-          <div className="rounded-[22px] p-5" style={{ border: '1px solid rgba(255,255,255,0.09)', background: 'linear-gradient(160deg, rgba(255,120,100,0.08), rgba(255,255,255,0.02) 45%, rgba(0,212,170,0.05))' }}>
+          <div className="rounded-[22px] p-5" style={{ border: '1px solid rgba(10,17,32,0.10)', background: 'linear-gradient(160deg, rgba(217,45,32,0.05), #ffffff 45%, rgba(0,212,170,0.05))' }}>
             <div className="flex items-center gap-2.5">
               <VenueMark slug={pick.slug} name={pick.name} size={26} radius={13} />
               <span className="text-[15px] font-semibold">{pick.name}</span>
               <span className="flex-1" />
-              <span className="rounded-md px-2 py-1 font-mono text-[10px] tracking-[0.14em]" style={{ background: 'rgba(255,255,255,0.07)', color: '#a9b4c6' }}>EXAMPLE</span>
+              <span className="rounded-md px-2 py-1 font-mono text-[10px] tracking-[0.14em]" style={{ background: 'rgba(10,17,32,0.06)', color: '#47566c' }}>EXAMPLE</span>
             </div>
-            <div className="mt-4 flex items-center gap-4 rounded-2xl p-4" style={{ border: '1px solid rgba(255,122,105,0.35)', background: 'rgba(255,122,105,0.08)' }}>
+            <div className="mt-4 flex items-center gap-4 rounded-2xl p-4" style={{ border: '1px solid rgba(217,45,32,0.28)', background: 'rgba(217,45,32,0.06)' }}>
               <div className="flex-1">
                 <div className="font-display text-[18px] font-bold">59 revenge trades</div>
-                <div className="text-[13px]" style={{ color: '#ff9a87' }}>opened within 15 min of a loss</div>
+                <div className="text-[13px]" style={{ color: '#b8271f' }}>opened within 15 min of a loss</div>
               </div>
-              <div className="font-display text-[20px] font-bold" style={{ color: '#ff8a7a' }}>{ex.chase}</div>
+              <div className="font-display text-[20px] font-bold" style={{ color: '#b8271f' }}>{ex.chase}</div>
             </div>
-            <div className="mt-3 flex items-center gap-4 rounded-2xl p-4" style={{ border: '1px solid rgba(255,255,255,0.08)', background: 'rgba(255,255,255,0.03)' }}>
+            <div className="mt-3 flex items-center gap-4 rounded-2xl p-4" style={{ border: '1px solid rgba(10,17,32,0.10)', background: '#ffffff' }}>
               <div className="flex-1">
                 <div className="font-display text-[18px] font-bold">186 other trades</div>
-                <div className="text-[13px]" style={{ color: '#a9b4c6' }}>everything else</div>
+                <div className="text-[13px]" style={{ color: '#47566c' }}>everything else</div>
               </div>
-              <div className="font-display text-[20px] font-bold" style={{ color: '#3ae8c0' }}>{ex.rest}</div>
+              <div className="font-display text-[20px] font-bold" style={{ color: '#00755f' }}>{ex.rest}</div>
             </div>
-            <div className="mt-3 flex items-center gap-4 rounded-2xl p-4" style={{ border: '1px solid rgba(255,255,255,0.08)', background: 'rgba(255,255,255,0.03)' }}>
+            <div className="mt-3 flex items-center gap-4 rounded-2xl p-4" style={{ border: '1px solid rgba(10,17,32,0.10)', background: '#ffffff' }}>
               <ScoreDial score={43} />
               <div>
                 <div className="text-[15px] font-semibold">Revenge score · Revenge-prone</div>
-                <div className="text-[13px]" style={{ color: '#a9b4c6' }}>out of 100, from six habits</div>
+                <div className="text-[13px]" style={{ color: '#47566c' }}>out of 100, from six habits</div>
               </div>
             </div>
-            <p className="mt-3 text-[12.5px] leading-relaxed" style={{ color: '#7d8aa0' }}>
+            <p className="mt-3 text-[12.5px] leading-relaxed" style={{ color: '#5b6a80' }}>
               Same trader, same month: the trades taken angry lost more than everything else made.
             </p>
           </div>
@@ -212,15 +207,15 @@ export default function RevengeLandingPage() {
         {/* ── Get yours ───────────────────────────────────────────────── */}
         <div className="mt-16 flex items-center gap-4">
           <h2 className="font-display text-[22px] font-bold">Get your free revenge trading report</h2>
-          <span className="h-px flex-1" style={{ background: 'rgba(255,255,255,0.08)' }} />
+          <span className="h-px flex-1" style={{ background: 'rgba(10,17,32,0.08)' }} />
         </div>
         <div className="mt-5 grid gap-5 lg:grid-cols-[1.2fr_1fr]">
-          <div className="rounded-[22px] p-6" style={{ border: '1px solid rgba(0,212,170,0.3)', background: 'linear-gradient(160deg, rgba(0,212,170,0.07), rgba(255,255,255,0.02) 60%)' }}>
+          <div className="rounded-[22px] p-6" style={{ border: '1px solid rgba(0,160,128,0.36)', background: 'linear-gradient(160deg, rgba(0,212,170,0.07), #ffffff 60%)' }}>
             <div className="flex items-center gap-3.5">
               <VenueMark slug={pick.slug} name={pick.name} size={46} radius={13} />
               <div className="flex-1">
                 <div className="font-display text-[20px] font-bold">Connect {pick.name} for your report</div>
-                <div className="text-[14px]" style={{ color: '#a9b4c6' }}>3 steps · about 3 minutes · free</div>
+                <div className="text-[14px]" style={{ color: '#47566c' }}>3 steps · about 3 minutes · free</div>
               </div>
             </div>
 
@@ -231,10 +226,10 @@ export default function RevengeLandingPage() {
                 [false, signedIn ? 'Your revenge report builds itself' : 'Connect your key — the report builds itself'],
               ].map(([done, text], i) => (
                 <li key={text} className="flex items-center gap-3 text-[15px]">
-                  <span className="grid h-7 w-7 place-items-center rounded-lg text-[13px] font-bold" style={done ? { background: '#00d4aa', color: '#02241d' } : { background: 'rgba(0,212,170,0.1)', color: '#3ae8c0' }}>
+                  <span className="grid h-7 w-7 place-items-center rounded-lg text-[13px] font-bold" style={done ? { background: '#00d4aa', color: '#02241d' } : { background: 'rgba(0,212,170,0.1)', color: '#00755f' }}>
                     {done ? '✓' : i + 1}
                   </span>
-                  <span style={{ color: done ? '#eef3fa' : '#c9d2df' }}>{text}</span>
+                  <span style={{ color: done ? '#0a1120' : '#2f3d52' }}>{text}</span>
                 </li>
               ))}
             </ol>
@@ -245,19 +240,19 @@ export default function RevengeLandingPage() {
               </Link>
             ) : (
               <>
-                <button type="button" onClick={google} disabled={busy} className="mt-6 flex min-h-[52px] w-full items-center justify-center gap-3 rounded-2xl bg-white text-[16px] font-bold text-[#111] disabled:opacity-60">
+                <button type="button" onClick={google} disabled={busy} className="mt-6 flex min-h-[52px] w-full items-center justify-center gap-3 rounded-2xl text-[16px] font-bold disabled:opacity-60" style={{ background: '#ffffff', color: '#0a1120', border: '1px solid rgba(10,17,32,0.17)', boxShadow: '0 1px 2px rgba(10,17,32,.04), 0 12px 32px -18px rgba(10,17,32,.14)' }}>
                   <GoogleG /> {busy ? 'Opening Google…' : 'Continue with Google'}
                 </button>
-                <Link to="/signup" className="mt-3 block text-center text-[14px] font-semibold underline-offset-4 hover:underline" style={{ color: '#a9b4c6' }}>
+                <Link to="/signup" className="mt-3 block text-center text-[14px] font-semibold underline-offset-4 hover:underline" style={{ color: '#47566c' }}>
                   or sign up with email
                 </Link>
               </>
             )}
           </div>
 
-          <div className="rounded-[22px] p-6" style={{ border: '1px solid rgba(255,255,255,0.08)', background: 'rgba(255,255,255,0.02)' }}>
+          <div className="rounded-[22px] p-6" style={{ border: '1px solid rgba(10,17,32,0.10)', background: '#ffffff' }}>
             <div className="font-display text-[18px] font-bold">Your key, your trades, nothing else</div>
-            <ul className="mt-4 grid gap-3.5 text-[14.5px] leading-relaxed" style={{ color: '#c9d2df' }}>
+            <ul className="mt-4 grid gap-3.5 text-[14.5px] leading-relaxed" style={{ color: '#2f3d52' }}>
               {[
                 'The report reads your closed trades. It never places, edits or closes an order.',
                 'Keys are made without withdrawal permission — your funds cannot move.',
@@ -265,7 +260,7 @@ export default function RevengeLandingPage() {
                 'The report is yours alone. Share it only if you choose to.',
               ].map((t) => (
                 <li key={t} className="flex gap-3">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3ae8c0" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="mt-1 flex-none" aria-hidden><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z" /><path d="M9 12l2 2 4-4" /></svg>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#00755f" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="mt-1 flex-none" aria-hidden><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z" /><path d="M9 12l2 2 4-4" /></svg>
                   {t}
                 </li>
               ))}
@@ -275,20 +270,20 @@ export default function RevengeLandingPage() {
 
         {/* ── What it answers ─────────────────────────────────────────── */}
         <div className="mt-24 max-w-2xl">
-          <p className="text-[11px] font-bold uppercase tracking-[0.18em]" style={{ color: '#ff9a87' }}>Inside the report</p>
+          <p className="text-[11px] font-bold uppercase tracking-[0.18em]" style={{ color: '#b8271f' }}>Inside the report</p>
           <h2 className="mt-3 font-display text-[30px] font-bold leading-tight md:text-[40px]">Six questions it answers, from your own trades</h2>
-          <p className="mt-3 text-[16px] leading-relaxed" style={{ color: '#a9b4c6' }}>Not a lecture on discipline. Your numbers, the trades behind them, and what to change.</p>
+          <p className="mt-3 text-[16px] leading-relaxed" style={{ color: '#47566c' }}>Not a lecture on discipline. Your numbers, the trades behind them, and what to change.</p>
         </div>
         <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {ANSWERS.map((x, i) => (
-            <div key={x.q} className="rv-land-card group relative flex flex-col overflow-hidden rounded-[20px] p-5 transition-all duration-300 hover:-translate-y-1" style={{ border: '1px solid rgba(255,255,255,0.08)', background: `radial-gradient(ellipse 90% 60% at 100% 0%, ${x.tone}14, transparent 70%), rgba(255,255,255,0.025)` }}>
+            <div key={x.q} className="rv-land-card group relative flex flex-col overflow-hidden rounded-[20px] p-5 transition-all duration-300 hover:-translate-y-1" style={{ border: '1px solid rgba(10,17,32,0.10)', background: `radial-gradient(ellipse 90% 60% at 100% 0%, ${x.tone}14, transparent 70%), #ffffff` }}>
               <span aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-px opacity-0 transition-opacity duration-300 group-hover:opacity-100" style={{ background: `linear-gradient(90deg, transparent, ${x.tone}, transparent)` }} />
               <div className="flex items-start justify-between gap-3">
                 <span className="font-mono text-[11px] tracking-wider" style={{ color: x.tone }}>{String(i + 1).padStart(2, '0')}</span>
                 <AnswerArt kind={x.art} tone={x.tone} />
               </div>
               <div className="mt-3 font-display text-[18px] font-bold leading-snug">{x.q}</div>
-              <p className="mb-4 mt-2 text-[14px] leading-relaxed" style={{ color: '#a9b4c6' }}>{x.a}</p>
+              <p className="mb-4 mt-2 text-[14px] leading-relaxed" style={{ color: '#47566c' }}>{x.a}</p>
               <div className="mt-auto inline-flex items-center gap-2 self-start whitespace-nowrap rounded-lg px-3 py-1.5 font-mono text-[11px]" style={{ background: `${x.tone}14`, border: `1px solid ${x.tone}40`, color: x.tone }}>
                 <span className="opacity-70">e.g.</span> {x.eg}
               </div>
@@ -299,10 +294,10 @@ export default function RevengeLandingPage() {
         {/* ── Revenge trading, explained ────────────────────────────────── */}
         <article className="mt-24 grid gap-10 lg:grid-cols-[0.8fr_1.2fr]">
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-[0.18em]" style={{ color: '#ff9a87' }}>Revenge trading, explained</p>
+            <p className="text-[11px] font-bold uppercase tracking-[0.18em]" style={{ color: '#b8271f' }}>Revenge trading, explained</p>
             <h2 className="mt-3 font-display text-[30px] font-bold leading-tight md:text-[40px]">What is revenge trading?</h2>
           </div>
-          <div className="grid gap-8 text-[16px] leading-relaxed" style={{ color: '#c9d2df' }}>
+          <div className="grid gap-8 text-[16px] leading-relaxed" style={{ color: '#2f3d52' }}>
             <p>
               <strong className="text-white">Revenge trading is opening a new trade right after a loss to win the money back</strong>, instead of because your plan says so. It is not a strategy; it is a reaction. The next trade comes faster, bigger and with less thought than usual — and in crypto futures, with leverage, one angry trade can undo a week of careful ones.
             </p>
@@ -317,7 +312,7 @@ export default function RevengeLandingPage() {
                   ['Losses in a row, and you keep going.', 'Two losses and you keep trading instead of stopping for the day.'],
                   ['The worst days are the long days.', 'Your biggest losing days are the ones where you kept trading after the first loss.'],
                 ].map(([b, t]) => (
-                  <li key={b} className="flex gap-3"><span className="mt-2.5 h-1.5 w-1.5 flex-none rounded-full" style={{ background: '#ff8a7a' }} /><span><strong className="text-white">{b}</strong> {t}</span></li>
+                  <li key={b} className="flex gap-3"><span className="mt-2.5 h-1.5 w-1.5 flex-none rounded-full" style={{ background: '#b8271f' }} /><span><strong className="text-white">{b}</strong> {t}</span></li>
                 ))}
               </ul>
             </div>
@@ -337,10 +332,10 @@ export default function RevengeLandingPage() {
                   ['Set a daily loss limit.', 'Pick the amount you can lose in a day and still trade calmly tomorrow. When it is hit, you are done.'],
                   ['Cap risk per trade.', 'A fixed maximum size means a loss cannot make the next trade bigger.'],
                   ['Stop after two losses in a row.', 'The trade after the second loss is the one most likely to be revenge.'],
-                  ['Make the limits enforce themselves.', <>Rules you can override in the moment are suggestions. A <Link to="/crypto-kill-switch" className="font-semibold underline underline-offset-4" style={{ color: '#3ae8c0' }}>crypto kill switch</Link> closes positions and locks the account when a limit is hit, so the rule holds when you would not.</>],
+                  ['Make the limits enforce themselves.', <>Rules you can override in the moment are suggestions. A <Link to="/crypto-kill-switch" className="font-semibold underline underline-offset-4" style={{ color: '#00755f' }}>crypto kill switch</Link> closes positions and locks the account when a limit is hit, so the rule holds when you would not.</>],
                 ].map(([b, t], i) => (
                   <li key={b} className="flex gap-3.5">
-                    <span className="grid h-7 w-7 flex-none place-items-center rounded-lg font-mono text-[12px] font-bold" style={{ background: 'rgba(0,212,170,0.1)', color: '#3ae8c0' }}>{i + 1}</span>
+                    <span className="grid h-7 w-7 flex-none place-items-center rounded-lg font-mono text-[12px] font-bold" style={{ background: 'rgba(0,212,170,0.1)', color: '#00755f' }}>{i + 1}</span>
                     <span><strong className="text-white">{b}</strong> {t}</span>
                   </li>
                 ))}
@@ -352,9 +347,9 @@ export default function RevengeLandingPage() {
               <h3 className="font-display text-[22px] font-bold text-white">Revenge trading in crypto futures</h3>
               <p className="mt-3">
                 Crypto futures make revenge trading more expensive than anywhere else: the market never closes, leverage turns a bigger size into a much bigger loss, and the next trade is one tap away at 2 a.m. The report is built for that — it reads perpetual futures on{' '}
-                <Link to="/exchanges/delta" className="font-semibold underline underline-offset-4" style={{ color: '#3ae8c0' }}>Delta Exchange</Link>,{' '}
-                <Link to="/exchanges/coindcx" className="font-semibold underline underline-offset-4" style={{ color: '#3ae8c0' }}>CoinDCX</Link> and{' '}
-                <Link to="/exchanges/shark" className="font-semibold underline underline-offset-4" style={{ color: '#3ae8c0' }}>Shark Exchange</Link>, in their own currency.
+                <Link to="/exchanges/delta" className="font-semibold underline underline-offset-4" style={{ color: '#00755f' }}>Delta Exchange</Link>,{' '}
+                <Link to="/exchanges/coindcx" className="font-semibold underline underline-offset-4" style={{ color: '#00755f' }}>CoinDCX</Link> and{' '}
+                <Link to="/exchanges/shark" className="font-semibold underline underline-offset-4" style={{ color: '#00755f' }}>Shark Exchange</Link>, in their own currency.
               </p>
             </div>
           </div>
@@ -363,34 +358,34 @@ export default function RevengeLandingPage() {
         {/* ── FAQ ─────────────────────────────────────────────────────── */}
         <div className="mt-24 grid gap-10 lg:grid-cols-[0.8fr_1.2fr]">
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-[0.18em]" style={{ color: '#3ae8c0' }}>Before you connect</p>
+            <p className="text-[11px] font-bold uppercase tracking-[0.18em]" style={{ color: '#00755f' }}>Before you connect</p>
             <h2 className="mt-3 font-display text-[30px] font-bold leading-tight md:text-[40px]">Questions traders ask</h2>
-            <p className="mt-3 max-w-sm text-[16px] leading-relaxed" style={{ color: '#a9b4c6' }}>Straight answers about your key, your money and what the report reads.</p>
-            <Link to="/support" className="mt-5 inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-[14px] font-semibold" style={{ border: '1px solid rgba(255,255,255,0.12)', color: '#eef3fa' }}>
+            <p className="mt-3 max-w-sm text-[16px] leading-relaxed" style={{ color: '#47566c' }}>Straight answers about your key, your money and what the report reads.</p>
+            <Link to="/support" className="mt-5 inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-[14px] font-semibold" style={{ border: '1px solid rgba(10,17,32,0.10)', color: '#0a1120' }}>
               Still unsure? Talk to us →
             </Link>
           </div>
           <div className="grid gap-3">
             {FAQ.map(([q, a], i) => (
-              <details key={q} className="rv-faq group rounded-2xl transition-colors" style={{ border: '1px solid rgba(255,255,255,0.08)', background: 'rgba(255,255,255,0.02)' }}>
+              <details key={q} className="rv-faq group rounded-2xl transition-colors" style={{ border: '1px solid rgba(10,17,32,0.10)', background: '#ffffff' }}>
                 <summary className="flex cursor-pointer list-none items-center gap-4 p-5 text-[16px] font-semibold">
-                  <span className="grid h-8 w-8 flex-none place-items-center rounded-lg font-mono text-[12px] transition-colors group-open:text-[#02241d]" style={{ border: '1px solid rgba(0,212,170,0.3)', color: '#3ae8c0' }}>{String(i + 1).padStart(2, '0')}</span>
+                  <span className="grid h-8 w-8 flex-none place-items-center rounded-lg font-mono text-[12px] transition-colors group-open:text-[#02241d]" style={{ border: '1px solid rgba(0,160,128,0.36)', color: '#00755f' }}>{String(i + 1).padStart(2, '0')}</span>
                   <span className="flex-1">{q}</span>
-                  <span className="grid h-7 w-7 flex-none place-items-center rounded-full text-[18px] transition-transform duration-300 group-open:rotate-45" style={{ background: 'rgba(255,255,255,0.06)', color: '#a9b4c6' }}>+</span>
+                  <span className="grid h-7 w-7 flex-none place-items-center rounded-full text-[18px] transition-transform duration-300 group-open:rotate-45" style={{ background: 'rgba(10,17,32,0.06)', color: '#47566c' }}>+</span>
                 </summary>
-                <p className="px-5 pb-5 pl-[68px] text-[15px] leading-relaxed" style={{ color: '#a9b4c6' }}>{a}</p>
+                <p className="px-5 pb-5 pl-[68px] text-[15px] leading-relaxed" style={{ color: '#47566c' }}>{a}</p>
               </details>
             ))}
           </div>
         </div>
 
-        <div className="mt-16 rounded-[22px] p-8 text-center" style={{ border: '1px solid rgba(0,212,170,0.25)', background: 'radial-gradient(ellipse 70% 100% at 50% 0%, rgba(0,212,170,0.1), transparent 70%)' }}>
+        <div className="mt-16 rounded-[22px] p-8 text-center" style={{ border: '1px solid rgba(0,160,128,0.36)', background: 'radial-gradient(ellipse 70% 100% at 50% 0%, rgba(0,212,170,0.1), transparent 70%)' }}>
           <div className="font-display text-[26px] font-bold md:text-[32px]">Find out what your last loss cost you next.</div>
-          <p className="mx-auto mt-3 max-w-xl text-[15.5px]" style={{ color: '#a9b4c6' }}>Free, from your own trades on {pick.name}. About 3 minutes.</p>
+          <p className="mx-auto mt-3 max-w-xl text-[15.5px]" style={{ color: '#47566c' }}>Free, from your own trades on {pick.name}. About 3 minutes.</p>
           {signedIn ? (
             <Link to="/dashboard/revenge" className="mt-6 inline-flex min-h-[50px] items-center rounded-2xl px-7 text-[16px] font-bold" style={{ background: '#00d4aa', color: '#02241d' }}>Open my revenge report →</Link>
           ) : (
-            <button type="button" onClick={google} disabled={busy} className="mt-6 inline-flex min-h-[50px] items-center gap-3 rounded-2xl bg-white px-7 text-[16px] font-bold text-[#111] disabled:opacity-60">
+            <button type="button" onClick={google} disabled={busy} className="mt-6 inline-flex min-h-[50px] items-center gap-3 rounded-2xl px-7 text-[16px] font-bold disabled:opacity-60" style={{ background: '#ffffff', color: '#0a1120', border: '1px solid rgba(10,17,32,0.17)', boxShadow: '0 1px 2px rgba(10,17,32,.04), 0 12px 32px -18px rgba(10,17,32,.14)' }}>
               <GoogleG /> Get my revenge report
             </button>
           )}
@@ -402,10 +397,10 @@ export default function RevengeLandingPage() {
 
 /* A small picture of each answer — drawn, not a stock icon. */
 function AnswerArt({ kind, tone }) {
-  const dim = 'rgba(255,255,255,0.14)';
+  const dim = 'rgba(10,17,32,0.12)';
   const box = { width: 92, height: 46 };
   if (kind === 'gaps') {
-    const bars = [[9, tone], [6, tone], [5, dim], [8, dim], [17, '#3ae8c0']];
+    const bars = [[9, tone], [6, tone], [5, dim], [8, dim], [17, '#00755f']];
     return (
       <div className="flex items-end gap-1" style={box} aria-hidden>
         {bars.map(([v, c], i) => <span key={i} className="flex-1 rounded-sm" style={{ height: `${(v / 17) * 100}%`, background: c }} />)}
@@ -435,7 +430,7 @@ function AnswerArt({ kind, tone }) {
     const h = [1, 2, 1, 3, 2, 1, 2, 4, 3, 6, 9, 5];
     return (
       <div className="grid grid-cols-6 gap-1" style={box} aria-hidden>
-        {h.map((v, i) => <span key={i} className="rounded-sm" style={{ background: v >= 6 ? tone : `rgba(255,138,122,${0.08 + v * 0.06})` }} />)}
+        {h.map((v, i) => <span key={i} className="rounded-sm" style={{ background: v >= 6 ? tone : `rgba(217,45,32,${0.08 + v * 0.06})` }} />)}
       </div>
     );
   }
@@ -443,7 +438,7 @@ function AnswerArt({ kind, tone }) {
     return (
       <div className="flex flex-col justify-center gap-1.5" style={box} aria-hidden>
         <div className="flex h-3 overflow-hidden rounded-full" style={{ background: dim }}><span style={{ width: '19%', background: tone }} /></div>
-        <div className="flex justify-between font-mono text-[9.5px]" style={{ color: '#7d8aa0' }}><span style={{ color: tone }}>revenge</span><span>rest</span></div>
+        <div className="flex justify-between font-mono text-[9.5px]" style={{ color: '#5b6a80' }}><span style={{ color: tone }}>revenge</span><span>rest</span></div>
       </div>
     );
   }
@@ -453,7 +448,7 @@ function AnswerArt({ kind, tone }) {
         <span key={i} className="flex items-center justify-end gap-2">
           <span className="h-1.5 rounded-full" style={{ width: 36 - i * 8, background: dim }} />
           <span className="relative h-3.5 w-6 rounded-full" style={{ background: on ? tone : dim }}>
-            <span className="absolute top-0.5 h-2.5 w-2.5 rounded-full bg-white" style={{ left: on ? 12 : 2 }} />
+            <span className="absolute top-0.5 h-2.5 w-2.5 rounded-full" style={{ left: on ? 12 : 2, background: '#ffffff' }} />
           </span>
         </span>
       ))}
@@ -466,9 +461,9 @@ function ScoreDial({ score }) {
   const c = 2 * Math.PI * r;
   return (
     <svg width="66" height="66" viewBox="0 0 66 66" className="flex-none" role="img" aria-label={`Example score ${score} out of 100`}>
-      <circle cx="33" cy="33" r={r} fill="none" stroke="rgba(255,255,255,0.1)" strokeWidth="6" />
-      <circle cx="33" cy="33" r={r} fill="none" stroke="#f8b26a" strokeWidth="6" strokeLinecap="round" strokeDasharray={`${(score / 100) * c} ${c}`} transform="rotate(-90 33 33)" />
-      <text x="33" y="38" textAnchor="middle" fill="#eef3fa" style={{ font: "700 16px 'Space Grotesk', sans-serif" }}>{score}</text>
+      <circle cx="33" cy="33" r={r} fill="none" stroke="rgba(10,17,32,0.1)" strokeWidth="6" />
+      <circle cx="33" cy="33" r={r} fill="none" stroke="#b76e00" strokeWidth="6" strokeLinecap="round" strokeDasharray={`${(score / 100) * c} ${c}`} transform="rotate(-90 33 33)" />
+      <text x="33" y="38" textAnchor="middle" fill="#0a1120" style={{ font: "700 16px 'Space Grotesk', sans-serif" }}>{score}</text>
     </svg>
   );
 }

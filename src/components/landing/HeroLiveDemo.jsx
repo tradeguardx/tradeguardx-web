@@ -37,10 +37,10 @@ const PHASES = [
   { key: 'locked', screen: 'live', label: 'Locked until tomorrow', pnl: -25000, trades: 3, hold: 5000 },
 ];
 
-const GREEN = '#34d399';
-const RED = '#f87171';
-const AMBER = '#fbbf24';
-const MUTED = '#8b98a5';
+const GREEN = '#00866c';
+const RED = '#c62d24';
+const AMBER = '#a15600';
+const MUTED = '#5b6a80';
 
 
 function hhmmss(total) {
@@ -129,8 +129,8 @@ export default function HeroLiveDemo({
   const card = {
     padding: '14px 16px',
     borderRadius: 14,
-    background: 'rgba(255,255,255,0.03)',
-    border: '1px solid rgba(255,255,255,0.06)',
+    background: '#f6f7f9',
+    border: '1px solid rgba(10,17,32,0.07)',
   };
   const capLabel = { margin: 0, fontSize: 10, letterSpacing: '0.12em', textTransform: 'uppercase', color: MUTED };
 
@@ -144,11 +144,12 @@ export default function HeroLiveDemo({
       className="tgx-demo-card"
       style={{
         position: 'relative',
+        display: 'flex', flexDirection: 'column',
         borderRadius: 22,
         padding: 20,
-        background: 'linear-gradient(160deg, rgba(18,24,22,0.96), rgba(8,11,10,0.98))',
-        border: `1px solid ${fired ? 'rgba(248,113,113,0.30)' : 'rgba(255,255,255,0.08)'}`,
-        boxShadow: fired ? '0 0 80px -26px rgba(248,113,113,0.55)' : '0 28px 70px -32px rgba(0,0,0,0.9)',
+        background: '#ffffff',
+        border: `1px solid ${fired ? 'rgba(198,45,36,0.30)' : 'rgba(10,17,32,0.10)'}`,
+        boxShadow: fired ? '0 1px 2px rgba(10,17,32,0.04), 0 30px 70px -34px rgba(198,45,36,0.45)' : '0 1px 2px rgba(10,17,32,0.04), 0 30px 70px -34px rgba(10,17,32,0.30)',
         transition: 'border-color 400ms ease, box-shadow 400ms ease',
       }}
     >
@@ -167,9 +168,9 @@ export default function HeroLiveDemo({
             zIndex: 4, pointerEvents: 'none', textAlign: 'center',
             padding: '10px 20px', borderRadius: 8,
             border: `3px solid ${RED}`,
-            background: 'rgba(6,9,10,0.82)',
+            background: 'rgba(255,255,255,0.94)',
             backdropFilter: 'blur(3px)',
-            boxShadow: `0 0 46px ${RED}55`,
+            boxShadow: `0 10px 30px -12px ${RED}66`,
             whiteSpace: 'nowrap',
           }}
         >
@@ -186,7 +187,7 @@ export default function HeroLiveDemo({
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
         <span style={{ display: 'inline-flex', alignItems: 'center', gap: 9 }}>
           <img src={logo} alt="" style={{ height: 16, width: 'auto' }} />
-          <span style={{ fontSize: 14, fontWeight: 700, color: '#e6edf3' }}>
+          <span style={{ fontSize: 14, fontWeight: 700, color: '#0a1120' }}>
             {phase.screen === 'setup' ? 'Your rules' : instrument}
           </span>
         </span>
@@ -202,7 +203,7 @@ export default function HeroLiveDemo({
           key="setup"
           initial={reduce ? false : { opacity: 0 }}
           animate={{ opacity: 1 }}
-          style={{ marginTop: 18, display: 'flex', flexDirection: 'column', gap: 11 }}
+          style={{ marginTop: 18, flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'space-evenly', gap: 11 }}
         >
           {setupFields.map((f) => {
             const isActive = phase.key === f.key;
@@ -214,16 +215,16 @@ export default function HeroLiveDemo({
                 style={{
                   ...card,
                   display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12,
-                  borderColor: isActive ? `${f.colour}66` : 'rgba(255,255,255,0.06)',
+                  borderColor: isActive ? `${f.colour}66` : 'rgba(10,17,32,0.07)',
                   transition: 'border-color 300ms ease',
                 }}
               >
-                <span style={{ fontSize: 13.5, color: '#c8d3dc' }}>{f.label}</span>
+                <span style={{ fontSize: 13.5, color: '#2f3d52' }}>{f.label}</span>
                 <span
                   style={{
                     minWidth: 104, textAlign: 'right', padding: '9px 12px', borderRadius: 10,
-                    background: 'rgba(255,255,255,0.05)',
-                    border: `1px solid ${isActive ? `${f.colour}66` : 'rgba(255,255,255,0.08)'}`,
+                    background: '#ffffff',
+                    border: `1px solid ${isActive ? `${f.colour}66` : 'rgba(10,17,32,0.12)'}`,
                     fontFamily: 'var(--mono, monospace)', fontSize: 15, fontWeight: 700,
                     color: isActive || isDone ? f.colour : MUTED,
                   }}
@@ -236,8 +237,8 @@ export default function HeroLiveDemo({
           })}
 
           <div style={{ ...card, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
-            <span style={{ fontSize: 13.5, color: '#c8d3dc' }}>Max trades per day</span>
-            <span style={{ fontFamily: 'var(--mono, monospace)', fontSize: 15, fontWeight: 700, color: '#e6edf3' }}>{MAX_TRADES}</span>
+            <span style={{ fontSize: 13.5, color: '#2f3d52' }}>Max trades per day</span>
+            <span style={{ fontFamily: 'var(--mono, monospace)', fontSize: 15, fontWeight: 700, color: '#0a1120' }}>{MAX_TRADES}</span>
           </div>
 
           <motion.div
@@ -246,7 +247,7 @@ export default function HeroLiveDemo({
             style={{
               marginTop: 4, padding: '13px 16px', borderRadius: 12, textAlign: 'center',
               fontSize: 13.5, fontWeight: 800,
-              background: phase.key === 'saved' ? GREEN : 'rgba(52,211,153,0.16)',
+              background: phase.key === 'saved' ? '#00b894' : 'rgba(0,184,148,0.13)',
               color: phase.key === 'saved' ? '#05221c' : GREEN,
               transition: 'background 300ms ease, color 300ms ease',
             }}
@@ -260,7 +261,7 @@ export default function HeroLiveDemo({
         </motion.div>
       ) : (
         /* ── The session ───────────────────────────────────────────────── */
-        <motion.div key="live" initial={reduce ? false : { opacity: 0 }} animate={{ opacity: 1 }}>
+        <motion.div key="live" initial={reduce ? false : { opacity: 0 }} animate={{ opacity: 1 }} style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 11, marginTop: 16 }}>
             <div style={card}>
               <p style={capLabel}>Today’s P&amp;L</p>
@@ -277,7 +278,7 @@ export default function HeroLiveDemo({
             </div>
             <div style={card}>
               <p style={capLabel}>Trades</p>
-              <p style={{ margin: '7px 0 0', fontSize: 30, fontWeight: 800, color: '#e6edf3' }}>
+              <p style={{ margin: '7px 0 0', fontSize: 30, fontWeight: 800, color: '#0a1120' }}>
                 {phase.trades}
                 <span style={{ fontSize: 17, color: MUTED }}> / {MAX_TRADES}</span>
               </p>
@@ -291,14 +292,14 @@ export default function HeroLiveDemo({
               <span>Daily loss limit</span>
               <span style={{ color: usedPct >= 100 ? RED : usedPct > 60 ? AMBER : MUTED }}>{usedPct}% used</span>
             </div>
-            <div style={{ position: 'relative', height: 7, marginTop: 12, borderRadius: 999, background: 'rgba(255,255,255,0.07)' }}>
+            <div style={{ position: 'relative', height: 7, marginTop: 12, borderRadius: 999, background: 'rgba(10,17,32,0.08)' }}>
               <motion.div
                 initial={false}
                 animate={{ left: `${Math.min(pct, 50)}%`, width: `${Math.abs(pct - 50)}%` }}
                 transition={reduce ? { duration: 0 } : { type: 'spring', stiffness: 60, damping: 18 }}
                 style={{ position: 'absolute', top: 0, bottom: 0, borderRadius: 999, background: accent, opacity: 0.9 }}
               />
-              <span style={{ position: 'absolute', left: '50%', top: -4, width: 1, height: 15, background: 'rgba(255,255,255,0.25)' }} />
+              <span style={{ position: 'absolute', left: '50%', top: -4, width: 1, height: 15, background: 'rgba(10,17,32,0.30)' }} />
               <motion.div
                 initial={false}
                 animate={{ left: `${pct}%` }}
@@ -319,10 +320,11 @@ export default function HeroLiveDemo({
             initial={reduce ? false : { opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.35 }}
+            className="tgx-demo-status"
             style={{
               marginTop: 12, padding: '14px 16px', borderRadius: 14,
-              background: fired ? 'rgba(248,113,113,0.08)' : 'rgba(255,255,255,0.03)',
-              border: `1px solid ${fired ? 'rgba(248,113,113,0.28)' : 'rgba(255,255,255,0.06)'}`,
+              background: fired ? 'rgba(217,45,32,0.06)' : '#f6f7f9',
+              border: `1px solid ${fired ? 'rgba(198,45,36,0.26)' : 'rgba(10,17,32,0.07)'}`,
             }}
           >
             <p style={{ margin: 0, fontSize: 10.5, letterSpacing: '0.12em', textTransform: 'uppercase', color: fired ? RED : MUTED }}>
@@ -333,7 +335,7 @@ export default function HeroLiveDemo({
               <div style={{ display: 'flex', alignItems: 'center', gap: 14, marginTop: 9 }}>
                 <div style={{ flexShrink: 0 }}>
                   <p style={{ margin: 0, fontSize: 9.5, letterSpacing: '0.16em', textTransform: 'uppercase', color: MUTED }}>Unlocks in</p>
-                  <p style={{ margin: '4px 0 0', fontFamily: 'var(--mono, monospace)', fontSize: 27, fontWeight: 800, letterSpacing: '-0.01em', color: '#e6edf3' }}>
+                  <p style={{ margin: '4px 0 0', fontFamily: 'var(--mono, monospace)', fontSize: 27, fontWeight: 800, letterSpacing: '-0.01em', color: '#0a1120' }}>
                     {hhmmss(secondsLeft)}
                   </p>
                 </div>
@@ -342,7 +344,7 @@ export default function HeroLiveDemo({
                 </p>
               </div>
             ) : (
-              <p style={{ margin: '6px 0 0', fontSize: 13, lineHeight: 1.55, color: '#c8d3dc' }}>
+              <p style={{ margin: '6px 0 0', fontSize: 13, lineHeight: 1.55, color: '#2f3d52' }}>
                 {phase.key === 'open' && `Long ${instrumentShort} running. Nothing to do while you’re inside your limits.`}
                 {phase.key === 'turn' && 'Trade reversed. Still inside the daily loss cap.'}
                 {phase.key === 'warn' && '76% of your daily cap is gone. This is where discipline usually fails.'}
@@ -351,6 +353,17 @@ export default function HeroLiveDemo({
               </p>
             )}
           </motion.div>
+
+          {/* The rules this session runs under, pinned to the card's foot so
+              the card is full at every phase (13 Dec 2026). */}
+          <div className="tgx-demo-rules" style={{ marginTop: 'auto', paddingTop: 14, display: 'flex', flexWrap: 'nowrap', overflow: 'hidden', alignItems: 'center', gap: 6 }}>
+            {[`Loss ${cur(LOSS)}`, `Target ${cur(TGT)}`, `${MAX_TRADES} trades`].map((t) => (
+              <span key={t} style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '5px 9px', borderRadius: 999, background: '#ffffff', border: '1px solid rgba(10,17,32,0.10)', fontSize: 11, fontWeight: 600, color: '#2f3d52', whiteSpace: 'nowrap' }}>
+                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke={fired ? RED : GREEN} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>
+                {t}
+              </span>
+            ))}
+          </div>
         </motion.div>
       )}
     </div>

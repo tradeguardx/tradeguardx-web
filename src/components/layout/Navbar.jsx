@@ -37,7 +37,7 @@ function TalkToFounderLink({ mobile = false, onClick }) {
           ? 'flex items-center gap-2.5 rounded-xl px-4 py-3 font-medium text-slate-300 transition-all hover:bg-white/[0.04] hover:text-white'
           : 'inline-flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium transition-all duration-200 whitespace-nowrap'
       }
-      style={mobile ? undefined : { color: '#25D366' }}
+      style={mobile ? undefined : { color: '#12804a' }}
       aria-label="Talk to founder on WhatsApp"
       title="Talk to founder"
     >
@@ -83,13 +83,13 @@ export default function Navbar() {
       transition={{ duration: 0.4 }}
       className={`fixed left-0 right-0 z-50 transition-all duration-500 ${
         scrolled
-          ? 'bg-surface-950/80 backdrop-blur-2xl border-b border-white/[0.06] shadow-lg shadow-black/20'
+          ? 'bg-surface-950/80 backdrop-blur-2xl border-b border-white/[0.08] shadow-sm shadow-black/5'
           : 'bg-transparent'
       }`}
       style={{ top: 'var(--tg-promo-h, 0px)' }}
     >
       <nav className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
-        <Link to="/" className="flex items-center gap-2.5 group">
+        <Link to="/" className="flex shrink-0 items-center gap-2.5 whitespace-nowrap group">
           <div className="w-8 h-8 rounded-[7px] bg-[#0f2f30] flex items-center justify-center">
             <BrandMark />
           </div>
@@ -101,7 +101,7 @@ export default function Navbar() {
             <Link
               key={link.label}
               to={link.to}
-              className="inline-flex items-center gap-1.5 px-3 xl:px-4 py-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/[0.04] transition-all duration-200 text-sm font-medium whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 px-2 xl:px-4 py-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/[0.04] transition-all duration-200 text-sm font-medium whitespace-nowrap"
             >
               {link.label}
               {link.badge && <NavBadge>{link.badge}</NavBadge>}
@@ -111,7 +111,7 @@ export default function Navbar() {
           <TalkToFounderLink />
         </div>
 
-        <div className="hidden lg:flex items-center gap-3">
+        <div className="hidden lg:flex shrink-0 items-center gap-1 xl:gap-3">
           {user ? (
             <Link
               to="/dashboard"
@@ -123,7 +123,7 @@ export default function Navbar() {
             <>
               <Link
                 to="/login"
-                className="whitespace-nowrap px-4 py-2.5 text-slate-400 hover:text-white transition-colors text-sm font-medium"
+                className="whitespace-nowrap px-3 xl:px-4 py-2.5 text-slate-400 hover:text-white transition-colors text-sm font-medium"
               >
                 Sign in
               </Link>
@@ -208,7 +208,7 @@ export default function Navbar() {
 
 function NavBadge({ children }) {
   return (
-    <span className="rounded-full px-1.5 py-0.5 font-mono text-[9.5px] font-bold uppercase tracking-wider" style={{ background: 'rgba(255,138,122,0.16)', color: '#ff9a87' }}>
+    <span className="rounded-full px-1.5 py-0.5 font-mono text-[9.5px] font-bold uppercase tracking-wider" style={{ background: 'rgba(217,45,32,0.10)', color: '#b8271f' }}>
       {children}
     </span>
   );

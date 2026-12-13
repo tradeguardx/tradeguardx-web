@@ -63,7 +63,7 @@ export default function LoginPage() {
     <AuthSplit>
       {isSubmitting && <AppLoader />}
       {/* bg */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
+      <div className="absolute inset-0 overflow-hidden pointer-events-none lg:hidden">
         <div className="absolute -top-40 left-1/2 -translate-x-1/2 w-[700px] h-[700px] rounded-full bg-accent/[0.07] blur-[160px]" />
         <div className="absolute bottom-0 right-0 w-[500px] h-[500px] rounded-full bg-indigo-500/[0.04] blur-[140px]" />
       </div>
@@ -125,7 +125,7 @@ export default function LoginPage() {
                 <label className="text-[14px] font-medium text-slate-300">Password</label>
                 <Link
                   to="/forgot-password"
-                  className="text-[12px] text-slate-600 hover:text-accent transition-colors"
+                  className="text-[12px] text-slate-600 hover:text-[#00755f] transition-colors"
                 >
                   Forgot password?
                 </Link>
@@ -168,7 +168,7 @@ export default function LoginPage() {
         {/* Footer */}
         <p className="text-slate-500 text-[14px] mt-7">
           Don&apos;t have an account?{' '}
-          <Link to="/signup" className="text-accent hover:text-accent-hover font-medium transition-colors">Create one</Link>
+          <Link to="/signup" className="text-[#00755f] hover:text-[#005c4b] font-medium transition-colors">Create one</Link>
         </p>
 
         <div className="flex items-center gap-5 mt-8">

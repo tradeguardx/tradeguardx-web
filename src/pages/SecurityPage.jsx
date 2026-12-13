@@ -89,17 +89,13 @@ export default function SecurityPage() {
   });
 
   return (
-    <div className="relative min-h-screen overflow-hidden" style={{ backgroundColor: '#07090f' }}>
+    <div className="relative min-h-screen overflow-hidden" style={{ backgroundColor: '#ffffff' }}>
       <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden>
-        <div
-          className="absolute left-1/2 top-0 h-[500px] w-[900px] -translate-x-1/2 rounded-full blur-[160px]"
-          style={{ background: 'radial-gradient(ellipse, rgba(0,212,170,0.05), transparent 65%)' }}
-        />
       </div>
 
       <div className="relative mx-auto max-w-3xl px-6 pb-20 pt-24">
         <header className="mb-12 text-center">
-          <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-accent">Security</p>
+          <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#00755f]">Security</p>
           <h1 className="mt-3 font-display text-4xl font-bold leading-tight text-white md:text-5xl">
             Security & data handling
           </h1>
@@ -142,18 +138,18 @@ export default function SecurityPage() {
         <div
           className="mt-14 rounded-2xl border p-6 text-center"
           style={{
-            borderColor: 'rgba(0,212,170,0.20)',
-            backgroundColor: 'rgba(0,212,170,0.04)',
+            borderColor: 'rgba(0,160,128,0.36)',
+            backgroundColor: 'rgba(0,184,148,0.10)',
           }}
         >
           <p className="text-sm font-semibold text-white">Security questions?</p>
           <p className="mt-1.5 text-sm text-slate-400">
             Reach us at{' '}
-            <a href="mailto:security@tradeguardx.com" className="text-accent hover:underline">
+            <a href="mailto:security@tradeguardx.com" className="text-[#00755f] hover:underline">
               security@tradeguardx.com
             </a>{' '}
             or for general support,{' '}
-            <a href="mailto:support@tradeguardx.com" className="text-accent hover:underline">
+            <a href="mailto:support@tradeguardx.com" className="text-[#00755f] hover:underline">
               support@tradeguardx.com
             </a>
             .

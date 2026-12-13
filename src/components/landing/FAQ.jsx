@@ -58,7 +58,7 @@ function FAQItem({ faq, isOpen, onToggle }) {
         <motion.span
           animate={{ rotate: isOpen ? 45 : 0 }}
           transition={{ duration: 0.2 }}
-          className={`flex-shrink-0 w-6 h-6 rounded-full flex items-center justify-center transition-colors ${isOpen ? 'bg-accent/15 text-accent' : 'bg-white/[0.04] text-slate-500'}`}
+          className={`flex-shrink-0 w-6 h-6 rounded-full flex items-center justify-center transition-colors ${isOpen ? 'bg-accent/15 text-[#00755f]' : 'bg-white/[0.04] text-slate-500'}`}
         >
           <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M12 6v12m6-6H6" />
@@ -105,7 +105,7 @@ export default function FAQ() {
           viewport={{ once: true }}
           className="text-center mb-16"
         >
-          <span className="inline-block text-accent text-sm font-semibold tracking-wider uppercase mb-4">
+          <span className="inline-block text-[#00755f] text-sm font-semibold tracking-wider uppercase mb-4">
             FAQ
           </span>
           <h2 className="font-display text-3xl md:text-4xl lg:text-5xl font-bold text-white mb-5">

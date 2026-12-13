@@ -23,41 +23,81 @@ export const CATEGORIES = [
     slug: 'tools-and-comparisons',
     name: 'Tools & Comparisons',
     blurb: 'Honest comparisons of the tools crypto traders use to control risk, including when you don’t need ours.',
+    intro: [
+      "Most traders already own the tools that are supposed to keep them safe: a stop loss, a price alert, a trading journal, maybe a screen-time limit on the phone. The trouble is that almost all of them can be switched off by the same person they are meant to stop, usually in the worst five minutes of the day.",
+      "These articles compare the options side by side: what an exchange gives you for free, what an add-on running inside your own terminal can and cannot do, and where a kill switch that runs on a server fits. Each comparison says plainly who does not need a paid tool at all, including ours.",
+      "If you are choosing between two tools, ask one question of each: what happens when you try to turn it off in the middle of a loss?",
+    ],
   },
   {
     slug: 'daily-loss-limits',
     name: 'Daily Loss Limits',
     blurb: 'How much you can lose in a day, how to calculate it, and how to make it actually stop you.',
+    intro: [
+      "A daily loss limit is one number: the most you are willing to lose in a single trading day. When you reach it, you stop. It is the simplest risk rule there is, and the one most often broken, because the moment you hit it is the moment you most want one more trade.",
+      "The guides here cover both halves of the problem. First, choosing the number: how it relates to your account size, your usual risk per trade and how many losing trades in a row you should expect. Second, making it hold: why a limit written in a notebook rarely survives a bad afternoon, and what changes when positions are closed and the account is locked for you.",
+      "Start with the main guide if you have never set a limit. The broker-specific articles show the same idea on the account you actually trade.",
+    ],
   },
   {
     slug: 'overtrading',
     name: 'Overtrading',
     blurb: 'Why a market that never closes makes it so easy to take one trade too many, and how to cap it.',
+    intro: [
+      "Overtrading rarely feels like a mistake while it is happening. Each trade looks reasonable on its own. It is only at the end of the day, counting fifteen trades where the plan said three, that the pattern shows.",
+      "Crypto makes it easier than any other market, because there is no closing bell to end the session for you. Forex is not far behind. Without a natural stop, the session ends when your patience or your balance does.",
+      "This topic is about why traders take more trades after both wins and losses, how to pick a sensible daily trade count for the way you trade, and how a hard cap on trades per day changes behaviour once you can no longer talk yourself past it.",
+    ],
   },
   {
     slug: 'trading-psychology',
     name: 'Trading Psychology',
     blurb: 'Revenge trading, tilt, and the late-night session — the behaviour that blows accounts, not the setups.',
+    intro: [
+      "Most blown accounts are not the result of a bad strategy. They come from a short stretch of bad behaviour: a loss, a bigger trade to win it back, a second loss, and then an hour that undoes a month. Traders call it revenge trading or tilt, and almost everyone who trades has been there.",
+      "This topic is about that stretch of time. What sets it off, how to notice it early, why promising yourself you will stop does not work when you are in it, and what does work: rules decided in advance, while you are calm, that you cannot undo in the moment.",
+      "Nothing here is a trading signal or advice on what to buy or sell. It is about the person placing the trades.",
+    ],
   },
   {
     slug: 'risk-management',
     name: 'Risk Management',
     blurb: 'Position sizing in rupees, risk per trade, and the rules that keep a bad week from becoming a bad year.',
+    intro: [
+      "Risk management is the part of trading you fully control. You cannot choose whether the next trade wins, but you can choose how much it costs if it loses, how many times you are allowed to be wrong in a day, and when the day is over.",
+      "This topic works through those choices in plain numbers: sizing a position from the amount you are prepared to lose rather than from the leverage on offer, setting a risk-per-trade figure, and stacking daily and weekly limits so that one bad day stays one bad day.",
+      "The aim of every article is the same: you should be able to lose several trades in a row and still have an account, and a clear head, tomorrow.",
+    ],
   },
   {
     slug: 'leverage-and-liquidation',
     name: 'Leverage & Liquidation',
     blurb: 'What leverage really multiplies, why a liquidation price is not a stop loss, and how margin modes change the maths.',
+    intro: [
+      "Leverage does one thing: it makes the same price move matter more. A move that would cost a small part of an unleveraged position can take all of the margin behind a leveraged one. Liquidation is the exchange closing your position when that margin runs out.",
+      "Many traders treat the liquidation price as a safety net, as if it were a stop loss the exchange places for them. It is the opposite. It is the point where the loss is already as large as it can be for that position.",
+      "This topic is about how leverage, margin and liquidation fit together, how isolated and cross margin change what is at risk, and why your own stop and your own daily limit should always sit well before the exchange's.",
+    ],
   },
   {
     slug: 'setup-guides',
     name: 'Setup Guides',
     blurb: 'Step-by-step guides to connecting your account and switching on your rules, with screenshots.',
+    intro: [
+      "These are the step-by-step guides: how to connect a trading account to TradeGuardX and switch on your first rules, one broker or exchange at a time, with screenshots of the real screens.",
+      "Every exchange names its settings a little differently. On crypto exchanges you create an API key that is allowed to trade but never to withdraw. On MetaTrader 4 and 5 you connect with your account number, server and password, with nothing to install. Each guide covers the exact clicks for that platform and the errors people most often run into.",
+      "If your broker has no guide here yet, the exchanges page lists every platform we support and links to its setup page.",
+    ],
   },
   {
     slug: 'crypto-tax-india',
     name: 'Crypto Tax India',
     blurb: 'How Indian rules treat crypto futures and VDA trades, written to be checked with your CA, not instead of one.',
+    intro: [
+      "Tax on crypto trading in India confuses even careful traders, because spot trades and futures trades are not treated the same way, and the paperwork from each exchange looks different.",
+      "This topic is about those rules in plain language: what counts as a virtual digital asset, how futures profits and losses are usually reported, what tax deducted at source means for you, and which records to keep through the year so that filing is not a scramble.",
+      "Everything here is written to be read alongside your chartered accountant, not instead of one. Rules and interpretations change, and your own situation decides how they apply. The aim is that you arrive at that conversation with the right numbers and the right questions.",
+    ],
   },
 ];
 

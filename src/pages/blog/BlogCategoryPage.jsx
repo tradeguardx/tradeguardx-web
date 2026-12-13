@@ -40,6 +40,9 @@ function CategoryView({ cat }) {
         <header className="mt-5 max-w-3xl">
           <h1 className="font-display text-4xl font-bold leading-tight text-white md:text-5xl">{cat.name}</h1>
           <p className="mt-4 text-lg leading-relaxed text-slate-400">{cat.blurb}</p>
+          {cat.intro?.map((para) => (
+            <p key={para} className="mt-4 text-[15.5px] leading-relaxed text-slate-400">{para}</p>
+          ))}
         </header>
 
         <div className="mt-10">
@@ -55,7 +58,7 @@ function CategoryView({ cat }) {
         ) : (
           <p className="mt-10 max-w-xl text-[15px] leading-relaxed text-slate-400">
             The first article in this topic is being written. Until then, the{' '}
-            <Link to="/blog/daily-loss-limit-crypto-futures" className="text-accent hover:underline">
+            <Link to="/blog/daily-loss-limit-crypto-futures" className="text-[#00755f] hover:underline">
               daily loss limit guide
             </Link>{' '}
             is the best place to start.

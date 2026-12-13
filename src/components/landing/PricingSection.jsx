@@ -2,7 +2,7 @@ import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 
 const Check = () => (
-  <svg className="mt-0.5 h-4 w-4 flex-shrink-0 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+  <svg className="mt-0.5 h-4 w-4 flex-shrink-0 text-[#00755f]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M5 13l4 4L19 7" />
   </svg>
 );
@@ -87,11 +87,11 @@ export default function PricingSection() {
                 <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-accent to-transparent" />
               )}
               <div className="flex items-center justify-between gap-2">
-                <div className={`font-mono text-[11px] uppercase tracking-widest ${plan.primary ? 'text-accent' : 'text-slate-500'}`}>
+                <div className={`font-mono text-[11px] uppercase tracking-widest ${plan.primary ? 'text-[#00755f]' : 'text-slate-500'}`}>
                   {plan.interval}
                 </div>
                 {plan.tag && (
-                  <span className="rounded-full border border-accent/30 bg-accent/10 px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-wider text-accent">
+                  <span className="rounded-full border border-accent/30 bg-accent/10 px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-wider text-[#00755f]">
                     {plan.tag}
                   </span>
                 )}
@@ -108,7 +108,7 @@ export default function PricingSection() {
                 to="/pricing"
                 className={`mt-6 flex w-full items-center justify-center rounded-xl px-6 py-3.5 text-sm font-semibold transition ${
                   plan.primary
-                    ? 'bg-accent text-[#04231a] shadow-lg shadow-accent/25 hover:bg-accent/90'
+                    ? 'bg-accent text-[#04231a] hover:bg-accent/90'
                     : 'border border-white/[0.12] bg-white/[0.04] text-slate-100 hover:bg-white/[0.08]'
                 }`}
               >
@@ -136,7 +136,7 @@ export default function PricingSection() {
         <div className="mx-auto mt-10 max-w-xl text-center">
           <Link
             to="/signup"
-            className="inline-flex items-center justify-center rounded-xl border border-accent/40 bg-accent/10 px-6 py-3 text-sm font-semibold text-accent transition hover:bg-accent/15"
+            className="inline-flex items-center justify-center rounded-xl border border-accent/40 bg-accent/10 px-6 py-3 text-sm font-semibold text-[#00755f] transition hover:bg-accent/15"
           >
             Start free trial
           </Link>
@@ -145,7 +145,7 @@ export default function PricingSection() {
             The free day is everything Pro has for 24 hours. No card, nothing to pay, one per
             person. When it ends, protection switches off until you choose a plan; your rules stay
             saved. Pro is charged in full on day one, with AutoPay, and is non-refundable.{' '}
-            <Link to="/pricing" className="text-accent hover:underline">See full plan comparison →</Link>
+            <Link to="/pricing" className="text-[#00755f] hover:underline">See full plan comparison →</Link>
           </p>
         </div>
       </div>

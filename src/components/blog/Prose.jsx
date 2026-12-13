@@ -50,7 +50,7 @@ export function B({ children }) {
 /** A numbered step with a big index, for the how-to sections. */
 export function Step({ n, title, children }) {
   return (
-    <div className="relative mb-6 rounded-2xl border px-5 py-5 pl-16" style={{ borderColor: 'rgba(255,255,255,.07)', background: 'rgba(255,255,255,.02)' }}>
+    <div className="relative mb-6 rounded-2xl border px-5 py-5 pl-16" style={{ borderColor: 'rgba(10,17,32,.09)', background: 'rgba(10,17,32,.02)' }}>
       <span
         className="absolute left-5 top-5 flex h-8 w-8 items-center justify-center rounded-lg font-display text-[15px] font-bold text-surface-950"
         style={{ background: '#00d4aa' }}
@@ -65,9 +65,9 @@ export function Step({ n, title, children }) {
 }
 
 const TONES = {
-  note: { border: 'rgba(129,140,248,.35)', bg: 'rgba(129,140,248,.06)', label: '#a5b4fc' },
-  warn: { border: 'rgba(244,63,94,.35)', bg: 'rgba(244,63,94,.06)', label: '#fb7185' },
-  tip: { border: 'rgba(0,212,170,.35)', bg: 'rgba(0,212,170,.06)', label: '#00d4aa' },
+  note: { border: 'rgba(129,140,248,.35)', bg: 'rgba(129,140,248,.06)', label: '#4338ca' },
+  warn: { border: 'rgba(244,63,94,.35)', bg: 'rgba(244,63,94,.06)', label: '#b8271f' },
+  tip: { border: 'rgba(0,212,170,.35)', bg: 'rgba(0,212,170,.06)', label: '#00755f' },
 };
 
 export function Callout({ tone = 'note', title, children }) {
@@ -93,9 +93,9 @@ export function KeyTakeaways({ items }) {
     <section
       aria-label="Key takeaways"
       className="bv-glow relative my-8 overflow-hidden rounded-2xl border px-5 py-5 sm:px-6"
-      style={{ borderColor: 'rgba(0,212,170,.25)', background: 'linear-gradient(135deg, rgba(0,212,170,.07), rgba(255,255,255,.01))' }}
+      style={{ borderColor: 'rgba(0,160,128,.36)', background: 'rgba(0,184,148,.07)' }}
     >
-      <p className="text-[12px] font-bold uppercase tracking-[0.16em] text-accent">The short answer</p>
+      <p className="text-[12px] font-bold uppercase tracking-[0.16em] text-[#00755f]">The short answer</p>
       <ul className="mt-3 space-y-2.5">
         {items.map((t) => (
           <li key={t.slice(0, 24)} className="flex gap-3 text-[15px] leading-relaxed text-slate-200">
@@ -115,7 +115,7 @@ export function KeyTakeaways({ items }) {
  */
 export function Table({ head, rows, caption, compact = false }) {
   return (
-    <div className="my-6 overflow-x-auto rounded-2xl border" style={{ borderColor: 'rgba(255,255,255,0.08)' }}>
+    <div className="my-6 overflow-x-auto rounded-2xl border" style={{ borderColor: 'rgba(10,17,32,.09)' }}>
       <table className={`w-full border-collapse text-left ${compact ? '' : 'min-w-[520px]'}`}>
         {caption && <caption className="sr-only">{caption}</caption>}
         {head && (
@@ -126,7 +126,7 @@ export function Table({ head, rows, caption, compact = false }) {
                 key={h || i}
                 scope="col"
                 className="px-4 py-3 text-[12px] font-bold uppercase tracking-wider"
-                style={{ color: i ? '#00d4aa' : '#64748b', borderBottom: '1px solid rgba(255,255,255,0.08)' }}
+                style={{ color: i ? '#00755f' : '#5b6a80', borderBottom: '1px solid rgba(10,17,32,.09)' }}
               >
                 {h}
               </th>
@@ -136,14 +136,14 @@ export function Table({ head, rows, caption, compact = false }) {
         )}
         <tbody>
           {rows.map((r, i) => (
-            <tr key={r[0]} style={{ backgroundColor: i % 2 ? 'rgba(255,255,255,0.015)' : 'transparent' }}>
+            <tr key={r[0]} style={{ backgroundColor: i % 2 ? 'rgba(10,17,32,0.015)' : 'transparent' }}>
               {r.map((c, j) =>
                 j === 0 ? (
-                  <th key={j} scope="row" className="px-4 py-3 text-[13px] font-semibold text-slate-300" style={{ borderTop: '1px solid rgba(255,255,255,0.05)' }}>
+                  <th key={j} scope="row" className="px-4 py-3 text-[13px] font-semibold text-slate-300" style={{ borderTop: '1px solid rgba(10,17,32,.07)' }}>
                     {c}
                   </th>
                 ) : (
-                  <td key={j} className="bv-num px-4 py-3 text-[14px] text-slate-200" style={{ borderTop: '1px solid rgba(255,255,255,0.05)' }}>
+                  <td key={j} className="bv-num px-4 py-3 text-[14px] text-slate-200" style={{ borderTop: '1px solid rgba(10,17,32,.07)' }}>
                     {c}
                   </td>
                 ),
@@ -172,7 +172,7 @@ export function Figure({ src, alt, width = 1600, height = 900, caption, eager = 
         loading={eager ? 'eager' : 'lazy'}
         decoding="async"
         className="block h-auto w-full rounded-xl border"
-        style={{ borderColor: 'rgba(255,255,255,.08)', background: 'rgba(255,255,255,.02)' }}
+        style={{ borderColor: 'rgba(10,17,32,.09)', background: 'rgba(10,17,32,.02)' }}
       />
       {caption && <figcaption className="mt-2 text-center text-[13px] text-slate-400">{caption}</figcaption>}
     </figure>

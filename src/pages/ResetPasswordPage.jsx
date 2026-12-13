@@ -116,7 +116,7 @@ export default function ResetPasswordPage() {
           </p>
         </div>
 
-        <div className="rounded-2xl border border-surface-700/50 bg-surface-900/70 p-7 shadow-xl shadow-black/25 backdrop-blur-xl sm:p-8">
+        <div className="rounded-2xl border border-surface-700/50 bg-surface-900/70 p-7 shadow-[0_1px_2px_rgba(10,17,32,.04),0_12px_32px_-18px_rgba(10,17,32,.14)] backdrop-blur-xl sm:p-8">
           {status === 'checking' && (
             <p className="py-6 text-center text-[14px] text-slate-500">Verifying your link…</p>
           )}
@@ -181,7 +181,7 @@ export default function ResetPasswordPage() {
         </div>
 
         <p className="mt-7 text-center text-[14px] text-slate-600">
-          <Link to="/login" className="font-medium text-accent transition-colors hover:text-accent-hover">
+          <Link to="/login" className="font-medium text-[#00755f] transition-colors hover:text-[#005c4b]">
             Back to sign in
           </Link>
         </p>

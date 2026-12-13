@@ -25,7 +25,7 @@ const ROWS = [
     name: 'Max drawdown',
     scope: 'The account’s life',
     width: '100%',
-    color: '#818cf8',
+    color: '#4f46e5',
     note: 'The floor under everything. Slow to fire, by design.',
   },
   {
@@ -54,7 +54,7 @@ export default function ScopeLadder() {
                 {r.scope}
               </p>
             </div>
-            <div className="mt-1.5 h-3 w-full rounded-full" style={{ background: 'rgba(255,255,255,.05)' }}>
+            <div className="mt-1.5 h-3 w-full rounded-full" style={{ background: 'rgba(10,17,32,.07)' }}>
               <div
                 className="bv-span h-3 rounded-full"
                 style={{

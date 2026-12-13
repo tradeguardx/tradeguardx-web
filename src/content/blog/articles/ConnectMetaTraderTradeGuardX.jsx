@@ -111,7 +111,7 @@ export default function ConnectMetaTraderTradeGuardX() {
 
       <H2 id="before-you-start">Before you start</H2>
       <P>Have these three things ready.</P>
-      <ol className="mb-5 list-decimal space-y-2.5 pl-6 text-[16px] leading-[1.75] text-slate-300 marker:font-semibold marker:text-accent">
+      <ol className="mb-5 list-decimal space-y-2.5 pl-6 text-[16px] leading-[1.75] text-slate-300 marker:font-semibold marker:text-[#00755f]">
         <li>
           <B>Your account number and trading password.</B> These are the details you use to log in to MetaTrader.
         </li>
@@ -134,7 +134,7 @@ export default function ConnectMetaTraderTradeGuardX() {
       <H3>Step 1: Create your TradeGuardX account</H3>
       <P>
         Sign up at{' '}
-        <Link to="/signup" className="font-semibold text-accent hover:underline">
+        <Link to="/signup" className="font-semibold text-[#00755f] hover:underline">
           tradeguardx.com/signup
         </Link>{' '}
         with your email or Google account.
@@ -257,18 +257,18 @@ export default function ConnectMetaTraderTradeGuardX() {
       <UL>
         <LI>
           Want the short version? The{' '}
-          <Link to="/exchanges/metatrader/connect" className="font-semibold text-accent hover:underline">
+          <Link to="/exchanges/metatrader/connect" className="font-semibold text-[#00755f] hover:underline">
             MetaTrader connect guide
           </Link>{' '}
           has the same steps on one page, and{' '}
-          <Link to="/metatrader" className="font-semibold text-accent hover:underline">
+          <Link to="/metatrader" className="font-semibold text-[#00755f] hover:underline">
             TradeGuardX for MetaTrader
           </Link>{' '}
           has the plans.
         </LI>
         <LI>
           Still choosing?{' '}
-          <Link to="/blog/best-mt5-kill-switch" className="font-semibold text-accent hover:underline">
+          <Link to="/blog/best-mt5-kill-switch" className="font-semibold text-[#00755f] hover:underline">
             Compare MT5 kill switch options
           </Link>
           : a cloud guard, a risk EA or a phone app lock.

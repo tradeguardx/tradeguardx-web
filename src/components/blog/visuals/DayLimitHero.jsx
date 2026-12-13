@@ -43,8 +43,8 @@ export default function DayLimitHero() {
         </title>
         <defs>
           <linearGradient id="dlh-fill" x1="0" x2="0" y1="0" y2="1">
-            <stop offset="0" stopColor="#f43f5e" stopOpacity="0.16" />
-            <stop offset="1" stopColor="#f43f5e" stopOpacity="0" />
+            <stop offset="0" stopColor="#d92d20" stopOpacity="0.16" />
+            <stop offset="1" stopColor="#d92d20" stopOpacity="0" />
           </linearGradient>
         </defs>
 
@@ -104,30 +104,30 @@ export default function DayLimitHero() {
           strokeLinecap="round"
         />
         <g className="bv-fade" style={{ '--delay': '3.3s' }}>
-          <text x="686" y="182" textAnchor="end" fontSize="18" fontWeight="700" fill="var(--bv-accent)">−₹2,600 with the limit</text>
+          <text x="686" y="182" textAnchor="end" fontSize="18" fontWeight="700" fill="var(--bv-accent-ink)">−₹2,600 with the limit</text>
         </g>
 
         {/* The moment it fires */}
         <circle className="bv-pulse" style={{ '--delay': '1.8s' }} cx="322.5" cy="155.5" r="9" fill="var(--bv-accent)" />
         <g className="bv-pop" style={{ '--delay': '1.8s' }}>
-          <circle cx="322.5" cy="155.5" r="15" fill="#07090f" stroke="var(--bv-accent)" strokeWidth="2.5" />
+          <circle cx="322.5" cy="155.5" r="15" fill="#ffffff" stroke="var(--bv-accent)" strokeWidth="2.5" />
           {/* padlock */}
           <rect x="315.5" y="153" width="14" height="10" rx="2" fill="var(--bv-accent)" />
           <path d="M318 153 v-3.5 a4.5 4.5 0 0 1 9 0 V153" fill="none" stroke="var(--bv-accent)" strokeWidth="2.2" />
         </g>
         <g className="bv-fade" style={{ '--delay': '2.1s' }}>
-          <text x="322.5" y="118" textAnchor="middle" fontSize="17" fontWeight="700" fill="#e2e8f0">11:30 · locked</text>
+          <text x="322.5" y="118" textAnchor="middle" fontSize="17" fontWeight="700" fill="#0a1120">11:30 · locked</text>
         </g>
       </svg>
 
       <div className="mt-4 grid grid-cols-2 gap-3">
-        <div className="rounded-xl border px-4 py-3" style={{ borderColor: 'rgba(0,212,170,.25)', background: 'rgba(0,212,170,.05)' }}>
-          <p className="text-[11px] font-bold uppercase tracking-wider text-accent">Limit enforced</p>
+        <div className="rounded-xl border px-4 py-3" style={{ borderColor: 'rgba(0,160,128,.36)', background: 'rgba(0,184,148,.10)' }}>
+          <p className="text-[11px] font-bold uppercase tracking-wider text-[#00755f]">Limit enforced</p>
           <p className="bv-num mt-1 font-display text-2xl font-bold text-white">−₹2,600</p>
           <p className="text-[12px] text-slate-400">2.6% of the account. Back tomorrow.</p>
         </div>
-        <div className="rounded-xl border px-4 py-3" style={{ borderColor: 'rgba(244,63,94,.25)', background: 'rgba(244,63,94,.05)' }}>
-          <p className="text-[11px] font-bold uppercase tracking-wider text-rose-400">No limit</p>
+        <div className="rounded-xl border px-4 py-3" style={{ borderColor: 'rgba(217,45,32,.30)', background: 'rgba(217,45,32,.08)' }}>
+          <p className="text-[11px] font-bold uppercase tracking-wider text-[#b8271f]">No limit</p>
           <p className="bv-num mt-1 font-display text-2xl font-bold text-white">−₹8,000</p>
           <p className="text-[12px] text-slate-400">8% gone. Needs +8.7% to recover.</p>
         </div>

@@ -7,19 +7,52 @@ export default {
   theme: {
     extend: {
       colors: {
-        surface: {
-          50: '#f7f8fa',
-          100: '#eef0f4',
-          200: '#d5dae2',
-          300: '#b0b9c7',
-          400: '#8593a7',
-          500: '#65758c',
-          600: '#505d73',
-          700: '#3a4353',
-          800: '#252a35',
-          900: '#1a1e27',
-          950: '#0d0f14',
+        /* Colours that mean "light on dark" in the markup (white text, slate
+           greys, the dark surface steps) read their value from CSS variables,
+           so the public site can run white without touching every class.
+           The values live in index.css: light at :root, the true Tailwind
+           values under [data-tgx] (dashboard) and .tw-dark (kept-dark blocks). */
+        white: 'rgb(var(--tw-white) / <alpha-value>)',
+        slate: {
+          50: 'rgb(var(--tw-slate-50) / <alpha-value>)',
+          100: 'rgb(var(--tw-slate-100) / <alpha-value>)',
+          200: 'rgb(var(--tw-slate-200) / <alpha-value>)',
+          300: 'rgb(var(--tw-slate-300) / <alpha-value>)',
+          400: 'rgb(var(--tw-slate-400) / <alpha-value>)',
+          500: 'rgb(var(--tw-slate-500) / <alpha-value>)',
+          600: 'rgb(var(--tw-slate-600) / <alpha-value>)',
+          700: 'rgb(var(--tw-slate-700) / <alpha-value>)',
+          800: 'rgb(var(--tw-slate-800) / <alpha-value>)',
+          900: 'rgb(var(--tw-slate-900) / <alpha-value>)',
+          950: 'rgb(var(--tw-slate-950) / <alpha-value>)',
         },
+        surface: {
+          50: 'rgb(var(--tw-surface-50) / <alpha-value>)',
+          100: 'rgb(var(--tw-surface-100) / <alpha-value>)',
+          200: 'rgb(var(--tw-surface-200) / <alpha-value>)',
+          300: 'rgb(var(--tw-surface-300) / <alpha-value>)',
+          400: 'rgb(var(--tw-surface-400) / <alpha-value>)',
+          500: 'rgb(var(--tw-surface-500) / <alpha-value>)',
+          600: 'rgb(var(--tw-surface-600) / <alpha-value>)',
+          700: 'rgb(var(--tw-surface-700) / <alpha-value>)',
+          800: 'rgb(var(--tw-surface-800) / <alpha-value>)',
+          900: 'rgb(var(--tw-surface-900) / <alpha-value>)',
+          950: 'rgb(var(--tw-surface-950) / <alpha-value>)',
+        },
+        /* Pale accent shades (200-400) are "text on dark" in the markup; on
+           the white site they resolve to the 600/700 of the same hue. */
+        emerald: { 200: 'rgb(var(--tw-emerald-200) / <alpha-value>)', 300: 'rgb(var(--tw-emerald-300) / <alpha-value>)', 400: 'rgb(var(--tw-emerald-400) / <alpha-value>)' },
+        teal: { 200: 'rgb(var(--tw-teal-200) / <alpha-value>)', 300: 'rgb(var(--tw-teal-300) / <alpha-value>)', 400: 'rgb(var(--tw-teal-400) / <alpha-value>)' },
+        violet: { 200: 'rgb(var(--tw-violet-200) / <alpha-value>)', 300: 'rgb(var(--tw-violet-300) / <alpha-value>)', 400: 'rgb(var(--tw-violet-400) / <alpha-value>)' },
+        purple: { 200: 'rgb(var(--tw-purple-200) / <alpha-value>)', 300: 'rgb(var(--tw-purple-300) / <alpha-value>)', 400: 'rgb(var(--tw-purple-400) / <alpha-value>)' },
+        rose: { 200: 'rgb(var(--tw-rose-200) / <alpha-value>)', 300: 'rgb(var(--tw-rose-300) / <alpha-value>)', 400: 'rgb(var(--tw-rose-400) / <alpha-value>)' },
+        red: { 200: 'rgb(var(--tw-red-200) / <alpha-value>)', 300: 'rgb(var(--tw-red-300) / <alpha-value>)', 400: 'rgb(var(--tw-red-400) / <alpha-value>)' },
+        amber: { 200: 'rgb(var(--tw-amber-200) / <alpha-value>)', 300: 'rgb(var(--tw-amber-300) / <alpha-value>)', 400: 'rgb(var(--tw-amber-400) / <alpha-value>)' },
+        sky: { 200: 'rgb(var(--tw-sky-200) / <alpha-value>)', 300: 'rgb(var(--tw-sky-300) / <alpha-value>)', 400: 'rgb(var(--tw-sky-400) / <alpha-value>)' },
+        green: { 200: 'rgb(var(--tw-green-200) / <alpha-value>)', 300: 'rgb(var(--tw-green-300) / <alpha-value>)', 400: 'rgb(var(--tw-green-400) / <alpha-value>)' },
+        yellow: { 200: 'rgb(var(--tw-yellow-200) / <alpha-value>)', 300: 'rgb(var(--tw-yellow-300) / <alpha-value>)', 400: 'rgb(var(--tw-yellow-400) / <alpha-value>)' },
+        orange: { 200: 'rgb(var(--tw-orange-200) / <alpha-value>)', 300: 'rgb(var(--tw-orange-300) / <alpha-value>)', 400: 'rgb(var(--tw-orange-400) / <alpha-value>)' },
+        blue: { 200: 'rgb(var(--tw-blue-200) / <alpha-value>)', 300: 'rgb(var(--tw-blue-300) / <alpha-value>)', 400: 'rgb(var(--tw-blue-400) / <alpha-value>)' },
         accent: {
           DEFAULT: '#00d4aa',
           hover: '#00e4b8',
@@ -34,9 +67,16 @@ export default {
         danger: '#ef4444',
         success: '#22c55e',
       },
+      textColor: {
+        surface: { 950: '#0d0f14', 900: '#1a1e27' },
+        /* Mint as TEXT: bright on dark, the readable deep green on white. */
+        accent: { DEFAULT: 'rgb(var(--tw-accent-text) / <alpha-value>)', hover: '#00e4b8', light: 'rgb(var(--tw-accent-text) / <alpha-value>)' },
+      },
       fontFamily: {
         sans: ['Inter', 'system-ui', 'sans-serif'],
-        display: ['Space Grotesk', 'Inter', 'system-ui', 'sans-serif'],
+        /* Public site headings are Inter too; the dashboard sets its own
+           heading face under [data-tgx] in index.css. */
+        display: ['Inter', 'system-ui', 'sans-serif'],
       },
       fontSize: {
         '4.5xl': ['2.5rem', { lineHeight: '1.15' }],

@@ -124,7 +124,7 @@ export default function DailyLossLimitCryptoFutures() {
         Look at the fee figure as well as the loss. Exchanges charge fees on the full position size, not on your
         margin, and GST is added on top. At high leverage a trader who takes ten trades a day can spend a real share
         of their daily limit on fees before the price has moved at all. That is where{' '}
-        <Link to="/help/rules" className="text-accent hover:underline">
+        <Link to="/help/rules" className="text-[#00755f] hover:underline">
           a cap on trades per day
         </Link>{' '}
         earns its place next to the loss limit.
@@ -274,10 +274,10 @@ export default function DailyLossLimitCryptoFutures() {
         When the limit is hit it cancels your open orders, market-closes every position, checks that you really are
         flat, and locks the account until your next reset, in your own timezone and reset hour. It runs on our servers,
         so it works whether you trade from the website, the phone app or a bot. It works on{' '}
-        <Link to="/exchanges/delta" className="text-accent hover:underline">Delta Exchange</Link>,{' '}
-        <Link to="/exchanges/coindcx" className="text-accent hover:underline">CoinDCX</Link> and{' '}
-        <Link to="/exchanges/shark" className="text-accent hover:underline">Shark Exchange</Link>. On Delta, you start by{' '}
-        <Link to="/exchanges/delta/api-key" className="text-accent hover:underline">creating an API key</Link>.
+        <Link to="/exchanges/delta" className="text-[#00755f] hover:underline">Delta Exchange</Link>,{' '}
+        <Link to="/exchanges/coindcx" className="text-[#00755f] hover:underline">CoinDCX</Link> and{' '}
+        <Link to="/exchanges/shark" className="text-[#00755f] hover:underline">Shark Exchange</Link>. On Delta, you start by{' '}
+        <Link to="/exchanges/delta/api-key" className="text-[#00755f] hover:underline">creating an API key</Link>.
         <span className="mt-2 block text-slate-400">
           What it can’t do: stop an order reaching the exchange. No exchange gives a third party that power. Anything
           you open during a lock is closed as soon as it appears.
@@ -306,7 +306,7 @@ export default function DailyLossLimitCryptoFutures() {
         </LI>
         <LI>
           <B>Having no matching profit rule.</B> Big green mornings turn red in the afternoon too. A{' '}
-          <Link to="/help/rules" className="text-accent hover:underline">daily profit target</Link> that ends the day
+          <Link to="/help/rules" className="text-[#00755f] hover:underline">daily profit target</Link> that ends the day
           once you’ve booked it, and are flat, protects the good days the way the loss limit protects the bad ones.
         </LI>
       </UL>
@@ -337,7 +337,7 @@ export default function DailyLossLimitCryptoFutures() {
         And if you can feel a bad session building before any rule has fired, you don’t have to wait for it. TradeGuardX
         has a lock you can trigger yourself for three, six or twelve hours. It has no cancel button — the clock is the
         only thing that lifts it. More on how that works in{' '}
-        <Link to="/crypto-kill-switch" className="text-accent hover:underline">
+        <Link to="/crypto-kill-switch" className="text-[#00755f] hover:underline">
           what a crypto kill switch is
         </Link>
         .

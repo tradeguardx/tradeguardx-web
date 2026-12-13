@@ -12,17 +12,17 @@ import { trackCtaClick } from '../../lib/analytics';
  * Clicking a lesson plays it here; a tick marks lessons already watched.
  *
  * One component, two homes: `tone="site"` on the public /tutorials (always
- * dark), `tone="app"` in the dashboard, where it takes the theme tokens.
+ * light), `tone="app"` in the dashboard, where it takes the theme tokens.
  * #exness (or a broker id like #delta-india) opens that lesson. Each lesson
  * links to the page that covers its topic in writing (`guide`).
  */
 
 const TONES = {
   site: {
-    '--t-ink': '#ffffff', '--t-ink2': '#cbd5e1', '--t-ink3': '#94a3b8', '--t-faint': '#64748b',
-    '--t-line': 'rgba(255,255,255,0.08)', '--t-card': 'rgba(255,255,255,0.03)', '--t-hover': 'rgba(255,255,255,0.05)',
-    '--t-accent': '#00d4aa', '--t-accent-tint': 'rgba(0,212,170,0.1)', '--t-on-accent': '#04120e',
-    '--t-bg': '#07090f',
+    '--t-ink': '#0a1120', '--t-ink2': '#2f3d52', '--t-ink3': '#47566c', '--t-faint': '#5b6a80',
+    '--t-line': 'rgba(10,17,32,0.09)', '--t-card': '#ffffff', '--t-hover': 'rgba(10,17,32,0.04)',
+    '--t-accent': '#00755f', '--t-accent-fill': '#00d4aa', '--t-accent-tint': 'rgba(0,184,148,0.12)', '--t-on-accent': '#04120e',
+    '--t-bg': '#ffffff', '--t-warn': '#a15600',
   },
   app: {
     '--t-ink': 'var(--ink)', '--t-ink2': 'var(--ink-2)', '--t-ink3': 'var(--ink-3)', '--t-faint': 'var(--ink-faint)',
@@ -41,7 +41,7 @@ const CSS = `
 .crs-main{grid-area:main}.crs-intro{grid-area:intro}.crs-info{grid-area:info}.crs-side{grid-area:side}.crs-tabs{grid-area:tabs}
 /* Phone and tablet (24 Nov 2026): player first, then two tabs, so the lesson
    list is one tap away instead of below every note. */
-.crs-tabs{position:var(--t-tab-pos,sticky);top:var(--t-stick,76px);scroll-margin-top:var(--t-stick,76px);z-index:5;display:flex;gap:4px;margin:16px 0 14px;padding:4px;border:1px solid var(--t-line);border-radius:12px;background:var(--t-bg,#07090f)}
+.crs-tabs{position:var(--t-tab-pos,sticky);top:var(--t-stick,76px);scroll-margin-top:var(--t-stick,76px);z-index:5;display:flex;gap:4px;margin:16px 0 14px;padding:4px;border:1px solid var(--t-line);border-radius:12px;background:var(--t-bg,#ffffff)}
 .crs-tabs button{flex:1;min-height:42px;padding:8px 10px;border:0;border-radius:9px;background:transparent;color:var(--t-ink3);font-size:14px;font-weight:700;cursor:pointer}
 .crs-tabs button[aria-selected="true"]{background:var(--t-accent-tint);color:var(--t-ink)}
 @media(min-width:640px){.crs-tabs{top:var(--t-stick,66px);scroll-margin-top:var(--t-stick,66px)}}
@@ -74,7 +74,7 @@ const CSS = `
 .crs-desc{margin:8px 0 0;max-width:70ch;font-size:15px;line-height:1.6;color:var(--t-ink3)}
 .crs-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
 .crs-btn{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:10px;font-size:13.5px;font-weight:700;text-decoration:none;cursor:pointer;border:1px solid var(--t-line);background:transparent;color:var(--t-ink2)}
-.crs-btn.primary{background:var(--t-accent);border-color:var(--t-accent);color:var(--t-on-accent)}
+.crs-btn.primary{background:var(--t-accent-fill,var(--t-accent));border-color:var(--t-accent-fill,var(--t-accent));color:var(--t-on-accent)}
 .crs-steps{margin-top:22px;padding:18px;border:1px solid var(--t-line);border-radius:14px;background:var(--t-card)}
 .crs-steps h3{margin:0 0 12px;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--t-faint)}
 .crs-steps ol{list-style:none;margin:0;padding:0;display:grid;gap:12px;counter-reset:s}
@@ -95,7 +95,7 @@ const CSS = `
 .crs-les:hover{background:var(--t-hover)}
 .crs-les[aria-current="true"],.crs-les[aria-current="page"]{background:var(--t-accent-tint);border-left-color:var(--t-accent);color:var(--t-ink)}
 .crs-les .ic{flex:none;display:grid;place-items:center;width:20px;height:20px;margin-top:1px;border-radius:50%;border:1.5px solid var(--t-line);color:var(--t-on-accent)}
-.crs-les .ic.done{background:var(--t-accent);border-color:var(--t-accent)}
+.crs-les .ic.done{background:var(--t-accent-fill,var(--t-accent));border-color:var(--t-accent-fill,var(--t-accent))}
 .crs-les .nm{flex:1;font-size:13.5px;line-height:1.4;color:var(--t-ink2)}
 .crs-les[aria-current="true"] .nm,.crs-les[aria-current="page"] .nm{color:var(--t-ink);font-weight:600}
 .crs-les .sub{display:block;margin-top:2px;font-size:11.5px;color:var(--t-faint)}
@@ -104,7 +104,7 @@ const CSS = `
 .crs-more ul{margin:0;padding:0;list-style:none;display:grid;gap:9px}
 .crs-more li{position:relative;padding-left:20px;font-size:14px;line-height:1.55;color:var(--t-ink2)}
 .crs-more ul.pts li::before{content:'';position:absolute;left:2px;top:8px;width:7px;height:7px;border-radius:50%;background:var(--t-accent)}
-.crs-more ul.nts li::before{content:'!';position:absolute;left:0;top:1px;font-weight:800;color:#f5b545}
+.crs-more ul.nts li::before{content:'!';position:absolute;left:0;top:1px;font-weight:800;color:var(--t-warn,#f5b545)}
 .crs-chap{display:grid;gap:2px}
 .crs-chap button{display:flex;gap:14px;width:100%;padding:7px 8px;border:0;border-radius:8px;background:transparent;text-align:left;font-size:14px;color:var(--t-ink2);cursor:pointer}
 .crs-chap button:hover{background:var(--t-hover);color:var(--t-ink)}

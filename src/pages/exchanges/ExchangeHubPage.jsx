@@ -28,9 +28,9 @@ import { ownVideoFor } from '../../lib/demoVideo';
 
 /** Colour and wording for the rules table's honest column. */
 const FIRES = {
-  full: { label: 'Closes & locks', color: '#00d4aa', bg: 'rgba(0,212,170,0.12)', border: 'rgba(0,212,170,0.3)' },
-  'one position': { label: 'Closes one position', color: '#f59e0b', bg: 'rgba(245,158,11,0.1)', border: 'rgba(245,158,11,0.28)' },
-  'alert only': { label: 'Alert only', color: '#94a3b8', bg: 'rgba(148,163,184,0.1)', border: 'rgba(148,163,184,0.25)' },
+  full: { label: 'Closes & locks', color: '#00755f', bg: 'rgba(0,212,170,0.12)', border: 'rgba(0,160,128,0.36)' },
+  'one position': { label: 'Closes one position', color: '#a15600', bg: 'rgba(183,110,0,0.1)', border: 'rgba(183,110,0,0.28)' },
+  'alert only': { label: 'Alert only', color: '#5b6a80', bg: 'rgba(10,17,32,0.05)', border: 'rgba(10,17,32,0.14)' },
 };
 
 function FiresPill({ kind }) {
@@ -54,14 +54,14 @@ function FiresPill({ kind }) {
  */
 function RulesTable() {
   return (
-    <div className="mt-5 overflow-hidden rounded-2xl border" style={{ borderColor: 'rgba(255,255,255,0.08)' }}>
+    <div className="mt-5 overflow-hidden rounded-2xl border" style={{ borderColor: 'rgba(10,17,32,0.09)' }}>
       {ENFORCED_RULES.map((r, i) => (
         <div
           key={r.name}
           className="flex flex-col gap-2 px-5 py-4 sm:flex-row sm:items-start sm:gap-5"
           style={{
-            borderTop: i === 0 ? 'none' : '1px solid rgba(255,255,255,0.06)',
-            backgroundColor: i % 2 ? 'rgba(255,255,255,0.015)' : 'transparent',
+            borderTop: i === 0 ? 'none' : '1px solid rgba(10,17,32,0.09)',
+            backgroundColor: i % 2 ? 'rgba(10,17,32,0.025)' : 'transparent',
           }}
         >
           <div className="sm:w-[190px] sm:shrink-0">
@@ -101,7 +101,7 @@ export default function ExchangeHubPage() {
   return (
     <>
       <VenueHead venue={venue} url={url} />
-      <div className="relative min-h-screen overflow-hidden" style={{ backgroundColor: '#07090f' }}>
+      <div className="relative min-h-screen overflow-hidden" style={{ backgroundColor: '#ffffff' }}>
         <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden>
           <div
             className="absolute left-1/2 top-0 h-[500px] w-[900px] -translate-x-1/2 rounded-full blur-[160px]"
@@ -111,18 +111,18 @@ export default function ExchangeHubPage() {
 
         <div className="relative mx-auto max-w-3xl px-6 pb-24 pt-24">
           <nav aria-label="Breadcrumb" className="mb-6 text-[12px] text-slate-500">
-            <Link to="/exchanges" className="hover:text-accent">Exchanges</Link>
+            <Link to="/exchanges" className="hover:text-[#00755f]">Exchanges</Link>
             <span className="px-2">/</span>
             <span className="text-slate-400">{venue.longName}</span>
           </nav>
 
           <header className={hero ? 'mb-8' : 'mb-14'}>
             <div className="flex flex-wrap items-center gap-2">
-              <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-accent">{venue.longName}</p>
+              <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#00755f]">{venue.longName}</p>
               {venue.beta && (
                 <span
                   className="rounded-md border px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider"
-                  style={{ color: '#f59e0b', borderColor: 'rgba(245,158,11,0.3)', backgroundColor: 'rgba(245,158,11,0.1)' }}
+                  style={{ color: '#a15600', borderColor: 'rgba(183,110,0,0.3)', backgroundColor: 'rgba(183,110,0,0.1)' }}
                 >
                   Beta
                 </span>
@@ -159,7 +159,7 @@ export default function ExchangeHubPage() {
                  lazy load here is a visible pop-in on every visit. */
               loading="eager"
               className="mb-14 w-full rounded-2xl border"
-              style={{ borderColor: 'rgba(255,255,255,0.08)', backgroundColor: 'rgba(255,255,255,0.02)' }}
+              style={{ borderColor: 'rgba(10,17,32,0.09)', backgroundColor: 'rgba(10,17,32,0.025)' }}
             />
           )}
 
@@ -188,7 +188,7 @@ export default function ExchangeHubPage() {
                 {s.guideLink && (
                   <Link
                     to={`/exchanges/${venue.slug}/${s.guideLink}`}
-                    className="mt-2 inline-flex items-center gap-1.5 text-[15px] font-semibold text-accent hover:underline"
+                    className="mt-2 inline-flex items-center gap-1.5 text-[15px] font-semibold text-[#00755f] hover:underline"
                   >
                     {s.guideLink === 'api-key'
                       ? `Read the ${venue.name} key setup guide`
@@ -209,7 +209,7 @@ export default function ExchangeHubPage() {
                 <details
                   key={f.q}
                   className="group rounded-xl border px-5 py-4"
-                  style={{ borderColor: 'rgba(255,255,255,0.07)', backgroundColor: 'rgba(255,255,255,0.02)' }}
+                  style={{ borderColor: 'rgba(10,17,32,0.09)', backgroundColor: 'rgba(10,17,32,0.025)' }}
                 >
                   <summary className="cursor-pointer list-none text-[15px] font-semibold text-slate-100 marker:hidden">
                     {f.q}
@@ -222,12 +222,12 @@ export default function ExchangeHubPage() {
 
           {/* Cross-links between venue pages. Each one is a different query, so
               passing authority around the set beats leaving five isolated pages. */}
-          <section className="mt-16 border-t pt-10" style={{ borderColor: 'rgba(255,255,255,0.07)' }}>
+          <section className="mt-16 border-t pt-10" style={{ borderColor: 'rgba(10,17,32,0.09)' }}>
             <h2 className="mb-4 font-display text-lg font-bold text-white">Other exchanges</h2>
             <ul className="space-y-2.5 text-[15px]">
               {others.map((v) => (
                 <li key={v.slug}>
-                  <Link to={`/exchanges/${v.slug}`} className="text-accent hover:underline">
+                  <Link to={`/exchanges/${v.slug}`} className="text-[#00755f] hover:underline">
                     Kill switch for {v.longName}
                   </Link>
                 </li>
@@ -236,31 +236,31 @@ export default function ExchangeHubPage() {
                 .filter((g) => g.fullGuide)
                 .map((g) => (
                   <li key={g.fullGuide.to} className="pt-2">
-                    <Link to={g.fullGuide.to} className="text-accent hover:underline">
+                    <Link to={g.fullGuide.to} className="text-[#00755f] hover:underline">
                       {g.fullGuide.label}
                     </Link>
                   </li>
                 ))}
               <li className="pt-2">
                 {venue.slug === 'metatrader' ? (
-                  <Link to="/metatrader-kill-switch" className="text-accent hover:underline">
+                  <Link to="/metatrader-kill-switch" className="text-[#00755f] hover:underline">
                     What an MT5 kill switch is, in general
                   </Link>
                 ) : (
-                  <Link to="/crypto-kill-switch" className="text-accent hover:underline">
+                  <Link to="/crypto-kill-switch" className="text-[#00755f] hover:underline">
                     What a crypto kill switch is, in general
                   </Link>
                 )}
               </li>
               {venue.slug === 'metatrader' && (
                 <li>
-                  <Link to="/blog/best-mt5-kill-switch" className="text-accent hover:underline">
+                  <Link to="/blog/best-mt5-kill-switch" className="text-[#00755f] hover:underline">
                     Compare MT5 kill switch options: cloud guard, risk EA or phone app lock
                   </Link>
                 </li>
               )}
               <li>
-                <Link to="/help/kill-switch" className="text-accent hover:underline">
+                <Link to="/help/kill-switch" className="text-[#00755f] hover:underline">
                   How the kill switch works, step by step
                 </Link>
               </li>
