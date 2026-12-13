@@ -3056,3 +3056,12 @@
   .tgx-home .rv-feature .rv-av{ width: 46px; height: 46px; font-size: 17px; }
   .tgx-home .rv-feature .rv-who b{ font-size: 15.5px; }
 }
+
+/* Scroll fix (13 Dec 2026). `overflow-x: hidden` turns the wrapper into a
+   scroll box (overflow-y becomes auto). The hero's drifting backdrop spilled a
+   few pixels past it, so the wrapper swallowed the mouse wheel and the page
+   did not move. `clip` hides the same overflow without making a scroll box. */
+@supports (overflow: clip){
+  .tgx-home{ overflow-x: clip; overflow-y: visible; }
+  .tgx-home .hero{ overflow: clip; }
+}
