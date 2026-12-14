@@ -16,6 +16,7 @@ import FounderHelp from '../components/dashboard/FounderHelp';
 import SetupVideoHelp from '../components/dashboard/SetupVideoHelp';
 import { isMtVenue, venueFor } from '../lib/venues';
 import { sx } from '../components/dashboard/shell/sx';
+import { scrollPageTop } from '../lib/scrollTop';
 import { useToast } from '../components/common/ToastProvider';
 import { isMtAccount, mtCovered, UNPROTECTED_STATES } from '../lib/lifecycle';
 
@@ -296,11 +297,8 @@ export default function SetupPage() {
 
   const go = (i) => {
     setPickedStep(i);
-    /* Each step starts at the top. Guarded because jsdom has no scrollTo and
-       a setup flow should not be the thing that breaks a test run. */
-    if (typeof window !== 'undefined' && typeof window.scrollTo === 'function') {
-      try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch { /* not implemented */ }
-    }
+    // Each step starts at the top, after it has painted (see scrollPageTop).
+    scrollPageTop();
   };
 
   const mtPaidReturn = params.get('mt') === 'paid';

@@ -7,6 +7,7 @@ import { fetchNotificationSettings, updateNotificationSettings } from '../../api
 import PhoneInput from '../common/LazyPhoneInput';
 import { WhatsappChoices, WhatsappConfirmStep } from './WhatsappOptIn';
 import { useWhatsapp } from '../../hooks/useWhatsapp';
+import { isTouchDevice, scrollPageTop } from '../../lib/scrollTop';
 
 /**
  * First-time mobile-number prompt.
@@ -179,7 +180,8 @@ export function PhonePromptDialog({ phone, phoneValid, onPhoneChange, optIn, onO
               value={phone}
               onChange={onPhoneChange}
               invalid={Boolean(error)}
-              autoFocus
+              // Not on touch: the keyboard would cover the card and scroll the page.
+              autoFocus={!isTouchDevice()}
               onEnter={() => { if (!saving) onSave(); }}
             />
           </div>
@@ -360,6 +362,9 @@ export default function PhonePrompt() {
   const dismiss = () => {
     if (saving) return;
     setOpen(false);
+    // Back to the top of the page they landed on: on a phone the keyboard
+    // pushed the page down behind the dialog.
+    scrollPageTop();
     // The WhatsApp step comes after the save, which already marked it.
     if (step !== 'whatsapp') void markPrompted();
   };
@@ -402,6 +407,7 @@ export default function PhonePrompt() {
         return;
       }
       setOpen(false);
+      scrollPageTop();
       if (showWa) {
         toast.success('Number saved', 'You can turn on WhatsApp alerts anytime in Alerts.');
         return;
@@ -433,7 +439,7 @@ export default function PhonePrompt() {
                 wa={wa}
                 choices={waChoices}
                 phone={phone}
-                onDone={() => setOpen(false)}
+                onDone={() => { setOpen(false); scrollPageTop(); }}
                 onChangeNumber={() => { wa.changeNumber(); setStep('phone'); }}
               />
             )
