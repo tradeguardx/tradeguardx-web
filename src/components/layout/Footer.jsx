@@ -227,6 +227,12 @@ export default function Footer() {
               TradeGuardX is not affiliated with any exchange or broker. Trading
               involves risk — use at your own discretion.
             </p>
+            <p className="mt-1 text-[11px] text-slate-400">
+              TradeGuardX is a registered Micro Enterprise in India · Udyam Registration No.{' '}
+              <span className="whitespace-nowrap">UDYAM-TS-02-0390946</span> · Hyderabad, Telangana · Governed by the
+              laws of India ·{' '}
+              <a href="mailto:support@tradeguardx.com" className="transition-colors hover:text-white">support@tradeguardx.com</a>
+            </p>
             <nav aria-label="Legal" className="mt-4 flex flex-wrap gap-x-5 gap-y-2">
               {legal.items.map((l) => (
                 <Link key={l.label} to={l.to} className="text-xs text-slate-400 transition-colors hover:text-white">

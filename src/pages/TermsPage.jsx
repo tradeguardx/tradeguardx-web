@@ -8,7 +8,7 @@ import { useSEO } from '../hooks/useSEO';
  * could never tell when the terms actually changed. Bump this by hand, only
  * when the text above it changes.
  */
-const LAST_UPDATED = 'December 8, 2026';
+const LAST_UPDATED = 'December 15, 2026';
 
 const sections = [
   {
@@ -97,7 +97,11 @@ const sections = [
     content: 'We may modify these Terms from time to time. We will post the updated Terms on this page and update the "Last updated" date. Material changes may be communicated via email or in-product notice. Your continued use of the Service after changes constitutes acceptance of the revised Terms.',
   },
   {
-    title: '13. Contact',
+    title: '13. Who We Are and Governing Law',
+    content: 'TradeGuardX is a registered Micro Enterprise in India (Udyam Registration No. UDYAM-TS-02-0390946), based in Hyderabad, Telangana. These Terms, and your use of the Service, are governed by the laws of India.',
+  },
+  {
+    title: '14. Contact',
     content: 'For questions about these Terms, contact us at:',
     email: 'support@tradeguardx.com',
   },

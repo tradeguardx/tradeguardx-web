@@ -94,6 +94,8 @@ export const MT_BROKERS = [
   B('FXGT', /fxgt/i),
   B('ThreeTrader', /threetrader/i),
   B('Gedik Yatırım', /gedik/i),
+  // Elefin Ltd. (owner, 15 Dec 2026): MT5 only, servers Elefin-Trade / Elefin-Demo.
+  B('Elefin', /elefin/i),
 ];
 
 /*

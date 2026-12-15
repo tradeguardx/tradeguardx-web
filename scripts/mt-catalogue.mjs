@@ -20,7 +20,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
  * them beside brokers. Dropped by company name, and their servers dropped
  * from brokers that run one too (OANDA's "OANDA-Prop Trader").
  */
-export const NOT_A_BROKER = /fund|prop|ftmo|challenge|evaluat|5ers|topstep|apex trader|e8markets|fxify|alpha capital|maven|instant ?funding|goat|lux trading|city traders|audacity|kortana|myfxfunds|seacrest|fintokei|hedge|\bspc\b|\bslp\b/i;
+export const NOT_A_BROKER = /fund|prop|ftmo|challenge|evaluat|5ers|topstep|apex trader|e8markets|fxify|alpha capital|maven|instant ?funding|goat|lux trading|city traders|audacity|kortana|myfxfunds|seacrest|fintokei|hedge|five percent|\bspc\b|\bslp\b/i;
 export function cleanRows(rows) {
   return rows
     .filter(([company]) => !NOT_A_BROKER.test(company))
