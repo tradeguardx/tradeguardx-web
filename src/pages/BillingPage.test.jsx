@@ -63,6 +63,20 @@ describe('Plan & billing with a MetaTrader account (30 Nov 2026)', () => {
   const davis = { id: 'd', name: 'Davis', propFirmSlug: 'exness' };
   const meta5 = { id: 'm', name: 'Meta 5', propFirmSlug: 'mt', mtSeat: { state: 'pass', periodEnd: null, interval: 'pass', band: 'b' } };
 
+  it('the free day (stored as a pass) reads as a 1-day free trial, never "3-day pass · $5" (17 Dec 2026)', async () => {
+    const end = new Date(Date.now() + 6 * 3600_000).toISOString();
+    const trial = { ...meta5, mtSeat: { state: 'pass', periodEnd: end, interval: 'pass', band: 'b', freeTrial: true } };
+    accts.list = [trial];
+    accts.selected = trial;
+    show('p', { user: { access: 'active' } });
+    expect((await screen.findAllByText('MetaTrader · Free trial')).length).toBeGreaterThan(0);
+    expect(screen.getByText('FREE TRIAL')).toBeTruthy();
+    const text = document.body.textContent;
+    expect(text).not.toMatch(/3-day|\$5|one-time|Pass ends/);
+    expect(text).toContain('Free · no card');
+    expect(text).toMatch(/Free trial ends/);
+  });
+
   it('MetaTrader account selected: the Pro page layout with its own plan ($5 pass), never Pro', async () => {
     accts.list = [davis, meta5];
     accts.selected = meta5;

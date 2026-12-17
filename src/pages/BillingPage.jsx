@@ -1065,7 +1065,8 @@ function MtBillingView({ account, accessToken, email, rulesOn, rulesTotal, now, 
   const st = seat?.state ?? 'none';
   const look0 = MT_LOOK[st] ?? MT_LOOK.none;
   /* The free day's seat is stored as a pass; nobody paid for it (8 Dec 2026). */
-  const look = seat?.freeTrial && st === 'pass' ? { ...look0, chip: { ...look0.chip, label: 'FREE TRIAL' } } : look0;
+  const free = seat?.freeTrial === true && st === 'pass';
+  const look = free ? { ...look0, chip: { ...look0.chip, label: 'FREE TRIAL' } } : look0;
   const skin = STATE_SKIN[look.skin] ?? STATE_SKIN.active;
   const interval = seat?.interval ?? (st === 'pass' ? 'pass' : null);
   /* The seat shows the money it was bought in (an Indian seat bought before
@@ -1086,11 +1087,12 @@ function MtBillingView({ account, accessToken, email, rulesOn, rulesTotal, now, 
   const endDate = end ? fmtDate(end) : null;
   const buying = st === 'pass' || st === 'ended' || st === 'none';
 
-  // The period the bar spans: a pass is 72 hours, a seat its billing period.
+  // The period the bar spans: the free trial is 24 hours, a pass 72, a seat its billing period.
   let bar = null;
   if (end && (st === 'active' || st === 'ending' || st === 'pass')) {
     const start = new Date(end);
-    if (interval === 'pass') start.setTime(end.getTime() - 72 * 3600_000);
+    if (free) start.setTime(end.getTime() - 24 * 3600_000);
+    else if (interval === 'pass') start.setTime(end.getTime() - 72 * 3600_000);
     else start.setMonth(start.getMonth() - (MT_MONTHS[interval] ?? 1));
     // `now` is the guard's ticking clock (render stays pure); unknown → the bar just starts.
     const t = Number.isFinite(now) ? now : start.getTime();
@@ -1102,8 +1104,11 @@ function MtBillingView({ account, accessToken, email, rulesOn, rulesTotal, now, 
     };
   }
 
-  const title = interval ? `MetaTrader · ${MT_INTERVAL_NAME[interval]}` : 'MetaTrader';
+  /* The free day is stored as a pass seat, but it is 1 day and nobody paid
+     (owner, 17 Dec 2026: a free-trial user saw "3-day pass · $5 one-time"). */
+  const title = free ? 'MetaTrader · Free trial' : interval ? `MetaTrader · ${MT_INTERVAL_NAME[interval]}` : 'MetaTrader';
   const priceLine = st === 'ending' ? `Ends ${endDate ?? 'soon'}`
+    : free ? 'Free · no card'
     : st === 'pass' ? `${seatMoney(curPrice)} one-time`
       : st === 'active' && curPrice != null ? `${seatMoney(curPrice)} ${PER[interval]}` : '';
   const body = st === 'active' ? `Paid and protected. ${account?.name ?? 'This account'} is guarded on our servers whether or not the app is open.`
@@ -1194,6 +1199,7 @@ function MtBillingView({ account, accessToken, email, rulesOn, rulesTotal, now, 
               <div style={sxw('margin-top:6px;font-size:12.5px;color:var(--ink-2)')}>
                 {st === 'active' ? `on ${endDate ?? '—'} · auto-renews`
                   : st === 'ending' ? `Plan ends ${endDate ?? ''}`
+                    : free ? (end ? `Free trial ends ${formatResumes(end.getTime())} · nothing renews` : 'Nothing renews')
                     : st === 'pass' ? (end ? `Pass ends ${formatResumes(end.getTime())} · nothing renews` : 'Nothing renews')
                       : 'No active plan'}
               </div>
@@ -1205,7 +1211,7 @@ function MtBillingView({ account, accessToken, email, rulesOn, rulesTotal, now, 
               <span style={sxw('flex:1;min-width:0')}>
                 <span style={sxw('display:block;font-size:13px;font-weight:700')}>Payment method on file</span>
                 <span style={sxw('display:block;margin-top:2px;font-size:11.5px;color:var(--ink-faint)')}>
-                  {st === 'active' ? 'Default' : st === 'ending' ? 'Will not be charged' : st === 'pass' ? 'One-time payment, nothing saved to charge' : 'Charged only when you choose a plan'}
+                  {st === 'active' ? 'Default' : st === 'ending' ? 'Will not be charged' : free ? 'None needed for the free trial' : st === 'pass' ? 'One-time payment, nothing saved to charge' : 'Charged only when you choose a plan'}
                 </span>
               </span>
               {(st === 'active' || st === 'ending') && (

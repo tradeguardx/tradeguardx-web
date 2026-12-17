@@ -600,7 +600,8 @@ export function lifecycleView(id, ctx = {}) {
         plainEnglish: 'Your plan is paid. Connect MetaTrader and your rules start acting on it straight away.',
       };
     case 'mp':
-      return { ...base, plan: until ? `MetaTrader · renews ${until}` : 'MetaTrader plan', toast: 'Payment received. Your MetaTrader account is protected.' };
+      /* A pass or the free day never renews (owner, 17 Dec 2026). */
+      return { ...base, plan: ctx.mtSeatState === 'pass' ? (until ? `MetaTrader · ${ctx.mtFreeTrial ? 'free trial' : 'pass'} ends ${until}` : 'MetaTrader') : until ? `MetaTrader · renews ${until}` : 'MetaTrader plan', toast: 'Payment received. Your MetaTrader account is protected.' };
     case 'mc':
       return {
         ...base,

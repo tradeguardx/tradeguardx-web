@@ -489,8 +489,10 @@ export function GuardProvider({ children, fastLive = true }) {
       price: selMt ? null : price,
       // The free day is still on offer (8 Dec 2026).
       freeTrial: user?.freeTrialAvailable === true,
+      mtSeatState: selSeat?.state ?? null,
+      mtFreeTrial: selSeat?.freeTrial === true,
     }),
-    [lifeId, accountName, keyState, price, selMt, selSeat?.periodEnd, user?.planStateEndsAt, user?.currentPeriodEnd, user?.trialAutoRenews, user?.freeTrialAvailable],
+    [lifeId, accountName, keyState, price, selMt, selSeat?.periodEnd, selSeat?.state, selSeat?.freeTrial, user?.planStateEndsAt, user?.currentPeriodEnd, user?.trialAutoRenews, user?.freeTrialAvailable],
   );
 
   /*
