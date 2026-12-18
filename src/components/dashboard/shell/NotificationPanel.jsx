@@ -8,7 +8,7 @@ import { sx } from './sx';
 import { dayKey, getUserZone } from '../../../lib/userZone';
 import { symbolsInText } from '../../../lib/labels';
 import { notifView } from '../../../lib/notifView';
-import { alertView } from '../../../lib/alertView';
+import { alertBody, alertView } from '../../../lib/alertView';
 import { IconDot } from '../overview/OverviewParts';
 
 /**
@@ -133,7 +133,7 @@ export default function NotificationPanel() {
                     {trade ? (
                       <span style={sx('display:block;margin-top:2px;font-size:12px;line-height:1.5;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis')}>{[acct, v.detail].filter(Boolean).join(' · ')}</span>
                     ) : (
-                      <span style={sx('display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:2px;font-size:12.5px;line-height:1.5;color:var(--ink-2)')}>{acct ? `${acct} · ` : ''}{symbolsInText(b.message)}</span>
+                      <span style={sx('display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:2px;font-size:12.5px;line-height:1.5;color:var(--ink-2)')}>{acct ? `${acct} · ` : ''}{symbolsInText(alertBody(b.message, alertView(b)))}</span>
                     )}
                     <span style={sx('display:flex;align-items:center;gap:6px;margin-top:4px;font-size:11.5px;color:var(--ink-faint);font-variant-numeric:tabular-nums')}>
                       {unread && <span aria-label="Unread" style={sx('width:6px;height:6px;border-radius:50%;background:var(--mint-solid)')} />}

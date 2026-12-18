@@ -45,3 +45,17 @@ describe('alertView: by type, never "getting close" for something that happened'
     expect(v('enforcement_unavailable', 'critical', { ruleSlug: 'daily-loss', context: { reason: 'unentitled' } }).go.to).toBe('/dashboard/account/billing');
   });
 });
+
+import { alertBody } from './alertView';
+describe('alertBody', () => {
+  it('drops a lead-in the headline already says', () => {
+    const view = alertView({ breachType: 'daily_loss_exceeded', severity: 'critical' }, 'Main');
+    expect(alertBody('Daily loss limit hit: down 4.00 USD. Limit: 4 USD.', view)).toBe('Down 4.00 USD. Limit: 4 USD.');
+  });
+  it('keeps everything else as is', () => {
+    const view = alertView({ breachType: 'daily_target_closed', severity: 'critical' }, 'Main');
+    const msg = 'Daily profit target hit: up 27049.34 INR (target 27000.00 INR).';
+    expect(alertBody(msg, view)).toBe(msg);
+    expect(alertBody('Trade on BTCUSDT blocked — cooldown active.', view)).toBe('Trade on BTCUSDT blocked — cooldown active.');
+  });
+});

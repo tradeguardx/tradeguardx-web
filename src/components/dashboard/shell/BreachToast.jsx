@@ -8,8 +8,7 @@ import { acknowledgeBreaches } from '../../../api/breachesApi';
 import { sx } from './sx';
 import { getUserZone, zoneLabel } from '../../../lib/userZone';
 import { alertView } from '../../../lib/alertView';
-import { symbolsInText } from '../../../lib/labels';
-import { IconDot } from '../overview/OverviewParts';
+import AlertCard from './AlertCard';
 
 /**
  * Breach toast — reference lines 394–415. Shows the newest unacknowledged
@@ -106,8 +105,6 @@ export default function BreachToast() {
     if (id && id !== selectedTradingAccountId) setSelectedTradingAccountId?.(id);
     navigate(go.to);
   };
-  const BTN = 'display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:8px 12px;white-space:nowrap;border-radius:10px;font-size:12.5px;font-weight:700;cursor:pointer';
-
   return (
     <div
       data-tgx-toast="1"
@@ -116,37 +113,18 @@ export default function BreachToast() {
       onMouseLeave={() => setHeld(false)}
       onFocus={() => setHeld(true)}
       onBlur={() => setHeld(false)}
-      style={sx('position:fixed;top:76px;right:24px;z-index:80;width:400px;max-width:calc(100vw - 40px);border-radius:18px;background:var(--surface);box-shadow:var(--shadow-pop);overflow:hidden;animation:tgxSlide .2s ease-out', { border: `1px solid var(--${tone}-line)` })}
+      style={sx('position:fixed;top:76px;right:24px;z-index:80;width:400px;max-width:calc(100vw - 40px);animation:tgxSlide .2s ease-out')}
     >
-      {/* Time left, as a bar that runs down. Restarts when the hold ends. */}
-      <div aria-hidden style={sx('height:3px;background:var(--surface-3)')}>
-        <div key={held ? 'held' : 'run'} className="tgx-toast__bar" style={sx('height:100%;transform-origin:left', { background: `var(--${tone}-solid)`, animation: held ? 'none' : `tgxToastBar ${AUTO_MS}ms linear forwards` })} />
-      </div>
-      <div style={sx('position:relative;display:flex;align-items:flex-start;gap:12px;padding:15px 16px')}>
-        <IconDot name={view.icon} tone={tone} size={36} />
-        <div style={sx('flex:1;min-width:0')}>
-          <div style={sx('display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-height:20px;padding-right:28px')}>
-            <span style={sx("font:700 11px/1 Manrope,sans-serif;letter-spacing:.06em;text-transform:uppercase", { color: `var(--${tone})` })}>{kicker}</span>
-            <span style={sx('font-size:11.5px;color:var(--ink-faint);font-variant-numeric:tabular-nums')}>{timeOf(breach.createdAt)}</span>
-          </div>
-          <div style={sx("margin-top:5px;font:600 15px/1.35 'Space Grotesk',sans-serif;letter-spacing:-.01em;color:var(--ink)")}>{headline}</div>
-          <p style={sx('margin:4px 0 0;font-size:13px;line-height:1.55;color:var(--ink-2)')}>{symbolsInText(breach.message)}</p>
-          <div style={sx('display:flex;gap:8px;margin-top:12px;flex-wrap:wrap')}>
-            <button type="button" onClick={goThere} style={sx(BTN, 'border:0;background:var(--ink);color:var(--surface)')}>
-              {go.label}
-            </button>
-            {canShareThis && (
-              <button type="button" onClick={share} style={sx(BTN, 'border:1px solid var(--mint-line);background:var(--mint-tint);color:var(--mint)')}>
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 15V3M7 8l5-5 5 5" /><path d="M5 13v6h14v-6" /></svg>
-                Share this save
-              </button>
-            )}
-          </div>
-        </div>
-        <button type="button" onClick={dismiss} aria-label="Dismiss" style={sx('position:absolute;top:9px;right:9px;display:grid;place-items:center;width:30px;height:30px;border:0;border-radius:9px;background:transparent;color:var(--ink-3);cursor:pointer')}>
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg>
-        </button>
-      </div>
+      <AlertCard
+        view={view}
+        time={timeOf(breach.createdAt)}
+        message={breach.message}
+        running={!held}
+        durationMs={AUTO_MS}
+        onGo={goThere}
+        onShare={canShareThis ? share : undefined}
+        onDismiss={dismiss}
+      />
     </div>
   );
 }

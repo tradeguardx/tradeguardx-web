@@ -15,7 +15,7 @@ import { instrumentOf } from '../../../lib/labels';
  */
 
 /* tone → colour set. Every status picks one of these, never its own colours. */
-const TONE = {
+export const TONE = {
   red: { fg: 'var(--red)', solid: 'var(--red-solid)', tint: 'var(--red-tint)', line: 'var(--red-line)' },
   /* A real amber, not the accent: the theme maps --amber to the accent, so a
      warning here read as green "all good". (index.css .ovx) */
