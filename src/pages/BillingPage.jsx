@@ -1065,8 +1065,12 @@ function MtBillingView({ account, accessToken, email, rulesOn, rulesTotal, now, 
   const st = seat?.state ?? 'none';
   const look0 = MT_LOOK[st] ?? MT_LOOK.none;
   /* The free day's seat is stored as a pass; nobody paid for it (8 Dec 2026). */
-  const free = seat?.freeTrial === true && st === 'pass';
-  const look = free ? { ...look0, chip: { ...look0.chip, label: 'FREE TRIAL' } } : look0;
+  const wasFree = seat?.freeTrial === true;
+  const free = wasFree && st === 'pass';
+  /* An ended free day is still the free day, never "3-day pass" (owner, 18 Dec 2026). */
+  const look = free ? { ...look0, chip: { ...look0.chip, label: 'FREE TRIAL' } }
+    : wasFree && st === 'ended' ? { ...look0, chip: { ...look0.chip, label: 'TRIAL ENDED' } }
+      : look0;
   const skin = STATE_SKIN[look.skin] ?? STATE_SKIN.active;
   const interval = seat?.interval ?? (st === 'pass' ? 'pass' : null);
   /* The seat shows the money it was bought in (an Indian seat bought before
@@ -1106,7 +1110,7 @@ function MtBillingView({ account, accessToken, email, rulesOn, rulesTotal, now, 
 
   /* The free day is stored as a pass seat, but it is 1 day and nobody paid
      (owner, 17 Dec 2026: a free-trial user saw "3-day pass · $5 one-time"). */
-  const title = free ? 'MetaTrader · Free trial' : interval ? `MetaTrader · ${MT_INTERVAL_NAME[interval]}` : 'MetaTrader';
+  const title = wasFree ? 'MetaTrader · Free trial' : interval ? `MetaTrader · ${MT_INTERVAL_NAME[interval]}` : 'MetaTrader';
   const priceLine = st === 'ending' ? `Ends ${endDate ?? 'soon'}`
     : free ? 'Free · no card'
     : st === 'pass' ? `${seatMoney(curPrice)} one-time`
@@ -1114,7 +1118,7 @@ function MtBillingView({ account, accessToken, email, rulesOn, rulesTotal, now, 
   const body = st === 'active' ? `Paid and protected. ${account?.name ?? 'This account'} is guarded on our servers whether or not the app is open.`
     : st === 'ending' ? `Cancelled. ${account?.name ?? 'This account'} stays protected until ${endDate ?? 'the end of the period'}, then the guard switches off.`
       : st === 'pass' ? (seat?.freeTrial ? `Your free trial is running. Choose a plan below to keep ${account?.name ?? 'this account'} protected after it ends.` : end ? `Your 3-day pass is running. Choose a plan below to keep ${account?.name ?? 'this account'} protected after it ends.` : 'Your 3-day pass starts when MetaTrader connects.')
-        : st === 'ended' ? `${account?.name ?? 'This account'} is not protected. Choose a plan and the guard is back on straight away.`
+        : st === 'ended' ? `${wasFree ? 'Your free trial has ended. ' : ''}${account?.name ?? 'This account'} is not protected. Choose a plan and the guard is back on straight away.`
           : `No plan yet. Each plan covers this one MetaTrader account.`;
 
   const checkout = async (iv) => {

@@ -612,6 +612,18 @@ export function lifecycleView(id, ctx = {}) {
         accountSuffix: until ? `until ${until}` : null,
       };
     case 'me': {
+      /* The free day ended: say trial, not "plan" (owner, 18 Dec 2026). */
+      if (ctx.mtFreeTrial) {
+        return {
+          ...ended(base, 'trial'),
+          pill: 'Not protected · free trial ended',
+          hero: { title: `Nothing is protecting ${acct}.`, sub: 'Your free trial has ended. Your rules are saved. Choose a plan and the guard is back on.' },
+          plan: until ? `MetaTrader · free trial ended ${until}` : 'MetaTrader · free trial ended',
+          band: { tone: 'red', title: until ? `The free trial for ${acct} ended on ${until}.` : `The free trial for ${acct} has ended.`, body: 'Nothing is protecting it. Your rules are saved.', cta: 'Choose a plan', to: BILLING },
+          lock: { title: 'Needs an active plan', body: ENDED_LOCK_BODY, cta: 'Choose a plan', to: BILLING },
+          plainEnglish: 'The free trial on this MetaTrader account has ended, so we are not watching or closing anything on it. Choose a plan and your saved rules work again.',
+        };
+      }
       return {
         ...ended(base, 'pro'),
         hero: { title: `Nothing is protecting ${acct}.`, sub: 'Its MetaTrader plan has ended. Your rules are saved. Renew and the guard is back on.' },

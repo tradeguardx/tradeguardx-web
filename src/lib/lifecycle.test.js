@@ -325,3 +325,18 @@ describe('MetaTrader seat states (pay first, then connect)', () => {
     expect(lifecycleView('ms').setup).toBe(true);
   });
 });
+
+describe('an ended MetaTrader free trial (owner, 18 Dec 2026)', () => {
+  it('says free trial, never plan or pass', () => {
+    const v = lifecycleView('me', { accountName: 'Om', mtFreeTrial: true });
+    expect(v.pill).toBe('Not protected · free trial ended');
+    expect(v.plan).toMatch(/free trial ended/);
+    expect(v.band.title).toMatch(/free trial for Om/);
+    expect(JSON.stringify(v)).not.toMatch(/3-day|pass/i);
+  });
+  it('a paid MT seat that ended keeps the plan wording', () => {
+    const v = lifecycleView('me', { accountName: 'Om' });
+    expect(v.pill).toBe('Not protected · plan ended');
+    expect(v.band.title).toMatch(/MetaTrader plan for Om/);
+  });
+});
