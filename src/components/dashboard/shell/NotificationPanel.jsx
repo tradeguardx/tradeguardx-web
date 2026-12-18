@@ -8,7 +8,7 @@ import { sx } from './sx';
 import { dayKey, getUserZone } from '../../../lib/userZone';
 import { symbolsInText } from '../../../lib/labels';
 import { notifView } from '../../../lib/notifView';
-import { ruleNameOf } from '../../../lib/lifecycle';
+import { alertView } from '../../../lib/alertView';
 import { IconDot } from '../overview/OverviewParts';
 
 /**
@@ -30,14 +30,12 @@ function when(iso) {
     return d.toLocaleString('en-GB', { ...(sameDay ? {} : { day: 'numeric', month: 'short' }), hour: '2-digit', minute: '2-digit', hour12: false, timeZone: getUserZone() });
   } catch { return ''; }
 }
+// Same words and colour as the toast (lib/alertView.js): by type, not severity.
 function ruleName(b) {
-  return ruleNameOf(b.ruleSlug || b.breachType);
+  return alertView(b).title;
 }
 function toneOf(b) {
-  const s = String(b.severity || '').toLowerCase();
-  if (s === 'critical' || s === 'high') return 'red';
-  if (s === 'warning' || s === 'medium') return 'amber';
-  return 'mint';
+  return alertView(b).tone;
 }
 
 export default function NotificationPanel() {
@@ -78,7 +76,7 @@ export default function NotificationPanel() {
       setItems((cur) => (cur ?? []).map((x) => (x.id === b.id ? { ...x, acknowledgedAt: new Date().toISOString() } : x)));
       acknowledgeBreaches({ accessToken, ids: [b.id] }).then(() => refresh()).catch(() => {});
     }
-    navigate(b.tradeUid ? `/dashboard/trades/${encodeURIComponent(b.tradeUid)}` : '/dashboard/live');
+    navigate(b.tradeUid ? `/dashboard/trades/${encodeURIComponent(b.tradeUid)}` : alertView(b).go.to);
   };
 
   const markAll = async () => {
@@ -126,7 +124,7 @@ export default function NotificationPanel() {
                  for what it says — a loss, a gain, a rule that fired. */
               return (
                 <button key={b.id} type="button" className="ntf-row" onClick={() => openItem(b)} style={sx('width:100%;display:flex;align-items:flex-start;gap:12px;padding:12px 16px;border:0;border-bottom:1px solid var(--line);text-align:left;color:var(--ink);background:transparent')}>
-                  <IconDot name={v.kind === 'closed' ? 'check' : v.kind === 'opened' ? 'trades' : tone === 'mint' ? 'bell' : 'alert'} tone={trade ? 'neutral' : tone} size={32} />
+                  <IconDot name={v.kind === 'closed' ? 'check' : v.kind === 'opened' ? 'trades' : alertView(b).icon} tone={trade ? 'neutral' : tone} size={32} />
                   <span style={sx('flex:1;min-width:0')}>
                     <span style={sx('display:flex;align-items:baseline;gap:8px')}>
                       <span style={sx('flex:1;min-width:0;font-size:13.5px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis', { fontWeight: unread ? 700 : 600 })}>{trade ? v.title : ruleName(b)}</span>

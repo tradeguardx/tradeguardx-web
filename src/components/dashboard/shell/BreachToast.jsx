@@ -7,7 +7,7 @@ import { useShare } from '../../../context/ShareContext';
 import { acknowledgeBreaches } from '../../../api/breachesApi';
 import { sx } from './sx';
 import { getUserZone, zoneLabel } from '../../../lib/userZone';
-import { isUnenforced, ruleNameOf } from '../../../lib/lifecycle';
+import { alertView } from '../../../lib/alertView';
 import { symbolsInText } from '../../../lib/labels';
 import { IconDot } from '../overview/OverviewParts';
 
@@ -92,54 +92,11 @@ export default function BreachToast() {
   }, [breach, held]);
 
   if (!breach) return null;
-  /*
-   * Three kinds, three faces. A rule the guard acted on is red "Limit hit"
-   * and goes to Live guard. A rule reached with no plan is amber "Not
-   * enforced" and goes to Plan & billing — Live guard is locked for them, so
-   * sending them there led to a locked page. A warning is amber, not a hit.
-   */
-  const notEnforced = isUnenforced(breach);
-  /*
-   * The guard could NOT act: a trade opened under a lock that was not closed,
-   * or the key dying while a lock was on. Red, said plainly, and never offered
-   * as a "save" to share — on 7 Nov 2026 these read "Cooldown block fired".
-   */
-  const notBlocked = breach.breachType === 'trade_not_blocked';
-  const keyDead = /_key_invalid$/.test(String(breach.breachType || ''));
-  const lockOff = keyDead && breach.context?.lockBypassed === true;
-  /* A connection that stopped working is not a limit: it read "LIMIT HIT ·
-     Metatrader key invalid hit on …" (18 Dec 2026). And its all-clear is
-     green, not a hit. */
-  const unprotected = keyDead && !lockOff;
-  const restored = breach.breachType === 'protection_restored';
-  const failed = notBlocked || lockOff || unprotected;
-  const warning = !notEnforced && !failed && !restored && String(breach.severity).toLowerCase() === 'warning';
-  const tone = restored ? 'mint' : failed ? 'red' : notEnforced || warning ? 'amber' : 'red';
-  const kicker = restored ? 'Protected again' : notBlocked ? 'Not blocked' : lockOff ? 'Lock not enforced' : unprotected ? 'Not protected' : notEnforced ? 'Not enforced' : warning ? 'Warning' : 'Limit hit';
-  // The rule by the name it has on the Rules page, not its slug with the
-  // dashes taken out ("Max trades day").
-  const name = ruleNameOf(breach.ruleSlug || breach.breachType);
-  const headline = restored
-    ? `${breachAccountName} is protected again`
-    : unprotected
-      ? `${breachAccountName} is not protected`
-      : notBlocked
-    ? `Trade not blocked on ${breachAccountName}`
-    : lockOff
-      ? `Your lock is no longer enforced on ${breachAccountName}`
-      : notEnforced ? `${name} reached on ${breachAccountName}`
-        : warning ? `${name}: getting close on ${breachAccountName}` : `${name} hit on ${breachAccountName}`;
-  /* "Share this save" belongs to the moment the guard stepped in. On a
-     warning nothing has been saved yet, and the green button was the
-     loudest thing on an amber card. */
-  const canShareThis = canShare && !notEnforced && !failed && !warning && !restored;
-  const go = notEnforced && breach.context?.reason === 'unentitled'
-    ? { label: 'See plans', to: '/dashboard/account/billing' }
-    : unprotected ? { label: 'Check connection', to: '/dashboard/connect' }
-    : restored ? { label: 'Open Live guard', to: '/dashboard/live' }
-    // On a warning nothing has happened yet; the useful place is the screen
-    // that shows how close they are.
-    : { label: warning ? 'Open Live guard' : 'See what happened', to: '/dashboard/live' };
+  /* Label, colour, words and button come from the alert's type
+     (lib/alertView.js), the same as the bell. */
+  const view = alertView(breach, breachAccountName);
+  const { tone, kicker, headline, go } = view;
+  const canShareThis = canShare && view.share;
 
   const goThere = () => {
     // Switch to the account that breached first — otherwise Live guard opens
@@ -166,7 +123,7 @@ export default function BreachToast() {
         <div key={held ? 'held' : 'run'} className="tgx-toast__bar" style={sx('height:100%;transform-origin:left', { background: `var(--${tone}-solid)`, animation: held ? 'none' : `tgxToastBar ${AUTO_MS}ms linear forwards` })} />
       </div>
       <div style={sx('position:relative;display:flex;align-items:flex-start;gap:12px;padding:15px 16px')}>
-        <IconDot name={restored ? 'check' : failed || warning || notEnforced ? 'alert' : 'shield'} tone={tone} size={36} />
+        <IconDot name={view.icon} tone={tone} size={36} />
         <div style={sx('flex:1;min-width:0')}>
           <div style={sx('display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-height:20px;padding-right:28px')}>
             <span style={sx("font:700 11px/1 Manrope,sans-serif;letter-spacing:.06em;text-transform:uppercase", { color: `var(--${tone})` })}>{kicker}</span>
