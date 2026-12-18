@@ -105,15 +105,25 @@ export default function BreachToast() {
    * as a "save" to share — on 7 Nov 2026 these read "Cooldown block fired".
    */
   const notBlocked = breach.breachType === 'trade_not_blocked';
-  const lockOff = /_key_invalid$/.test(String(breach.breachType || '')) && breach.context?.lockBypassed === true;
-  const failed = notBlocked || lockOff;
-  const warning = !notEnforced && !failed && String(breach.severity).toLowerCase() === 'warning';
-  const tone = failed ? 'red' : notEnforced || warning ? 'amber' : 'red';
-  const kicker = notBlocked ? 'Not blocked' : lockOff ? 'Lock not enforced' : notEnforced ? 'Not enforced' : warning ? 'Warning' : 'Limit hit';
+  const keyDead = /_key_invalid$/.test(String(breach.breachType || ''));
+  const lockOff = keyDead && breach.context?.lockBypassed === true;
+  /* A connection that stopped working is not a limit: it read "LIMIT HIT ·
+     Metatrader key invalid hit on …" (18 Dec 2026). And its all-clear is
+     green, not a hit. */
+  const unprotected = keyDead && !lockOff;
+  const restored = breach.breachType === 'protection_restored';
+  const failed = notBlocked || lockOff || unprotected;
+  const warning = !notEnforced && !failed && !restored && String(breach.severity).toLowerCase() === 'warning';
+  const tone = restored ? 'mint' : failed ? 'red' : notEnforced || warning ? 'amber' : 'red';
+  const kicker = restored ? 'Protected again' : notBlocked ? 'Not blocked' : lockOff ? 'Lock not enforced' : unprotected ? 'Not protected' : notEnforced ? 'Not enforced' : warning ? 'Warning' : 'Limit hit';
   // The rule by the name it has on the Rules page, not its slug with the
   // dashes taken out ("Max trades day").
   const name = ruleNameOf(breach.ruleSlug || breach.breachType);
-  const headline = notBlocked
+  const headline = restored
+    ? `${breachAccountName} is protected again`
+    : unprotected
+      ? `${breachAccountName} is not protected`
+      : notBlocked
     ? `Trade not blocked on ${breachAccountName}`
     : lockOff
       ? `Your lock is no longer enforced on ${breachAccountName}`
@@ -122,9 +132,11 @@ export default function BreachToast() {
   /* "Share this save" belongs to the moment the guard stepped in. On a
      warning nothing has been saved yet, and the green button was the
      loudest thing on an amber card. */
-  const canShareThis = canShare && !notEnforced && !failed && !warning;
+  const canShareThis = canShare && !notEnforced && !failed && !warning && !restored;
   const go = notEnforced && breach.context?.reason === 'unentitled'
     ? { label: 'See plans', to: '/dashboard/account/billing' }
+    : unprotected ? { label: 'Check connection', to: '/dashboard/connect' }
+    : restored ? { label: 'Open Live guard', to: '/dashboard/live' }
     // On a warning nothing has happened yet; the useful place is the screen
     // that shows how close they are.
     : { label: warning ? 'Open Live guard' : 'See what happened', to: '/dashboard/live' };
@@ -154,7 +166,7 @@ export default function BreachToast() {
         <div key={held ? 'held' : 'run'} className="tgx-toast__bar" style={sx('height:100%;transform-origin:left', { background: `var(--${tone}-solid)`, animation: held ? 'none' : `tgxToastBar ${AUTO_MS}ms linear forwards` })} />
       </div>
       <div style={sx('position:relative;display:flex;align-items:flex-start;gap:12px;padding:15px 16px')}>
-        <IconDot name={failed || warning || notEnforced ? 'alert' : 'shield'} tone={tone} size={36} />
+        <IconDot name={restored ? 'check' : failed || warning || notEnforced ? 'alert' : 'shield'} tone={tone} size={36} />
         <div style={sx('flex:1;min-width:0')}>
           <div style={sx('display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-height:20px;padding-right:28px')}>
             <span style={sx("font:700 11px/1 Manrope,sans-serif;letter-spacing:.06em;text-transform:uppercase", { color: `var(--${tone})` })}>{kicker}</span>

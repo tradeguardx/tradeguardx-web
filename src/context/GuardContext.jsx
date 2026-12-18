@@ -303,8 +303,10 @@ export function GuardProvider({ children, fastLive = true }) {
       /* Only what needs the user's attention counts as unread: the engine also
          logs every trade opened and closed (severity info), and counting those
          put "143 NEW" on the bell and a red "Limit hit" toast after an
-         ordinary trade. They stay in the notifications list. */
-      const attention = breaches.ok && Array.isArray(breaches.v) ? breaches.v.filter((b) => String(b?.severity).toLowerCase() !== 'info') : null;
+         ordinary trade. They stay in the notifications list. The one info alert
+         that does count is "protected again": it closes an "UNPROTECTED"
+         alert the user was told about (engine, 18 Dec 2026). */
+      const attention = breaches.ok && Array.isArray(breaches.v) ? breaches.v.filter((b) => String(b?.severity).toLowerCase() !== 'info' || b?.breachType === 'protection_restored') : null;
       if (attention) setUnreadBreaches(attention.length);
       if (attention) setUnreadList(attention);
       setLoaded(true);
