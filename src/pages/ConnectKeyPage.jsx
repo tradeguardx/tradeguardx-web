@@ -1,6 +1,6 @@
 import { connectFailureTitle } from '../lib/connectFailure';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useTradingAccounts } from '../context/TradingAccountContext';
 import { useGuard } from '../context/GuardContext';
@@ -11,8 +11,10 @@ import { useToast } from '../components/common/ToastProvider';
 import { connectExchangeCredentials, exchangeFromBrokerSlug } from '../api/exchangeCredentialsApi';
 import { triggerHistoryBackfill } from '../api/syncApi';
 import { trySplitPastedCredentials } from '../components/dashboard/deltaConnectShared';
-import { ENGINE_EGRESS_IP, extraFieldsReady, isMtVenue, secretFieldFor, splitsPastedPair, venueFor } from '../lib/venues';
+import { ENGINE_EGRESS_IP, extraFieldsReady, isDeltaSsoVenue, isMtVenue, secretFieldFor, splitsPastedPair, venueFor } from '../lib/venues';
 import MtConnectFlow from '../components/dashboard/MtConnectFlow';
+import DeltaSsoConnectFlow from '../components/dashboard/DeltaSsoConnect';
+import { deltaSsoEnabled } from '../lib/delta';
 import { mtCovered } from '../lib/lifecycle';
 import { brokerLabel } from '../lib/labels';
 import { sx } from '../components/dashboard/shell/sx';
@@ -88,6 +90,11 @@ export function ConnectKeyFlow({ embedded = false, onConnected, onChoosePlan }) 
     resultRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }, [result]);
   const [replacing, setReplacing] = useState(false); // he asked to swap a working key
+  /* Delta: sign-in is the default, the API key stays one click away (and
+     ?delta=key lands straight on it, e.g. from the callback page when Delta's
+     sign-in could not be used). */
+  const [searchParams] = useSearchParams();
+  const [deltaKeyMode, setDeltaKeyMode] = useState(() => searchParams.get('delta') === 'key');
   const [guideOpen, setGuideOpen] = useState(false);
   const isMobile = useIsMobile();
 
@@ -103,6 +110,15 @@ export function ConnectKeyFlow({ embedded = false, onConnected, onChoosePlan }) 
      a second account answers MT_SEAT_REQUIRED). This wall now shows only
      when connect-first cannot apply: the account had a plan that ended. */
   const mtUnpaid = isMtVenue(v) && selectedAccount?.mtSeat?.state === 'ended' && !selectedAccount?.mtPreview;
+  /* Delta: sign in on Delta's page (DeltaSsoConnectFlow). No key, no steps list.
+     India only (Delta's OAuth app), and only where deltaSsoEnabled() — off for
+     everyone until the owner's prod test passes. A sign-in is stored as an
+     ordinary exchange credential, so once connected Delta shows the same
+     "key is in place" card as every key venue. */
+  const deltaSsoOffered = isDeltaSsoVenue(v) && exchangeSlug === 'delta_india' && deltaSsoEnabled();
+  const deltaSso = deltaSsoOffered && !deltaKeyMode;
+  /* MetaTrader and Delta sign-in have no key form, so none of the key-step chrome. */
+  const keyless = isMtVenue(v) || deltaSso;
   const ready = !cooled && keyVal.trim().length > 4 && secretVal.trim().length > 4 && !!exchangeSlug && (!v.hasPassphrase || passVal.trim().length > 0) && extraFieldsReady(v, extraVals);
   const secretField = secretFieldFor(v);
   // This account's exchange setup video, if it has one (Exness, Shark).
@@ -309,11 +325,13 @@ export function ConnectKeyFlow({ embedded = false, onConnected, onChoosePlan }) 
     <div style={sx(embedded ? '' : 'max-width:900px')}>
       {!embedded && (
       <div style={sx('margin-bottom:16px;max-width:76ch')}>
-        <h1 style={sx("margin:0;font:600 29px/1.08 'Space Grotesk',sans-serif;letter-spacing:-.035em")}>{isMtVenue(v) ? 'Connect MetaTrader' : 'Connect your API key'}</h1>
+        <h1 style={sx("margin:0;font:600 29px/1.08 'Space Grotesk',sans-serif;letter-spacing:-.035em")}>{isMtVenue(v) ? 'Connect MetaTrader' : deltaSso ? 'Connect Delta' : 'Connect your API key'}</h1>
         <p style={sx('margin:6px 0 0;font-size:13.5px;color:var(--ink-3)')}>{connected && !replacing
           ? `${venue} is connected and we can close positions on this account. Your rules decide when we do.`
           : isMtVenue(v)
             ? 'This is the step that turns your rules from a note into something that acts. Pick your platform and broker server, then log in on a secure page. No key to create.'
+            : deltaSso
+            ? 'This is the step that turns your rules from a note into something that acts. Sign in on Delta’s own page and allow trading. No key to create.'
             : `This is the step that turns your rules from a note into something that acts. ${steps.length === 3 ? 'Three' : 'Four'} short moves${inApp ? '' : ', two tabs'}, about three minutes.`}</p>
       </div>
       )}
@@ -427,7 +445,22 @@ export function ConnectKeyFlow({ embedded = false, onConnected, onChoosePlan }) 
           />
         </>
       )}
-      {showGuide && !isMtVenue(v) && (
+      {showGuide && deltaSso && (
+        <DeltaSsoConnectFlow
+          accountId={selectedAccount.id}
+          accessToken={accessToken}
+          disabled={cooled}
+          returnTo={embedded ? '/dashboard/setup' : '/dashboard/connect'}
+          onUseKey={() => setDeltaKeyMode(true)}
+        />
+      )}
+      {showGuide && deltaKeyMode && deltaSsoOffered && (
+        <p style={sx('margin:0 0 4px;font-size:12.5px;color:var(--ink-3)')}>
+          No key needed:{' '}
+          <button type="button" onClick={() => setDeltaKeyMode(false)} style={sx('padding:0;border:0;background:none;color:var(--ink);font-size:12.5px;font-weight:700;text-decoration:underline;cursor:pointer')}>sign in with Delta instead</button>
+        </p>
+      )}
+      {showGuide && !keyless && (
       <section style={sx('display:flex;flex-direction:column;gap:9px')}>
         {steps.map((st) => {
           const done = isDone(st.n);

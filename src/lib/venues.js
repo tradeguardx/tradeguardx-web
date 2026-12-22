@@ -20,6 +20,12 @@ const guideImg = (file) => `${GUIDE}/${file}`;
 const VENUES = {
   delta: {
     family: 'delta',
+    /* Delta India can connect by signing in on Delta (OAuth partner flow,
+       22 Dec 2026): `connectKind: 'delta_sso'` lets the connect page offer
+       DeltaSsoConnectFlow, but only where deltaSsoEnabled() (lib/delta.js) —
+       hidden for everyone until the owner's live test passes. Everyone else,
+       and Delta Global, gets the API-key form below exactly as before. */
+    connectKind: 'delta_sso',
     name: 'Delta',
     longName: 'Delta Exchange',
     /** Where the exchange's API-key page lives; slug-aware for India/Global. */
@@ -747,3 +753,9 @@ export const ENGINE_EGRESS_IP = DELTA_EGRESS_IP;
 export function isMtVenue(venue) {
   return venue?.connectKind === 'mt';
 }
+
+/** True for Delta connected by SSO (DeltaSsoConnectFlow), not an API key form. */
+export function isDeltaSsoVenue(venue) {
+  return venue?.connectKind === 'delta_sso';
+}
+

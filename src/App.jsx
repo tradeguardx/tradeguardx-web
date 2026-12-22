@@ -28,6 +28,7 @@ import {
   BillingPage,
   SecuritySettingsPage,
   ConnectKeyPage,
+  DeltaCallbackPage,
   AlertsPage,
   DashboardSupportPage,
   DashboardTutorialsPage,
@@ -188,6 +189,7 @@ function App() {
                   <Route path="trading-accounts" element={<RedirectWithSearch to="/dashboard/account/trading" />} />
                   <Route path="billing" element={<RedirectWithSearch to="/dashboard/account/billing" />} />
                   <Route path="connect" element={<ConnectKeyPage />} />
+                  <Route path="connect/delta/callback" element={<DeltaCallbackPage />} />
                   <Route path="alerts" element={<SettingsFrame><AlertsPage /></SettingsFrame>} />
                   <Route path="support" element={<DashboardSupportPage />} />
                   <Route path="tutorials" element={<DashboardTutorialsPage />} />
@@ -198,6 +200,12 @@ function App() {
                   <Route path="install-extension" element={<RedirectWithSearch to="/dashboard/account/trading" />} />
                   <Route path="pairing" element={<RedirectWithSearch to="/dashboard/connect" />} />
                 </Route>
+                {/* Delta sends the trader back here after SSO sign-in: the
+                    redirect URI registered with Delta is /oauth/delta/callback.
+                    The page itself needs the dashboard's account and guard
+                    providers, so this only forwards (query intact) to the
+                    in-dashboard route, inside the dashboard providers. */}
+                <Route path="oauth/delta/callback" element={<RedirectWithSearch to="/dashboard/connect/delta/callback" />} />
                 <Route path="influencer" element={<ProtectedRoute><InfluencerLayout /></ProtectedRoute>}>
                   <Route index element={<Navigate to="/influencer/overview" replace />} />
                   <Route path="overview" element={<InfluencerOverview />} />

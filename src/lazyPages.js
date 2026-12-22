@@ -94,6 +94,7 @@ export const AccountsPage = lazyPage(() => import('./pages/AccountsPage'));
 export const BillingPage = lazyPage(() => import('./pages/BillingPage'));
 export const SecuritySettingsPage = lazyPage(() => import('./pages/SecuritySettingsPage'));
 export const ConnectKeyPage = lazyPage(() => import('./pages/ConnectKeyPage'));
+export const DeltaCallbackPage = lazyPage(() => import('./pages/DeltaCallbackPage'));
 export const AlertsPage = lazyPage(() => import('./pages/AlertsPage'));
 export const DashboardSupportPage = lazyPage(() => import('./pages/DashboardSupportPage'));
 export const DashboardTutorialsPage = lazyPage(() => import('./pages/DashboardTutorialsPage'));
