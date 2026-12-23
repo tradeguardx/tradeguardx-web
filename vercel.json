@@ -65,7 +65,7 @@
       "destination": "/app.html"
     },
     {
-      "source": "/((?:login|forgot-password|verify-email|reset-password|home-classic|reel-preview|review))",
+      "source": "/((?:login|forgot-password|verify-email|reset-password|home-classic|reel-preview|review|oauth/delta/callback))",
       "destination": "/app.html"
     },
     {
