@@ -48,11 +48,21 @@ describe('connect an Exness key', () => {
     expect(screen.getByText('How to connect Exness')).toBeInTheDocument();
   });
 
-  it('Delta gets its dashboard-only stop-gap Short in both places', () => {
-    account = { id: 'acc-2', name: 'Delta main', propFirmSlug: 'delta_india' };
+  it('Delta Global (API key) gets its dashboard-only stop-gap Short in both places', () => {
+    account = { id: 'acc-2', name: 'Delta main', propFirmSlug: 'delta_global' };
     renderFlow();
     expect(screen.getByRole('button', { name: /Watch how to connect Delta/ })).toBeInTheDocument();
     expect(screen.getByText(/^How to connect Delta/)).toBeInTheDocument();
+  });
+
+  it('Delta India signs in with Delta by default; the key form (and its video) is one click away', () => {
+    account = { id: 'acc-2', name: 'Delta main', propFirmSlug: 'delta_india' };
+    renderFlow();
+    expect(screen.getByRole('heading', { name: 'Connect Delta' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Watch how to connect Delta/ })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Use an API key instead' }));
+    expect(screen.getByRole('button', { name: /Watch how to connect Delta/ })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'sign in with Delta instead' })).toBeInTheDocument();
   });
 
   it('an exchange with no video at all shows neither', () => {

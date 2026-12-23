@@ -144,19 +144,3 @@ export async function beginDeltaConnect({ accessToken, accountId, returnTo }) {
   window.location.assign(url);
 }
 
-/**
- * Delta sign-in is OFF for everyone on the live site until the owner's prod
- * test passes (22 Dec 2026). The server allowlist (DELTA_SIGNIN_USERS) is the
- * real gate; this only decides whether the button shows. Turn it on in a
- * browser with ?delta=sso on the connect page, off with ?delta=sso-off.
- */
-export function deltaSsoEnabled() {
-  try {
-    const q = new URLSearchParams(window.location.search).get('delta');
-    if (q === 'sso') window.localStorage.setItem('tgx_delta_sso', '1');
-    if (q === 'sso-off') window.localStorage.removeItem('tgx_delta_sso');
-    return window.localStorage.getItem('tgx_delta_sso') === '1';
-  } catch {
-    return false;
-  }
-}

@@ -14,7 +14,6 @@ import { trySplitPastedCredentials } from '../components/dashboard/deltaConnectS
 import { ENGINE_EGRESS_IP, extraFieldsReady, isDeltaSsoVenue, isMtVenue, secretFieldFor, splitsPastedPair, venueFor } from '../lib/venues';
 import MtConnectFlow from '../components/dashboard/MtConnectFlow';
 import DeltaSsoConnectFlow from '../components/dashboard/DeltaSsoConnect';
-import { deltaSsoEnabled } from '../lib/delta';
 import { mtCovered } from '../lib/lifecycle';
 import { brokerLabel } from '../lib/labels';
 import { sx } from '../components/dashboard/shell/sx';
@@ -110,12 +109,13 @@ export function ConnectKeyFlow({ embedded = false, onConnected, onChoosePlan }) 
      a second account answers MT_SEAT_REQUIRED). This wall now shows only
      when connect-first cannot apply: the account had a plan that ended. */
   const mtUnpaid = isMtVenue(v) && selectedAccount?.mtSeat?.state === 'ended' && !selectedAccount?.mtPreview;
-  /* Delta: sign in on Delta's page (DeltaSsoConnectFlow). No key, no steps list.
-     India only (Delta's OAuth app), and only where deltaSsoEnabled() — off for
-     everyone until the owner's prod test passes. A sign-in is stored as an
-     ordinary exchange credential, so once connected Delta shows the same
-     "key is in place" card as every key venue. */
-  const deltaSsoOffered = isDeltaSsoVenue(v) && exchangeSlug === 'delta_india' && deltaSsoEnabled();
+  /* Delta India: sign in on Delta's page (DeltaSsoConnectFlow) by default —
+     live for everyone since 23 Dec 2026. No key, no IP, no steps list; the API
+     key form stays one click away. Delta Global keeps the key form (Delta's
+     OAuth app is India only). A sign-in is stored as an ordinary exchange
+     credential, so once connected Delta shows the same "key is in place" card
+     as every key venue. */
+  const deltaSsoOffered = isDeltaSsoVenue(v) && exchangeSlug === 'delta_india';
   const deltaSso = deltaSsoOffered && !deltaKeyMode;
   /* MetaTrader and Delta sign-in have no key form, so none of the key-step chrome. */
   const keyless = isMtVenue(v) || deltaSso;
