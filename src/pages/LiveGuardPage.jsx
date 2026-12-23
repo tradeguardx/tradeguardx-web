@@ -994,9 +994,11 @@ export default function LiveGuardPage() {
             <button type="button" onClick={() => navigate('/dashboard/rules')} style={sx('padding:8px 14px;border:1px solid var(--line-strong);border-radius:9px;background:var(--surface);color:var(--ink);font-size:12.5px;font-weight:700')}>Choose rules</button>
           </div>
         )}
-        <div className="tgx-cells" style={sx('display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,208px),1fr))')}>
+        {/* Lines drawn by the cells themselves: an unfilled column stays white
+            instead of showing as a grey block. */}
+        <div style={sx('display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,208px),1fr));margin:0 -1px -1px 0')}>
           {liveRules.map((r) => (
-            <div key={r.slug} style={sx('padding:15px 17px')}>
+            <div key={r.slug} style={sx('padding:15px 17px;border-right:1px solid var(--line);border-bottom:1px solid var(--line)')}>
               <div style={sx('display:flex;align-items:center;justify-content:space-between;gap:9px;margin-bottom:10px')}>
                 <span style={sx('width:26px;height:26px;border-radius:8px;display:grid;place-items:center', { background: r.tint, color: r.accent })}>
                   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d={r.d1} /><path d={r.d2} /></svg>

@@ -153,7 +153,7 @@ function ordinal(n) {
  * One-line "what it's actually set to" summary for the collapsed card, built
  * entirely from field values already loaded (no new data) — replaces the
  * generic template description there. Action phrases ("flattens and locks",
- * "rejects oversized orders") describe real, existing rule behavior (matches
+ * "closes a bigger trade") describe real, existing rule behavior (matches
  * RULE_DOCS' own "trigger" text above), not a new claim — only the numbers
  * are dynamic. Deliberately does NOT invent behavior a rule doesn't have —
  * e.g. stop-loss-alert only ever alerts, it never auto-closes.
@@ -180,10 +180,10 @@ const SUMMARY_FORMATTERS = {
   },
   'max-total-loss': (v) => `${v.maxDrawdownPct}% max drawdown`,
   'risk-per-trade': (v, sym = '$') =>
-    riskIsFlat(v) ? `${sym}${n$(v.maxRiskAmount)} a trade · rejects oversized orders` : `${v.maxRiskPct}% of equity · rejects oversized orders`,
+    `${riskIsFlat(v) ? `${sym}${n$(v.maxRiskAmount)} a trade` : `${v.maxRiskPct}% of equity`} · ${v.onBreach === 'alert' ? 'alerts you on a bigger trade' : 'closes a bigger trade'}`,
   'max-trades-day': (v) => {
     const n = Number(v.maxTrades);
-    return `${v.maxTrades} per session${Number.isFinite(n) ? ` · rejects the ${ordinal(n + 1)} order` : ''}`;
+    return `${v.maxTrades} a day${Number.isFinite(n) ? ' · then the day locks' : ''}`;
   },
   // No hard-lock field means the venue runs one repeating break (Exness first).
   'close-after-losses': (v) =>

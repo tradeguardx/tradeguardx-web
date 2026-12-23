@@ -1,4 +1,5 @@
 import { Fragment, useEffect, useState } from 'react';
+import { usesDeltaSignIn } from '../lib/deltaSignIn';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useTradingAccounts } from '../context/TradingAccountContext';
@@ -264,21 +265,23 @@ export default function AccountsPage() {
           : `You have traded today, so the key stays connected until your next daily reset${releaseAt ? ` — ${releaseAt} your time` : ''}. This is the same lock your rules are under.`;
         const venue = a.propFirmSlug ? brokerLabel(a.propFirmSlug) : 'No venue yet';
         const conn = st.connection;
+        /* Signed in with Delta: there is no key, so nothing here says "key". */
+        const viaSignIn = usesDeltaSignIn(a.propFirmSlug, conn);
         const hasKey = conn && conn.status === 'active';
         // "Not connected" is a claim; make it only once the fetch has landed.
         const key = !st.loaded
           ? { has: false, badge: 'Checking…', fg: 'var(--ink-3)', bg: 'var(--surface-3)', scope: 'Reading this account’s key status', note: '' }
           : !hasKey
-          ? { has: false, badge: 'Not connected', fg: 'var(--ink-2)', bg: 'var(--surface-3)', scope: isMtVenue(venueFor(a.propFirmSlug)) ? 'No MetaTrader login yet — nothing is enforced on this account.' : 'No API key yet — nothing is enforced on this account.', note: '' }
+          ? { has: false, badge: 'Not connected', fg: 'var(--ink-2)', bg: 'var(--surface-3)', scope: isMtVenue(venueFor(a.propFirmSlug)) ? 'No MetaTrader login yet — nothing is enforced on this account.' : viaSignIn ? 'Delta is not connected yet — nothing is enforced on this account.' : 'No API key yet — nothing is enforced on this account.', note: '' }
           : conn.enforcementCapable === false || (st.enforcement === 'watching' && !life?.unprotected)
             ? { has: true, badge: 'Read-only', fg: 'var(--amber)', bg: 'var(--amber-tint)', scope: 'Read-only — we can see your trades but cannot close them', note: locked ? 'Key changes are blocked while the kill switch runs.' : 'Make a new key with trading turned on and we start watching from your next trade.' }
-            : { has: true, badge: 'Connected', fg: 'var(--mint)', bg: 'var(--mint-tint)', scope: 'This key can cancel orders and close positions', note: locked ? 'Key changes are blocked while the kill switch runs. That is deliberate: swapping the key would be a way to switch the lockout off.' : '' };
+            : { has: true, badge: 'Connected', fg: 'var(--mint)', bg: 'var(--mint-tint)', scope: viaSignIn ? 'We can cancel orders and close positions on this account' : 'This key can cancel orders and close positions', note: locked ? (viaSignIn ? 'Connection changes are blocked while the kill switch runs. That is deliberate: reconnecting would be a way to switch the lockout off.' : 'Key changes are blocked while the kill switch runs. That is deliberate: swapping the key would be a way to switch the lockout off.') : '' };
         const action = d.action;
         const to = d.to;
         const mt = isMtVenue(venueFor(a.propFirmSlug));
         const failedKey = st.loaded && conn?.status === 'failed';
         const actionText = failedKey
-          ? (mt ? 'Reconnect MetaTrader' : 'Replace key')
+          ? (mt ? 'Reconnect MetaTrader' : viaSignIn ? 'Sign in again' : 'Replace key')
           : mt && /connect key/i.test(String(action)) ? 'Connect MetaTrader' : action;
         const inSetup = i >= protectedCount;
         const firstInGroup = i === 0 || i === protectedCount;
@@ -288,11 +291,11 @@ export default function AccountsPage() {
         const hint = loading
           ? 'Checking…'
           : failedKey
-            ? (mt ? 'MetaTrader login stopped working' : 'API key stopped working')
+            ? (mt ? 'MetaTrader login stopped working' : viaSignIn ? 'Delta sign-in stopped working' : 'API key stopped working')
             : tone === 'red'
               ? label
             : inSetup && !hasKey
-              ? (mt ? 'No MetaTrader login yet' : 'No API key yet')
+              ? (mt ? 'No MetaTrader login yet' : viaSignIn ? 'Delta not connected yet' : 'No API key yet')
               : inSetup && st.rulesOn === 0
                 ? 'No rules switched on'
                 : null;
@@ -358,7 +361,7 @@ export default function AccountsPage() {
             {openId === a.id && (
             <div style={sx('padding:16px 19px 18px;border-top:1px solid var(--line);background:var(--surface-2)')}>
               <div style={sx('display:flex;align-items:center;gap:9px;margin-bottom:12px;flex-wrap:wrap')}>
-                <span style={sx("font:700 10.5px/1 Manrope,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-faint)")}>{isMtVenue(venueFor(a.propFirmSlug)) ? 'MetaTrader login' : `${venue} API key`}</span>
+                <span style={sx("font:700 10.5px/1 Manrope,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-faint)")}>{isMtVenue(venueFor(a.propFirmSlug)) ? 'MetaTrader login' : viaSignIn ? `${venue} sign-in` : `${venue} API key`}</span>
                 <span style={sx("font:700 10.5px/1 Manrope,sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:4px 8px;border-radius:999px", { background: key.bg, color: key.fg })}>{key.badge}</span>
               </div>
 
@@ -382,7 +385,7 @@ export default function AccountsPage() {
                   </div>
                   {!locked && (
                     <div style={sx('display:flex;gap:9px;margin-top:13px;flex-wrap:wrap')}>
-                      <button type="button" onClick={() => go(a.id, '/dashboard/connect')} style={sx('padding:9px 14px;border:1px solid var(--line-strong);border-radius:9px;background:var(--surface-2);color:var(--ink);font-size:12.5px;font-weight:600')}>Replace key</button>
+                      <button type="button" onClick={() => go(a.id, '/dashboard/connect')} style={sx('padding:9px 14px;border:1px solid var(--line-strong);border-radius:9px;background:var(--surface-2);color:var(--ink);font-size:12.5px;font-weight:600')}>{viaSignIn ? 'Sign in again' : 'Replace key'}</button>
                       <button
                         type="button"
                         onClick={() => setDc(a)}
