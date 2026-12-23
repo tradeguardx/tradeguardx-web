@@ -85,7 +85,7 @@ const STEPS = [
    on the step that has none. The API key stays one click away inside it. */
 const DELTA_SIGNIN_STEPS = STEPS.map((s) => (
   s.key === 'key'
-    ? { ...s, label: 'Connect Delta', h: 'Connect your Delta account', p: 'Sign in on Delta’s own page and allow trading. Until it is done the account is listed here but nothing is watching it.' }
+    ? { ...s, label: 'Connect Delta', h: 'Connect your Delta account' }
     : s.key === 'report'
       ? { ...s, p: 'Connected. Before anything else, here is how you have been trading after a loss — read from your own trades.' }
       : s.key === 'name'
@@ -577,7 +577,10 @@ export default function SetupPage() {
             </button>
           )}
           {/* The score step carries its own "Fix this" and "Skip". */}
-          {stepKey === 'report' ? null : at < steps.length - 1 ? (
+          {/* Delta sign-in, not connected yet: "I'll connect later" is the one
+              honest way past. A second button that also skips ("Next") sat
+              where the eye expects the way forward (23 Dec 2026). */}
+          {stepKey === 'report' || (deltaSignIn && stepKey === 'key' && !done[at]) ? null : at < steps.length - 1 ? (
             /* On the key step the real action is inside the step (paste and
                verify). Until that is done Next is a quiet button, so the
                darkest thing on the page is not the way past the step. */

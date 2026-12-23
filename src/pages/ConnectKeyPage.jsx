@@ -51,6 +51,13 @@ import { SecretTextarea, VenueExtraFields, VenuePlatformNote } from '../componen
  * is already saying where you are. `onConnected` lets the wizard advance once
  * the key verifies; the standalone page passes neither and behaves as before.
  */
+/** "23 Dec, 15:33" in the reader's own locale and zone; '' when unknown. */
+function shortWhen(iso) {
+  const d = iso ? new Date(iso) : null;
+  if (!d || Number.isNaN(d.getTime())) return '';
+  return d.toLocaleString(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+}
+
 export function ConnectKeyFlow({ embedded = false, onConnected, onChoosePlan }) {
   const { session, user } = useAuth();
   const { selectedAccount, refreshTradingAccounts } = useTradingAccounts();
@@ -120,6 +127,9 @@ export function ConnectKeyFlow({ embedded = false, onConnected, onChoosePlan }) 
   /* Connected by sign-in (server reads the stored tag): there is no key to
      replace, so the connected card talks about signing in again. */
   const viaSignIn = deltaSsoOffered && g.connection?.signedInWithDelta === true;
+  /* A Delta connection that stopped working (a sign-in lapses if Delta refuses
+     the renewal). Without this the page looked like an account never connected. */
+  const deltaLapsed = deltaSsoOffered && ['failed', 'revoked'].includes(g.connection?.status);
   /* MetaTrader and Delta sign-in have no key form, so none of the key-step chrome. */
   const keyless = isMtVenue(v) || deltaSso;
   const ready = !cooled && keyVal.trim().length > 4 && secretVal.trim().length > 4 && !!exchangeSlug && (!v.hasPassphrase || passVal.trim().length > 0) && extraFieldsReady(v, extraVals);
@@ -255,6 +265,8 @@ export function ConnectKeyFlow({ embedded = false, onConnected, onChoosePlan }) 
      choose a plan" card here rather than the "protection is on" panel. */
   const mtPreviewing = isMtVenue(v) && Boolean(selectedAccount?.mtPreview) && !mtCovered(selectedAccount?.mtSeat);
   const showGuide = !connected || replacing || mtPreviewing;
+  /* Connected by sign-in and not being replaced: one card carries it all. */
+  const signInCard = viaSignIn && connected && !showGuide;
 
   // Dot rail: the paste step while pasting, one past the last step when the
   // key is in, 1 until a key exists. Derived from the list so a venue with
@@ -333,11 +345,13 @@ export function ConnectKeyFlow({ embedded = false, onConnected, onChoosePlan }) 
       <div style={sx('margin-bottom:16px;max-width:76ch')}>
         <h1 style={sx("margin:0;font:600 29px/1.08 'Space Grotesk',sans-serif;letter-spacing:-.035em")}>{isMtVenue(v) ? 'Connect MetaTrader' : deltaSso ? 'Connect Delta' : 'Connect your API key'}</h1>
         <p style={sx('margin:6px 0 0;font-size:13.5px;color:var(--ink-3)')}>{connected && !replacing
-          ? `${venue} is connected and we can close positions on this account. Your rules decide when we do.`
+          ? (viaSignIn ? 'Nothing to do here. Your rules decide when we act on this account.' : `${venue} is connected and we can close positions on this account. Your rules decide when we do.`)
           : isMtVenue(v)
             ? 'This is the step that turns your rules from a note into something that acts. Pick your platform and broker server, then log in on a secure page. No key to create.'
             : deltaSso
-            ? 'This is the step that turns your rules from a note into something that acts. No API key to create, nothing to paste.'
+            ? (deltaLapsed
+              ? 'Reconnect this account to switch protection back on.'
+              : 'This is the step that turns your rules from a note into something that acts.')
             : `This is the step that turns your rules from a note into something that acts. ${steps.length === 3 ? 'Three' : 'Four'} short moves${inApp ? '' : ', two tabs'}, about three minutes.`}</p>
       </div>
       )}
@@ -359,7 +373,7 @@ export function ConnectKeyFlow({ embedded = false, onConnected, onChoosePlan }) 
       </div>
       )}
 
-      {g.connection?.status === 'active' && !result && (
+      {g.connection?.status === 'active' && !result && !signInCard && (
         <div style={sx('display:flex;align-items:flex-start;gap:12px;padding:15px 18px;margin-bottom:16px;border-radius:18px', g.readOnly ? { border: '1px solid var(--amber-line)', background: 'var(--amber-tint)' } : { border: '1px solid var(--mint-line)', background: 'var(--mint-tint)' })}>
           <span aria-hidden style={sx('flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:var(--surface)', { color: g.readOnly ? 'var(--amber)' : 'var(--mint)' })}><OvIcon name={g.readOnly ? 'alert' : 'shield'} size={18} stroke={2.1} /></span>
           <div style={sx('flex:1')}>
@@ -389,7 +403,14 @@ export function ConnectKeyFlow({ embedded = false, onConnected, onChoosePlan }) 
         </div>
       )}
 
-      {offerHelp && <SetupWithMe venueName={isMtVenue(v) ? 'MetaTrader' : v.name} userId={user?.id} returning={returning} />}
+      {offerHelp && (
+        <SetupWithMe
+          venueName={isMtVenue(v) ? 'MetaTrader' : v.name}
+          userId={user?.id}
+          returning={returning}
+          body={deltaSso ? 'Not sure about something? Message us on WhatsApp and we’ll walk you through it. Free, and a real person replies.' : ''}
+        />
+      )}
 
       {/* The guide is onboarding. Once a key is verified and can actually
           act, the most prominent thing on the page should not be a form
@@ -398,15 +419,43 @@ export function ConnectKeyFlow({ embedded = false, onConnected, onChoosePlan }) 
           click away, because keys expire, get revoked, and outlive IPs.
           A read-only key is the exception: it is connected and useless, so
           the guide stays open — that user's whole job is to replace it. */}
-      {connected && !showGuide && (
+      {/* Connected by Delta sign-in: ONE card. The green banner, a second
+          "connected" card and the page lede used to say it three times. This
+          says it once, names the Delta account (people have several), and
+          keeps "Sign in again" quiet: it is a repair, not a next step. */}
+      {signInCard && (
+        <section data-delta-connected style={sx('border:1px solid var(--mint-line);border-radius:18px;background:var(--surface);box-shadow:var(--shadow-card);overflow:hidden')}>
+          <div style={sx('display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:18px 20px;background:var(--mint-tint)')}>
+            <span aria-hidden style={sx('flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:var(--surface);color:var(--mint)')}><OvIcon name="shield" size={19} stroke={2.1} /></span>
+            <div style={sx('flex:1 1 260px;min-width:0')}>
+              <div style={sx('font-size:14.5px;font-weight:700;color:var(--mint)')}>Connected and able to close positions</div>
+              <p style={sx('margin:3px 0 0;font-size:12.5px;line-height:1.5;color:var(--ink-2)')}>Signed in with Delta. We are watching this account live.</p>
+            </div>
+          </div>
+          <div style={sx('display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:15px 20px')}>
+            <dl style={sx('display:flex;flex-wrap:wrap;gap:8px 28px;margin:0')}>
+              {[
+                ['Delta account', g.connection?.exchangeAccountId ? `ID ${g.connection.exchangeAccountId}` : null],
+                ['Last checked', shortWhen(g.connection?.lastValidatedAt)],
+                ['Renewal', 'Automatic. Nothing for you to do'],
+              ].filter(([, val]) => val).map(([k, val]) => (
+                <div key={k} style={sx('min-width:0')}>
+                  <dt style={sx("font:700 10.5px Manrope,sans-serif;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-3)")}>{k}</dt>
+                  <dd style={sx('margin:3px 0 0;font-size:13px;font-weight:600;color:var(--ink)')}>{val}</dd>
+                </div>
+              ))}
+            </dl>
+            <button type="button" onClick={() => { setDeltaKeyMode(false); setReplacing(true); }} style={sx('flex:none;padding:9px 14px;border:1px solid var(--line-strong);border-radius:9px;background:var(--surface-2);color:var(--ink);font-size:12.5px;font-weight:700')}>Sign in again</button>
+          </div>
+        </section>
+      )}
+      {connected && !showGuide && !signInCard && (
         <section style={sx('display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:17px 20px;border:1px solid var(--line);border-radius:16px;background:var(--surface);box-shadow:var(--shadow-card)')}>
           <div style={sx('min-width:0')}>
-            <div style={sx('font-size:13.5px;font-weight:600')}>{viaSignIn ? 'Connected with Delta sign-in' : 'Your key is in place'}</div>
-            <p style={sx('margin:4px 0 0;font-size:12.5px;color:var(--ink-3);max-width:70ch')}>{viaSignIn
-              ? 'Nothing to do here. There is no key to look after: we keep the connection renewed with Delta. Sign in again only if we tell you it stopped working.'
-              : <>Nothing to do here. You only need a new key if {venue} cancelled this one, you replaced it yourself, or our IP address changed. Pasting a new one swaps it, and nothing changes until we have checked it.</>}</p>
+            <div style={sx('font-size:13.5px;font-weight:600')}>Your key is in place</div>
+            <p style={sx('margin:4px 0 0;font-size:12.5px;color:var(--ink-3);max-width:70ch')}>Nothing to do here. You only need a new key if {venue} cancelled this one, you replaced it yourself, or our IP address changed. Pasting a new one swaps it, and nothing changes until we have checked it.</p>
           </div>
-          <button type="button" onClick={() => { setDeltaKeyMode(false); setReplacing(true); }} style={sx('flex:none;padding:9px 14px;border:1px solid var(--line-strong);border-radius:9px;background:var(--surface-2);color:var(--ink);font-size:12.5px;font-weight:700')}>{viaSignIn ? 'Sign in again' : 'Replace key'}</button>
+          <button type="button" onClick={() => { setDeltaKeyMode(false); setReplacing(true); }} style={sx('flex:none;padding:9px 14px;border:1px solid var(--line-strong);border-radius:9px;background:var(--surface-2);color:var(--ink);font-size:12.5px;font-weight:700')}>Replace key</button>
         </section>
       )}
 
@@ -463,6 +512,8 @@ export function ConnectKeyFlow({ embedded = false, onConnected, onChoosePlan }) 
           disabled={cooled}
           returnTo={embedded ? '/dashboard/setup' : '/dashboard/connect'}
           onUseKey={() => setDeltaKeyMode(true)}
+          again={deltaLapsed && g.connection?.signedInWithDelta === true}
+          notice={deltaLapsed ? 'The connection to Delta stopped working, so nothing is watching this account. Sign in to switch protection back on.' : ''}
         />
       )}
       {showGuide && deltaKeyMode && deltaSsoOffered && (

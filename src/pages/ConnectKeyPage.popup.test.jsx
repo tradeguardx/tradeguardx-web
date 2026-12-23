@@ -65,18 +65,28 @@ describe('the help popup on the connect step', () => {
     expect(screen.getByText('Let’s finish this together')).toBeTruthy();
   });
 
-  it('a sign-in connection says so, and "Sign in again" can be backed out of', async () => {
+  it('a sign-in connection is one card, and "Sign in again" can be backed out of', async () => {
     const { fireEvent } = await import('@testing-library/react');
     account = { id: 'acc-3', name: 'Delta India', propFirmSlug: 'delta_india' };
-    guard = { guard: 'on', connection: { status: 'active', enforcementCapable: true, signedInWithDelta: true }, loaded: true };
+    guard = { guard: 'on', connection: { status: 'active', enforcementCapable: true, signedInWithDelta: true, exchangeAccountId: '27551251' }, loaded: true };
     render(<MemoryRouter><ConnectKeyFlow /></MemoryRouter>);
-    expect(screen.getByText('Connected with Delta sign-in')).toBeTruthy();
+    // Said once, not three times; names the Delta account; no key wording.
+    expect(screen.getAllByText('Connected and able to close positions')).toHaveLength(1);
+    expect(screen.getByText('Signed in with Delta. We are watching this account live.')).toBeTruthy();
+    expect(screen.getByText('ID 27551251')).toBeTruthy();
     expect(screen.queryByText('Your key is in place')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Sign in again' }));
     expect(screen.getByText(/Signing in below replaces this connection/)).toBeTruthy();
     expect(screen.getByRole('button', { name: /Connect to Delta Exchange/ })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Keep this one' }));
-    expect(screen.getByText('Connected with Delta sign-in')).toBeTruthy();
+    expect(screen.getByText('ID 27551251')).toBeTruthy();
+  });
+
+  it('a Delta connection that stopped working says so and asks for the sign-in again', () => {
+    account = { id: 'acc-4', name: 'Delta India', propFirmSlug: 'delta_india' };
+    guard = { guard: 'off', connection: { status: 'failed', signedInWithDelta: true }, loaded: true };
+    render(<MemoryRouter><ConnectKeyFlow /></MemoryRouter>);
+    expect(screen.getByRole('heading', { name: 'Sign in with Delta again' })).toBeTruthy();
+    expect(screen.getByRole('status').textContent).toMatch(/stopped working, so nothing is watching this account/);
   });
 });
-

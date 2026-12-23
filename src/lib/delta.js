@@ -24,9 +24,6 @@ import { startDeltaConnect } from '../api/deltaApi';
 export const DELTA_CONSENT_INLINE =
   'By connecting, you agree that TradeGuardX will close your positions and cancel your orders on this account when you break a rule you set, or when you lock yourself out.';
 
-/** The three things people actually worry about, answered at a glance. */
-export const DELTA_TRUST_CHIPS = ['No API key', 'Can’t withdraw'];
-
 /*
  * The round trip leaves our page, so what we need on the way back is kept in
  * sessionStorage: the OAuth `state`, which TradeGuardX account this is for, and

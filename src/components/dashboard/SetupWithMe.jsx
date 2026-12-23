@@ -54,7 +54,7 @@ function WhatsAppQr({ value, size = 184 }) {
 }
 
 /** The card. `returning` = they have been on this step before and left. */
-export default function SetupWithMe({ venueName, userId, returning = false, source = 'key_step' }) {
+export default function SetupWithMe({ venueName, userId, returning = false, source = 'key_step', body: bodyOverride = '' }) {
   const [qrOpen, setQrOpen] = useState(false);
   if (!FOUNDER_WHATSAPP_CONFIGURED) return null;
   const href = founderWhatsAppUrl(setupWithMeMessage({ venueName, userId }));
@@ -62,7 +62,9 @@ export default function SetupWithMe({ venueName, userId, returning = false, sour
      is better, keep like this for crypto also"). `returning` now only tells
      the analytics apart. */
   const title = 'Let’s finish this together';
-  const body = `We’ll walk you through connecting ${venueName || 'your account'} on WhatsApp. Free, about 5 minutes, and a real person replies.`;
+  /* `body` lets a step with nothing to walk through (Delta sign-in: one
+     press, half a minute) say something true instead of "about 5 minutes". */
+  const body = bodyOverride || `We’ll walk you through connecting ${venueName || 'your account'} on WhatsApp. Free, about 5 minutes, and a real person replies.`;
   return (
     <aside
       data-setup-with-me={returning ? 'returning' : 'card'}
