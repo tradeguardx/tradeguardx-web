@@ -616,15 +616,15 @@ const VENUE_PAGES = {
       'Set a daily loss limit on Delta Exchange and have it enforced: TradeGuardX cancels orders, closes positions and locks the account from our servers.',
     h1: 'Daily loss limit and kill switch for Delta Exchange',
     lede:
-      'Connect a Delta Exchange Trading API key with our IP whitelisted, set your daily loss limit once, and our engine enforces it — cancelling orders, closing positions and locking the account whether your screen is on or not.',
+      'Sign in with Delta — no API key to make, no IP to whitelist — set your daily loss limit once, and our engine enforces it: cancelling orders, closing positions and locking the account whether your screen is on or not.',
     sections: [
       sharedBreachSection('Delta Exchange'),
       {
         h: 'What is different about Delta Exchange',
         p: [
           'Delta has the most granular and stable perpetuals API of the three exchanges we support, which matters more than it sounds: your protection is only ever as fast as the data feed behind it.',
-          'India and Global are separate Delta accounts with separate keys. Pick the region that matches the account you actually hold when you add it — a Global key on an India account is the single most common connection failure, and it looks identical to a bad key.',
-          'The permission you need is called Trading. Read Data is always on and can be left alone. Futures only: Delta spot is not enforced.',
+          'Delta India is the one exchange you connect without an API key. TradeGuardX is a Delta sign-in partner: you press Connect, sign in on Delta\'s own page and confirm, and you are back in about half a minute. Your Delta password goes to Delta, never to us.',
+          'Delta Global still connects with a Trading API key, and so can Delta India if you prefer one. India and Global are separate accounts, so pick the region you actually hold when you add it. Futures only: Delta spot is not enforced.',
         ],
       },
       {
@@ -637,23 +637,32 @@ const VENUE_PAGES = {
       {
         h: 'How do I connect my Delta Exchange account?',
         p: [
-          'Create a Trading API key on Delta with our IP whitelisted, then paste the key and secret into TradeGuardX. About five minutes. One thing that catches people: a brand-new Delta key takes roughly five minutes to activate, so an immediate rejection is often just impatience.',
+          'On Delta India: in TradeGuardX setup, press Connect to Delta Exchange. Delta\'s sign-in page opens; sign in (if you are not already) and press Confirm. You land back on TradeGuardX, connected. Nothing to create, copy or paste.',
+          'On Delta Global, or if you would rather use a key: create a Trading API key on Delta with our IP whitelisted, then paste the key and secret into TradeGuardX. About five minutes. A brand-new Delta key can take about five minutes to start working, so an immediate rejection is often just timing.',
         ],
         guideLink: 'api-key',
       },
-      sharedWithdrawSection(
-        'Delta Exchange',
-        'The only permission we ask for is Trading. Delta\'s API key form has no withdrawal option at all, so the key can cancel an order and close a position and can never move funds — not to another exchange, not to a wallet, not anywhere.',
-      ),
+      {
+        h: 'Can TradeGuardX withdraw my funds?',
+        p: [
+          'No, and you should refuse any risk tool that asks. Your funds never leave your own Delta wallet — we never hold them.',
+          'When you sign in with Delta, the access Delta grants us is read and trade only. That is enough to cancel an order and close a position, and it cannot move funds — not to another exchange, not to a wallet, not anywhere. The same is true of a Trading API key: Delta\'s key form has no withdrawal option at all.',
+          'What Delta gives us is encrypted with KMS before it is stored and is never shown again, not even to you. A Trading API key is also pinned to our engine\'s IP address (' + DELTA_EGRESS_IP + '), so it works from nowhere else.',
+        ],
+      },
     ],
     faq: [
       {
         q: 'Does TradeGuardX work with Delta Exchange?',
-        a: 'Yes, on both Delta India and Delta Global, and it is the exchange we built the engine against. You create a Trading API key on Delta, whitelist our IP, and paste it in. We hold a live connection to the account and enforce your rules from our servers.',
+        a: 'Yes, on both Delta India and Delta Global, and it is the exchange we built the engine against. On Delta India you sign in with Delta — no API key. On Delta Global you connect a Trading API key with our IP whitelisted. Either way we hold a live connection to the account and enforce your rules from our servers.',
+      },
+      {
+        q: 'Do I need an API key to connect Delta Exchange India?',
+        a: 'No. Press Connect to Delta Exchange in TradeGuardX setup, sign in on Delta\'s page and confirm. It takes about half a minute and there is nothing to copy or paste. If you would still rather use a Trading API key, the option is right under the button.',
       },
       {
         q: 'Which Delta Exchange API permissions does a kill switch need?',
-        a: 'Trading, and nothing else. Read Data is always enabled and can be left as it is. Trading is what lets us cancel a resting order and close an open position. A key with Trading unticked will connect and can send you alerts, but it cannot run the kill switch — there is no way to close a position with a read-only key.',
+        a: 'If you connect with a key: Trading, and nothing else. Read Data is always enabled and can be left as it is. Trading is what lets us cancel a resting order and close an open position. A key with Trading unticked will connect and can send you alerts, but it cannot run the kill switch — there is no way to close a position with a read-only key.',
       },
       {
         q: 'Why is Delta Exchange rejecting my API key?',
@@ -661,7 +670,7 @@ const VENUE_PAGES = {
       },
       {
         q: 'Can I create a Delta Exchange API key from the mobile app?',
-        a: 'Yes — Delta is the one exchange of the three where you can. The path in the app is Algo Hub → APIs. Name the key, paste our IP and tap + to add it (typing the IP without adding it will not save), tick Trading, then create. On a desktop browser the same form is on Delta\'s API keys page.',
+        a: 'Yes, and on Delta India you do not need one: sign in with Delta instead. If you want a key, Delta is the one exchange of the three where you can make it in the app. The path in the app is Algo Hub → APIs. Name the key, paste our IP and tap + to add it (typing the IP without adding it will not save), tick Trading, then create. On a desktop browser the same form is on Delta\'s API keys page.',
       },
       {
         q: 'Does the kill switch still work if I trade from the Delta app?',

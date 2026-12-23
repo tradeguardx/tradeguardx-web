@@ -159,19 +159,22 @@ export default function AccountsPage() {
     if (!dc) return;
     setDcBusy(true);
     try {
+      const wasSignIn = dcSignIn;
       await disconnectExchangeCredentials({ accessToken, accountId: dc.id });
       await refreshTradingAccounts?.(); await guard.refresh();
-      toast.success('Key disconnected', 'Trade history and tax records are untouched.');
+      toast.success(wasSignIn ? 'Delta disconnected' : 'Key disconnected', 'Trade history and tax records are untouched.');
       setDc(null);
     } catch (e) { toast.error('Could not disconnect', e?.message || 'Try again.'); }
     finally { setDcBusy(false); }
   };
 
   const dcState = dc ? guard.stateFor(dc.id) : null;
+  const dcSignIn = dc ? usesDeltaSignIn(dc.propFirmSlug, dcState?.connection) : false;
+  const dcThing = dcSignIn ? 'Delta sign-in' : 'key';
   const dcBody = dc
     ? dcState.enforcement === 'armed'
-      ? `We delete the key immediately and stop enforcing on ${dc.name}. Your rules stay written down, but nothing will close a position for you until a new key is connected. Trade history and tax records are untouched.`
-      : `We delete the stored key for ${dc.name}. Nothing is being enforced on this account today, so this changes what we can see, not what we can stop. Trade history and tax records are untouched.`
+      ? `We delete the ${dcThing} immediately and stop enforcing on ${dc.name}. Your rules stay written down, but nothing will close a position for you until ${dcSignIn ? 'you sign in with Delta again' : 'a new key is connected'}. Trade history and tax records are untouched.`
+      : `We delete the stored ${dcThing} for ${dc.name}. Nothing is being enforced on this account today, so this changes what we can see, not what we can stop. Trade history and tax records are untouched.`
     : '';
 
   /*
@@ -504,7 +507,7 @@ export default function AccountsPage() {
         <div data-tgx-modal="1" onClick={() => !dcBusy && setDc(null)} role="presentation" style={sx('position:fixed;inset:0;z-index:70;background:rgba(3,5,10,.72);backdrop-filter:blur(6px);display:grid;place-items:center;padding:24px')}>
           <div role="dialog" aria-modal="true" aria-labelledby="dc-title" onClick={(e) => e.stopPropagation()} style={sx('width:100%;max-width:430px;border:1px solid var(--line);border-radius:20px;background:var(--surface);box-shadow:var(--shadow-pop);overflow:hidden;animation:tgxSlide .18s ease-out')}>
             <div style={sx('padding:21px 23px 17px')}>
-              <h2 id="dc-title" style={sx("margin:0;font:600 17px/1.2 'Space Grotesk',sans-serif;letter-spacing:-.02em")}>Disconnect the key on {dc.name}?</h2>
+              <h2 id="dc-title" style={sx("margin:0;font:600 17px/1.2 'Space Grotesk',sans-serif;letter-spacing:-.02em")}>{dcSignIn ? `Disconnect Delta from ${dc.name}?` : `Disconnect the key on ${dc.name}?`}</h2>
               <p style={sx('margin:9px 0 0;font-size:13px;line-height:1.6;color:var(--ink-2)')}>{dcBody}</p>
             </div>
             <div style={sx('display:flex;gap:9px;padding:15px 23px;border-top:1px solid var(--line);background:var(--surface-2)')}>

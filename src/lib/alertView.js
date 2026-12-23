@@ -42,7 +42,7 @@ const VIEWS = {
   kill_switch_incomplete: () => ({ icon: 'clock', kicker: 'Not closed yet', tone: 'red', title: 'Positions still open', head: (a) => `Positions still open on ${a}`, go: LIVE }),
   instrument_not_closable: () => ({ icon: 'cross', kicker: 'Not closed', tone: 'red', title: 'A trade could not be closed', head: (a) => `A trade could not be closed on ${a}`, go: LIVE }),
   trade_not_blocked: () => ({ icon: 'cross', kicker: 'Not blocked', tone: 'red', title: 'Trade not blocked', head: (a) => `Trade not blocked on ${a}`, go: LIVE }),
-  protection_disconnected: () => ({ icon: 'key', kicker: 'Not protected', tone: 'red', title: 'Key disconnected', head: (a) => `${a} is not protected`, go: CONNECT }),
+  protection_disconnected: () => ({ icon: 'key', kicker: 'Not protected', tone: 'red', title: 'Disconnected', head: (a) => `${a} is not protected`, go: CONNECT }),
   protection_restored: () => ({ icon: 'shield', kicker: 'Protected again', tone: 'mint', title: 'Protected again', head: (a) => `${a} is protected again`, go: OPEN_LIVE }),
   live_pnl_paused: () => ({ icon: 'eye', kicker: 'Live P&L paused', tone: 'amber', title: 'Live P&L paused', head: (a) => `Live P&L paused on ${a}`, go: OPEN_LIVE }),
   admin_unlock: () => ({ icon: 'lock', kicker: 'Support', tone: 'neutral', title: 'Lock lifted by support', head: (a) => `Lock lifted by support on ${a}`, go: OPEN_LIVE }),

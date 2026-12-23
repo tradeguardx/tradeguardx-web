@@ -5,11 +5,11 @@ import { useVisitorRegion } from '../../lib/venueRegions';
 export const faqs = [
   {
     q: 'How does it actually work?',
-    a: 'You connect your exchange account with a read-and-trade API key once. Our servers then watch your account in real time and, the moment you breach a rule you set, take action — close trades, lock the account, or just alert you, depending on the rule. Setup takes about a minute.',
+    a: 'You connect your exchange account once: on Delta India you just sign in with Delta, elsewhere with a read-and-trade API key. Our servers then watch your account in real time and, the moment you breach a rule you set, take action — close trades, lock the account, or just alert you, depending on the rule. Setup takes about a minute.',
   },
   {
     q: 'Can you withdraw my money or trade for me?',
-    a: 'No. Your API keys are scoped to reading data and managing your own positions — never withdrawals. Your funds never leave your own exchange wallet; during a lockout we don’t move money, we just close your positions and block new trades until the cooldown ends. Keys are encrypted at rest.',
+    a: 'No. Your Delta sign-in and your API keys are scoped to reading data and managing your own positions — never withdrawals. Your funds never leave your own exchange wallet; during a lockout we don’t move money, we just close your positions and block new trades until the cooldown ends. Keys are encrypted at rest.',
   },
   {
     q: 'What exactly happens when I breach a rule?',

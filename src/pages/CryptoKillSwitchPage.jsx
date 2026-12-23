@@ -38,7 +38,7 @@ const FAQ = [
   },
   {
     q: 'Does a kill switch need access to my funds?',
-    a: 'No, and you should refuse any tool that asks. We use an API key scoped to read and trade only. That is enough to cancel an order and close a position, and nowhere near enough to move money — the key cannot withdraw or transfer. Your funds never leave your own exchange wallet.',
+    a: 'No, and you should refuse any tool that asks. On Delta India you sign in with Delta and grant read and trade only; on other exchanges we use an API key scoped to read and trade. That is enough to cancel an order and close a position, and nowhere near enough to move money — neither can withdraw or transfer. Your funds never leave your own exchange wallet.',
   },
   {
     q: 'Can I turn the kill switch off when I want to keep trading?',
@@ -75,10 +75,11 @@ const BROKER_ROWS = [
   { k: 'What you trade', delta: 'Perpetual futures', coindcx: 'Perpetual futures', shark: 'Perpetual futures' },
   { k: 'Priced / settled in', delta: 'USD', coindcx: 'USDT (INR wallet converts)', shark: 'INR' },
   { k: 'Your limits are set in', delta: 'Dollars', coindcx: 'Dollars', shark: 'Rupees' },
-  { k: 'Permission the key needs', delta: '“Trading”', coindcx: 'None to tick — there is no box', shark: '“Trade Futures”' },
+  { k: 'How you connect', delta: 'Sign in with Delta (India) · API key (Global)', coindcx: 'API key', shark: 'API key' },
+  { k: 'Permission the key needs', delta: '“Trading” (key only)', coindcx: 'None to tick — there is no box', shark: '“Trade Futures”' },
   { k: 'Key is read-only by default', delta: 'No', coindcx: 'No', shark: 'Yes — you must change it' },
   { k: 'Can you create the key on a phone?', delta: 'Yes (Algo Hub → APIs)', coindcx: 'No — desktop only', shark: 'No — desktop only' },
-  { k: 'IP whitelist', delta: 'Required', coindcx: 'Optional, but we bind it', shark: 'Supported, and we use it' },
+  { k: 'IP whitelist', delta: 'Not with sign-in · required for a key', coindcx: 'Optional, but we bind it', shark: 'Supported, and we use it' },
   { k: 'Spot covered', delta: 'No', coindcx: 'No', shark: 'No' },
   { k: 'Tax centre', delta: 'Yes', coindcx: 'Yes', shark: 'Yes — exact, it settles in INR' },
 ];

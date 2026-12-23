@@ -4,9 +4,9 @@ const STEPS = [
   {
     num: '01',
     kicker: 'Connect',
-    title: 'Generate a Delta API key',
-    body: 'Whitelist our IP and paste the key once. Enable the Trading permission so the kill switch can close positions — Delta keys never include withdrawal access, so we can never touch your funds.',
-    meta: <>Takes <b>~2 minutes</b></>,
+    title: 'Sign in with Delta',
+    body: 'Press Connect, sign in on Delta’s own page and confirm. No API key to make, no IP to whitelist. Delta grants read and trade only, never withdrawals, so we can never touch your funds.',
+    meta: <>Takes <b>~30 seconds</b></>,
   },
   {
     num: '02',

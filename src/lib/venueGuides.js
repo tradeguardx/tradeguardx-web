@@ -612,6 +612,10 @@ export const VENUE_GUIDES = {
           heading: 'Before you start',
           list: [
             {
+              bold: 'On Delta India you may not need a key at all:',
+              text: 'TradeGuardX can connect Delta India with a sign-in instead. In setup, press Connect to Delta Exchange, sign in on Delta\'s page and confirm, about half a minute with nothing to paste. This guide is for Delta Global, or if you would rather use a key.',
+            },
+            {
               bold: 'Pick the right region:',
               text: 'Delta India and Delta Global are separate accounts with separate keys. A Global key on an India account fails in a way that looks identical to a bad key — this is the most common connection failure on Delta.',
             },

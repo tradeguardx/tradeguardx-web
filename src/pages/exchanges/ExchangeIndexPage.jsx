@@ -90,7 +90,8 @@ export default function ExchangeIndexPage() {
             whether the order came from the website, the phone app, or a script you wrote.
           </p>
           <p className="mt-4 text-[15px] leading-relaxed text-slate-500">
-            Exchanges and Exness connect with an API key scoped to trade, never to withdraw. MetaTrader connects with one
+            Delta India connects with a Delta sign-in, no API key. Other exchanges and Exness connect with an API key
+            scoped to trade, never to withdraw. MetaTrader connects with one
             login on a secure page; TradeGuardX never sees your password.
           </p>
           <p className="mt-3 text-[15px] leading-relaxed text-slate-500">
