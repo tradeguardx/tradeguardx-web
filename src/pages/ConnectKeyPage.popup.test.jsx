@@ -8,9 +8,11 @@ import { MemoryRouter } from 'react-router-dom';
  * the account is not connected.
  */
 let guard = { guard: 'off', connection: null, loaded: true };
+// Delta Global connects with a key; Delta India signs in and gets no popup.
+let account = { id: 'acc-1', name: 'Delta main', propFirmSlug: 'delta_global' };
 vi.mock('../context/AuthContext', () => ({ useAuth: () => ({ session: { access_token: 't' }, user: { id: 'u-12345678' } }) }));
 vi.mock('../context/TradingAccountContext', () => ({
-  useTradingAccounts: () => ({ selectedAccount: { id: 'acc-1', name: 'Delta main', propFirmSlug: 'delta_india' }, refreshTradingAccounts: vi.fn() }),
+  useTradingAccounts: () => ({ selectedAccount: account, refreshTradingAccounts: vi.fn() }),
 }));
 vi.mock('../context/GuardContext', () => ({ useGuard: () => ({ selected: guard, refresh: vi.fn() }) }));
 vi.mock('../components/common/ToastProvider', () => ({ useToast: () => ({ success: vi.fn(), error: vi.fn() }) }));
@@ -23,7 +25,7 @@ const { ConnectKeyFlow } = await import('./ConnectKeyPage');
 const popup = () => screen.queryByRole('dialog');
 
 describe('the help popup on the connect step', () => {
-  beforeEach(() => { vi.useFakeTimers(); localStorage.clear(); });
+  beforeEach(() => { vi.useFakeTimers(); localStorage.clear(); account = { id: 'acc-1', name: 'Delta main', propFirmSlug: 'delta_global' }; });
   afterEach(() => { vi.useRealTimers(); });
 
   it('opens 2.5 s in, on every fresh visit (a reload is a fresh visit)', () => {
@@ -52,4 +54,28 @@ describe('the help popup on the connect step', () => {
     act(() => { vi.advanceTimersByTime(5000); });
     expect(popup()).toBeNull();
   });
+
+  it('never asks on Delta India sign-in: one button, nothing to get stuck on', () => {
+    account = { id: 'acc-2', name: 'Delta India', propFirmSlug: 'delta_india' };
+    guard = { guard: 'off', connection: null, loaded: true };
+    render(<MemoryRouter><ConnectKeyFlow /></MemoryRouter>);
+    act(() => { vi.advanceTimersByTime(5000); });
+    expect(popup()).toBeNull();
+    expect(screen.queryByText('Let’s finish this together')).toBeNull();
+  });
+
+  it('a sign-in connection says so, and "Sign in again" can be backed out of', async () => {
+    const { fireEvent } = await import('@testing-library/react');
+    account = { id: 'acc-3', name: 'Delta India', propFirmSlug: 'delta_india' };
+    guard = { guard: 'on', connection: { status: 'active', enforcementCapable: true, signedInWithDelta: true }, loaded: true };
+    render(<MemoryRouter><ConnectKeyFlow /></MemoryRouter>);
+    expect(screen.getByText('Connected with Delta sign-in')).toBeTruthy();
+    expect(screen.queryByText('Your key is in place')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Sign in again' }));
+    expect(screen.getByText(/Signing in below replaces this connection/)).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Connect to Delta Exchange/ })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Keep this one' }));
+    expect(screen.getByText('Connected with Delta sign-in')).toBeTruthy();
+  });
 });
+

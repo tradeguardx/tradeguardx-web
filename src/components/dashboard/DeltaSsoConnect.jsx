@@ -56,10 +56,10 @@ export default function DeltaSsoConnectFlow({ accountId, accessToken, disabled =
 
   /* The label must never wrap mid-phrase ("Connect to Delta / Exchange" reads
      as a broken button), so on a phone it shrinks and stays on one line. */
-  const btn = sx('display:inline-flex;align-items:center;justify-content:center;gap:10px;border-radius:12px;width:100%;white-space:nowrap', {
-    padding: phone ? '14px 12px' : '15px 24px',
+  const btn = sx('display:inline-flex;align-items:center;justify-content:center;gap:10px;border-radius:12px;white-space:nowrap', {
+    padding: phone ? '14px 12px' : '14px 26px',
     font: `700 ${phone ? 14 : 15}px/1 Manrope,sans-serif`,
-    maxWidth: phone ? 'none' : 380,
+    width: phone ? '100%' : 'auto',
   }, can
     ? { border: `1px solid ${DELTA_ORANGE}`, background: DELTA_ORANGE, color: '#fff', cursor: 'pointer', boxShadow: `0 2px 10px color-mix(in srgb, ${DELTA_ORANGE} 32%, transparent)` }
     : { border: '1px solid var(--line-strong)', background: 'var(--surface-3)', color: 'var(--ink-faint)', cursor: 'default' });
@@ -79,6 +79,10 @@ export default function DeltaSsoConnectFlow({ accountId, accessToken, disabled =
       </div>
       {phone && <p style={sx('margin:10px 0 0;font-size:13px;line-height:1.55;color:var(--ink-2)')}>{lede}</p>}
 
+      {/* Desktop: the body sits in the title's column (mark 42 + gap 12), so
+          chips, button and small print share one left edge with the heading. */}
+      <div style={sx({ paddingLeft: phone ? 0 : 54 })}>
+
       {/* The three things people actually worry about, answered at a glance.
           Neutral, never mint: in this product green means "done", and nothing
           is connected yet — green chips here read as three successes. */}
@@ -97,7 +101,7 @@ export default function DeltaSsoConnectFlow({ accountId, accessToken, disabled =
         </button>
       </div>
 
-      <p style={sx('margin:11px 0 0;line-height:1.5;color:var(--ink-3);max-width:62ch', { fontSize: phone ? 11 : 11.5 })}>{DELTA_CONSENT_INLINE}</p>
+      <p style={sx('margin:11px 0 0;line-height:1.5;color:var(--ink-3);max-width:60ch', { fontSize: phone ? 11 : 11.5 })}>{DELTA_CONSENT_INLINE}</p>
 
       {disabled && (
         <p style={sx('margin:10px 0 0;font-size:12px;color:var(--ink-3)')}>The connection can&rsquo;t be changed while a lock is running.</p>
@@ -112,6 +116,7 @@ export default function DeltaSsoConnectFlow({ accountId, accessToken, disabled =
           <button type="button" onClick={onUseKey} style={sx('padding:0;border:0;background:none;color:var(--ink-2);font-size:12px;font-weight:700;text-decoration:underline;cursor:pointer')}>Use an API key instead</button>
         </p>
       )}
+      </div>
     </section>
   );
 }

@@ -117,6 +117,9 @@ export function ConnectKeyFlow({ embedded = false, onConnected, onChoosePlan }) 
      as every key venue. */
   const deltaSsoOffered = isDeltaSsoVenue(v) && exchangeSlug === 'delta_india';
   const deltaSso = deltaSsoOffered && !deltaKeyMode;
+  /* Connected by sign-in (server reads the stored tag): there is no key to
+     replace, so the connected card talks about signing in again. */
+  const viaSignIn = deltaSsoOffered && g.connection?.signedInWithDelta === true;
   /* MetaTrader and Delta sign-in have no key form, so none of the key-step chrome. */
   const keyless = isMtVenue(v) || deltaSso;
   const ready = !cooled && keyVal.trim().length > 4 && secretVal.trim().length > 4 && !!exchangeSlug && (!v.hasPassphrase || passVal.trim().length > 0) && extraFieldsReady(v, extraVals);
@@ -283,7 +286,7 @@ export function ConnectKeyFlow({ embedded = false, onConnected, onChoosePlan }) 
   /* "Set it up with me" (owner, 10 Dec 2026): offered until the account is
      connected. Someone who has been on this step before and left gets it at
      the top, louder; first-timers get it under the steps. */
-  const offerHelp = !connected && !mtPreviewing;
+  const offerHelp = !connected && !mtPreviewing && !deltaSso;
   const accountIdForSeen = selectedAccount?.id;
   const seenKey = accountIdForSeen ? `tgx-keystep-seen:${accountIdForSeen}` : null;
   // A visit at least 10 minutes ago counts as "came back".
@@ -331,7 +334,7 @@ export function ConnectKeyFlow({ embedded = false, onConnected, onChoosePlan }) 
           : isMtVenue(v)
             ? 'This is the step that turns your rules from a note into something that acts. Pick your platform and broker server, then log in on a secure page. No key to create.'
             : deltaSso
-            ? 'This is the step that turns your rules from a note into something that acts. Sign in on Delta’s own page and allow trading. No key to create.'
+            ? 'This is the step that turns your rules from a note into something that acts. No API key to create, nothing to paste.'
             : `This is the step that turns your rules from a note into something that acts. ${steps.length === 3 ? 'Three' : 'Four'} short moves${inApp ? '' : ', two tabs'}, about three minutes.`}</p>
       </div>
       )}
@@ -339,7 +342,7 @@ export function ConnectKeyFlow({ embedded = false, onConnected, onChoosePlan }) 
       {/* The exchange's own setup video (Exness, Shark), above the steps it
           walks through. Not inside setup, which shows its own strip, and not
           once the key works. 24 Nov 2026. */}
-      {!embedded && !(connected && !replacing) && (
+      {!embedded && !deltaSso && !(connected && !replacing) && (
         <SetupVideoHelp top={0} bottom={18} venue={exchangeSlug ? { slug: exchangeSlug, name: v.name } : null} venueOnly />
       )}
 
@@ -347,7 +350,7 @@ export function ConnectKeyFlow({ embedded = false, onConnected, onChoosePlan }) 
           connection method. It still anchors the section on the standalone
           page; inside the wizard the stage rail already says "Connect key",
           so it is a control that does nothing next to a label that repeats. */}
-      {!embedded && !isMtVenue(v) && (
+      {!embedded && !keyless && (
       <div style={sx('display:inline-flex;gap:3px;margin-bottom:20px;padding:4px;border:1px solid var(--line);border-radius:999px;background:var(--surface-2);box-shadow:inset 0 1px 2px rgba(0,0,0,.35)')}>
         <button type="button" style={sx('padding:8px 16px;border:0;border-radius:999px;font-size:12.5px;font-weight:600;letter-spacing:-.005em;background:var(--ink);color:var(--bg-deep)')}>Exchange API key</button>
       </div>
@@ -358,8 +361,11 @@ export function ConnectKeyFlow({ embedded = false, onConnected, onChoosePlan }) 
           <span aria-hidden style={sx('flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:var(--surface)', { color: g.readOnly ? 'var(--amber)' : 'var(--mint)' })}><OvIcon name={g.readOnly ? 'alert' : 'shield'} size={18} stroke={2.1} /></span>
           <div style={sx('flex:1')}>
             <div style={sx('font-size:13.5px;font-weight:700', { color: g.readOnly ? 'var(--amber)' : 'var(--mint)' })}>{g.readOnly ? 'Connected, but this key cannot close positions' : 'Connected and able to close positions'}</div>
-            <p style={sx('margin:4px 0 0;font-size:12.5px;color:var(--ink-2);max-width:92ch')}>{g.readOnly ? 'Make a new key with trading turned on and we start watching from your next trade.' : replacing ? 'Pasting a new key below replaces it. Nothing changes until the new one is checked.' : 'Checked and working. We are connected to your account and watching it live.'}</p>
+            <p style={sx('margin:4px 0 0;font-size:12.5px;color:var(--ink-2);max-width:92ch')}>{g.readOnly ? 'Make a new key with trading turned on and we start watching from your next trade.' : replacing ? (deltaSso ? 'Signing in below replaces this connection. Nothing changes until Delta confirms it.' : 'Pasting a new key below replaces it. Nothing changes until the new one is checked.') : 'Checked and working. We are connected to your account and watching it live.'}</p>
           </div>
+          {replacing && !g.readOnly && (
+            <button type="button" onClick={() => { setReplacing(false); setDeltaKeyMode(false); }} style={sx('flex:none;align-self:center;padding:8px 13px;border:1px solid var(--line-strong);border-radius:9px;background:var(--surface);color:var(--ink);font-size:12.5px;font-weight:700')}>Keep this one</button>
+          )}
         </div>
       )}
 
@@ -392,10 +398,12 @@ export function ConnectKeyFlow({ embedded = false, onConnected, onChoosePlan }) 
       {connected && !showGuide && (
         <section style={sx('display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:17px 20px;border:1px solid var(--line);border-radius:16px;background:var(--surface);box-shadow:var(--shadow-card)')}>
           <div style={sx('min-width:0')}>
-            <div style={sx('font-size:13.5px;font-weight:600')}>Your key is in place</div>
-            <p style={sx('margin:4px 0 0;font-size:12.5px;color:var(--ink-3);max-width:70ch')}>Nothing to do here. You only need a new key if {venue} cancelled this one, you replaced it yourself, or our IP address changed. Pasting a new one swaps it, and nothing changes until we have checked it.</p>
+            <div style={sx('font-size:13.5px;font-weight:600')}>{viaSignIn ? 'Connected with Delta sign-in' : 'Your key is in place'}</div>
+            <p style={sx('margin:4px 0 0;font-size:12.5px;color:var(--ink-3);max-width:70ch')}>{viaSignIn
+              ? 'Nothing to do here. There is no key to look after: we keep the connection renewed with Delta. Sign in again only if we tell you it stopped working.'
+              : <>Nothing to do here. You only need a new key if {venue} cancelled this one, you replaced it yourself, or our IP address changed. Pasting a new one swaps it, and nothing changes until we have checked it.</>}</p>
           </div>
-          <button type="button" onClick={() => setReplacing(true)} style={sx('flex:none;padding:9px 14px;border:1px solid var(--line-strong);border-radius:9px;background:var(--surface-2);color:var(--ink);font-size:12.5px;font-weight:700')}>Replace key</button>
+          <button type="button" onClick={() => { setDeltaKeyMode(false); setReplacing(true); }} style={sx('flex:none;padding:9px 14px;border:1px solid var(--line-strong);border-radius:9px;background:var(--surface-2);color:var(--ink);font-size:12.5px;font-weight:700')}>{viaSignIn ? 'Sign in again' : 'Replace key'}</button>
         </section>
       )}
 
