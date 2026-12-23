@@ -43,7 +43,7 @@ const REF_PLAIN = {
 // Rules whose enforcement is alert-only today (the engine does not close for them).
 const PARTIAL = new Set(['max-total-loss', 'stop-loss-alert']);
 
-function buildFields(template, instance) {
+export function buildFields(template, instance) {
   const raw = Array.isArray(template.definition?.fields) ? template.definition.fields : [];
   const cfg = instance?.config && typeof instance.config === 'object' && !Array.isArray(instance.config)
     ? instance.config
@@ -54,9 +54,17 @@ function buildFields(template, instance) {
      from the limit it did save: showing the other one would put a number on
      screen the engine is not enforcing. */
   const savedMode = raw.find((f) => f.showWhen?.key === 'mode' && has(f.key))?.showWhen.equals;
+  /* `legacyValue`: what a rule saved BEFORE a field existed is really doing.
+     The default for new rules can change (risk per trade now starts on
+     "Alert me only"), but the engine still closes for a rule that never
+     saved the choice, and the page must show that, not the new default. */
+  const saved = Object.keys(cfg).length > 0;
   return raw.map((f) => ({
     ...f,
-    value: has(f.key) ? cfg[f.key] : f.key === 'mode' && f.selectable && savedMode ? savedMode : f.value,
+    value: has(f.key) ? cfg[f.key]
+      : f.key === 'mode' && f.selectable && savedMode ? savedMode
+        : saved && f.legacyValue !== undefined ? f.legacyValue
+          : f.value,
   }));
 }
 
