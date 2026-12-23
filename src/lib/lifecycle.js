@@ -199,32 +199,36 @@ export function lifecycleView(id, ctx = {}) {
         band: id === 's0'
           ? { tone: 'neutral', title: 'Finish setup to switch your guard on.', body: 'About three minutes. Until then nothing is watching your trades.', cta: 'Continue setup', to: ONBOARDING }
           : ctx.keyState === 'failed'
-            ? { tone: 'red', title: `${ctx.accountName || 'This account'}'s key is disconnected.`, body: 'Reconnect it to turn your rules into actions.', cta: 'Reconnect key', to: ONBOARDING }
+            ? (ctx.signIn
+              ? { tone: 'red', title: `${ctx.accountName || 'This account'}'s Delta sign-in stopped working.`, body: 'Sign in with Delta again to turn your rules into actions.', cta: 'Sign in again', to: ONBOARDING }
+              : { tone: 'red', title: `${ctx.accountName || 'This account'}'s key is disconnected.`, body: 'Reconnect it to turn your rules into actions.', cta: 'Reconnect key', to: ONBOARDING })
             /* Amber: a step still to do, nothing broken. Red is the line above,
                a key that worked and stopped. */
-            : { tone: 'amber', title: `Nothing is watching ${ctx.accountName || 'this account'} yet.`, body: 'Connect the key to turn your rules into actions.', cta: 'Connect key', to: ONBOARDING },
+            : { tone: 'amber', title: `Nothing is watching ${ctx.accountName || 'this account'} yet.`, body: ctx.signIn ? 'Sign in with Delta to turn your rules into actions.' : 'Connect the key to turn your rules into actions.', cta: ctx.signIn ? 'Connect Delta' : 'Connect key', to: ONBOARDING },
         locks: ['live', 'journal', 'trades', 'tax'],
         lock: {
-          eyebrow: id === 's0' ? 'Let’s get you set up' : ctx.keyState === 'failed' ? 'Key disconnected' : 'Almost there',
-          title: id === 's0' ? 'Add your account to see this' : ctx.keyState === 'failed' ? 'Reconnect your key to see this' : 'Connect your key to see this',
+          eyebrow: id === 's0' ? 'Let’s get you set up' : ctx.keyState === 'failed' ? (ctx.signIn ? 'Delta disconnected' : 'Key disconnected') : 'Almost there',
+          title: id === 's0' ? 'Add your account to see this'
+            : ctx.signIn ? (ctx.keyState === 'failed' ? 'Sign in with Delta again to see this' : 'Connect Delta to see this')
+              : ctx.keyState === 'failed' ? 'Reconnect your key to see this' : 'Connect your key to see this',
           body: id === 's0'
             ? 'This page fills in from your exchange. Finish setup and it comes alive.'
             : 'Nothing can show here until we can read your exchange.',
           /* What is left (owner, 8 Dec 2026: every setup card shows it). */
           steps: [
             { label: 'Add your trading account', done: id !== 's0' },
-            { label: ctx.keyState === 'failed' ? 'Reconnect your exchange key' : 'Connect your exchange key' },
+            { label: ctx.signIn ? (ctx.keyState === 'failed' ? 'Sign in with Delta again' : 'Connect your Delta account') : ctx.keyState === 'failed' ? 'Reconnect your exchange key' : 'Connect your exchange key' },
             { label: 'See your revenge score' },
             { label: ctx.freeTrial ? 'Start your free trial' : 'Choose a plan' },
           ],
-          note: id === 's0' ? 'About three minutes' : 'About two minutes on a laptop',
+          note: id === 's0' ? 'About three minutes' : ctx.signIn ? 'About half a minute' : 'About two minutes on a laptop',
           /* s2 is "no key yet", plan or not (a cancelled trial can be here):
              setup opens at the first undone step, the key (it comes before the plan). */
-          cta: id === 's0' ? 'Continue setup' : 'Connect key',
+          cta: id === 's0' ? 'Continue setup' : ctx.signIn ? (ctx.keyState === 'failed' ? 'Sign in again' : 'Connect Delta') : 'Connect key',
           // Setup CTAs go to onboarding, which opens at the case's step.
           to: ONBOARDING,
         },
-        ks: { enabled: false, tip: 'Works once your key is connected' },
+        ks: { enabled: false, tip: ctx.signIn ? 'Works once Delta is connected' : 'Works once your key is connected' },
         badges: id === 's2' ? { connect: '!' } : {},
         rulesBadge: 'DRAFT',
         facts: [['Rules', 'Draft', 'Nothing enforced yet'], ['Key', ctx.keyState === 'failed' ? 'Disconnected' : 'Not connected', 'Needed to act on trades'], ['Guard', 'Off', 'Switches on with your trial']],
@@ -238,7 +242,7 @@ export function lifecycleView(id, ctx = {}) {
         pill: 'Guard off',
         tone: 'amber',
         plan: 'Setup · step 5 of 6',
-        band: { tone: 'amber', title: 'Key connected. Guard is off.', body: ctx.freeTrial ? 'Start your free trial or choose Pro to switch it on.' : 'Choose a plan to switch it on.', cta: ctx.freeTrial ? 'Start free trial' : 'Choose a plan', to: ONBOARDING },
+        band: { tone: 'amber', title: ctx.signIn ? 'Delta connected. Guard is off.' : 'Key connected. Guard is off.', body: ctx.freeTrial ? 'Start your free trial or choose Pro to switch it on.' : 'Choose a plan to switch it on.', cta: ctx.freeTrial ? 'Start free trial' : 'Choose a plan', to: ONBOARDING },
         /* Never paid: everything but setup, the revenge report (the reason
            to start), rules as drafts, and the account pages waits for the
            trial. */
@@ -246,10 +250,10 @@ export function lifecycleView(id, ctx = {}) {
         lock: {
           eyebrow: 'One step left',
           title: ctx.freeTrial ? 'Starts with your free trial' : 'Starts with your plan',
-          body: 'Your key is connected and history is filling in. This switches on the moment protection does.',
+          body: `${ctx.signIn ? 'Delta is' : 'Your key is'} connected and history is filling in. This switches on the moment protection does.`,
           steps: [
             { label: 'Add your trading account', done: true },
-            { label: 'Connect your exchange key', done: true },
+            { label: ctx.signIn ? 'Connect your Delta account' : 'Connect your exchange key', done: true },
             { label: ctx.freeTrial ? 'Start your free trial' : 'Choose a plan' },
           ],
           cta: ctx.freeTrial ? 'Start free trial' : 'Choose a plan',
@@ -258,7 +262,7 @@ export function lifecycleView(id, ctx = {}) {
         },
         ks: { enabled: false, tip: 'Starts with your plan' },
         rulesBadge: 'DRAFT',
-        facts: [['Rules', 'Draft', 'Nothing enforced yet'], ['Key', 'Connected', 'Needed to act on trades'], ['Guard', 'Off', 'Switches on with your trial']],
+        facts: [['Rules', 'Draft', 'Nothing enforced yet'], [ctx.signIn ? 'Delta' : 'Key', 'Connected', 'Needed to act on trades'], ['Guard', 'Off', 'Switches on with your trial']],
         dial: { label: 'guard off · finish setup' },
         plainEnglish: 'Until setup is finished we are not watching or closing anything. Your rules are saved as a draft.',
       };

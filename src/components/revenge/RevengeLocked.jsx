@@ -27,7 +27,7 @@ function Lock({ size = 14 }) {
   );
 }
 
-export default function RevengeLocked({ months, onMonths, onUnlock, keyState, accountName, exchangeName }) {
+export default function RevengeLocked({ months, onMonths, onUnlock, keyState, accountName, exchangeName, signIn = false }) {
   // 'noAccount': nothing set up yet — same teaser, the action is to finish setup.
   const noAccount = keyState === 'noAccount';
   const noKey = noAccount || keyState === 'none' || keyState === 'failed';
@@ -81,10 +81,12 @@ export default function RevengeLocked({ months, onMonths, onUnlock, keyState, ac
             <p style={sx('margin:0;font-size:12.5px;color:var(--ink-3)')}>
               {noAccount
                 ? 'Add your trading account and connect its key — then we can show your score.'
-                : keyState === 'failed' ? 'Your key is disconnected, so we can’t see your trades.' : `Connect your ${exchangeName || 'exchange'} key first, so we can see your trades.`}
+                : signIn
+                  ? (keyState === 'failed' ? 'The Delta sign-in stopped working, so we can’t see your trades.' : 'Connect Delta first, so we can see your trades.')
+                  : keyState === 'failed' ? 'Your key is disconnected, so we can’t see your trades.' : `Connect your ${exchangeName || 'exchange'} key first, so we can see your trades.`}
             </p>
             <Link to={noAccount ? '/dashboard/setup' : '/dashboard/connect'} style={sx('margin-top:14px;min-height:46px;padding:12px 22px;border-radius:12px;background:var(--mint-solid);color:var(--on-mint);font-size:14.5px;font-weight:800;text-decoration:none')}>
-              {noAccount ? 'Get my revenge score' : keyState === 'failed' ? 'Reconnect key' : 'Connect key'}
+              {noAccount ? 'Get my revenge score' : signIn ? (keyState === 'failed' ? 'Sign in again' : 'Connect Delta') : keyState === 'failed' ? 'Reconnect key' : 'Connect key'}
             </Link>
             {noAccount && <p style={sx('margin:11px 0 0;font-size:11.5px;color:var(--ink-faint)')}>About three minutes. Your score is ready the moment your key connects.</p>}
           </>

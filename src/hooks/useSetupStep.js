@@ -94,6 +94,10 @@ export function useSetupStep() {
   if (accountsLoading) return { step: null, loading: true };
   if (!hasAccount) return { step: SETUP_STEPS.account, loading: false };
   if (keyState === 'unknown') return { step: null, loading: true };
-  if (keyState === 'missing') return { step: SETUP_STEPS.key, loading: false };
+  if (keyState === 'missing') {
+    // Delta India signs in: the step is not about a key.
+    const step = selectedAccount?.propFirmSlug === 'delta_india' ? { ...SETUP_STEPS.key, label: 'Connect your Delta account' } : SETUP_STEPS.key;
+    return { step, loading: false };
+  }
   return { step: SETUP_STEPS.pay, loading: false };
 }

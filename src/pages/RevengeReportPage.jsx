@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useTradingAccounts } from '../context/TradingAccountContext';
 import { useGuard } from '../context/GuardContext';
+import { usesDeltaSignIn } from '../lib/deltaSignIn';
 import { keyStateOf } from '../lib/lifecycle';
 import { venueFor } from '../lib/venues';
 import { fetchRevengeReport } from '../api/tradesApi';
@@ -228,7 +229,7 @@ export default function RevengeReportPage() {
           {error} <button type="button" onClick={() => load(months)} style={sx('margin-left:6px;padding:0;border:0;background:none;color:var(--mint);font-weight:700;cursor:pointer')}>Try again</button>
         </div>
       ) : res?.locked ? (
-        <RevengeLocked months={months} onMonths={setMonths} onUnlock={() => startUnlock(months)} keyState={keyState} accountName={selectedAccount?.name} exchangeName={exchangeName} />
+        <RevengeLocked months={months} onMonths={setMonths} onUnlock={() => startUnlock(months)} keyState={keyState} accountName={selectedAccount?.name} exchangeName={exchangeName} signIn={usesDeltaSignIn(selectedAccount?.propFirmSlug, guardSel?.connection)} />
       ) : report ? (
         <>
           <div style={sx('margin-top:12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:12.5px;color:var(--ink-3)')}>

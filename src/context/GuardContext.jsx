@@ -16,6 +16,7 @@ import {
   lockUntilOf,
   totalRuleCount,
 } from '../lib/guard';
+import { usesDeltaSignIn } from '../lib/deltaSignIn';
 import { isMtAccount, keyStateOf, lifecycleIdOf, lifecycleView, mtCovered, mtLifecycleIdOf } from '../lib/lifecycle';
 import { getPricingPlans } from '../api/pricingApi';
 import { formatMoney } from '../lib/priceBands';
@@ -449,6 +450,7 @@ export function GuardProvider({ children, fastLive = true }) {
   // Memoised: the context value below must stay referentially stable.
   const selectedState = useMemo(() => stateFor(selectedTradingAccountId), [stateFor, selectedTradingAccountId]);
   const keyState = keyStateOf(selectedState.connection);
+  const signIn = usesDeltaSignIn(selectedAccount?.propFirmSlug, selectedState.connection);
   const selMt = isMtAccount(selectedAccount);
   const selSeat = selMt ? selectedAccount?.mtSeat ?? null : null;
   const lifeId = (() => {
@@ -487,6 +489,8 @@ export function GuardProvider({ children, fastLive = true }) {
       autoRenews: selMt ? false : Boolean(user?.trialAutoRenews),
       accountName,
       keyState,
+      // Delta India signs in: no banner or badge calls it a key.
+      signIn,
       // The crypto Pro price never names an MT seat.
       price: selMt ? null : price,
       // The free day is still on offer (8 Dec 2026).
@@ -494,7 +498,7 @@ export function GuardProvider({ children, fastLive = true }) {
       mtSeatState: selSeat?.state ?? null,
       mtFreeTrial: selSeat?.freeTrial === true,
     }),
-    [lifeId, accountName, keyState, price, selMt, selSeat?.periodEnd, selSeat?.state, selSeat?.freeTrial, user?.planStateEndsAt, user?.currentPeriodEnd, user?.trialAutoRenews, user?.freeTrialAvailable],
+    [lifeId, accountName, keyState, signIn, price, selMt, selSeat?.periodEnd, selSeat?.state, selSeat?.freeTrial, user?.planStateEndsAt, user?.currentPeriodEnd, user?.trialAutoRenews, user?.freeTrialAvailable],
   );
 
   /*

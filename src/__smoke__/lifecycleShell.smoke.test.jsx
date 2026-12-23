@@ -234,12 +234,12 @@ describe('trial cancelled, but this account’s key was never connected (s2)', (
 
   it('is setup, not a trial: red pill, "Nothing is watching", Live guard locked', async () => {
     mount('/dashboard/live');
-    await waitFor(() => expect(screen.getByText('Connect your key to see this')).toBeTruthy());
+    await waitFor(() => expect(screen.getByText('Connect Delta to see this')).toBeTruthy());
     expect(screen.getAllByText('Not protected').length).toBeGreaterThan(0);
     // Locked page: the lock card makes the ask, so the band steps aside.
     expect(screen.queryByText('Nothing is watching Delta main yet.')).toBeNull();
     expect(screen.getAllByText('Setup · step 3 of 6').length).toBeGreaterThan(0);
-    expect(screen.getAllByRole('link', { name: 'Connect key' }).some((a) => a.getAttribute('href') === '/dashboard/setup?return=%2Fdashboard%2Flive')).toBe(true);
+    expect(screen.getAllByRole('link', { name: 'Connect Delta' }).some((a) => a.getAttribute('href') === '/dashboard/setup?return=%2Fdashboard%2Flive')).toBe(true);
     expect(screen.getByRole('button', { name: 'Kill switch' }).getAttribute('aria-disabled')).toBe('true');
   });
 });

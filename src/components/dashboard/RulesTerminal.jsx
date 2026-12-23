@@ -9,6 +9,7 @@ import { useCooldown } from '../../hooks/useCooldown';
 import { useGuard, useSelectedLiveRow } from '../../context/GuardContext';
 import { ruleLockNow } from '../../lib/guard';
 import { keyStateOf } from '../../lib/lifecycle';
+import { usesDeltaSignIn } from '../../lib/deltaSignIn';
 import { Icon, RULE_GLYPH, ICON, ruleAccent } from './shell/icons';
 import { sx } from './shell/sx';
 import DailyResetLine from './DailyResetLine';
@@ -811,7 +812,9 @@ export default function RulesTerminal() {
       const fix = guardSel.gap?.cta && guardSel.gap?.to ? { label: guardSel.gap.cta, to: guardSel.gap.to } : { label: 'Reconnect key', to: '/dashboard/connect' };
       hero = {
         tone: 'red', icon: 'key', word: 'Not working', big: `${onCount} of ${total}`, ring: coreRing,
-        line: 'rules on, but your key is not connected, so no rule can act on your trades.',
+        line: usesDeltaSignIn(selectedAccount?.propFirmSlug, guardSel?.connection)
+          ? 'rules on, but Delta is not connected, so no rule can act on your trades.'
+          : 'rules on, but your key is not connected, so no rule can act on your trades.',
         action: fix,
       };
     } else if (ruleLocked) {
@@ -931,7 +934,7 @@ export default function RulesTerminal() {
         <DailyResetLine account={selectedAccount} />
       </div>
 
-      {inSetup && <SetupGate ref={gateRef} pulse={gatePulse} lifeId={life.id} keyState={keyStateOf(guardSel?.connection)} onGo={() => navigate('/dashboard/setup')} />}
+      {inSetup && <SetupGate ref={gateRef} pulse={gatePulse} lifeId={life.id} keyState={keyStateOf(guardSel?.connection)} signIn={usesDeltaSignIn(selectedAccount?.propFirmSlug, guardSel?.connection)} onGo={() => navigate('/dashboard/setup')} />}
 
       {loadError && <p style={sx('margin:0 0 16px;font-size:12.5px;color:var(--ov-warn)')}>{loadError}</p>}
 
@@ -1000,23 +1003,28 @@ export default function RulesTerminal() {
 
 /* The one step setup still needs, above the rules it unlocks. */
 const SETUP_STEP_NAMES = ['Exchange', 'Account', 'Key', 'Revenge score', 'Guard on'];
-function setupGateCopy(lifeId, keyState) {
+function setupGateCopy(lifeId, keyState, signIn = false) {
   /* MetaTrader connects first, then the plan step (8 Dec 2026). */
   if (lifeId === 'mn') return { step: 3, title: 'Connect MetaTrader to use these rules', body: 'Finish setup: connect MetaTrader on MetaApi’s secure page, then switch protection on. About a minute.', cta: 'Continue setup' };
   if (lifeId === 'ms') return { step: 4, title: 'Switch protection on to use these rules', body: 'MetaTrader is connected. Finish the plan step in setup and every rule below switches on.', cta: 'Continue setup' };
   if (lifeId === 'mk') return { step: 3, title: 'Connect MetaTrader to use these rules', body: 'Your plan is paid. Connect MetaTrader on MetaApi’s secure page and the rules below act on it.', cta: 'Connect MetaTrader' };
   if (lifeId === 's0') return { step: 1, title: 'Add your trading account to use these rules', body: 'Pick your exchange and name the account — about a minute. Every rule below switches on with your plan.', cta: 'Continue setup' };
+  if (lifeId === 's2' && signIn) {
+    return keyState === 'failed'
+      ? { step: 3, title: 'Sign in with Delta again to use these rules', body: 'The Delta sign-in stopped working, so no rule can act on your trades. Sign in again, then choose a plan.', cta: 'Sign in again' }
+      : { step: 3, title: 'Connect Delta to use these rules', body: 'Rules act through your Delta account — closing positions and locking the account when a limit is hit. About half a minute.', cta: 'Connect Delta' };
+  }
   if (lifeId === 's2') {
     return keyState === 'failed'
       ? { step: 3, title: 'Reconnect your key to use these rules', body: 'Your key is disconnected, so no rule can act on your trades. Reconnect it, then choose a plan.', cta: 'Reconnect key' }
       : { step: 3, title: 'Connect your exchange key to use these rules', body: 'Rules act through your key — closing positions and locking the account when a limit is hit. About two minutes.', cta: 'Connect key' };
   }
   /* The plan step is 5 of 6 since 4 Dec (key and revenge score first). */
-  return { step: 5, title: 'Your rules switch on with your plan', body: 'Your key is connected. Start your free trial or choose Pro, then switch on the rules you want and set your limits.', cta: 'Choose a plan' };
+  return { step: 5, title: 'Your rules switch on with your plan', body: `${signIn ? 'Delta is' : 'Your key is'} connected. Start your free trial or choose Pro, then switch on the rules you want and set your limits.`, cta: 'Choose a plan' };
 }
 
-const SetupGate = forwardRef(function SetupGate({ lifeId, keyState, pulse, onGo }, ref) {
-  const c = setupGateCopy(lifeId, keyState);
+const SetupGate = forwardRef(function SetupGate({ lifeId, keyState, signIn = false, pulse, onGo }, ref) {
+  const c = setupGateCopy(lifeId, keyState, signIn);
   return (
     <NoticeCard
       ref={ref}

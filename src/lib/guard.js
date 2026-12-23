@@ -26,6 +26,7 @@ import { formatResumes } from '../components/dashboard/shell/format';
  * Overview next action. Alerts are gap 5: they do not lower enforcement —
  * the engine still closes positions — but a breach would be silent.
  */
+import { usesDeltaSignIn } from './deltaSignIn';
 
 export const ENFORCEMENT = { ARMED: 'armed', WATCHING: 'watching', UNPROTECTED: 'unprotected', LOADING: 'loading' };
 export const GUARD = { ...ENFORCEMENT, LOCKED: 'locked' };
@@ -104,13 +105,37 @@ export function gapsOf({ account, connection, rules, notifications, entitled = t
   // expired) is not "no key": say what happened. 8 Nov 2026: a revoked demo key
   // read "No key with trading scope" over a trade we could no longer see.
   const keyRejected = connection && (connection.status === 'failed' || connection.status === 'revoked');
-  if (keyRejected) {
+  /* Delta India signs in on Delta's page: no "key" in any of these words. */
+  const signIn = usesDeltaSignIn(account?.propFirmSlug, connection);
+  if (keyRejected && signIn) {
+    gaps.push({
+      key: 'key',
+      short: 'sign-in stopped working',
+      title: 'Your Delta sign-in stopped working',
+      body: 'Delta no longer accepts the sign-in, so we have stopped watching this account: trades you open now are not protected, and we cannot see them close. Sign in with Delta again to switch the guard back on.',
+      sub: 'The engine can no longer act on this account. Sign in with Delta again and it can cancel orders and close positions for you.',
+      cta: 'Sign in again',
+      action: 'Sign in again',
+      to: '/dashboard/connect',
+    });
+  } else if (keyRejected) {
     gaps.push({
       key: 'key',
       short: 'key rejected',
       title: 'Your API key was rejected',
       body: 'The exchange refused your key, so it was revoked, deleted or has expired. We have stopped watching this account: trades you open now are not protected, and we cannot see them close. Connect a new key to switch the guard back on.',
       cta: 'Reconnect the key',
+      to: '/dashboard/connect',
+    });
+  } else if (!hasKey && signIn) {
+    gaps.push({
+      key: 'key',
+      short: 'Delta not connected',
+      title: 'Delta is not connected',
+      body: 'Sign in with Delta and the engine can cancel orders and close positions for you. Until then nothing acts on your rules.',
+      sub: 'The engine cannot act on this account yet. Sign in with Delta and it can cancel orders and close positions for you.',
+      cta: 'Connect Delta',
+      action: 'Connect Delta',
       to: '/dashboard/connect',
     });
   } else if (!hasKey) {
@@ -200,7 +225,7 @@ export function gapsOf({ account, connection, rules, notifications, entitled = t
       short: 'no rules on',
       title: 'No rules are switched on',
       body: entitled
-        ? 'Your key is connected and verified — there is simply nothing for the engine to enforce. Switch on a rule and the guard arms itself.'
+        ? `${signIn ? 'Delta is' : 'Your key is'} connected and verified — there is simply nothing for the engine to enforce. Switch on a rule and the guard arms itself.`
         : 'Nothing is enforced yet. Switch on a rule here, and switch the guard on to make it act.',
       cta: 'Choose rules',
       to: '/dashboard/rules',
@@ -377,12 +402,12 @@ export function describeGuard(guard, { on = 0, total = 0, gap = null, label = ''
          * The generic line also claimed "your rules are written down" to
          * someone with none.
          */
-        sub: SUB_FOR_GAP[gap?.key] ?? 'Nothing is enforcing this account yet. Until that is sorted your rules are written down but nothing acts on them.',
+        sub: gap?.sub ?? SUB_FOR_GAP[gap?.key] ?? 'Nothing is enforcing this account yet. Until that is sorted your rules are written down but nothing acts on them.',
         showBand: true,
         bandTitle: gap ? gap.title : 'Nothing is enforcing this account yet',
         bandBody: gap ? gap.body : 'Connect a key with trading scope and the engine can cancel orders and close positions for you. Until then nothing acts on your rules.',
         cta: gap ? gap.cta : 'Finish setup', to: gap ? gap.to : '/dashboard/account/trading',
-        action: gap && gap.key === 'key' ? 'Connect key' : 'Finish setup',
+        action: gap && gap.key === 'key' ? (gap.action ?? 'Connect key') : 'Finish setup',
       };
   }
 }

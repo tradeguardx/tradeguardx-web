@@ -74,7 +74,7 @@ describe('revenge report page', () => {
     fetchRevengeReport.mockImplementationOnce(async () => ({ locked: true, status: 'locked' }));
     mount();
     expect(await screen.findByText('Know your revenge score')).toBeTruthy();
-    expect(screen.getByRole('link', { name: 'Connect key' })).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Connect Delta' })).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Show my revenge score' })).toBeNull();
   });
 

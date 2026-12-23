@@ -1,4 +1,5 @@
 import { NavLink, Link, useLocation } from 'react-router-dom';
+import { usesDeltaSignIn } from '../../../lib/deltaSignIn';
 import BrandMark from '../../common/BrandMark';
 import { useGuard } from '../../../context/GuardContext';
 import { useTradingAccounts } from '../../../context/TradingAccountContext';
@@ -97,7 +98,7 @@ export default function Sidebar({ onNavigate }) {
   ];
   const setup = [
     { id: 'accounts', to: '/dashboard/account/trading', label: 'Accounts', badge: accounts.length ? String(accounts.length) : '' },
-    { id: 'connect', to: '/dashboard/connect', label: 'Connect key', badge: g.loaded && g.account && g.gaps?.some((x) => x.key === 'key') ? '!' : '', badgeTone: 'red' },
+    { id: 'connect', to: '/dashboard/connect', label: usesDeltaSignIn(g.account?.propFirmSlug, g.connection) ? 'Connect Delta' : 'Connect key', badge: g.loaded && g.account && g.gaps?.some((x) => x.key === 'key') ? '!' : '', badgeTone: 'red' },
     { id: 'tutorials', to: '/dashboard/tutorials', label: 'Tutorials' },
     // Its own item: buying should never be hidden under Settings.
     { id: 'plan', to: '/dashboard/account/billing', label: 'Plan & billing' },
