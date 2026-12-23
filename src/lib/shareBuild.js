@@ -594,7 +594,9 @@ export function stripItems(cards, { currency = 'USD', visuals, now = Date.now() 
        */
       k: v.kind === 'trade'
         ? [saved ? 'Rule save' : c.badge === 'Guard closed' ? 'Rule held' : 'Recent trade', c.date].filter(Boolean).join(' · ')
-        : v.kind === 'month' ? c.tab : v.k,
+        /* The day card is today's recap (buildDayCard); the strip's own
+           heading for it read "Yesterday" over today's number. */
+        : v.kind === 'month' || v.kind === 'day' ? c.tab : v.k,
       ach: c.ach,
       tier: c.tier,
       /*

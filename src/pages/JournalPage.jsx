@@ -41,7 +41,7 @@ const MONO_LABEL = "font:700 11.5px/1 Manrope,sans-serif;color:var(--ink-faint)"
 const QUESTIONS = ['What did you see that made you enter?', 'Where were you wrong, and what did you do about it?', 'What will you do differently in the next session?'];
 const RULE_NAME = {
   'daily-loss': 'Daily loss protection', 'daily-profit-target': 'Daily profit target', 'stop-loss-alert': 'Stop loss protection', 'risk-per-trade': 'Risk per trade',
-  'max-total-loss': 'Max drawdown lock', 'max-trades-day': 'Max trades per day', 'close-after-losses': 'Close after N losses',
+  'max-total-loss': 'Max drawdown lock', 'max-trades-day': 'Max trades per day', 'close-after-losses': 'Break after losses in a row',
 };
 const TAG_RULE = {
   LATE_RISK_MANAGER: 'stop-loss-alert', SL_WIDENER: 'risk-per-trade', SL_REMOVER: 'stop-loss-alert', OVERTRADER: 'max-trades-day', REVENGE_TRADER: 'close-after-losses',

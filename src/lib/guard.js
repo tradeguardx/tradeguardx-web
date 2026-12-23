@@ -310,7 +310,7 @@ export const RULE_LOCKS = {
   daily_loss: { name: 'Daily loss protection', why: 'You hit the day\u2019s loss limit. Not a fixed penalty — the rest of the day.', daily: true },
   daily_target: { name: 'Daily profit target', why: 'Target booked and flat, so the day locks to keep the gain.', daily: true },
   profit_lock: { name: 'Profit lock', why: 'Profit fell back to the amount you locked in, so the day ends there.', daily: true },
-  consecutive_losses: { name: 'Close after N losses', why: 'A losing streak tripped the cooldown. This one is a fixed window.', daily: false },
+  consecutive_losses: { name: 'Break after losses in a row', why: 'A losing streak tripped the cooldown. This one is a fixed window.', daily: false },
 };
 
 /** The second line under "Not protected", per gap. See describeGuard. */

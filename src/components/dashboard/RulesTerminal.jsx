@@ -935,7 +935,7 @@ export default function RulesTerminal() {
   const tiles = loaded && !inSetup ? [
     tile('daily-loss', 'limit', 'Loss limit', (v) => [v.mode === 'amount' ? `${sym}${Number(v.dailyLossAmount).toLocaleString()}` : `${v.dailyLossPct}%`, 'a day'], lossUsed),
     tile('max-trades-day', 'trades', 'Trade cap', (v) => [`${v.maxTrades}`, 'trades a day'], capUsed),
-    tile('close-after-losses', 'streak', 'Close after losses', (v) => [`${v.consecutiveLosses} in a row`, `then a ${v.cooldownHours}h break`]),
+    tile('close-after-losses', 'streak', 'Losses in a row', (v) => [`${v.consecutiveLosses} in a row`, `then a ${v.cooldownHours}h break`]),
     {
       icon: 'lock', tone: ruleLocked ? 'mint' : 'neutral', label: 'Rule lock', to: '/dashboard/live',
       value: dayMode ? (ruleLocked ? 'Today' : 'Daily') : ruleLock?.days ? `${ruleLock.days} days` : 'Off',

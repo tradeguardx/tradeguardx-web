@@ -50,6 +50,14 @@ export default function OverviewPage() {
   }, [accessToken, selectedTradingAccountId, liveCount]);
 
   const locked = g.guard === 'locked';
+  /* A minute clock of its own for "day resets in": the guard's `now` only
+     moves when something happens on the account. */
+  const [minute, setMinute] = useState(() => Date.now());
+  useEffect(() => {
+    const id = setInterval(() => setMinute(Date.now()), 60_000);
+    return () => clearInterval(id);
+  }, []);
+  const [setupOpen, setSetupOpen] = useState(false);
   useEffect(() => (locked ? subscribeTick() : undefined), [locked, subscribeTick]);
 
   const noAccount = !accountsLoading && !selectedAccount;
@@ -163,6 +171,9 @@ export default function OverviewPage() {
   }
 
   // ── Today: four tiles ─────────────────────────────────────────────────
+  const msToReset = resetAt ? Math.max(0, resetAt - Math.max(minute, now ?? 0)) : null;
+  const resetIn = msToReset == null ? null : durationLabel(msToReset);
+  const dayPct = msToReset == null ? null : Math.max(0, Math.min(100, 100 - (msToReset / 86_400_000) * 100));
   const noKey = g.keyLive === false;
   const pnl = s.pnl;
   const tiles = [
@@ -194,7 +205,12 @@ export default function OverviewPage() {
         barColor: 'var(--red-solid)',
       }
       : { icon: 'down', label: 'Worst trade', tone: 'neutral', value: '\u2014', sub: today ? 'No losing trade today' : null },
-    lossOn && s.lossLimit
+    /* The limit itself is the big card's line; said again here it was a
+       wasted tile. With a limit on, this one answers the next question:
+       when does the day start over. */
+    lossOn && s.lossLimit && !lifeOff && resetIn
+      ? { icon: 'clock', label: 'Day resets', tone: 'neutral', value: resetIn, sub: `at ${timeLabel(resetAt)} · limits start fresh`, bar: dayPct, barColor: 'var(--ink-2)', to: '/dashboard/rules' }
+      : lossOn && s.lossLimit
       ? { icon: 'limit', label: 'Loss limit', tone: lifeOff ? 'neutral' : 'mint', value: fmtMoney(s.lossLimit, cur, { decimals: 0 }), sub: lifeOff ? 'Not enforced' : 'Per day', to: '/dashboard/rules' }
       : { icon: 'limit', label: 'Loss limit', tone: 'amber', fg: 'var(--ov-warn)', value: 'None set', sub: 'Tap to set one', to: '/dashboard/rules' },
   ];
@@ -260,12 +276,24 @@ export default function OverviewPage() {
   }
 
   const rows = today ? [...today].reverse().slice(0, 6) : [];
+  /* Everything done is one quiet tick beside the title, not a row of its own
+     between the numbers and the chart. Pressing it opens the list. */
+  const allSet = g.loaded && setupItems.every((i) => i.state === 'ok');
   return (
     <div className="ovx">
       {/* The walkthrough only while the key, account or plan is unfinished. */}
       {setupIncomplete && <SetupVideoHelp top={0} bottom={18} hideKey="tgx_overview_video_hidden" />}
 
-      <h1 className="ovx-title" style={sx("margin:0 0 16px;font:600 26px/1.1 'Space Grotesk',sans-serif;letter-spacing:-.03em")}>Overview</h1>
+      <div className="ovx-title" style={sx('display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 16px')}>
+        <h1 style={sx("margin:0;font:600 26px/1.1 'Space Grotesk',sans-serif;letter-spacing:-.03em")}>Overview</h1>
+        {allSet && (
+          <button type="button" aria-expanded={setupOpen} onClick={() => setSetupOpen((v) => !v)} className="ovx-allset" style={sx('display:inline-flex;align-items:center;gap:7px;padding:7px 12px 7px 9px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink-2);font-size:12.5px;font-weight:600;cursor:pointer')}>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--mint)" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+            Setup complete
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden style={{ transform: setupOpen ? 'rotate(180deg)' : 'none', transition: 'transform .15s' }}><path d="M6 9l6 6 6-6" /></svg>
+          </button>
+        )}
+      </div>
 
       <div className="ovx-top">
         <Hero hero={hero} />
@@ -273,8 +301,8 @@ export default function OverviewPage() {
       </div>
 
       <div className="ovx-stack">
-        <SetupRow items={setupItems} loading={!g.loaded} />
-        <DayChart points={points} currency={cur} />
+        {(!allSet || setupOpen) && <SetupRow items={setupItems} loading={!g.loaded} startOpen />}
+        <DayChart points={points} currency={cur} limit={lossOn && !lifeOff ? s.lossLimit : null} />
         <NextStep step={step} />
         <TradeList rows={rows} currency={cur} loading={today === null && Boolean(selectedTradingAccountId)} />
         <ShareCardsStrip
@@ -286,6 +314,14 @@ export default function OverviewPage() {
       </div>
     </div>
   );
+}
+
+/** 4h 05m, 38m: how long until the day starts over. */
+function durationLabel(ms) {
+  const mins = Math.max(1, Math.round(ms / 60_000));
+  const h = Math.floor(mins / 60);
+  const m = mins % 60;
+  return h ? `${h}h ${String(m).padStart(2, '0')}m` : `${m}m`;
 }
 
 function timeLabel(ms) {

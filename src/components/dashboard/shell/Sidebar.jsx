@@ -58,6 +58,15 @@ function NavItem({ id, to, label, badge, badgeFg, badgeTone, locked, end, match,
   );
 }
 
+/* "Connect …" only while there is something to connect: once the account is
+   connected the same page is where you look at, or change, the connection. */
+function connectLabel(g) {
+  const signIn = usesDeltaSignIn(g.account?.propFirmSlug, g.connection);
+  const missing = !g.loaded || !g.account || g.gaps?.some((x) => x.key === 'key' || x.key === 'setup');
+  if (missing) return signIn ? 'Connect Delta' : 'Connect key';
+  return signIn ? 'Delta connection' : 'Connection';
+}
+
 export default function Sidebar({ onNavigate }) {
   const guard = useGuard();
   const { accounts, selectedAccount } = useTradingAccounts();
@@ -98,7 +107,7 @@ export default function Sidebar({ onNavigate }) {
   ];
   const setup = [
     { id: 'accounts', to: '/dashboard/account/trading', label: 'Accounts', badge: accounts.length ? String(accounts.length) : '' },
-    { id: 'connect', to: '/dashboard/connect', label: usesDeltaSignIn(g.account?.propFirmSlug, g.connection) ? 'Connect Delta' : 'Connect key', badge: g.loaded && g.account && g.gaps?.some((x) => x.key === 'key') ? '!' : '', badgeTone: 'red' },
+    { id: 'connect', to: '/dashboard/connect', label: connectLabel(g), badge: g.loaded && g.account && g.gaps?.some((x) => x.key === 'key') ? '!' : '', badgeTone: 'red' },
     { id: 'tutorials', to: '/dashboard/tutorials', label: 'Tutorials' },
     // Its own item: buying should never be hidden under Settings.
     { id: 'plan', to: '/dashboard/account/billing', label: 'Plan & billing' },

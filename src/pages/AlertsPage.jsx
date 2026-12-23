@@ -204,7 +204,7 @@ export function AlertsSettings({ embedded = false }) {
                 <span style={sx('font-size:14px;font-weight:600')}>Mobile</span>
                 <span style={sx(mobileSaved ? CHIP_ON : CHIP_OFF)}>{mobileSaved ? 'Connected' : 'No number'}</span>
               </div>
-              <p style={sx('margin:5px 0 0;font-size:12.5px;line-height:1.55;color:var(--ink-2)')}>Risk alerts on your phone. {mobileSaved ? 'Saved. Use the switch above to turn alerts on this number on or off.' : 'WhatsApp and SMS delivery is rolling out shortly.'}</p>
+              <p style={sx('margin:5px 0 0;font-size:12.5px;line-height:1.55;color:var(--ink-2)')}>Risk alerts on your phone. {mobileSaved ? 'Saved. Use the switch above to turn alerts on this number on or off.' : 'Add your number and switch this on to get them there.'}</p>
             </div>
             <Toggle on={mbOn} label="Mobile alerts" onClick={() => !busy && save({ mobileNotificationsEnabled: !mbOn })} />
           </div>

@@ -28,7 +28,7 @@ export const STATUS = {
 };
 
 export const RULE_NAME = {
-  'close-after-losses': 'Close after N losses',
+  'close-after-losses': 'Break after losses in a row',
   'risk-per-trade': 'Risk per trade',
   'daily-loss': 'Daily loss limit',
   'max-trades-day': 'Max trades per day',

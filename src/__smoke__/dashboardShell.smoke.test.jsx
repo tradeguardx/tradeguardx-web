@@ -120,7 +120,9 @@ describe('dashboard shell', () => {
     // budget used: 42.5 of 100 (2% of 5000) → $58 left
     await waitFor(() => expect(screen.getAllByText('$58').length).toBeGreaterThan(0));
     expect(screen.getByText(/left of today\u2019s \$100 loss limit/)).toBeTruthy();
-    for (const k of ['P&L today', 'Trades', 'Worst trade', 'Loss limit']) expect(screen.getAllByText(k).length).toBeGreaterThan(0);
+    // The limit is the hero's line, so the fourth tile says when the day starts over.
+    for (const k of ['P&L today', 'Trades', 'Worst trade', 'Day resets']) expect(screen.getAllByText(k).length).toBeGreaterThan(0);
+    expect(screen.queryByText('Per day')).toBeNull();
     // The old blocks are gone: one hero, no dial, no "what to do next" list.
     for (const gone of ['What to do next', 'Plain English:', 'Discipline cost · 90d']) expect(screen.queryByText(gone)).toBeNull();
     // the brief's hard rule: the sizing balance is never echoed back

@@ -16,7 +16,7 @@ const report = {
   },
   streaks: { longestWin: { length: 6, pnl: 11.2, from: '2026-10-04T05:00:00Z', to: '2026-10-04T09:00:00Z' }, longestLoss: { length: 10, pnl: -18.4, from: '2026-10-03T05:00:00Z', to: '2026-10-03T09:00:00Z' }, avgWinLength: 2.4, avgWinPnl: 4.07, avgLossLength: 2.1, avgLossPnl: -5.59 },
   checks: [
-    { id: 'reentry', title: 'Re-entry speed after a loss', weight: 25, status: 'problem', score: 0, value: 69, unit: '%', finding: 'After 17 of your 25 losing trades (69%), you opened a new trade within 15 minutes.', evidence: [{ at: '2026-10-03T16:30:00Z', symbol: 'PAXGUSD', text: 'Lost $2.10 on PAXGUSD, opened PAXGUSD 2 min later → −$3.40', pnl: -3.4 }], fix: { rule: 'close-after-losses', text: 'Close after N losses: stop trading for the day after 2 losing trades in a row.' } },
+    { id: 'reentry', title: 'Re-entry speed after a loss', weight: 25, status: 'problem', score: 0, value: 69, unit: '%', finding: 'After 17 of your 25 losing trades (69%), you opened a new trade within 15 minutes.', evidence: [{ at: '2026-10-03T16:30:00Z', symbol: 'PAXGUSD', text: 'Lost $2.10 on PAXGUSD, opened PAXGUSD 2 min later → −$3.40', pnl: -3.4 }], fix: { rule: 'close-after-losses', text: 'Break after losses in a row: stop trading for the day after 2 losing trades in a row.' } },
     { id: 'sizeUp', title: 'Size after a loss', weight: 20, status: 'good', score: 100, value: 1, unit: 'x', finding: 'Your size stays normal after a loss (1×).', evidence: [], fix: { rule: 'risk-per-trade', text: 'Risk per trade.' } },
   ],
   worstDay: { date: '2026-10-03', pnl: -48.51, firstLoss: -2.1, afterFirstLoss: -40.2, timeline: [{ at: '2026-10-03T16:30:00Z', symbol: 'PAXGUSD', side: 'long', pnl: -2.1, revenge: false }, { at: '2026-10-03T16:32:00Z', symbol: 'PAXGUSD', side: 'long', pnl: -3.4, revenge: true }] },
@@ -54,7 +54,7 @@ describe('revenge report page', () => {
     expect(screen.getByRole('img', { name: 'Revenge score 38 out of 100' })).toBeTruthy();
     expect(screen.getByText('1 : 1.33')).toBeTruthy();
     expect(screen.getByText(/opened PAXGUSD 2 min later/)).toBeTruthy();
-    expect(screen.getByRole('link', { name: 'Set up Close after N losses' })).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Set up Break after losses in a row' })).toBeTruthy();
     expect(screen.queryByRole('link', { name: 'Set up Risk per trade' })).toBeNull();
   });
 
@@ -90,7 +90,7 @@ describe('revenge report page', () => {
     guard.life = { unprotected: true };
     mount();
     expect(await screen.findByText(/Your rule plan/)).toBeTruthy();
-    expect(screen.getByText('Close after N losses')).toBeTruthy();
+    expect(screen.getByText('Break after losses in a row')).toBeTruthy();
     expect(screen.getByText('Problem', { selector: '.rv-rule span' })).toBeTruthy();
     expect(screen.getByRole('link', { name: /Switch on the guard/ }).getAttribute('href')).toBe('/dashboard/account/billing');
     expect(screen.getByText(/you set each limit on the Rules page/)).toBeTruthy();

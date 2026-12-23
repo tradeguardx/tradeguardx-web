@@ -1138,6 +1138,8 @@ html:has([data-tgx]),html:has([data-tgx]) body{color-scheme:light;background:#f4
 [data-tgx] .dsw-row:hover{background:var(--surface-2)!important}
 [data-tgx] .hdr-edit:hover{border-color:var(--ink)!important}
 [data-tgx] .hdr-bell:hover{color:var(--ink)!important}
+[data-tgx] .hdr-help:hover{color:var(--ink)!important}
+[data-tgx] .ovx-allset:hover{border-color:var(--line-strong)!important;color:var(--ink)!important}
 [data-tgx] .dav-btn:hover{border-color:var(--line-strong)!important;color:var(--ink)!important}
 [data-tgx] .dav-item:hover{background:var(--surface-2)!important}
 [data-tgx] .ks-arm:hover{background:var(--red-solid)!important;color:#fff!important;border-color:var(--red-solid)!important}

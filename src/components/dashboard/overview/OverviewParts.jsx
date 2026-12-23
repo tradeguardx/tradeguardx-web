@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useId } from 'react';
 import { Link } from 'react-router-dom';
 import { sx } from '../shell/sx';
 import { fmtMoney } from '../../../lib/session';
@@ -297,22 +297,29 @@ const timeOf = (ms) => new Date(ms).toLocaleTimeString('en-GB', { hour: '2-digit
  * Your day: P&L after each closed trade today, drawn from the trades
  * themselves. Nothing estimated — no trades, no line.
  */
-export function DayChart({ points, currency }) {
+export function DayChart({ points, currency, limit = null }) {
+  const uid = useId().replace(/:/g, '');
   if (!points || points.length === 0) return null;
   const vals = [0, ...points.map((p) => p.cum)];
-  const lo = Math.min(...vals);
+  const minV = Math.min(...vals);
+  /* The loss limit joins the picture once the day has gone a good way toward
+     it; on a small red day the line would only squash the chart flat. */
+  const showLimit = Number.isFinite(limit) && limit > 0 && minV <= -0.4 * limit;
+  const lo = Math.min(minV, showLimit ? -limit : 0);
   const hi = Math.max(...vals);
   const span = hi - lo || 1;
   const W = 600;
-  const H = 120;
+  const H = 140;
   const x = (i) => (i / Math.max(1, vals.length - 1)) * W;
-  const y = (v) => 8 + (1 - (v - lo) / span) * (H - 16);
+  const y = (v) => 10 + (1 - (v - lo) / span) * (H - 20);
   const line = vals.map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join(' ');
   const zeroY = y(0);
   const area = `${line} L${W} ${zeroY.toFixed(1)} L0 ${zeroY.toFixed(1)} Z`;
   const last = vals[vals.length - 1];
   const tone = last < 0 ? TONE.red : last > 0 ? TONE.mint : TONE.neutral;
   const low = points.reduce((a, p) => (p.cum < a.cum ? p : a), points[0]);
+  const pctX = (i) => `${(x(i) / W) * 100}%`;
+  const pctY = (v) => `${(y(v) / H) * 100}%`;
   return (
     <section className="ovx-day" style={sx(CARD, 'padding:18px 20px 14px')}>
       <div style={sx('display:flex;align-items:baseline;justify-content:space-between;gap:12px')}>
@@ -324,15 +331,37 @@ export function DayChart({ points, currency }) {
         </div>
         <span style={sx("font:700 20px/1 'Space Grotesk',sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.02em;white-space:nowrap;flex:none", { color: tone.fg })}>{fmtMoney(last, currency, { sign: true })}</span>
       </div>
-      <div style={sx('position:relative;margin-top:12px')}>
-        <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" role="img" aria-label={`P&L through the day, ending ${fmtMoney(last, currency, { sign: true })}`} style={sx('display:block;width:100%;height:120px')}>
+      <div style={sx('position:relative;margin:14px 6px 0')}>
+        <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" role="img" aria-label={`P&L through the day, ending ${fmtMoney(last, currency, { sign: true })}`} style={sx('display:block;width:100%;height:140px;overflow:visible')}>
+          <defs>
+            {/* Above break-even is green, below it red: the same day can be both. */}
+            <clipPath id={`${uid}-up`}><rect x="0" y="-10" width={W} height={zeroY + 10} /></clipPath>
+            <clipPath id={`${uid}-dn`}><rect x="0" y={zeroY} width={W} height={H - zeroY + 10} /></clipPath>
+            <linearGradient id={`${uid}-gu`} x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="var(--mint-solid)" stopOpacity=".22" /><stop offset="1" stopColor="var(--mint-solid)" stopOpacity=".03" /></linearGradient>
+            <linearGradient id={`${uid}-gd`} x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="var(--red-solid)" stopOpacity=".03" /><stop offset="1" stopColor="var(--red-solid)" stopOpacity=".2" /></linearGradient>
+          </defs>
+          <path d={area} fill={`url(#${uid}-gu)`} clipPath={`url(#${uid}-up)`} />
+          <path d={area} fill={`url(#${uid}-gd)`} clipPath={`url(#${uid}-dn)`} />
           <line x1="0" x2={W} y1={zeroY} y2={zeroY} stroke="var(--line-strong)" strokeDasharray="4 5" vectorEffect="non-scaling-stroke" />
-          <path d={area} fill={tone.tint} />
-          <path d={line} fill="none" stroke={tone.solid} strokeWidth="2.4" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+          {showLimit && <line x1="0" x2={W} y1={y(-limit)} y2={y(-limit)} stroke="var(--red-solid)" strokeOpacity=".55" strokeDasharray="2 5" vectorEffect="non-scaling-stroke" />}
+          <path d={line} fill="none" stroke="var(--mint-solid)" strokeWidth="2.4" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" clipPath={`url(#${uid}-up)`} />
+          <path d={line} fill="none" stroke="var(--red-solid)" strokeWidth="2.4" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" clipPath={`url(#${uid}-dn)`} />
         </svg>
-        <span aria-hidden style={sx('position:absolute;right:-5px;width:10px;height:10px;border-radius:50%;box-shadow:0 0 0 3px var(--surface)', { top: `calc(${(y(last) / H) * 100}% - 5px)`, background: tone.solid })} />
+        {showLimit && (
+          <span style={sx('position:absolute;left:0;transform:translateY(-135%);font-size:11px;font-weight:600;color:var(--red);font-variant-numeric:tabular-nums;white-space:nowrap', { top: pctY(-limit) })}>
+            limit {fmtMoney(-limit, currency, { decimals: 0 })}
+          </span>
+        )}
+        {/* One dot per closed trade, green for a win and red for a loss; the
+            last one is the larger, where the day stands now. */}
+        {points.length <= 30 && points.map((p, i) => {
+          const isLast = i === points.length - 1;
+          const c = isLast ? tone.solid : p.pnl > 0 ? 'var(--mint-solid)' : p.pnl < 0 ? 'var(--red-solid)' : 'var(--ink-faint)';
+          const d = isLast ? 11 : 7;
+          return <span key={p.t + ':' + i} aria-hidden style={sx('position:absolute;border-radius:50%', { left: `calc(${pctX(i + 1)} - ${d / 2}px)`, top: `calc(${pctY(p.cum)} - ${d / 2}px)`, width: d, height: d, background: c, boxShadow: `0 0 0 ${isLast ? 3 : 2}px var(--surface)` })} />;
+        })}
       </div>
-      <div style={sx('display:flex;justify-content:space-between;margin-top:6px;font-size:11.5px;color:var(--ink-faint);font-variant-numeric:tabular-nums')}>
+      <div style={sx('display:flex;justify-content:space-between;margin-top:8px;font-size:11.5px;color:var(--ink-faint);font-variant-numeric:tabular-nums')}>
         <span>{timeOf(points[0].t)}</span><span>{timeOf(points[points.length - 1].t)}</span>
       </div>
     </section>
@@ -407,8 +436,8 @@ const MARK = { ok: { tone: 'mint', icon: 'check' }, warn: { tone: 'amber', icon:
 /* What still needs doing comes first, so on a phone it is never off-screen. */
 const RANK = { bad: 0, warn: 1, ok: 2 };
 
-export function SetupRow({ items, loading }) {
-  const [open, setOpen] = useState(false);
+export function SetupRow({ items, loading, startOpen = false }) {
+  const [open, setOpen] = useState(startOpen);
   const done = items.filter((i) => i.state === 'ok').length;
   const allDone = !loading && done === items.length;
   if (allDone && !open) {

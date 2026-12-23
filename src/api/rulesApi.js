@@ -1,4 +1,5 @@
 import { apiDelete, apiGet, apiPut } from './httpClient';
+import { withRuleTitles } from '../lib/ruleNames';
 
 function unwrap(payload) {
   if (payload?.success && payload.data !== undefined) return payload.data;
@@ -18,7 +19,7 @@ export async function fetchRulesBundle({ accessToken, tradingAccountId, signal }
     signal,
     headers: { Authorization: `Bearer ${accessToken}` },
   });
-  return unwrap(payload);
+  return withRuleTitles(unwrap(payload));
 }
 
 /**

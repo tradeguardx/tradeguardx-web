@@ -7,6 +7,7 @@ import { GuardProvider, useGuard } from '../../context/GuardContext';
 import { isLivePage } from '../../lib/liveTransport';
 import { PrefsProvider, usePrefs } from '../../context/PrefsContext';
 import SupportChat from '../support/SupportChat';
+import { openSupportChat } from '../support/supportBus';
 import { UpgradeWall } from './TrialGate';
 import WelcomeCelebration from './WelcomeCelebration';
 import PhonePrompt from './PhonePrompt';
@@ -211,6 +212,14 @@ function Shell() {
             <span ref={killBtnRef} style={{ display: 'contents' }}>
               <KillSwitchButton onOpen={() => { setKillNonce((n) => n + 1); setKillOpen(true); }} />
             </span>
+            {/* Help lives up here on a laptop, not in a bubble floating over the
+                page: the bubble sat on the right-hand column and covered a
+                trade's P&L, a rule's switch, a share button. */}
+            {!isMobile && (
+              <button type="button" className="hdr-help" aria-label="Chat with support" title="Chat with support" onClick={() => openSupportChat()} style={sx('flex:none;display:grid;place-items:center;width:34px;height:34px;border:1px solid var(--line);border-radius:9px;background:var(--surface-2);color:var(--ink-3);cursor:pointer')}>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M21 12a8 8 0 01-11.6 7.1L4 20l1-4.4A8 8 0 1121 12z" /><path d="M8.5 10.5h7M8.5 13.5h4.5" /></svg>
+              </button>
+            )}
             <NotificationPanel />
             <AvatarMenu />
           </div>
@@ -250,11 +259,11 @@ function Shell() {
       <PhonePrompt />
       <ReviewPrompt />
       <WhatsappPrompt />
-      {/* No bubble on a phone: it sat on top of the bottom tab bar, same corner,
-          same z-index, so the "More" tab and the bubble fought for the same
-          thumb. The panel stays mounted, opened from the Support page and from
+      {/* No floating bubble at any width. On a phone it sat on the bottom tab
+          bar; on a laptop it covered the right-hand column. The panel stays
+          mounted, opened from the top bar's help button, the Support page and
           every "contact support" link. */}
-      <SupportChat launcher={!isMobile} />
+      <SupportChat launcher={false} />
     </div>
   );
 }
