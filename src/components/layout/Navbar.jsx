@@ -63,7 +63,6 @@ export default function Navbar() {
      offered in India too, priced in US dollars (owner, 28 Nov 2026). */
   const onIndiaPage = /india/i.test(useLocation().pathname);
   const navLinks = [
-    { label: 'How it Works', to: { pathname: '/', hash: 'scenarios' } },
     // The MetaTrader homepage (owner, 28 Nov 2026).
     { label: 'MetaTrader', to: '/metatrader' },
     // The free revenge report: the no-commitment way in, so it gets a badge.
