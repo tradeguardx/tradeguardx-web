@@ -286,7 +286,10 @@ export function ConnectKeyFlow({ embedded = false, onConnected, onChoosePlan }) 
   /* "Set it up with me" (owner, 10 Dec 2026): offered until the account is
      connected. Someone who has been on this step before and left gets it at
      the top, louder; first-timers get it under the steps. */
-  const offerHelp = !connected && !mtPreviewing && !deltaSso;
+  const offerHelp = !connected && !mtPreviewing;
+  /* The popup, not the card, is skipped on Delta sign-in (owner, 23 Dec 2026):
+     one button to press, and the popup's lines are about pasting a key. */
+  const offerPopup = offerHelp && !deltaSso;
   const accountIdForSeen = selectedAccount?.id;
   const seenKey = accountIdForSeen ? `tgx-keystep-seen:${accountIdForSeen}` : null;
   // A visit at least 10 minutes ago counts as "came back".
@@ -300,13 +303,13 @@ export function ConnectKeyFlow({ embedded = false, onConnected, onChoosePlan }) 
   const askedRef = useRef(null);
   const typing = Boolean(keyVal || secretVal);
   useEffect(() => {
-    if (!g.loaded || !offerHelp || typing || result || !accountIdForSeen || askedRef.current === accountIdForSeen) return undefined;
+    if (!g.loaded || !offerPopup || typing || result || !accountIdForSeen || askedRef.current === accountIdForSeen) return undefined;
     const t = setTimeout(() => {
       askedRef.current = accountIdForSeen;
       setPopupOpen(true);
     }, POPUP_DELAY_MS);
     return () => clearTimeout(t);
-  }, [g.loaded, offerHelp, typing, result, accountIdForSeen]);
+  }, [g.loaded, offerPopup, typing, result, accountIdForSeen]);
   useEffect(() => {
     if (!seenKey || !offerHelp) return;
     try { if (!localStorage.getItem(seenKey)) localStorage.setItem(seenKey, String(Date.now())); } catch { /* private mode */ }
@@ -637,7 +640,7 @@ export function ConnectKeyFlow({ embedded = false, onConnected, onChoosePlan }) 
       </section>
       )}
 
-      {popupOpen && offerHelp && <SetupWithMePopup venueName={isMtVenue(v) ? 'MetaTrader' : v.name} userId={user?.id} returning={returning} isMt={isMtVenue(v)} onClose={() => setPopupOpen(false)} />}
+      {popupOpen && offerPopup && <SetupWithMePopup venueName={isMtVenue(v) ? 'MetaTrader' : v.name} userId={user?.id} returning={returning} isMt={isMtVenue(v)} onClose={() => setPopupOpen(false)} />}
 
       {v?.appGuide?.length ? (
         <AppGuide open={guideOpen} onClose={() => setGuideOpen(false)} steps={v.appGuide} docsUrl={v.keysUrl?.(exchangeSlug)} />

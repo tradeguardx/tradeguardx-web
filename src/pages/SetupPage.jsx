@@ -81,6 +81,18 @@ const STEPS = [
   { key: 'rules', label: 'Set your rules', h: 'Set your rules', p: 'Your account is connected. Now choose the limits the guard enforces on it.' },
 ];
 
+/* Delta India signs in on Delta's page (23 Dec 2026): nothing called a key
+   on the step that has none. The API key stays one click away inside it. */
+const DELTA_SIGNIN_STEPS = STEPS.map((s) => (
+  s.key === 'key'
+    ? { ...s, label: 'Connect Delta', h: 'Connect your Delta account', p: 'Sign in on Delta’s own page and allow trading. Until it is done the account is listed here but nothing is watching it.' }
+    : s.key === 'report'
+      ? { ...s, p: 'Connected. Before anything else, here is how you have been trading after a loss — read from your own trades.' }
+      : s.key === 'name'
+        ? { ...s, p: 'Just a label so you can tell this account from the others. Connecting comes next.' }
+        : s
+));
+
 /*
  * MetaTrader: CONNECT FIRST, then pay (owner, 4 Dec 2026; MT_CONNECT_FIRST.md).
  * They connect, see their real balance and positions (MtConnectedProof), then
@@ -219,7 +231,8 @@ export default function SetupPage() {
   const paidReturn = params.get('checkout') === 'success';
   /* MetaTrader picked here, or the account being set up is MetaTrader. */
   const mtFlow = Boolean(slug && isMtVenue(venueFor(slug))) || ((!fresh || createdHere) && isMtAccount(selectedAccount));
-  const steps = mtFlow ? MT_STEPS : STEPS;
+  const deltaSignIn = !mtFlow && (slug || (!fresh && selectedAccount?.propFirmSlug)) === 'delta_india';
+  const steps = mtFlow ? MT_STEPS : deltaSignIn ? DELTA_SIGNIN_STEPS : STEPS;
   const done = useMemo(() => {
     const noGap = (k) => Boolean(g?.gaps) && !g.gaps.some((x) => x.key === k);
     /* On a fresh run the accounts they already have say nothing about the one
@@ -278,7 +291,7 @@ export default function SetupPage() {
         : user?.isTrial && !user?.trialAutoRenews
           ? 'Free trial on'
           : 'Trial started';
-  const labels = mtFlow ? MT_STEPS.map((s) => s.label) : STEPS.map((s) => (s.key === 'billing' ? billingLabel : s.label));
+  const labels = mtFlow ? MT_STEPS.map((s) => s.label) : steps.map((s) => (s.key === 'billing' ? billingLabel : s.label));
 
   const allDone = !fresh && done.every(Boolean);
   /* The name step has nothing to create for an existing account, unless this
@@ -429,7 +442,7 @@ export default function SetupPage() {
           returnTo={mtFlow ? undefined : 'setup'}
           keyConnected={!mtFlow && done[2]}
         />
-        <div style={sx('max-width:1220px;margin:-48px auto 40px')}><SetupVideoHelp venue={venue ? { slug: venueSlug, name: venue.name } : null} /><FounderHelp step="Choose plan" top={12} /></div>
+        <div style={sx('max-width:1220px;margin:-48px auto 40px')}><SetupVideoHelp venue={venue && !deltaSignIn ? { slug: venueSlug, name: venue.name } : null} /><FounderHelp step="Choose plan" top={12} /></div>
       </>
     );
   }
@@ -560,7 +573,7 @@ export default function SetupPage() {
               }}
               style={sx('padding:9px 13px;border:0;background:none;color:var(--ink-3);font-size:12.5px;font-weight:600;text-decoration:underline;cursor:pointer')}
             >
-              I&apos;ll connect the key later
+              {deltaSignIn ? "I'll connect later" : "I'll connect the key later"}
             </button>
           )}
           {/* The score step carries its own "Fix this" and "Skip". */}
@@ -584,7 +597,8 @@ export default function SetupPage() {
       <section className="nh" aria-label="Need a hand?">
         <p className="nh-head">Need a hand?</p>
         <div className="nh-grid">
-          <SetupVideoHelp compact venue={venue ? { slug: venueSlug, name: venue.name } : null} />
+          {/* Delta's own video is the API-key walkthrough; sign-in gets the general one. */}
+          <SetupVideoHelp compact venue={venue && !deltaSignIn ? { slug: venueSlug, name: venue.name } : null} />
           <FounderHelp compact step={step?.label} />
         </div>
       </section>

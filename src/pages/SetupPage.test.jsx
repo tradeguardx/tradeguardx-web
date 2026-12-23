@@ -101,7 +101,7 @@ describe('setup, as a page', () => {
     mount();
     fireEvent.click(await screen.findByText('Delta'));
     fireEvent.click(await screen.findByText('create account'));
-    fireEvent.click(await screen.findByText("I'll connect the key later"));
+    fireEvent.click(await screen.findByText("I'll connect later"));
     expect(await screen.findByText('billing step')).toBeTruthy();
   });
 
@@ -138,7 +138,7 @@ describe('setup, as a page', () => {
     mount();
     fireEvent.click(await screen.findByText('Delta'));
     fireEvent.click(await screen.findByText('create account'));
-    fireEvent.click(await screen.findByText("I'll connect the key later"));
+    fireEvent.click(await screen.findByText("I'll connect later"));
     await vi.waitFor(() => expect(guardCtx.refresh).toHaveBeenCalled());
     expect(screen.queryByText('revenge score step')).toBeNull();
   });
@@ -174,7 +174,7 @@ describe('setup, as a page', () => {
     fireEvent.click(await screen.findByText('create account'));
     expect(await screen.findByText('connect-flow embedded=true')).toBeTruthy();
     expect(screen.queryByText('billing step')).toBeNull();
-    fireEvent.click(screen.getByText("I'll connect the key later"));
+    fireEvent.click(screen.getByText("I'll connect later"));
     expect(toastInfo).toHaveBeenCalledWith('Your guard is off until your plan is active.');
   });
 
@@ -206,7 +206,7 @@ describe('setup, as a page', () => {
     mount();
     fireEvent.click(await screen.findByText('Delta'));
     fireEvent.click(await screen.findByText('create account'));
-    expect(await screen.findByText(/connect the key later/i)).toBeTruthy();
+    expect(await screen.findByText(/connect later/i)).toBeTruthy();
   });
 });
 
@@ -261,6 +261,17 @@ describe('resuming and the last step label', () => {
     mount('/dashboard/setup?venue=delta_india');
     expect(await screen.findByText(/connect-flow/)).toBeTruthy();
     expect(screen.queryByText('create account')).toBeNull();
+  });
+
+  it('Delta India: the step is "Connect Delta", with no talk of a key', async () => {
+    auth.user = { access: 'active', isTrial: false };
+    accountsCtx.accounts = [{ id: 'acc-1', name: 'Delta main', propFirmSlug: 'delta_india' }];
+    accountsCtx.selectedAccount = { id: 'acc-1', name: 'Delta main', propFirmSlug: 'delta_india' };
+    guardCtx.selected = { gaps: [{ key: 'key' }] };
+    mount('/dashboard/setup?venue=delta_india');
+    expect(await screen.findByRole('heading', { name: 'Connect your Delta account' })).toBeTruthy();
+    expect(screen.getAllByText('Connect Delta').length).toBeGreaterThan(0);
+    expect(screen.queryByText("I'll connect the key later")).toBeNull();
   });
 
   it('once the account is made, new=1 leaves the URL, so a reload on Connect stays on Connect', async () => {

@@ -35,6 +35,30 @@ function DeltaGlyph() {
   );
 }
 
+const WHAT_HAPPENS = [
+  'Delta opens its own sign-in page',
+  'Sign in, then allow trading for TradeGuardX',
+  'You land back here, connected',
+];
+
+/* The question before the press is "what happens when I click this?". On a
+   wide card it is answered in the space that was empty. */
+function WhatHappens() {
+  return (
+    <aside aria-label="What happens" style={sx('margin-top:16px;padding:2px 0 2px 22px;border-left:1px solid var(--line)')}>
+      <p style={sx("margin:0 0 12px;font:700 11px Manrope,sans-serif;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-3)")}>What happens</p>
+      <ol style={sx('margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:12px')}>
+        {WHAT_HAPPENS.map((t, i) => (
+          <li key={t} style={sx('display:flex;align-items:flex-start;gap:10px;font-size:12.5px;line-height:1.45;color:var(--ink-2)')}>
+            <span aria-hidden style={sx('flex:none;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--surface-2);border:1px solid var(--line);font:700 11px/1 Manrope,sans-serif;color:var(--ink-2)')}>{i + 1}</span>
+            {t}
+          </li>
+        ))}
+      </ol>
+    </aside>
+  );
+}
+
 export default function DeltaSsoConnectFlow({ accountId, accessToken, disabled = false, returnTo, onUseKey }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -81,7 +105,8 @@ export default function DeltaSsoConnectFlow({ accountId, accessToken, disabled =
 
       {/* Desktop: the body sits in the title's column (mark 42 + gap 12), so
           chips, button and small print share one left edge with the heading. */}
-      <div style={sx({ paddingLeft: phone ? 0 : 54 })}>
+      <div style={sx(phone ? '' : 'display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,280px);gap:28px;align-items:start;padding-left:54px')}>
+      <div style={sx('min-width:0')}>
 
       {/* The three things people actually worry about, answered at a glance.
           Neutral, never mint: in this product green means "done", and nothing
@@ -116,6 +141,8 @@ export default function DeltaSsoConnectFlow({ accountId, accessToken, disabled =
           <button type="button" onClick={onUseKey} style={sx('padding:0;border:0;background:none;color:var(--ink-2);font-size:12px;font-weight:700;text-decoration:underline;cursor:pointer')}>Use an API key instead</button>
         </p>
       )}
+      </div>
+      {!phone && <WhatHappens />}
       </div>
     </section>
   );

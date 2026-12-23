@@ -61,7 +61,8 @@ describe('the help popup on the connect step', () => {
     render(<MemoryRouter><ConnectKeyFlow /></MemoryRouter>);
     act(() => { vi.advanceTimersByTime(5000); });
     expect(popup()).toBeNull();
-    expect(screen.queryByText('Let’s finish this together')).toBeNull();
+    // The WhatsApp card under it stays.
+    expect(screen.getByText('Let’s finish this together')).toBeTruthy();
   });
 
   it('a sign-in connection says so, and "Sign in again" can be backed out of', async () => {
