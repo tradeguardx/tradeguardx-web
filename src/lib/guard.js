@@ -227,6 +227,7 @@ export function gapsOf({ account, connection, rules, notifications, entitled = t
       body: entitled
         ? `${signIn ? 'Delta is' : 'Your key is'} connected and verified — there is simply nothing for the engine to enforce. Switch on a rule and the guard arms itself.`
         : 'Nothing is enforced yet. Switch on a rule here, and switch the guard on to make it act.',
+      ...(signIn ? { sub: 'Delta is connected and verified. There is simply no rule for the engine to enforce — switch one on and the guard arms itself.' } : {}),
       cta: 'Choose rules',
       to: '/dashboard/rules',
     });
@@ -321,7 +322,7 @@ const SUB_FOR_GAP = {
   alerts: 'The guard acts either way. Without a channel it just will not be able to tell you when it does.',
 };
 
-export function describeGuard(guard, { on = 0, total = 0, gap = null, label = '', readOnly = false, entitled = true, lockReason = null, lockUntil = null } = {}) {
+export function describeGuard(guard, { on = 0, total = 0, gap = null, label = '', readOnly = false, entitled = true, lockReason = null, lockUntil = null, signIn = false } = {}) {
   switch (guard) {
     case GUARD.LOADING:
       // Deliberately says nothing about protection: we do not know yet, and a
@@ -353,7 +354,7 @@ export function describeGuard(guard, { on = 0, total = 0, gap = null, label = ''
         bandTitle: 'This account cannot trade until the lockout expires',
         bandBody: readOnly
           ? 'Rule edits and key changes are blocked while the lock runs, so you cannot undo it. But the key on this account is read-only — we cannot close anything you open in the meantime. Treat this as a promise to yourself, not a barrier.'
-          : 'Anything opened while the lock runs is force-closed on sight. Rule edits and key changes are blocked too, so the lock cannot be worked around.',
+          : `Anything opened while the lock runs is force-closed on sight. Rule edits and ${signIn ? 'connection' : 'key'} changes are blocked too, so the lock cannot be worked around.`,
         cta: 'See the countdown', to: '/dashboard/live', action: 'See countdown',
       };
     }
@@ -361,7 +362,7 @@ export function describeGuard(guard, { on = 0, total = 0, gap = null, label = ''
       return {
         pill: 'Armed', label: 'Armed', tone: 'mint', pillNote: `${on} rules enforcing`,
         title: on === 1 ? `Armed. 1 of your ${total} rules is watching every fill.` : `Armed. ${on} of your ${total} rules are watching every fill.`,
-        sub: `A trading-scope key is connected and the engine holds a live socket to ${label}. Break a rule and we cancel your orders, close your positions, then verify you are flat before we stop.`,
+        sub: `${signIn ? 'Delta is connected with trading access' : 'A trading-scope key is connected'} and the engine holds a live socket to ${label}. Break a rule and we cancel your orders, close your positions, then verify you are flat before we stop.`,
         showBand: false, bandTitle: '', bandBody: '', cta: '', to: '/dashboard/live', action: 'Manage',
       };
     case GUARD.WATCHING:
@@ -372,8 +373,8 @@ export function describeGuard(guard, { on = 0, total = 0, gap = null, label = ''
           title: 'Watching only. Your plan ended, so nothing is being enforced.',
           sub: 'Your trades and journal keep updating, and your rules are still here exactly as you left them. What has stopped is the acting: we will not cancel an order or close a position on this account while the plan is lapsed.',
           showBand: true,
-          bandTitle: 'The killswitch is off — this is not a key problem',
-          bandBody: 'Your API key is fine. Enforcement needs an active plan, and this one has run out. Restart it and the guard arms again on the next fill — nothing needs reconnecting.',
+          bandTitle: `The killswitch is off — this is not a ${signIn ? 'connection' : 'key'} problem`,
+          bandBody: `${signIn ? 'Your Delta connection is fine.' : 'Your API key is fine.'} Enforcement needs an active plan, and this one has run out. Restart it and the guard arms again on the next fill — nothing needs reconnecting.`,
           cta: 'See plans', to: '/dashboard/account/billing', action: 'See plans',
         };
       }

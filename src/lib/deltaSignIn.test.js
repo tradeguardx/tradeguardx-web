@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { usesDeltaSignIn } from './deltaSignIn';
-import { gapsOf } from './guard';
+import { GUARD, describeGuard, gapsOf } from './guard';
 
 describe('usesDeltaSignIn', () => {
   it('Delta India with nothing connected signs in; other venues never do', () => {
@@ -31,5 +31,18 @@ describe('the connect gap never says "key" to a Delta sign-in account', () => {
   it('a rejected API key on Delta India, and every other venue, still says key', () => {
     expect(keyGap({ status: 'failed', signedInWithDelta: false }).title).toBe('Your API key was rejected');
     expect(keyGap(null, { ...account, propFirmSlug: 'bybit' }).cta).toBe('Connect the key');
+  });
+});
+
+describe('status bars on a connected Delta sign-in account', () => {
+  it('the lock bar and the armed line do not mention a key', () => {
+    const locked = describeGuard(GUARD.LOCKED, { on: 2, total: 7, label: 'DelTest', lockReason: 'manual', signIn: true });
+    expect(locked.bandBody).toMatch(/Rule edits and connection changes are blocked too/);
+    expect(locked.bandBody).not.toMatch(/\bkey\b/i);
+    const armed = describeGuard(GUARD.ARMED, { on: 2, total: 7, label: 'DelTest', signIn: true });
+    expect(armed.sub).not.toMatch(/\bkey\b/i);
+  });
+  it('key accounts keep the key wording', () => {
+    expect(describeGuard(GUARD.LOCKED, { on: 2, total: 7, lockReason: 'manual' }).bandBody).toMatch(/key changes are blocked too/);
   });
 });

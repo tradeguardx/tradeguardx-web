@@ -851,7 +851,7 @@ export default function RulesTerminal() {
       };
     } else if (guardSel.enforcement === 'loading') {
       /* No verdict before data: the key and plan are still being checked. */
-      hero = { tone: 'neutral', icon: 'shield', word: 'Checking', big: `${onCount} of ${total}`, line: 'rules on. Checking your key\u2026' };
+      hero = { tone: 'neutral', icon: 'shield', word: 'Checking', big: `${onCount} of ${total}`, line: `rules on. Checking your ${usesDeltaSignIn(selectedAccount?.propFirmSlug, guardSel?.connection) ? 'connection' : 'key'}\u2026` };
     } else if (guardSel.enforcement === 'watching') {
       hero = guardSel.readOnly
         ? {
@@ -1038,7 +1038,8 @@ const SetupGate = forwardRef(function SetupGate({ lifeId, keyState, signIn = fal
       style={{ marginBottom: 18 }}
     >
       <ol aria-label="Setup progress" style={sx('margin:14px 0 0;padding:0;list-style:none;display:flex;gap:6px;max-width:420px')}>
-        {SETUP_STEP_NAMES.map((name, i) => {
+        {SETUP_STEP_NAMES.map((stepName, i) => {
+          const name = signIn && stepName === 'Key' ? 'Delta' : stepName;
           const done = i < c.step - 1;
           const here = i === c.step - 1;
           return (

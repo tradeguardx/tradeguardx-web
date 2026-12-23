@@ -137,7 +137,7 @@ function Timeline({ items, dayStart = null, currency, keyLive, onNavigate }) {
       <div style={sx('padding:40px 24px;text-align:center')}>
         <div style={sx('width:44px;height:44px;margin:0 auto;border-radius:12px;display:grid;place-items:center;background:var(--surface-2);color:var(--ink-3)')}><Icon name="check" size={18} /></div>
         <p style={sx('margin:12px auto 0;max-width:34ch;font-size:13px;line-height:1.55;color:var(--ink-3)')}>
-          {keyLive === false ? 'No key is connected, so nothing on this account is being watched.' : 'No trades in the last 24 hours. Every trade and every lock lands here, with why.'}
+          {keyLive === false ? 'This account is not connected, so nothing on it is being watched.' : 'No trades in the last 24 hours. Every trade and every lock lands here, with why.'}
         </p>
       </div>
     );

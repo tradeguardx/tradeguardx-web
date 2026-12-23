@@ -105,7 +105,7 @@ const fmtDay = (d) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'sh
  * 4 Dec 2026, US dollars elsewhere), the MT pass in the Trial Plan row, the MT protections, no setup steps, no
  * coupons or offers (MT checkout takes none), checkout per MT account.
  */
-export default function BillingStep({ onStarted, setupCta, stepsDone: stepsDoneIn, onBack, revenge, passUntil = null, mt = null, stepNames = STEP_NAMES, confirming = false, returnTo, keyConnected = false, rail = true }) {
+export default function BillingStep({ onStarted, setupCta, stepsDone: stepsDoneIn, onBack, revenge, passUntil = null, mt = null, stepNames = STEP_NAMES, confirming = false, returnTo, keyConnected = false, signIn = false, rail = true }) {
   /* Setup passes its own step names and position (MetaTrader pays at step 3). */
   const names = stepNames;
   const last = names.length - 1;
@@ -586,10 +586,10 @@ export default function BillingStep({ onStarted, setupCta, stepsDone: stepsDoneI
           <NoticeCard
             title="Your guard is off."
             body={keyConnected
-              ? 'Your key is connected, but nothing is enforced until you finish this step.'
+              ? `${signIn ? 'Delta is' : 'Your key is'} connected, but nothing is enforced until you finish this step.`
               : stepsDone === 0
                 ? 'You can choose your plan now. Your guard switches on once you add an account and connect its key.'
-                : 'You can choose your plan now. Your guard switches on once your key is connected.'}
+                : `You can choose your plan now. Your guard switches on once ${signIn ? 'Delta' : 'your key'} is connected.`}
           />
         </div>
       )}
@@ -1091,7 +1091,7 @@ export default function BillingStep({ onStarted, setupCta, stepsDone: stepsDoneI
                 ) : isPass ? (
                   <p data-free-trial-note="1" style={{ margin: '12px 0 0', fontSize: 11.5, lineHeight: 1.55, color: 'var(--ink-2)', textAlign: 'left' }}>
                     No card, no AutoPay, nothing to cancel. Your free {freeTrialDays === 1 ? 'day' : `${freeTrialDays} days`} starts{' '}
-                    {mt ? 'now and covers this MetaTrader account' : keyConnected ? 'now, and your key is already connected, so the guard is on straight away' : 'now'}.
+                    {mt ? 'now and covers this MetaTrader account' : keyConnected ? `now, and ${signIn ? 'Delta' : 'your key'} is already connected, so the guard is on straight away` : 'now'}.
                     {' '}When it ends, your guard switches off until you choose a plan. Your rules stay saved. One free trial per person.
                   </p>
                 ) : (

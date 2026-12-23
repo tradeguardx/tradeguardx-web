@@ -277,6 +277,8 @@ const DESCRIPTIONS = {
 };
 function describe(pf) {
   const id = String(pf.brokerId);
+  // Delta India signs in on Delta's own page (23 Dec 2026); Global still uses a key.
+  if (id === 'delta_india') return 'Crypto futures · sign in, no API key';
   const key = Object.keys(DESCRIPTIONS).find((k) => id === k || id.startsWith(`${k}_`) || id.startsWith(`${k}-`));
   return key ? DESCRIPTIONS[key] : venueFor(pf.brokerId)?.pickerNote ?? '';
 }

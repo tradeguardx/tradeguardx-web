@@ -423,7 +423,7 @@ export function GuardProvider({ children, fastLive = true }) {
         pendingLock: lockUntil ? null : activePending(account?.pendingLock ?? null, now),
         keptRemainingMs: lockUntil ? 0 : Math.max(0, (pendingEndsAt(activePending(account?.pendingLock ?? null, now)) ?? now) - now),
         lockRemainingMs: lockUntil ? Math.max(0, lockUntil - now) : 0,
-        describe: describeGuard(guard, { on, total, gap: gaps[0] ?? null, label: account?.name ?? '', readOnly: slice.connection?.status === 'active' && slice.connection?.enforcementCapable === false, entitled, lockReason: account?.cooldownReason ?? null, lockUntil }),
+        describe: describeGuard(guard, { on, total, gap: gaps[0] ?? null, signIn: usesDeltaSignIn(account?.propFirmSlug, slice.connection), label: account?.name ?? '', readOnly: slice.connection?.status === 'active' && slice.connection?.enforcementCapable === false, entitled, lockReason: account?.cooldownReason ?? null, lockUntil }),
         copy: enforcementCopy(enforcement),
         setupDone: gaps.filter((g) => g.key !== 'alerts').length === 0,
         // Read-only describes a CONNECTED key that cannot act. A disconnected

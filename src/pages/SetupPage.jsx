@@ -441,6 +441,7 @@ export default function SetupPage() {
           confirming={seatPending}
           returnTo={mtFlow ? undefined : 'setup'}
           keyConnected={!mtFlow && done[2]}
+          signIn={deltaSignIn}
         />
         <div style={sx('max-width:1220px;margin:-48px auto 40px')}><SetupVideoHelp venue={venue && !deltaSignIn ? { slug: venueSlug, name: venue.name } : null} /><FounderHelp step="Choose plan" top={12} /></div>
       </>
@@ -550,7 +551,7 @@ export default function SetupPage() {
       ) : (
         /* No account to read yet: never a dead end — the way on is still here. */
         <div style={sx('display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:13.5px;color:var(--ink-3)')}>
-          <span>Your score appears here once an account’s key is connected.</span>
+          <span>{deltaSignIn ? 'Your score appears here once Delta is connected.' : 'Your score appears here once an account’s key is connected.'}</span>
           <button type="button" onClick={afterReport} style={sx('padding:10px 16px;border:1px solid var(--ink);border-radius:10px;background:var(--ink);color:var(--surface);font-size:12.5px;font-weight:700;cursor:pointer')}>Continue</button>
         </div>
       ))}
