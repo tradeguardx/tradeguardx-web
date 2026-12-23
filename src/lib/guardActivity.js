@@ -14,6 +14,7 @@
  * behaviour changes there, change it here.
  */
 import { fmtMoney } from './session';
+import { riskIsFlat } from './riskMode';
 import { tradeStatusOf } from './tradeStatus';
 
 const LOCK_TYPES = new Set([
@@ -47,6 +48,10 @@ export function whyOf(status, trade, { currency = 'USD' } = {}) {
     case 'blocked':
       return 'You opened this while the account was locked, so it was closed straight away. It does not count as a trade.';
     case 'risk':
+      // A flat limit (23 Dec 2026): the engine reports the amount, not a percentage.
+      if (num(c.thresholdAmount) != null && num(c.lossAtStop) != null) {
+        return `Its stop-loss would have lost ${money(c.lossAtStop)}, over your ${money(c.thresholdAmount)} risk-per-trade limit, so it was closed.`;
+      }
       return num(c.lossPct) != null && num(c.thresholdPct) != null
         ? `Its stop-loss would have lost ${pct(c.lossPct)} of your account, over your ${pct(c.thresholdPct)} risk-per-trade limit, so it was closed.`
         : status.hint;
@@ -233,12 +238,19 @@ export function ruleExplainers(bundle, { currency = 'USD', equity = null, resetL
           ? `Trade 1 closes at −${m(0.5)} → 1 loss in a row → locked for ${softH}h. Even a −${m(0.01)} close would do it, so a limit of 1 locks you after any losing trade.`
           : `Trade 1 −${m(1.2)}, trade 2 −${m(0.8)}${soft > 2 ? `, … trade ${soft} −${m(0.3)}` : ''} → ${soft} losses in a row → locked for ${softH}h. Had trade 2 been a win, the count would have gone back to 0.`;
     } else if (slug === 'risk-per-trade') {
-      const p = Number(c.maxRiskPct);
-      if (!(p > 0)) continue;
       const alert = String(c.onBreach ?? 'close') === 'alert';
-      const allowed = r2((base * p) / 100);
-      how = `Checks any position that has a stop-loss: loss if the stop is hit = (entry − stop) × size. If that is more than ${pct(p)} of your account, ${alert ? 'you get an alert and nothing is closed' : 'the position is closed straight away, so you lose a little now instead of the full amount at the stop'}. Trades with no stop are left to the stop-loss alert.`;
-      example = `With ${baseNote} of ${m(base)}, ${pct(p)} is ${m(allowed)}. A trade whose stop would lose ${m(r2(allowed * 1.5))} is ${alert ? 'flagged with an alert' : 'closed'}; one whose stop would lose ${m(r2(allowed * 0.6))} is left alone.`;
+      if (riskIsFlat(c)) {
+        const flat = Number(c.maxRiskAmount);
+        if (!(flat > 0)) continue;
+        how = `Checks any position that has a stop-loss: loss if the stop is hit = (entry − stop) × size. If that is more than ${m(flat)}, ${alert ? 'you get an alert and nothing is closed' : 'the position is closed straight away'}. Positions without a stop-loss are not checked by this rule.`;
+        example = `A trade whose stop would lose ${m(r2(flat * 1.5))} is ${alert ? 'flagged with an alert' : 'closed'}; one whose stop would lose ${m(r2(flat * 0.6))} is left alone.`;
+      } else {
+        const p = Number(c.maxRiskPct);
+        if (!(p > 0)) continue;
+        const allowed = r2((base * p) / 100);
+        how = `Checks any position that has a stop-loss: loss if the stop is hit = (entry − stop) × size. If that is more than ${pct(p)} of your account, ${alert ? 'you get an alert and nothing is closed' : 'the position is closed straight away, so you lose a little now instead of the full amount at the stop'}. Trades with no stop are left to the stop-loss alert.`;
+        example = `With ${baseNote} of ${m(base)}, ${pct(p)} is ${m(allowed)}. A trade whose stop would lose ${m(r2(allowed * 1.5))} is ${alert ? 'flagged with an alert' : 'closed'}; one whose stop would lose ${m(r2(allowed * 0.6))} is left alone.`;
+      }
     } else if (slug === 'stop-loss-alert') {
       const secs = num(c.alertDelaySeconds) ?? 30;
       how = `If a position has no stop-loss ${secs} seconds after it opens, you get an alert. Nothing is closed.`;

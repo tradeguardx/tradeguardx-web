@@ -1,5 +1,6 @@
 import { currencySymbol, fmtMoney } from './session';
 import { dayKey, getUserZone } from './userZone';
+import { riskIsFlat } from './riskMode';
 
 /**
  * Real trades → the four share cards and the four reel stories.
@@ -176,7 +177,11 @@ const RULE_CHIP = {
    * the card is making. Anything that big is not a risk-per-trade setting, so
    * the chip comes off rather than going out wrong.
    */
-  'risk-per-trade': (v) => {
+  'risk-per-trade': (v, sym) => {
+    if (riskIsFlat(v)) {
+      const a = Number(v.maxRiskAmount);
+      return { k: 'Risk / trade', v: a > 0 ? `${sym}${n(a)}` : null, c: '#b191fb' };
+    }
     const p = Number(v.maxRiskPct);
     return { k: 'Risk / trade', v: p > 0 && p < MAX_SANE_RISK_PCT ? `${p}%` : null, c: '#b191fb' };
   },

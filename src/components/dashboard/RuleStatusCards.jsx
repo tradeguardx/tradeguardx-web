@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { riskIsFlat } from '../../lib/riskMode';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { fetchTradingAccounts } from '../../api/tradingAccountsApi';
@@ -134,6 +135,11 @@ export function computeRule(slug, cfg, live, balance, fmt) {
       };
     }
     case 'risk-per-trade': {
+      if (riskIsFlat(cfg)) {
+        const flat = n(cfg?.maxRiskAmount);
+        if (flat == null || flat <= 0) return { trigger: 'Set, but no amount configured.', tone: 'muted' };
+        return { trigger: `Auto-closes a trade risking over ${fmt(flat)}`, status: 'A fixed amount per trade', tone: 'ok' };
+      }
       const pct = n(cfg?.maxRiskPct);
       if (pct == null || pct <= 0) return { trigger: 'Set, but no risk % configured.', tone: 'muted' };
       const amount = equity != null ? equity * (pct / 100) : null;

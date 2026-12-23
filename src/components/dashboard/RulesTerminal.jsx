@@ -9,6 +9,7 @@ import { useCooldown } from '../../hooks/useCooldown';
 import { useGuard, useSelectedLiveRow } from '../../context/GuardContext';
 import { ruleLockNow } from '../../lib/guard';
 import { keyStateOf } from '../../lib/lifecycle';
+import { riskIsFlat } from '../../lib/riskMode';
 import { usesDeltaSignIn } from '../../lib/deltaSignIn';
 import { Icon, RULE_GLYPH, ICON, ruleAccent } from './shell/icons';
 import { sx } from './shell/sx';
@@ -47,9 +48,15 @@ function buildFields(template, instance) {
   const cfg = instance?.config && typeof instance.config === 'object' && !Array.isArray(instance.config)
     ? instance.config
     : {};
+  const has = (k) => Object.prototype.hasOwnProperty.call(cfg, k);
+  /* A mode the trader picks (`selectable`, e.g. risk per trade: % or a flat
+     amount). A rule saved before the mode existed has no `mode`, so read it
+     from the limit it did save: showing the other one would put a number on
+     screen the engine is not enforcing. */
+  const savedMode = raw.find((f) => f.showWhen?.key === 'mode' && has(f.key))?.showWhen.equals;
   return raw.map((f) => ({
     ...f,
-    value: Object.prototype.hasOwnProperty.call(cfg, f.key) ? cfg[f.key] : f.value,
+    value: has(f.key) ? cfg[f.key] : f.key === 'mode' && f.selectable && savedMode ? savedMode : f.value,
   }));
 }
 
@@ -87,7 +94,8 @@ const RULE_DOCS = {
   'risk-per-trade': {
     summary: 'Caps how much any single trade can risk, based on where your stop-loss sits. Stops one oversized bet from doing outsized damage.',
     how: [
-      'For each open position, it computes the loss your stop-loss implies as a percentage of equity.',
+      'For each open position, it computes the loss your stop-loss implies.',
+      'Set the limit as a percentage of your balance or as a flat amount.',
       'Uses the contract size and mark price, so the risk figure is accurate for the contract you actually hold.',
       'Only affects the offending position — the rest of your account is untouched.',
     ],
@@ -163,7 +171,8 @@ const SUMMARY_FORMATTERS = {
     return `${target} target · locks once you are flat`;
   },
   'max-total-loss': (v) => `${v.maxDrawdownPct}% max drawdown`,
-  'risk-per-trade': (v) => `${v.maxRiskPct}% of equity · rejects oversized orders`,
+  'risk-per-trade': (v, sym = '$') =>
+    riskIsFlat(v) ? `${sym}${n$(v.maxRiskAmount)} a trade · rejects oversized orders` : `${v.maxRiskPct}% of equity · rejects oversized orders`,
   'max-trades-day': (v) => {
     const n = Number(v.maxTrades);
     return `${v.maxTrades} per session${Number.isFinite(n) ? ` · rejects the ${ordinal(n + 1)} order` : ''}`;
@@ -315,14 +324,17 @@ function RuleRow({ rule, accessToken, tradingAccountId, isRetail, onSaved, coole
   const [cancelling, setCancelling] = useState(false);
   const [editing, setEditing] = useState(false);
   const hasMode = rule.fields.some((f) => f.key === 'mode');
+  /* Risk per trade lets the trader choose % or a flat amount (23 Dec 2026);
+     every other rule's mode stays pinned by venue. */
+  const modeSelectable = rule.fields.some((f) => f.key === 'mode' && f.selectable);
   const [values, setValues] = useState(() => {
     const base = rule.fields.reduce((acc, f) => ({ ...acc, [f.key]: f.value }), {});
     // Mode is pinned, never user-selectable: retail states limits in dollars,
     // prop firms in percent of account size.
-    if (hasMode) base.mode = isRetail ? 'amount' : 'percent';
+    if (hasMode && !modeSelectable) base.mode = isRetail ? 'amount' : 'percent';
     return base;
   });
-  const visibleFields = rule.fields.filter((f) => f.key !== 'mode' && (!f.showWhen || values[f.showWhen.key] === f.showWhen.equals));
+  const visibleFields = rule.fields.filter((f) => (f.key !== 'mode' || modeSelectable) && (!f.showWhen || values[f.showWhen.key] === f.showWhen.equals));
 
   const configFromValues = () => {
     const relevant = new Set(rule.fields.filter((f) => !f.showWhen || values[f.showWhen.key] === f.showWhen.equals).map((f) => f.key));
@@ -366,6 +378,12 @@ function RuleRow({ rule, accessToken, tradingAccountId, isRetail, onSaved, coole
     if ((rule.templateSlug ?? rule.id) === 'daily-profit-target' && targetActionOf(values) === 'trail') {
       const check = profitLockSettings(configFromValues());
       if (check.error) { toast.error('Check the amounts', check.error); return; }
+    }
+    // A blank limit is a rule that is on and stops nothing (the engine skips it).
+    if ((rule.templateSlug ?? rule.id) === 'risk-per-trade') {
+      const cfg = configFromValues();
+      const limit = Number(riskIsFlat(cfg) || cfg.mode === 'amount' ? cfg.maxRiskAmount : cfg.maxRiskPct);
+      if (!(limit > 0)) { toast.error('Enter a limit', cfg.mode === 'amount' ? 'Type the most you want to risk on one trade.' : 'Type the % of your balance you want to risk on one trade.'); return; }
     }
     setBusy(true);
     try {
@@ -775,7 +793,7 @@ export default function RulesTerminal() {
   const ruleOf = (id) => availableRules.find((r) => r.id === id) ?? null;
   const valuesOf = (r) => {
     const v = Object.fromEntries((r?.fields ?? []).map((f) => [f.key, f.value]));
-    if ((r?.fields ?? []).some((f) => f.key === 'mode')) v.mode = bundle?.isRetail ? 'amount' : 'percent';
+    if ((r?.fields ?? []).some((f) => f.key === 'mode' && !f.selectable)) v.mode = bundle?.isRetail ? 'amount' : 'percent';
     return v;
   };
   const loaded = Boolean(bundle) && !showSkeleton;
