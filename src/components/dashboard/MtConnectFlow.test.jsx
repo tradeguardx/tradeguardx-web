@@ -152,9 +152,8 @@ describe('MtConnectFlow', () => {
     // Real servers only (owner, 5 Dec 2026): no demo chips.
     expect(document.querySelector('[data-mt-servers-demo]')).toBeNull();
     expect(screen.queryByRole('button', { name: 'Exness-MT5Trial12' })).toBeNull();
-    // Every plain Exness MT5 server is a chip without opening anything (24 Dec 2026).
+    // The low-numbered plain Exness MT5 servers show without opening anything (24 Dec 2026).
     expect(screen.getByRole('button', { name: 'Exness-MT5Real9' })).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Exness-MT5Real19' })).toBeTruthy();
     expect(document.querySelector('[data-mt-trust]').textContent).toMatch(/never to us/);
   });
 

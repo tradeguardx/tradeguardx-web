@@ -266,9 +266,10 @@ export default function MtBrokerServerPicker({ accessToken, accountId, platform,
         <div data-mt-servers-real style={sx('display:flex;flex-direction:column;gap:14px;margin-top:14px')}>
           {groupsShown.map((g, gi) => {
             // The chosen server is never folded away (typed "XMGlobal-MT5 20" sat past the sixth chip).
-            // The first group is always open: Exness-MT5Real9 sat behind "+11 more" (24 Dec 2026).
-            const open = gi === 0 || Boolean(q) || openGroups.includes(g.key) || g.items.length <= PER_GROUP + 1 || g.items.some((i) => i.server === typed);
-            const shown = open ? g.items : g.items.slice(0, PER_GROUP);
+            // The first group shows twice as many: Exness-MT5Real9 sat behind "+11 more" (24 Dec 2026).
+            const per = gi === 0 ? PER_GROUP * 2 : PER_GROUP;
+            const open = Boolean(q) || openGroups.includes(g.key) || g.items.length <= per + 1 || g.items.some((i) => i.server === typed);
+            const shown = open ? g.items : g.items.slice(0, per);
             return (
               <div key={g.key}>
                 {groups.length > 1 && (
