@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { sx } from '../../components/dashboard/shell/sx';
 import { COUPON_REFUSAL } from '../../components/dashboard/billing/billingContent';
 import { discountWording, offerLabel } from '../../lib/siteOffer';
@@ -9,7 +8,6 @@ import { discountWording, offerLabel } from '../../lib/siteOffer';
  */
 export default function SubscribeDiscount({ discount }) {
   const { offer, offerCode, coupon, setCoupon, typed, checked, refusal, apply, checking, best, invitedName } = discount;
-  const [open, setOpen] = useState(false);
   const showOffer = !typed && offerCode && best;
   /* Applied: the field locks and the button takes the code off (owner, 16 Nov 2026). */
   const locked = Boolean(typed && checked && best);
@@ -24,7 +22,8 @@ export default function SubscribeDiscount({ discount }) {
         </div>
       )}
 
-      {open || coupon ? (
+      {/* Always open (owner, 24 Dec 2026): a "Have a coupon?" link was too easy to miss. */}
+      {(
         <div style={sx('margin-top:10px')}>
           <label htmlFor="subscribe-coupon" style={sx('display:block;margin-bottom:6px;font-size:11.5px;color:var(--ink-faint)')}>
             {invitedName ? <span data-invited-by style={sx('color:var(--mint);font-weight:600')}>Referral from {invitedName}</span> : 'Coupon code'}
@@ -75,10 +74,6 @@ export default function SubscribeDiscount({ discount }) {
             <p style={sx('margin:7px 0 0;font-size:11.5px;line-height:1.45;color:var(--ink-faint)')}>Press Apply to see the new price.</p>
           )}
         </div>
-      ) : (
-        <button type="button" onClick={() => setOpen(true)} style={sx('margin-top:10px;padding:0;border:0;background:none;color:var(--ink-3);font-size:12px;font-weight:600;text-decoration:underline')}>
-          Have a coupon?
-        </button>
       )}
     </div>
   );

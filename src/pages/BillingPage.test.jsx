@@ -164,7 +164,7 @@ describe('Plan & billing, case by case', () => {
     it('takes a typed code and reprices', async () => {
       validate.mockResolvedValue({ valid: true, code: 'SAVE10', percentOff: 10, cycles: null });
       show('te', lapsed);
-      fireEvent.click(await screen.findByRole('button', { name: 'Have a coupon?' }));
+      await screen.findByLabelText(/Coupon code|Referral from/);
       fireEvent.change(screen.getByLabelText('Coupon code'), { target: { value: 'save10' } });
       fireEvent.click(screen.getByRole('button', { name: 'Apply' }));
       const good = await screen.findAllByRole('button', { name: 'Subscribe · ₹1,169' });
@@ -175,7 +175,7 @@ describe('Plan & billing, case by case', () => {
     it('a refused code is not sent, so checkout can still apply the offer', async () => {
       validate.mockResolvedValue({ valid: false, reason: 'UNKNOWN' });
       show('te', lapsed);
-      fireEvent.click(await screen.findByRole('button', { name: 'Have a coupon?' }));
+      await screen.findByLabelText(/Coupon code|Referral from/);
       fireEvent.change(screen.getByLabelText('Coupon code'), { target: { value: 'NOPE' } });
       fireEvent.click(screen.getByRole('button', { name: 'Apply' }));
       expect(await screen.findByText('We don’t recognise that code.')).toBeTruthy();
@@ -188,7 +188,7 @@ describe('Plan & billing, case by case', () => {
       siteOffer.value = OFFER;
       show('pg', { user: { access: 'expired' }, subscription: { status: 'past_due' } });
       await screen.findAllByRole('button', { name: /^Pay / });
-      expect(screen.queryByRole('button', { name: 'Have a coupon?' })).toBeNull();
+      expect(screen.queryByLabelText('Coupon code')).toBeNull();
       expect(validate).not.toHaveBeenCalled();
     });
   });
