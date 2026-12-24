@@ -24,8 +24,8 @@ const crit = (b) => String(b?.severity).toLowerCase() === 'critical';
 const VIEWS = {
   daily_loss_exceeded: () => ({ icon: 'down', kicker: 'Limit hit', tone: 'red', title: 'Daily loss limit hit', head: (a) => `Daily loss limit hit on ${a}`, go: LIVE, share: true }),
   daily_loss_warning: () => ({ icon: 'down', kicker: 'Warning', tone: 'amber', title: 'Daily loss: getting close', head: (a) => `Daily loss limit: getting close on ${a}`, go: OPEN_LIVE }),
-  position_exit_loss: () => ({ icon: 'down', kicker: 'Positions closed', tone: 'amber', title: 'Exit at loss: positions closed', head: (a) => `Exit at loss reached on ${a}`, go: OPEN_LIVE }),
-  position_exit_profit: () => ({ icon: 'target', kicker: 'Positions closed', tone: 'mint', title: 'Exit at profit: positions closed', head: (a) => `Exit at profit reached on ${a}`, go: OPEN_LIVE }),
+  position_exit_loss: () => ({ icon: 'down', kicker: 'Positions closed', tone: 'amber', title: 'Combined SL hit: positions closed', head: (a) => `Combined SL hit on ${a}`, go: OPEN_LIVE }),
+  position_exit_profit: () => ({ icon: 'target', kicker: 'Positions closed', tone: 'mint', title: 'Combined TP hit: positions closed', head: (a) => `Combined TP hit on ${a}`, go: OPEN_LIVE }),
   max_trades_day_lockout: () => ({ icon: 'limit', kicker: 'Limit hit', tone: 'red', title: 'Trade limit reached', head: (a) => `Trade limit reached on ${a}`, go: LIVE, share: true }),
   max_trades_day_exceeded: () => ({ icon: 'limit', kicker: 'Over your cap', tone: 'amber', title: 'More trades than your daily cap', head: (a) => `More trades than your daily cap on ${a}`, go: RULES }),
   consecutive_losses_exceeded: () => ({ icon: 'streak', kicker: 'Locked', tone: 'red', title: 'Losing streak: locked', head: (a) => `Losing streak: ${a} is locked`, go: LIVE, share: true }),

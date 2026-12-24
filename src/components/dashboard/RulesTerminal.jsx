@@ -38,7 +38,7 @@ const REF_PLAIN = {
   'risk-per-trade': 'Measured from entry to your stop. Without a stop we cannot size the risk, so this rule leans on stop loss protection being on.',
   'max-total-loss': 'Peak-to-trough across the whole account, not just today. This one is not finished — right now it alerts rather than closes, and we would rather say so.',
   'max-trades-day': 'A trade counter is the cheapest revenge-trading brake there is. Hitting the cap locks the account for the rest of the session.',
-  'position-exit': 'Adds up all your open positions and closes them together at your number.',
+  'position-exit': 'One stop-loss and take-profit for all your open positions added up. We close them all together.',
   'close-after-losses': 'Two tiers. Three losses in a row buys you a short forced break; five means the day is over. The soft tier is the one that changes behaviour.',
 };
 // Rules whose enforcement is alert-only today (the engine does not close for them).
@@ -194,8 +194,8 @@ const SUMMARY_FORMATTERS = {
     `${riskIsFlat(v) ? `${sym}${n$(v.maxRiskAmount)} a trade` : `${v.maxRiskPct}% of equity`} · ${v.onBreach === 'alert' ? 'alerts you on a bigger trade' : 'closes a bigger trade'}`,
   'position-exit': (v, sym = '$') => {
     const ok = (x) => x !== '' && x != null && Number(x) > 0;
-    const parts = [ok(v.exitLossAmount) ? `loss ${sym}${n$(v.exitLossAmount)}` : null, ok(v.exitProfitAmount) ? `profit ${sym}${n$(v.exitProfitAmount)}` : null].filter(Boolean);
-    return parts.length ? `closes all positions together at ${parts.join(' or ')} · no lock` : 'closes all your positions together at a loss or profit you set · no lock';
+    const parts = [ok(v.exitLossAmount) ? `SL ${sym}${n$(v.exitLossAmount)}` : null, ok(v.exitProfitAmount) ? `TP ${sym}${n$(v.exitProfitAmount)}` : null].filter(Boolean);
+    return parts.length ? `${parts.join(' · ')} · all positions together · no lock` : 'one SL and TP for all positions together · no lock';
   },
   'max-trades-day': (v) => {
     const n = Number(v.maxTrades);
@@ -264,7 +264,7 @@ function ProfitLockPreview({ values, sym }) {
 }
 
 /**
- * "Exit at loss or profit" in the trader's own numbers. The name alone does
+ * "Combined SL & TP" in the trader's own numbers. The name alone does
  * not say that the legs are ADDED UP, which is the whole point for a hedge.
  */
 export function positionExitExample(values, sym = '$') {
@@ -350,7 +350,7 @@ function RuleRow({ rule, accessToken, tradingAccountId, isRetail, onSaved, coole
   const sym = currencySymbol(currency);
   const toast = useToast();
   const isOn = rule.enabled;
-  /* "Exit at loss or profit" manages the positions open now; it is not a limit
+  /* "Combined SL & TP" manages the positions open now; it is not a limit
      set for the day. The rule lock does not hold it (the server agrees), so
      it stays editable while the other rules show their lock. */
   const free = outsideRuleLock(rule.templateSlug ?? rule.id);
