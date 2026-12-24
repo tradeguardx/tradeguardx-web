@@ -178,8 +178,9 @@ describe('dashboard shell', () => {
     expect(screen.getByTitle('Turn this rule off')).toBeTruthy();
     expect(screen.getByTitle('Turn this rule on')).toBeTruthy();
     screen.getByText('Max trades per day').click();
-    await waitFor(() => expect(screen.getByText(/This rule is off, so nothing here is happening/)).toBeTruthy());
-    expect(screen.getByText('Runs on our servers, not in your browser')).toBeTruthy();
+    await waitFor(() => expect(screen.getByText(/Off\. You can turn it on any time/)).toBeTruthy());
+    // One line per card: the repeated "Runs on our servers" line is gone (24 Dec 2026).
+    expect(screen.queryByText('Runs on our servers, not in your browser')).toBeNull();
   });
 
   it('renders the Economic calendar: in Protect nav, hero, all time variants, five ACTUAL states, empty day', async () => {

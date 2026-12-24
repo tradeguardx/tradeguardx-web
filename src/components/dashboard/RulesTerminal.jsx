@@ -32,14 +32,14 @@ import { profitLockExamples, profitLockSettings, TARGET_ACTIONS, targetActionOf 
 // Reference plain-English copy per rule (line 2456–2462). Rules the catalog
 // adds beyond these seven fall back to their docs summary.
 const REF_PLAIN = {
-  'daily-loss': 'We watch realised plus unrealised loss on the day. At the warning number you get a ping; at the hard number we cancel orders, close positions and lock the account until tomorrow.',
-  'daily-profit-target': 'The opposite job: once you are properly up, we close the day so you stop handing it back. The account locks until the next reset and the gain is kept.',
-  'stop-loss-alert': 'A position with no stop is the single most expensive habit there is. We give you a short grace period to add one, then alert.',
-  'risk-per-trade': 'Measured from entry to your stop. Without a stop we cannot size the risk, so this rule leans on stop loss protection being on.',
-  'max-total-loss': 'Peak-to-trough across the whole account, not just today. This one is not finished — right now it alerts rather than closes, and we would rather say so.',
-  'max-trades-day': 'A trade counter is the cheapest revenge-trading brake there is. Hitting the cap locks the account for the rest of the session.',
+  'daily-loss': 'Counts closed and open loss for the day. At your limit we close everything and lock until the reset.',
+  'daily-profit-target': 'Once you reach your target, the day locks so the profit is kept.',
+  'stop-loss-alert': 'Alerts you when a trade still has no stop-loss after this time.',
+  'risk-per-trade': 'Risk is measured from your entry to your stop-loss.',
+  'max-total-loss': 'Measures the drop from your account’s highest point, across all days.',
+  'max-trades-day': 'After this many trades, the day locks until the reset.',
   'position-exit': 'One stop-loss and take-profit for all your open positions added up. We close them all together.',
-  'close-after-losses': 'Two tiers. Three losses in a row buys you a short forced break; five means the day is over. The soft tier is the one that changes behaviour.',
+  'close-after-losses': 'A short break after a few losses in a row, a longer lock after more.',
 };
 // Rules whose enforcement is alert-only today (the engine does not close for them).
 const PARTIAL = new Set(['max-total-loss', 'stop-loss-alert']);
@@ -473,7 +473,7 @@ function RuleRow({ rule, accessToken, tradingAccountId, isRetail, onSaved, coole
   const glyph = RULE_GLYPH[slug] ?? ICON.rules;
   const lossPlain = slug === 'close-after-losses' ? lossStreakPlain(values) : null;
   const plain = lossPlain || (slug === 'daily-profit-target' && rule.fields.some((f) => f.key === 'targetAction')
-    ? `Every option locks your account until the daily reset, so a good day stays good. They differ in when it locks and whether we close open trades. ${TARGET_ACTIONS[targetActionOf(values)].note}`
+    ? TARGET_ACTIONS[targetActionOf(values)].note
     : null) || REF_PLAIN[slug] || (RULE_DOCS[slug] ? `${RULE_DOCS[slug].summary} ${RULE_DOCS[slug].trigger}` : rule.description);
   const summary = ruleSummaryLine(rule.id, values, rule.description, sym);
 
@@ -583,14 +583,9 @@ function RuleRow({ rule, accessToken, tradingAccountId, isRetail, onSaved, coole
           {slug === 'daily-profit-target' && targetActionOf(values) === 'trail' && <ProfitLockPreview values={values} sym={sym} />}
           {slug === 'position-exit' && <PositionExitExample values={values} sym={sym} />}
 
-          <div style={sx('display:flex;align-items:center;gap:8px;font-size:12px;color:var(--ink-3);margin-bottom:14px')}>
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" style={{ color: 'var(--ink-faint)' }}><circle cx="12" cy="12" r="9" /><path d="M12 8v4l3 2" /></svg>
-            Runs on our servers, not in your browser
-          </div>
-
           {PARTIAL.has(slug) && (
             <div style={sx('padding:12px 14px;margin-bottom:14px;border:1px solid var(--ov-warn-line);border-radius:10px;background:var(--ov-warn-tint);font-size:12.5px;line-height:1.5;color:var(--ink-2)')}>
-              <strong style={sx('color:var(--ov-warn);font-weight:700')}>Honest caveat:</strong> this rule is not finished. Today it alerts you rather than closing anything, and we would rather tell you than let you assume otherwise.
+              <strong style={sx('color:var(--ov-warn);font-weight:700')}>Alerts only.</strong> This rule does not close trades.
             </div>
           )}
 
@@ -602,7 +597,7 @@ function RuleRow({ rule, accessToken, tradingAccountId, isRetail, onSaved, coole
             </div>
           ) : !isOn ? (
             <div style={sx('display:flex;align-items:center;gap:10px;padding:11px 13px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2);font-size:12.5px;line-height:1.55;color:var(--ink-2);flex-wrap:wrap')}>
-              <span style={sx('flex:1;min-width:min(220px,100%)')}>This rule is off, so nothing here is happening. You can turn it on at any time — even while your other rules are locked.{lockNote ? <span style={sx('display:block;margin-top:4px;font-size:11.5px;color:var(--ink-3)')}>{lockNote}</span> : null}</span>
+              <span style={sx('flex:1;min-width:min(220px,100%)')}>Off. You can turn it on any time, even while other rules are locked.{lockNote ? <span style={sx('display:block;margin-top:4px;font-size:11.5px;color:var(--ink-3)')}>{lockNote}</span> : null}</span>
               {editing ? (
                 <>
                   <button type="button" disabled={busy} onClick={handleSave} style={sx(BTN_SOLID)}>{busy ? 'Saving…' : 'Save limits'}</button>
@@ -767,11 +762,11 @@ export default function RulesTerminal() {
   const lockNote = ruleLocked
     ? 'Turning a rule on adds it to the running lock'
     : dayMode
-      ? 'Rules are set for the day once you take your first trade'
+      ? 'Locks for the day at your first trade'
       : ruleLock?.settling
-        ? `Saves apply now; everything locks for ${ruleLock.days} days when the window closes`
+        ? `Rules lock for ${ruleLock.days} days when the window closes`
         : ruleLock?.days
-          ? `Saving starts a 15-minute window, then locks all rules for ${ruleLock.days} days`
+          ? `Rules lock for ${ruleLock.days} days, 15 minutes after you save`
           : '';
   /*
    * THE FROZEN CARD SAYS WHAT YOU CHOSE, AND WHEN IT ENDS.

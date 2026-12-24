@@ -10,15 +10,15 @@
 export const TARGET_ACTIONS = {
   after_close: {
     label: 'Lock once you are flat',
-    note: 'When your booked profit reaches the target, the day locks as soon as you have no open trade. We never close a trade for you.',
+    note: 'At the target, the day locks once you have no open trade. We never close a trade for you.',
   },
   close_at_target: {
     label: 'Close and lock at the target',
-    note: 'The moment today’s profit, booked plus open, touches the target, we close your open trades and lock the day.',
+    note: 'When closed plus open profit touches the target, we close your trades and lock the day.',
   },
   trail: {
     label: 'Trail, then close and lock',
-    note: 'At the target we protect part of the profit and raise it as profit grows. If profit falls back to that level, we close your open trades and lock the day.',
+    note: 'At the target we lock in part of the profit and raise it as profit grows. If profit falls back to it, we close your trades and lock the day.',
   },
 };
 
