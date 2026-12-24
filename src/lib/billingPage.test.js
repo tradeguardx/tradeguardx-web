@@ -47,3 +47,22 @@ describe('Plan & billing renders the spec’s page state for every case', () => 
     expect(billingPageOf(null)).toBeNull();
   });
 });
+
+describe('failedAttemptAt', () => {
+  const now = Date.parse('2026-12-24T06:00:00Z');
+  it('is one period before the next billing date', async () => {
+    const { failedAttemptAt } = await import('./billingPage');
+    expect(failedAttemptAt('2027-03-21T18:11:00Z', 'quarterly', now)).toBe('2026-12-21T18:11:00.000Z');
+    expect(failedAttemptAt('2027-01-21T07:13:00Z', 'monthly', now)).toBe('2026-12-21T07:13:00.000Z');
+  });
+  it('also when that next billing date has itself passed', async () => {
+    const { failedAttemptAt } = await import('./billingPage');
+    expect(failedAttemptAt('2026-12-09T01:29:00Z', 'monthly', now)).toBe('2026-11-09T01:29:00.000Z');
+  });
+  it('never guesses a future or missing date', async () => {
+    const { failedAttemptAt } = await import('./billingPage');
+    expect(failedAttemptAt('2028-03-21T00:00:00Z', 'monthly', now)).toBeNull();
+    expect(failedAttemptAt(null, 'monthly', now)).toBeNull();
+    expect(failedAttemptAt('2027-03-21T18:11:00Z', 'quarterly', undefined)).not.toBeUndefined();
+  });
+});

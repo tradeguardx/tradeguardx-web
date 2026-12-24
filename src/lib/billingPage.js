@@ -70,3 +70,19 @@ export function billingPageOf(life, { autoRenews = false, planState = null } = {
       return null;
   }
 }
+
+/**
+ * When a failed renewal was attempted: one billing period before the period
+ * end the provider reports. Null when that is not a past date, so a date is
+ * never guessed.
+ */
+export function failedAttemptAt(periodEnd, interval, now = Date.now()) {
+  if (!periodEnd) return null;
+  const end = new Date(periodEnd);
+  if (Number.isNaN(end.getTime())) return null;
+  const nowMs = now instanceof Date ? now.getTime() : Number(now);
+  const months = { monthly: 1, quarterly: 3, yearly: 12 }[interval] ?? 1;
+  const at = new Date(end);
+  at.setUTCMonth(at.getUTCMonth() - months);
+  return at.getTime() <= nowMs ? at.toISOString() : null;
+}

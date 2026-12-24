@@ -27,7 +27,7 @@ import { debitMayBeInFlight, MANDATE_NOTE, IN_FLIGHT_NOTE } from '../lib/mandate
 import {
   BAR_COLOUR, BODY, CANCEL_COPY, ENDED_BODY, EVERY, NEXT_LABEL, PER, PLAN_NOTE, STATE_CHIP, STATE_SKIN,
 } from './billing/billingCopy';
-import { billingPageOf } from '../lib/billingPage';
+import { billingPageOf, failedAttemptAt } from '../lib/billingPage';
 import { useSubscribeDiscount } from './billing/useSubscribeDiscount';
 import SubscribeDiscount from './billing/SubscribeDiscount';
 import { openSupport } from '../components/support/supportBus';
@@ -203,10 +203,15 @@ export default function BillingPage() {
   /* Buying again: every case that reaches subscribeNow. A failed retry pays
      through the portal, where no code applies. */
   const buying = state === 'ended' && endedFrom !== 'unpaid';
+  /* A failed renewal can also be paid as a NEW subscription on any period
+     (24 Dec 2026): the bank refused one amount, a smaller one may go through,
+     and a new checkout is where a code applies. The server closes the failed
+     subscription once the new one is active. */
+  const repay = state === 'failed';
   const intervalIds = useMemo(() => options.map((o) => o.id), [options]);
-  const discount = useSubscribeDiscount({ enabled: buying, intervals: intervalIds, token: accessToken });
+  const discount = useSubscribeDiscount({ enabled: buying || repay, intervals: intervalIds, token: accessToken });
   const payable = (o) => {
-    const d = buying && o ? discount.discountFor(o.id) : null;
+    const d = (buying || repay) && o ? discount.discountFor(o.id) : null;
     return d ? offerPrice(o.price, d) ?? o.price : o?.price;
   };
 
@@ -535,7 +540,10 @@ export default function BillingPage() {
           : null;
 
   const price = inr(cur?.price);
-  const failedOn = fmtDate(me?.subscription?.currentPeriodEnd);
+  /* A failed renewal's period end is the NEXT billing date (the provider
+     moves it on before the charge settles), so the attempt was one period
+     earlier. Printing the period end said "Tried 21 Mar 2027" in December. */
+  const failedOn = fmtDate(state === 'failed' ? failedAttemptAt(me?.subscription?.currentPeriodEnd, interval, now) : me?.subscription?.currentPeriodEnd);
   /* The line beside the chip. Dates we do not hold are left out, never guessed. */
   const since = state === 'trial' ? (startedAt ? `Started ${startedAt}` : null)
     : state === 'active' ? (startedAt ? `Member since ${startedAt}` : null)
@@ -556,7 +564,7 @@ export default function BillingPage() {
   /* Period picker: trial and active change the plan; ended picks the plan to
      subscribe to; cancelled resumes onto one. Hidden while a payment is
      failing or confirming, and for comp or an unknown plan. */
-  const showPeriod = ['trial', 'active', 'cancelled', 'ended'].includes(state);
+  const showPeriod = ['trial', 'active', 'cancelled', 'ended', 'failed'].includes(state);
   const neverCharged = state === 'ended' && endedFrom === 'trial';
   const invoiceText = state === 'trial'
     ? `No invoices yet. Your first one arrives on ${nextDate ?? 'your first payment'}, by email and here.`
@@ -664,7 +672,7 @@ export default function BillingPage() {
               )}
               {showPeriod && state !== 'ended' && (
                 <a href="#change" style={sxw('display:inline-flex;align-items:center;min-height:44px;padding:11px 16px;border-radius:11px;box-shadow:inset 0 0 0 1px var(--line-strong);color:var(--ink);font-size:13.5px;font-weight:700;text-decoration:none')}>
-                  Change plan
+                  {repay ? 'Pay a different way' : 'Change plan'}
                 </a>
               )}
             </div>
@@ -794,9 +802,17 @@ export default function BillingPage() {
 
       {showPeriod && <section id="change" style={sxw(`margin-top:16px;${CARD}`)}>
         <div style={sxw('display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap')}>
-          <h3 style={sxw(H3)}>Change billing period</h3>
+          <h3 style={sxw(H3)}>{repay ? 'Or pay a different way' : 'Change billing period'}</h3>
           <span style={sxw('font-size:12px;color:var(--ink-faint)')}>Every plan includes all five protections</span>
         </div>
+        {repay && (
+          <>
+            <p data-repay-note="1" style={sxw('margin:8px 0 0;font-size:12.5px;line-height:1.55;color:var(--ink-2)')}>
+              Pick any period and pay with a new UPI or card payment today. Your guard switches back on as soon as it goes through, and the failed payment is closed so you are never charged twice.
+            </p>
+            <SubscribeDiscount discount={discount} />
+          </>
+        )}
         {pending && (() => {
           /* The one thing the user needs to know between pressing Switch and
              the renewal: what changes, when, and that today costs nothing. */
@@ -822,7 +838,7 @@ export default function BillingPage() {
         <div style={sxw('margin-top:14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px')}>
           {options.map((o) => {
             // With no plan there is no "current" period, only a choice.
-            const isCur = o.id === interval && state !== 'ended';
+            const isCur = o.id === interval && state !== 'ended' && !repay;
             const isPending = pending?.interval === o.id;
             const saving = savingVsMonthly(o, monthlyPrice);
             return (
@@ -855,12 +871,13 @@ export default function BillingPage() {
                     the label says so rather than un-cancelling them quietly. */}
                 <button
                   type="button"
-                  disabled={(isCur && state !== 'cancelled' && state !== 'ended') || isPending || state === 'failed' || busy.startsWith('switch') || busy === 'undo'}
-                  onClick={() => (state === 'ended' ? subscribeNow(o.id) : state === 'cancelled' ? resume(o.id) : setConfirmSwitch(o))}
-                  style={sxw(`min-height:42px;padding:10px;border:0;border-radius:10px;background:${state === 'cancelled' || state === 'ended' ? 'var(--mint-solid)' : isCur || isPending ? 'transparent' : 'var(--surface-3)'};color:${state === 'cancelled' || state === 'ended' ? 'var(--on-mint)' : isCur || isPending ? 'var(--ink-faint)' : 'var(--ink)'};font-size:13px;font-weight:700;cursor:${(isCur && state !== 'cancelled' && state !== 'ended') || isPending ? 'default' : 'pointer'}`)}
+                  disabled={(isCur && state !== 'cancelled' && state !== 'ended') || isPending || busy.startsWith('switch') || busy === 'undo' || busy === 'card'}
+                  onClick={() => (state === 'ended' || repay ? subscribeNow(o.id) : state === 'cancelled' ? resume(o.id) : setConfirmSwitch(o))}
+                  style={sxw(`min-height:42px;padding:10px;border:0;border-radius:10px;background:${state === 'cancelled' || state === 'ended' || repay ? 'var(--mint-solid)' : isCur || isPending ? 'transparent' : 'var(--surface-3)'};color:${state === 'cancelled' || state === 'ended' || repay ? 'var(--on-mint)' : isCur || isPending ? 'var(--ink-faint)' : 'var(--ink)'};font-size:13px;font-weight:700;cursor:${(isCur && state !== 'cancelled' && state !== 'ended') || isPending ? 'default' : 'pointer'}`)}
                 >
                   {busy === `switch:${o.id}`
                     ? (state === 'cancelled' ? 'Resuming…' : 'Switching…')
+                    : repay ? `Pay ${inr(payable(o))} · ${o.name}`
                     : state === 'ended' ? `Subscribe · ${inr(payable(o))}`
                     : state === 'cancelled' ? `Resume on ${o.name}`
                       : isCur ? 'Your plan'
@@ -894,11 +911,9 @@ export default function BillingPage() {
             </div>
           </div>
         )}
-        {(state === 'failed' || state === 'cancelled') && (
+        {state === 'cancelled' && (
           <p style={sxw('margin:12px 0 0;font-size:12.5px;color:var(--ink-faint)')}>
-            {state === 'failed'
-              ? 'Sort the payment out first — then you can change the period.'
-              : `Your card is still saved, so picking a period brings you back on it. Nothing is charged until ${nextDate ?? 'your trial ends'}.`}
+            {`Your card is still saved, so picking a period brings you back on it. Nothing is charged until ${nextDate ?? 'your trial ends'}.`}
           </p>
         )}
         {state === 'ended' && (
