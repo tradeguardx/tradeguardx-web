@@ -200,14 +200,14 @@ describe('Plan & billing, case by case', () => {
     expect(screen.queryByText(/\bFree plan\b/)).toBeNull();
   });
 
-  it('pf: amount due, no grace bar, and cancelling stops the retries', async () => {
+  it('pf: amount due, no grace bar, and cancelling closes the failed payment', async () => {
     show('pf', { user: { access: 'expired', isExpired: true }, subscription: { status: 'past_due', currentPeriodEnd: '2026-10-15T00:00:00Z' } });
     expect(await screen.findByText('PAYMENT FAILED')).toBeTruthy();
     expect(screen.getByText('AMOUNT DUE')).toBeTruthy();
     expect(await screen.findByRole('button', { name: 'Pay ₹1,299 now' })).toBeTruthy();
     expect(screen.queryByText(/Grace period/)).toBeNull();
     expect(screen.queryByRole('progressbar')).toBeNull();
-    expect(screen.getByText(/We stop retrying the payment/)).toBeTruthy();
+    expect(screen.getByText(/This closes the failed payment for good/)).toBeTruthy();
     expect(screen.queryByText('Change billing period')).toBeNull();
   });
 
