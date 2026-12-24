@@ -64,6 +64,7 @@ export const RULE_GLYPH = {
   'risk-per-trade': ['M12 3v18', 'M8 8h8v8H8z'],
   'max-total-loss': ['M3 4v16h18', 'M6 8h3v3h3v3h3v3'],
   'max-trades-day': ['M4 6h16v14H4z', 'M4 10h16M9 3v4M15 3v4'],
+  'position-exit': ['M9 4H5v16h4', 'M12 12h9M17 8l4 4-4 4'],
   'close-after-losses': ['M4 8v12M10 11v9M16 14v6', 'M3 4l18 8'],
 };
 
@@ -75,6 +76,7 @@ export const RULE_ACCENT = {
   'risk-per-trade': { color: 'var(--blue)', tint: 'color-mix(in srgb, var(--blue) 12%, transparent)' },
   'max-total-loss': { color: 'var(--violet)', tint: 'color-mix(in srgb, var(--violet) 12%, transparent)' },
   'max-trades-day': { color: 'var(--mint)', tint: 'var(--mint-tint)' },
+  'position-exit': { color: 'var(--blue)', tint: 'color-mix(in srgb, var(--blue) 12%, transparent)' },
   'close-after-losses': { color: 'var(--red)', tint: 'var(--red-tint)' },
 };
 

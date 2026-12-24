@@ -59,3 +59,14 @@ describe('alertBody', () => {
     expect(alertBody('Trade on BTCUSDT blocked — cooldown active.', view)).toBe('Trade on BTCUSDT blocked — cooldown active.');
   });
 });
+
+describe('alertView: position exit closes, it does not lock', () => {
+  it('names what happened without calling it a limit or a lock', () => {
+    const loss = v('position_exit_loss');
+    const profit = v('position_exit_profit');
+    expect(loss.kicker).toBe('Positions closed');
+    expect(loss.tone).toBe('amber');
+    expect(profit.tone).toBe('mint');
+    expect(JSON.stringify([loss.title, profit.title]).toLowerCase()).not.toMatch(/lock|limit hit/);
+  });
+});

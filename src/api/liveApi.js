@@ -52,6 +52,8 @@ export function rowFromLive(s, fallbackCurrency = null) {
     equityUpdatedAt: s.ts ? new Date(s.ts).toISOString() : null,
     tradeCountToday: s.tradeCountToday,
     consecutiveLosses: s.consecutiveLosses,
+    // Booked since the account was last flat (the position-exit rule).
+    setBooked: s.setBooked ?? 0,
     cooldownUntil: s.cooldownUntil ?? null,
     cooldownReason: s.lockReason ?? null,
     pendingLock: s.source === 'db' ? undefined : pending,

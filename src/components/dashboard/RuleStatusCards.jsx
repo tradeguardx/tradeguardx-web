@@ -19,6 +19,7 @@ const RULE_META = {
   'daily-loss': { tint: 'var(--red)', icon: 'M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z' },
   'daily-profit-target': { tint: 'var(--mint)', icon: 'M2.25 18 9 11.25l3 3L21.75 6M21.75 6h-4.5m4.5 0v4.5' },
   'max-trades-day': { tint: 'var(--mint)', icon: 'M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5' },
+  'position-exit': { tint: 'var(--blue)', icon: 'M9 4.5H5.25v15H9M12 12h8.25m-3.75-3.75L20.25 12l-3.75 3.75' },
   'close-after-losses': { tint: 'color-mix(in srgb, var(--red) 55%, var(--violet))', icon: 'M15.75 5.25v13.5m-7.5-13.5v13.5' },
   'risk-per-trade': { tint: 'var(--blue)', icon: 'M9 14.25 15 8.25M9.75 9a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0zm6 6a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0zM21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z' },
   'max-total-loss': { tint: 'var(--violet)', icon: 'M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z' },
@@ -85,6 +86,29 @@ export function computeRule(slug, cfg, live, balance, fmt) {
         status: pnl == null ? 'Waiting for live equity' : `${fmt(profit)} of ${fmt(target)}`,
         tone: hit ? 'target' : 'ok',
         bar: { pct, color: GREEN },
+      };
+    }
+    case 'position-exit': {
+      const lossAt = n(cfg?.exitLossAmount);
+      const profitAt = n(cfg?.exitProfitAmount);
+      const hasLoss = lossAt != null && lossAt > 0;
+      const hasProfit = profitAt != null && profitAt > 0;
+      if (!hasLoss && !hasProfit) return { trigger: 'Set, but no exit level configured.', tone: 'muted' };
+      const levels = [hasLoss ? `${fmt(lossAt)} down` : null, hasProfit ? `${fmt(profitAt)} up` : null].filter(Boolean).join(' or ');
+      const open = Object.values(live.openPnl ?? {}).filter((v) => Number.isFinite(Number(v)));
+      const trigger = `Closes all open positions at ${levels} · no lock`;
+      if (open.length === 0) return { trigger, status: 'No open positions', tone: 'ok', bar: { pct: 0, color: ACCENT } };
+      const setPnl = open.reduce((a, v) => a + Number(v), 0) + (Number(live.setBooked) || 0);
+      const toward = setPnl < 0 ? (hasLoss ? (-setPnl / lossAt) * 100 : 0) : hasProfit ? (setPnl / profitAt) * 100 : 0;
+      const pct = Math.min(Math.max(toward, 0), 100);
+      const near = pct >= 75;
+      return {
+        trigger,
+        status: setPnl < 0
+          ? `Open positions down ${fmt(-setPnl)}${hasLoss ? ` of ${fmt(lossAt)}` : ''}`
+          : `Open positions up ${fmt(setPnl)}${hasProfit ? ` of ${fmt(profitAt)}` : ''}`,
+        tone: near && setPnl < 0 ? 'warn' : 'ok',
+        bar: { pct, color: setPnl < 0 ? (near ? AMBER : ACCENT) : GREEN },
       };
     }
     case 'max-trades-day': {

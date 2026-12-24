@@ -38,6 +38,7 @@ const REF_PLAIN = {
   'risk-per-trade': 'Measured from entry to your stop. Without a stop we cannot size the risk, so this rule leans on stop loss protection being on.',
   'max-total-loss': 'Peak-to-trough across the whole account, not just today. This one is not finished — right now it alerts rather than closes, and we would rather say so.',
   'max-trades-day': 'A trade counter is the cheapest revenge-trading brake there is. Hitting the cap locks the account for the rest of the session.',
+  'position-exit': 'For a hedge or any set of positions you manage as one. We add up every open position and close them all at your loss or your profit number. The account is not locked, so you can open the next one straight away.',
   'close-after-losses': 'Two tiers. Three losses in a row buys you a short forced break; five means the day is over. The soft tier is the one that changes behaviour.',
 };
 // Rules whose enforcement is alert-only today (the engine does not close for them).
@@ -72,6 +73,16 @@ export function buildFields(template, instance) {
 // works" toggle in each card. Kept accurate to the current engine behaviour
 // (soft profit target, kill-switch flatten, cooldown locks).
 const RULE_DOCS = {
+  'position-exit': {
+    summary: 'Closes every open position together at a loss or a profit you choose, without locking the account. Made for hedged positions, where the legs only make sense added up.',
+    how: [
+      'Adds up all your open positions, plus any leg you already closed since the account was last flat.',
+      'Set a loss level, a profit level, or both.',
+      'Once everything is closed the count starts again from zero for your next positions.',
+      'Your daily loss limit still applies on top, and that one does lock the day.',
+    ],
+    trigger: 'At either level we cancel open orders and close every position at market. Nothing is locked. On a thinly traded contract the final result can differ from the level you set.',
+  },
   'daily-loss': {
     summary: 'Caps how much you can lose in a single trading day. When the loss hits your limit, the kill switch closes everything and locks the account until the next daily reset — so one bad day can’t become a blown account.',
     how: [
@@ -181,6 +192,11 @@ const SUMMARY_FORMATTERS = {
   'max-total-loss': (v) => `${v.maxDrawdownPct}% max drawdown`,
   'risk-per-trade': (v, sym = '$') =>
     `${riskIsFlat(v) ? `${sym}${n$(v.maxRiskAmount)} a trade` : `${v.maxRiskPct}% of equity`} · ${v.onBreach === 'alert' ? 'alerts you on a bigger trade' : 'closes a bigger trade'}`,
+  'position-exit': (v, sym = '$') => {
+    const ok = (x) => x !== '' && x != null && Number(x) > 0;
+    const parts = [ok(v.exitLossAmount) ? `loss ${sym}${n$(v.exitLossAmount)}` : null, ok(v.exitProfitAmount) ? `profit ${sym}${n$(v.exitProfitAmount)}` : null].filter(Boolean);
+    return parts.length ? `closes all at ${parts.join(' or ')} · no lock` : undefined;
+  },
   'max-trades-day': (v) => {
     const n = Number(v.maxTrades);
     return `${v.maxTrades} a day${Number.isFinite(n) ? ' · then the day locks' : ''}`;

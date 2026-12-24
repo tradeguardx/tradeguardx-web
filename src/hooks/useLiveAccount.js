@@ -295,6 +295,7 @@ export function normalise(row, source = 'server') {
     equityUpdatedAt: row.equity_updated_at ?? row.equityUpdatedAt ?? null,
     tradeCountToday: n(row.trade_count_today ?? row.tradeCountToday),
     consecutiveLosses: n(row.consecutive_losses ?? row.consecutiveLosses),
+    setBooked: n(row.setBooked) ?? 0,
     cooldownUntil: row.cooldown_until ?? row.cooldownUntil ?? null,
     cooldownReason: row.cooldown_reason ?? row.cooldownReason ?? null,
     pendingLock: pendingLockOf(row),
