@@ -97,7 +97,7 @@ export const CANCEL_COPY = {
     title: 'Cancel subscription',
     /* There is no paid period left to keep: cancelling here closes the
        subscription now and stops the retries (→ pe). */
-    body: 'We stop retrying the payment. Your guard stays off; your rules, journal and tax history are kept.',
+    body: 'This closes the failed payment for good. Your guard stays off; your rules, journal and tax history are kept.',
     btn: 'Cancel plan',
   },
   cancelled: {

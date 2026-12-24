@@ -688,8 +688,10 @@ export default function BillingPage() {
                 {state === 'cancelled'
                   ? `${trialCancelled ? 'Trial ends' : 'Plan ends'} ${nextDate ?? ''}`
                   : state === 'failed'
-                    /* TODO(api): Dodo's retry dates ("Or we retry on 17 Oct and 20 Oct"). */
-                    ? 'Or we retry automatically'
+                    /* The provider tries a renewal ONCE, then holds the plan
+                       (checked 24 Dec 2026: 15 on hold, none retried in two
+                       months). This line used to promise a retry. */
+                    ? 'Not retried automatically'
                     : state === 'confirming'
                       ? `Charged ${nextDate ?? 'at the end of your trial'} · confirming`
                       : state === 'comp'
