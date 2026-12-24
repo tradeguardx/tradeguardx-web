@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { computeRule } from './RuleStatusCards';
+import { outsideRuleLock } from './RulesTerminal';
 import { rowFromLive } from '../../api/liveApi';
 import { normalise } from '../../hooks/useLiveAccount';
 
@@ -50,5 +51,12 @@ describe('live row carries what the set booked', () => {
 
   it('is zero from an older engine that does not send it', () => {
     expect(normalise(rowFromLive({ accountId: 'a1', openPnl: {} })).setBooked).toBe(0);
+  });
+});
+
+describe('rule lock', () => {
+  it('does not hold Exit all positions, and holds the limits', () => {
+    expect(outsideRuleLock('position-exit')).toBe(true);
+    expect(outsideRuleLock('daily-loss')).toBe(false);
   });
 });

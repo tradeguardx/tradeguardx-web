@@ -314,13 +314,24 @@ function fieldDisplay(field, value, sym = '$') {
   return `${pre ? `${pre}` : ''}${value}${field.suffix ? ` ${field.suffix}` : ''}`;
 }
 
-function RuleRow({ rule, accessToken, tradingAccountId, isRetail, onSaved, cooled, ruleLocked, lockNote, frozenNote, cooldownNote, expanded, onToggleExpand, enforcement, currency, viewOnly = false, viewOnlyWhy = 'plan', onViewOnlyPoke, startHere = false }) {
+/** Rules the rule lock does not hold. Must match user-service outsideRuleLock. */
+export function outsideRuleLock(slug) {
+  return slug === 'position-exit';
+}
+
+function RuleRow({ rule, accessToken, tradingAccountId, isRetail, onSaved, cooled, ruleLocked: accountRuleLocked, lockNote: accountLockNote, frozenNote, cooldownNote, expanded, onToggleExpand, enforcement, currency, viewOnly = false, viewOnlyWhy = 'plan', onViewOnlyPoke, startHere = false }) {
   // The account's settlement currency, not a constant: rule templates are
   // shared across venues but an amount is only meaningful in the currency the
   // account actually settles in.
   const sym = currencySymbol(currency);
   const toast = useToast();
   const isOn = rule.enabled;
+  /* "Exit all positions" manages the positions open now; it is not a limit
+     set for the day. The rule lock does not hold it (the server agrees), so
+     it stays editable while the other rules show their lock. */
+  const free = outsideRuleLock(rule.templateSlug ?? rule.id);
+  const ruleLocked = accountRuleLocked && !free;
+  const lockNote = free ? 'You can change this any time. The rule lock does not hold it.' : accountLockNote;
   // Reference A7/A8 derivations. Off wins over everything.
   const state = !isOn ? 'off' : enforcement === 'armed' ? 'on' : enforcement === 'watching' ? 'alerts' : 'inactive';
   const status = { off: 'Off', on: 'On', alerts: 'Alerts only', inactive: 'Not working yet' }[state];
