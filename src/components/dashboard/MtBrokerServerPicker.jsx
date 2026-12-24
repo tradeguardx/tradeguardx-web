@@ -202,7 +202,10 @@ export default function MtBrokerServerPicker({ accessToken, accountId, platform,
     if (!g) groups.push((g = { key, title: `${key}-`, items: [] }));
     g.items.push({ server: x, label: dash > 0 ? x.slice(dash + 1) : x });
   }
-  groups.sort((a, b) => b.items.length - a.items.length || a.key.length - b.key.length || a.key.localeCompare(b.key));
+  // The broker's own plain name first ("Exness-" before "ExnessVG-"): it is
+  // the one most of its traders are on (24 Dec 2026, an Exness-MT5Real9 trader).
+  const plain = (g) => (norm(g.key) === norm(broker.name) ? 0 : 1);
+  groups.sort((a, b) => plain(a) - plain(b) || b.items.length - a.items.length || a.key.length - b.key.length || a.key.localeCompare(b.key));
   const PER_GROUP = 6;
   /* The three biggest groups first; the rest fold away (search finds them). */
   const GROUPS_SHOWN = 3;
@@ -261,9 +264,10 @@ export default function MtBrokerServerPicker({ accessToken, accountId, platform,
       {loadingServers && <p style={sx('margin:12px 0 0;font-size:12.5px;color:var(--ink-3)')}>Finding {broker.name}&rsquo;s servers…</p>}
       {!loadingServers && groups.length > 0 && (
         <div data-mt-servers-real style={sx('display:flex;flex-direction:column;gap:14px;margin-top:14px')}>
-          {groupsShown.map((g) => {
+          {groupsShown.map((g, gi) => {
             // The chosen server is never folded away (typed "XMGlobal-MT5 20" sat past the sixth chip).
-            const open = Boolean(q) || openGroups.includes(g.key) || g.items.length <= PER_GROUP + 1 || g.items.some((i) => i.server === typed);
+            // The first group is always open: Exness-MT5Real9 sat behind "+11 more" (24 Dec 2026).
+            const open = gi === 0 || Boolean(q) || openGroups.includes(g.key) || g.items.length <= PER_GROUP + 1 || g.items.some((i) => i.server === typed);
             const shown = open ? g.items : g.items.slice(0, PER_GROUP);
             return (
               <div key={g.key}>
