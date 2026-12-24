@@ -195,7 +195,7 @@ const SUMMARY_FORMATTERS = {
   'position-exit': (v, sym = '$') => {
     const ok = (x) => x !== '' && x != null && Number(x) > 0;
     const parts = [ok(v.exitLossAmount) ? `loss ${sym}${n$(v.exitLossAmount)}` : null, ok(v.exitProfitAmount) ? `profit ${sym}${n$(v.exitProfitAmount)}` : null].filter(Boolean);
-    return parts.length ? `closes all at ${parts.join(' or ')} · no lock` : undefined;
+    return parts.length ? `closes all positions together at ${parts.join(' or ')} · no lock` : 'closes all your positions together at a loss or profit you set · no lock';
   },
   'max-trades-day': (v) => {
     const n = Number(v.maxTrades);
@@ -263,6 +263,38 @@ function ProfitLockPreview({ values, sym }) {
   );
 }
 
+/**
+ * "Exit at loss or profit" in the trader's own numbers. The name alone does
+ * not say that the legs are ADDED UP, which is the whole point for a hedge.
+ */
+export function positionExitExample(values, sym = '$') {
+  const pos = (x) => (x !== '' && x != null && Number(x) > 0 ? Number(x) : null);
+  const loss = pos(values?.exitLossAmount);
+  const profit = pos(values?.exitProfitAmount);
+  const m = (n) => `${sym}${Number(n.toFixed(2)).toLocaleString(undefined, { maximumFractionDigits: 2 })}`;
+  const lines = [];
+  if (loss != null) lines.push(`One position is down ${m(loss * 1.6)} and another is up ${m(loss * 0.6)}. Together you are down ${m(loss)}, so we close both.`);
+  if (profit != null) lines.push(`One position is up ${m(profit * 1.5)} and another is down ${m(profit * 0.5)}. Together you are up ${m(profit)}, so we close both.`);
+  return lines;
+}
+
+function PositionExitExample({ values, sym }) {
+  const lines = positionExitExample(values, sym);
+  return (
+    <div data-position-exit-example="1" style={sx('margin-bottom:15px;padding:11px 13px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2);font-size:12.5px;line-height:1.55;color:var(--ink-2);max-width:82ch')}>
+      <strong style={sx('display:block;margin-bottom:3px;color:var(--ink)')}>Example</strong>
+      {lines.length === 0 ? (
+        <span>Enter a loss amount, a profit amount, or both. We add up all your open positions and close them together when the total reaches your number.</span>
+      ) : (
+        <div style={sx('display:grid;gap:3px')}>{lines.map((l) => <span key={l}>{l}</span>)}</div>
+      )}
+      <span style={sx('display:block;margin-top:6px;color:var(--ink-3)')}>
+        After that you can open new positions straight away. This rule never locks your account; your daily loss limit still does.
+      </span>
+    </div>
+  );
+}
+
 function fmtLockDate(iso) {
   if (!iso) return '';
   try {
@@ -326,7 +358,7 @@ function RuleRow({ rule, accessToken, tradingAccountId, isRetail, onSaved, coole
   const sym = currencySymbol(currency);
   const toast = useToast();
   const isOn = rule.enabled;
-  /* "Exit all positions" manages the positions open now; it is not a limit
+  /* "Exit at loss or profit" manages the positions open now; it is not a limit
      set for the day. The rule lock does not hold it (the server agrees), so
      it stays editable while the other rules show their lock. */
   const free = outsideRuleLock(rule.templateSlug ?? rule.id);
@@ -557,6 +589,7 @@ function RuleRow({ rule, accessToken, tradingAccountId, isRetail, onSaved, coole
           </div>
 
           {slug === 'daily-profit-target' && targetActionOf(values) === 'trail' && <ProfitLockPreview values={values} sym={sym} />}
+          {slug === 'position-exit' && <PositionExitExample values={values} sym={sym} />}
 
           <div style={sx('display:flex;align-items:center;gap:8px;font-size:12px;color:var(--ink-3);margin-bottom:14px')}>
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" style={{ color: 'var(--ink-faint)' }}><circle cx="12" cy="12" r="9" /><path d="M12 8v4l3 2" /></svg>

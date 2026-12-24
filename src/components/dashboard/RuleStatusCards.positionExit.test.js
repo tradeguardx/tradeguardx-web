@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { computeRule } from './RuleStatusCards';
-import { outsideRuleLock } from './RulesTerminal';
+import { outsideRuleLock, positionExitExample } from './RulesTerminal';
 import { rowFromLive } from '../../api/liveApi';
 import { normalise } from '../../hooks/useLiveAccount';
 
@@ -55,8 +55,23 @@ describe('live row carries what the set booked', () => {
 });
 
 describe('rule lock', () => {
-  it('does not hold Exit all positions, and holds the limits', () => {
+  it('does not hold the exit rule, and holds the limits', () => {
     expect(outsideRuleLock('position-exit')).toBe(true);
     expect(outsideRuleLock('daily-loss')).toBe(false);
+  });
+});
+
+describe('positionExitExample: the legs are added up, in the trader\'s numbers', () => {
+  it('shows a loss and a profit example', () => {
+    expect(positionExitExample({ exitLossAmount: '50', exitProfitAmount: '80' })).toEqual([
+      'One position is down $80 and another is up $30. Together you are down $50, so we close both.',
+      'One position is up $120 and another is down $40. Together you are up $80, so we close both.',
+    ]);
+  });
+  it('keeps small amounts readable and skips a level that is not set', () => {
+    expect(positionExitExample({ exitLossAmount: 0.15, exitProfitAmount: '' }, '$')).toEqual([
+      'One position is down $0.24 and another is up $0.09. Together you are down $0.15, so we close both.',
+    ]);
+    expect(positionExitExample({})).toEqual([]);
   });
 });

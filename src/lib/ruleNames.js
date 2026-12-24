@@ -11,7 +11,7 @@ const NAMES = {
   'max-trades-day': 'Max trades per day',
   'risk-per-trade': 'Risk per trade',
   'close-after-losses': 'Break after losses in a row',
-  'position-exit': 'Exit all positions',
+  'position-exit': 'Exit at loss or profit',
   'max-total-loss': 'Max drawdown lock',
   'stop-loss-alert': 'Stop-loss alert',
   'minimum-hold': 'Minimum hold time',
