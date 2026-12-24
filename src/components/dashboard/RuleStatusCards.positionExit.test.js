@@ -61,17 +61,13 @@ describe('rule lock', () => {
   });
 });
 
-describe('positionExitExample: the legs are added up, in the trader\'s numbers', () => {
-  it('shows a loss and a profit example', () => {
-    expect(positionExitExample({ exitLossAmount: '50', exitProfitAmount: '80' })).toEqual([
-      'One position is down $80 and another is up $30. Together you are down $50, so we close both.',
-      'One position is up $120 and another is down $40. Together you are up $80, so we close both.',
-    ]);
+describe('positionExitExample: one short line in the trader\'s numbers', () => {
+  it('shows the loss case when a loss is set', () => {
+    expect(positionExitExample({ exitLossAmount: '50', exitProfitAmount: '80' })).toBe('−$80 and +$30 = −$50 → both closed');
   });
-  it('keeps small amounts readable and skips a level that is not set', () => {
-    expect(positionExitExample({ exitLossAmount: 0.15, exitProfitAmount: '' }, '$')).toEqual([
-      'One position is down $0.24 and another is up $0.09. Together you are down $0.15, so we close both.',
-    ]);
-    expect(positionExitExample({})).toEqual([]);
+  it('falls back to the profit case, keeps small amounts readable', () => {
+    expect(positionExitExample({ exitProfitAmount: 0.02 })).toBe('+$0.03 and −$0.01 = +$0.02 → both closed');
+    expect(positionExitExample({ exitLossAmount: 0.2 })).toBe('−$0.32 and +$0.12 = −$0.2 → both closed');
+    expect(positionExitExample({})).toBeNull();
   });
 });

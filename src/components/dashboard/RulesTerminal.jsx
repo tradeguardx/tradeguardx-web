@@ -38,7 +38,7 @@ const REF_PLAIN = {
   'risk-per-trade': 'Measured from entry to your stop. Without a stop we cannot size the risk, so this rule leans on stop loss protection being on.',
   'max-total-loss': 'Peak-to-trough across the whole account, not just today. This one is not finished — right now it alerts rather than closes, and we would rather say so.',
   'max-trades-day': 'A trade counter is the cheapest revenge-trading brake there is. Hitting the cap locks the account for the rest of the session.',
-  'position-exit': 'For a hedge or any set of positions you manage as one. We add up every open position and close them all at your loss or your profit number. The account is not locked, so you can open the next one straight away.',
+  'position-exit': 'Adds up all your open positions and closes them together at your number.',
   'close-after-losses': 'Two tiers. Three losses in a row buys you a short forced break; five means the day is over. The soft tier is the one that changes behaviour.',
 };
 // Rules whose enforcement is alert-only today (the engine does not close for them).
@@ -272,25 +272,17 @@ export function positionExitExample(values, sym = '$') {
   const loss = pos(values?.exitLossAmount);
   const profit = pos(values?.exitProfitAmount);
   const m = (n) => `${sym}${Number(n.toFixed(2)).toLocaleString(undefined, { maximumFractionDigits: 2 })}`;
-  const lines = [];
-  if (loss != null) lines.push(`One position is down ${m(loss * 1.6)} and another is up ${m(loss * 0.6)}. Together you are down ${m(loss)}, so we close both.`);
-  if (profit != null) lines.push(`One position is up ${m(profit * 1.5)} and another is down ${m(profit * 0.5)}. Together you are up ${m(profit)}, so we close both.`);
-  return lines;
+  if (loss != null) return `−${m(loss * 1.6)} and +${m(loss * 0.6)} = −${m(loss)} → both closed`;
+  if (profit != null) return `+${m(profit * 1.5)} and −${m(profit * 0.5)} = +${m(profit)} → both closed`;
+  return null;
 }
 
 function PositionExitExample({ values, sym }) {
-  const lines = positionExitExample(values, sym);
+  const line = positionExitExample(values, sym);
+  if (!line) return null;
   return (
-    <div data-position-exit-example="1" style={sx('margin-bottom:15px;padding:11px 13px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2);font-size:12.5px;line-height:1.55;color:var(--ink-2);max-width:82ch')}>
-      <strong style={sx('display:block;margin-bottom:3px;color:var(--ink)')}>Example</strong>
-      {lines.length === 0 ? (
-        <span>Enter a loss amount, a profit amount, or both. We add up all your open positions and close them together when the total reaches your number.</span>
-      ) : (
-        <div style={sx('display:grid;gap:3px')}>{lines.map((l) => <span key={l}>{l}</span>)}</div>
-      )}
-      <span style={sx('display:block;margin-top:6px;color:var(--ink-3)')}>
-        After that you can open new positions straight away. This rule never locks your account; your daily loss limit still does.
-      </span>
+    <div data-position-exit-example="1" style={sx('margin-bottom:14px;font-size:12.5px;color:var(--ink-3)')}>
+      Example: <span style={sx('color:var(--ink-2);font-weight:600')}>{line}</span>
     </div>
   );
 }
@@ -363,7 +355,7 @@ function RuleRow({ rule, accessToken, tradingAccountId, isRetail, onSaved, coole
      it stays editable while the other rules show their lock. */
   const free = outsideRuleLock(rule.templateSlug ?? rule.id);
   const ruleLocked = accountRuleLocked && !free;
-  const lockNote = free ? 'You can change this any time. The rule lock does not hold it.' : accountLockNote;
+  const lockNote = free ? 'Change any time' : accountLockNote;
   // Reference A7/A8 derivations. Off wins over everything.
   const state = !isOn ? 'off' : enforcement === 'armed' ? 'on' : enforcement === 'watching' ? 'alerts' : 'inactive';
   const status = { off: 'Off', on: 'On', alerts: 'Alerts only', inactive: 'Not working yet' }[state];
