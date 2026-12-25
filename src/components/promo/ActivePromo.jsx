@@ -7,6 +7,7 @@ import { getPricingPlans } from '../../api/pricingApi';
 import { useActiveOffer } from '../../hooks/useActiveOffer';
 import { offerHeadline, offerPriceLine } from '../../lib/siteOffer';
 import DiwaliSky from './DiwaliSky';
+import ChristmasSky from './ChristmasSky';
 
 const SESSION_KEY = 'tgx_promo_dismissed_for';
 
@@ -78,8 +79,18 @@ const THEMES = {
     bar: 'linear-gradient(to right, #f59e0b, #fde68a, #f59e0b)',
     accent: 'text-amber-200',
   },
+  /* <ChristmasSky />: fairy lights, snow and Santa's sleigh flying across. */
+  christmas: {
+    sky: 'christmas',
+    bar: 'linear-gradient(to right, #ef4444, #fde68a, #22c55e)',
+    accent: 'text-amber-200',
+  },
 };
-const themeOf = (offer) => THEMES[offer?.theme] ?? THEMES.default;
+/* payments accepts only 'diwali' as a theme today, so a Christmas offer is
+   recognised by its code (XMAS10, CHRISTMAS15, SANTA…) as well. */
+export const offerThemeName = (offer) =>
+  offer?.theme || (/^(XMAS|CHRISTMAS|SANTA)/i.test(offer?.code ?? '') ? 'christmas' : null);
+const themeOf = (offer) => THEMES[offerThemeName(offer)] ?? THEMES.default;
 
 /** A small diya: an oil lamp with its flame. */
 function DiyaMark() {
@@ -112,8 +123,10 @@ function CodePromoContent({ promo, now }) {
       <div className="flex min-w-0 flex-col items-center gap-x-3 gap-y-0.5 text-center sm:flex-row sm:flex-wrap sm:justify-center lg:justify-start lg:text-left">
         {/* The tagline needs a wide screen; below that the deal itself gets the room. */}
         <div className="hidden items-center gap-1.5 xl:flex">
-          {promo.theme === 'diwali' ? (
+          {offerThemeName(promo) === 'diwali' ? (
             <DiyaMark />
+          ) : offerThemeName(promo) === 'christmas' ? (
+            <span className="text-sm leading-none" aria-hidden>🎄</span>
           ) : (
             <motion.span
               className="inline-block"
@@ -481,12 +494,14 @@ export default function ActivePromo() {
         animate={{ opacity: 1, y: 0 }}
         exit={{ opacity: 0, y: -8 }}
         transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-        className="fixed left-0 right-0 top-0 z-[55] overflow-hidden"
+        /* A night sky is a dark block on the white public site: tw-dark keeps
+           "text-white" white over it instead of the site's ink. */
+        className={`fixed left-0 right-0 top-0 z-[55] overflow-hidden${theme.sky ? ' tw-dark' : ''}`}
         role="region"
         aria-label="Active promotion"
-        data-offer-theme={mode === 'founding' ? undefined : codePromo?.theme ?? 'default'}
+        data-offer-theme={mode === 'founding' ? undefined : offerThemeName(codePromo) ?? 'default'}
       >
-        {theme.sky ? <DiwaliSky /> : (<>
+        {theme.sky === 'christmas' ? <ChristmasSky /> : theme.sky ? <DiwaliSky /> : (<>
         {/* Animated gradient background */}
         <motion.div
           className="absolute inset-0"

@@ -1,0 +1,115 @@
+/*
+ * The night sky behind a Christmas offer strip (ChristmasSky.jsx): deep blue,
+ * a string of fairy lights along the top, falling snow, and Santa's sleigh
+ * flying across. Pure CSS, under the text; paused off-screen, when the tab is
+ * hidden, and for anyone who asked for reduced motion.
+ */
+.xm-sky {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background:
+    radial-gradient(120% 140% at 50% 120%, rgba(56, 189, 248, 0.18) 0%, transparent 55%),
+    linear-gradient(180deg, #0b1d3a 0%, #102a52 55%, #0d2347 100%);
+}
+
+/* Fairy lights: a dotted wire with bulbs that glow in turn. */
+.xm-lights {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 8px;
+  display: flex;
+  justify-content: space-around;
+  border-top: 1px solid rgba(255, 255, 255, 0.18);
+}
+.xm-bulb {
+  width: 5px;
+  height: 7px;
+  margin-top: 1px;
+  border-radius: 0 0 50% 50%;
+  background: var(--c);
+  opacity: 0.45;
+  animation: xm-glow 1.8s ease-in-out infinite;
+  animation-delay: var(--delay);
+}
+@keyframes xm-glow {
+  0%, 100% { opacity: 0.35; box-shadow: none; }
+  50% { opacity: 1; box-shadow: 0 0 6px 1px var(--c); }
+}
+
+/* Snow: each flake falls the strip's height and drifts sideways. */
+.xm-flake {
+  position: absolute;
+  top: -6px;
+  left: var(--x);
+  width: var(--s);
+  height: var(--s);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.85);
+  animation: xm-fall var(--d) linear infinite;
+  animation-delay: var(--delay);
+}
+@keyframes xm-fall {
+  0% { transform: translate(0, 0); opacity: 0; }
+  10% { opacity: 0.9; }
+  100% { transform: translate(var(--drift), 90px); opacity: 0; }
+}
+
+/* Santa: crosses the strip left to right, bobbing as the reindeer gallop. */
+.xm-santa {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 118px;
+  height: 34px;
+  margin-top: -17px;
+  animation: xm-fly 16s linear infinite;
+  opacity: 0.95;
+}
+.xm-santa svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  animation: xm-bob 0.7s ease-in-out infinite alternate;
+}
+@keyframes xm-fly {
+  0% { transform: translateX(-140px); }
+  100% { transform: translateX(calc(100vw + 20px)); }
+}
+@keyframes xm-bob {
+  from { transform: translateY(-2px) rotate(-2deg); }
+  to { transform: translateY(2px) rotate(1deg); }
+}
+/* Reindeer legs: two poses swapped, so they look like they run. */
+.xm-leg-a { animation: xm-gallop 0.35s steps(1) infinite; }
+.xm-leg-b { animation: xm-gallop 0.35s steps(1) infinite reverse; }
+@keyframes xm-gallop {
+  0% { opacity: 1; }
+  50% { opacity: 0; }
+}
+/* The trail of sparkle behind the sleigh. */
+.xm-dust {
+  animation: xm-twinkle 0.9s ease-in-out infinite alternate;
+}
+@keyframes xm-twinkle {
+  from { opacity: 0.2; }
+  to { opacity: 0.9; }
+}
+
+/* On a phone the text fills the strip: Santa flies smaller and higher. */
+@media (max-width: 640px) {
+  .xm-santa { width: 84px; height: 24px; margin-top: 0; top: 6px; opacity: 0.8; animation-duration: 11s; }
+}
+
+.xm-sky[data-paused] *,
+.xm-sky[data-paused] *::before,
+.xm-sky[data-paused] *::after {
+  animation-play-state: paused !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .xm-sky *, .xm-sky *::before, .xm-sky *::after { animation: none !important; }
+  .xm-santa { transform: translateX(8px); }
+}

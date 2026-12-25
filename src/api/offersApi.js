@@ -74,6 +74,18 @@ let pending = null;
  */
 export function loadActiveOffer() {
   if (pending) return pending;
+  /* Local preview only (`npm run dev`): /?offerPreview=XMAS10 shows that
+     code's banner without creating it on a backend. Stripped from builds. */
+  if (import.meta.env.DEV && typeof window !== 'undefined') {
+    const code = new URLSearchParams(window.location.search).get('offerPreview');
+    if (code) {
+      pending = Promise.resolve(normalizeOffer({
+        code, discountPct: 10, cycles: 1, intervals: INTERVALS, audience: 'all',
+        headline: 'Christmas offer', endsAt: new Date(Date.now() + 2 * 864e5).toISOString(),
+      }));
+      return pending;
+    }
+  }
   if (typeof navigator !== 'undefined' && navigator.webdriver) {
     pending = Promise.resolve(null);
     return pending;
