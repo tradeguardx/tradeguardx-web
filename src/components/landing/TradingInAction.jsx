@@ -27,6 +27,7 @@ import { DAYS } from '../../content/thirtyDays';
 const LEAD_CLIPS = [
   { id: 'lead-out', video: '9J3rI4UV6Sg', title: 'Khud ko OUT kaun deta hai?', short: true },
   { id: 'lead-500', video: 'CfEprXahxGQ', title: '₹500 loss, ₹1,27,500 gone', short: true },
+  { id: 'lead-candles', video: '2pQjv8apHRg', title: '5 candlestick patterns', short: true },
 ];
 
 const CLIPS = [...LEAD_CLIPS, ...DAYS.filter((d) => d.video).sort((a, b) => a.n - b.n)];
