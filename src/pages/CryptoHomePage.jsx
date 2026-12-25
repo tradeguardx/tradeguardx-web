@@ -3,7 +3,6 @@ import { createPortal } from 'react-dom';
 import { useSEO } from '../hooks/useSEO';
 import { useAuth } from '../context/AuthContext';
 import { LandingMoneyProvider, useLandingMoney } from '../context/LandingMoneyContext';
-import StoryAIJournal from '../components/landing/story/StoryAIJournal';
 import TradingInAction from '../components/landing/TradingInAction';
 import MtSetupVideoSection from '../components/landing/MtSetupVideoSection';
 import HeroLiveDemo from '../components/landing/HeroLiveDemo';
@@ -244,7 +243,7 @@ function CryptoHomeBody({ variant }) {
       {brokersNode && createPortal(<MtBrokerShowcase region={variant === 'india' ? 'in' : region} />, brokersNode)}
       {/* Rules. */}
       <RawHtml className="tgx-home" innerRef={a3Ref} html={BODIES[variant].aRules} region={region} variant={variant} />
-      <StoryAIJournal />
+      {/* AI Journal section removed from the homepage (owner, 26 Dec 2026). */}
       {/* Available on. */}
       <RawHtml className="tgx-home" innerRef={bRef} html={bHeadHtml} region={region} variant={variant} />
       <LandingDivider />
