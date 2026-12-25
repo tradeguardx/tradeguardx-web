@@ -351,10 +351,10 @@ export default function TradingInAction() {
           Trading in action
         </span>
         <h2 className="mt-4 font-display text-3xl font-bold leading-tight text-white sm:text-4xl">
-          Watch it <span style={{ color: 'var(--accent, #00d4aa)' }}>enforce</span>, live.
+          Watch it <span style={{ color: 'var(--accent, #00d4aa)' }}>lock</span> a real account
         </h2>
         <p className="mt-4 max-w-[54ch] text-[15px] leading-relaxed text-slate-400">
-          Real accounts, real trades: a kill switch firing on Exness, a two-minute Delta setup, and green and red days — including the ones the account got locked. Scroll to watch.
+          Real trades on Delta Exchange, including the days I hit my limit.
         </p>
         {/* The homepage's link into the tutorials (24 Nov 2026): the strongest
             page on the site passing weight to the setup course. */}
