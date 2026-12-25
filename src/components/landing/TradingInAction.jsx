@@ -20,21 +20,17 @@ import { DAYS } from '../../content/thirtyDays';
 // All days with a video, oldest first — not a fixed count. Add a day to
 // thirtyDays.js and it shows up here automatically, no second place to update.
 /*
- * Reels that lead the row, ahead of the 30-day log (owner, 26 Dec 2026). They
- * are not trading days, so they carry a title and no P&L, and they stay out of
- * thirtyDays.js so its numbering and tally are untouched.
+ * The row, in the owner's order (26 Dec 2026): Umpire, Rohan, Day 3, Odysseus.
+ * Day 3 comes from the 30-day log (thirtyDays.js, unchanged); the other three
+ * are not trading days, so they carry a title and no P&L.
  */
-const LEAD_CLIPS = [
-  { id: 'lead-out', video: '9J3rI4UV6Sg', title: 'Khud ko OUT kaun deta hai?', short: true },
-  { id: 'lead-500', video: 'CfEprXahxGQ', title: '₹500 loss, ₹1,27,500 gone', short: true },
-  { id: 'lead-candles', video: '2pQjv8apHRg', title: '5 candlestick patterns', short: true },
-  { id: 'lead-odysseus', video: 'sZ4U1EoiYo0', title: 'Ek loss ke baad control kyun nahi?', short: true },
+const DAY_3 = DAYS.find((d) => d.n === 3 && d.video);
+const CLIPS = [
+  { id: 'umpire', video: '9J3rI4UV6Sg', title: 'Khud ko OUT kaun deta hai?', short: true },
+  { id: 'rohan', video: 'CfEprXahxGQ', title: '₹500 loss, ₹1,27,500 gone', short: true },
+  ...(DAY_3 ? [{ ...DAY_3, id: 'day3' }] : []),
+  { id: 'odysseus', video: 'sZ4U1EoiYo0', title: 'Ek loss ke baad control kyun nahi?', short: true },
 ];
-
-// From the day log, only the titled clips (Exness live proof, Delta 2-min
-// setup): Day 03-05 left the row on 26 Dec 2026 (owner). They stay in
-// thirtyDays.js.
-const CLIPS = [...LEAD_CLIPS, ...DAYS.filter((d) => d.video && d.title).sort((a, b) => a.n - b.n)];
 
 const CHANNEL_URL = 'https://www.youtube.com/@TradeGuardX';
 
@@ -122,17 +118,18 @@ const ClipCard = forwardRef(function ClipCard({ day, index, preview, onOpen }, r
     onOpen(index);
   };
 
+  // Owner, 26 Dec 2026: a clean cover (no Shorts label, number or title on
+  // it), a 44px play button bottom right, and the title under the card.
   return (
-    <div
-      ref={ref}
-      data-index={index}
-      className="relative aspect-[9/16] w-[170px] shrink-0 snap-center overflow-hidden rounded-2xl border sm:w-[184px]"
-      style={{ borderColor: 'rgba(255,255,255,0.08)', backgroundColor: '#05070c' }}
-    >
+    <div ref={ref} data-index={index} className="w-[72%] shrink-0 snap-start sm:w-[42%] lg:w-auto">
+      <div
+        className="relative aspect-[9/16] w-full overflow-hidden rounded-2xl border"
+        style={{ borderColor: 'rgba(10,17,32,0.08)', backgroundColor: '#05070c' }}
+      >
         <button
           type="button"
           onClick={play}
-          aria-label={`Play ${day.title || `Day ${day.n} — TradeGuardX enforcing on Delta`}`}
+          aria-label={`Play ${clipName(day)}`}
           className="group absolute inset-0 block h-full w-full text-left"
         >
           <img
@@ -151,48 +148,20 @@ const ClipCard = forwardRef(function ClipCard({ day, index, preview, onOpen }, r
             className="absolute inset-0 h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
           />
           {preview && <MutedPreview id={day.video} />}
+          <span className="absolute left-3 top-3"><OutcomeChip day={day} /></span>
           <span
-            aria-hidden
-            className="absolute inset-0"
-            style={{
-              background:
-                'linear-gradient(180deg, rgba(5,7,12,0.55) 0%, rgba(5,7,12,0) 22%, rgba(5,7,12,0) 70%, rgba(5,7,12,0.85) 100%)',
-            }}
-          />
-          <span className="relative flex h-full flex-col justify-between p-3">
-            <span className="flex flex-col items-start gap-2">
-              <span className="flex items-center gap-1.5 rounded-full py-1 pl-1.5 pr-2" style={{ backgroundColor: 'rgba(5,7,12,0.72)', backdropFilter: 'blur(4px)' }}>
-                <YouTubeMark className="h-3 w-[17px]" />
-                <span className="font-display text-[10.5px] font-bold text-white">Shorts</span>
-              </span>
-              <OutcomeChip day={day} />
-            </span>
-            <span className="flex flex-1 items-center justify-center">
-              <span
-                className="flex h-10 w-10 items-center justify-center rounded-full shadow-lg transition-transform duration-200 group-hover:scale-110"
-                style={{ backgroundColor: '#00d4aa', color: '#04120e', boxShadow: '0 8px 26px -6px rgba(0,212,170,0.6)' }}
-              >
-                <svg width="16" height="18" viewBox="0 0 20 22" fill="currentColor" aria-hidden>
-                  <path d="M19 9.27a2 2 0 0 1 0 3.46L3 21.66a2 2 0 0 1-3-1.73V2.07A2 2 0 0 1 3 .34Z" />
-                </svg>
-              </span>
-            </span>
-            <span
-              className="font-display text-[13px] font-bold text-white"
-              style={{ textShadow: '0 2px 10px rgba(0,0,0,0.7)' }}
-            >
-              {day.title || `Day ${String(day.n).padStart(2, '0')}`}
-            </span>
+            className="absolute bottom-3 right-3 flex h-11 w-11 items-center justify-center rounded-full transition-transform duration-200 group-hover:scale-110"
+            style={{ backgroundColor: '#00d4aa', color: '#04120e', boxShadow: '0 8px 26px -6px rgba(0,212,170,0.6)' }}
+          >
+            <svg width="16" height="18" viewBox="0 0 20 22" fill="currentColor" aria-hidden>
+              <path d="M19 9.27a2 2 0 0 1 0 3.46L3 21.66a2 2 0 0 1-3-1.73V2.07A2 2 0 0 1 3 .34Z" />
+            </svg>
           </span>
         </button>
-      {/* card order, decorative — helps the shelf read as a sequence while scrolling */}
-      <span
-        aria-hidden
-        className="pointer-events-none absolute right-2.5 top-2.5 flex h-5 w-5 items-center justify-center rounded-full text-[10px] font-bold"
-        style={{ backgroundColor: 'rgba(5,7,12,0.6)', color: 'rgba(255,255,255,0.7)', backdropFilter: 'blur(4px)' }}
-      >
-        {index + 1}
-      </span>
+      </div>
+      <p className="mt-3 text-[15px] font-semibold leading-snug" style={{ color: '#0a1120' }}>
+        {clipName(day)}
+      </p>
     </div>
   );
 });
@@ -292,27 +261,6 @@ function ClipPlayer({ index, setIndex, onClose }) {
   );
 }
 
-/** Last card in the row, same size as a clip: the channel itself. */
-function ChannelCard() {
-  return (
-    <a
-      href={CHANNEL_URL}
-      target="_blank"
-      rel="noopener noreferrer"
-      onClick={() => { try { trackCtaClick('landing_trading_in_action_channel_card'); } catch { /* best-effort */ } }}
-      className="group relative flex aspect-[9/16] w-[170px] shrink-0 snap-center flex-col items-center justify-center gap-3 overflow-hidden rounded-2xl border p-4 text-center sm:w-[184px]"
-      style={{ borderColor: 'rgba(255,255,255,0.1)', background: 'radial-gradient(120% 60% at 50% 30%, rgba(255,0,0,0.16), transparent 70%), #0a0d14' }}
-    >
-      <YouTubeMark className="h-[34px] w-[48px] transition-transform duration-200 group-hover:scale-110" />
-      <span className="font-display text-[15px] font-bold text-white">@TradeGuardX</span>
-      <span className="text-[12px] leading-snug text-slate-400">Live kill switch tests, setups and real trading days.</span>
-      <span className="mt-1 rounded-full px-4 py-2 text-[12.5px] font-bold text-white" style={{ backgroundColor: '#CC0000' }}>
-        Watch on YouTube
-      </span>
-    </a>
-  );
-}
-
 /**
  * Which card plays its silent preview: one at a time, only among cards fully
  * on screen, moving on every PREVIEW_MS. One embed at a time keeps the page
@@ -388,7 +336,7 @@ export default function TradingInAction() {
           target="_blank"
           rel="noopener noreferrer"
           onClick={() => { try { trackCtaClick('landing_trading_in_action_channel'); } catch { /* best-effort */ } }}
-          className="mt-5 inline-flex items-center gap-2.5 rounded-full border px-3.5 py-2 transition-colors hover:bg-white/[0.06] lg:hidden"
+          className="mt-5 inline-flex items-center gap-2.5 rounded-full border px-3.5 py-2 transition-colors hover:bg-white/[0.06]"
           style={{ borderColor: 'rgba(255,255,255,0.14)' }}
         >
           <YouTubeMark className="h-[15px] w-[21px]" />
@@ -399,7 +347,7 @@ export default function TradingInAction() {
       </div>
 
       <div
-        className="mt-7 flex snap-x snap-mandatory gap-4 overflow-x-auto pb-3 pl-[18px] pr-[18px] sm:pl-7 sm:pr-7"
+        className="mt-7 flex snap-x snap-mandatory scroll-pl-[18px] gap-4 overflow-x-auto pb-3 pl-[18px] pr-[18px] sm:scroll-pl-7 sm:pl-7 sm:pr-7 lg:grid lg:grid-cols-4 lg:gap-6 lg:overflow-visible"
         style={{ scrollbarWidth: 'none' }}
       >
         {CLIPS.map((day, i) => (
@@ -412,9 +360,8 @@ export default function TradingInAction() {
             onOpen={setOpen}
           />
         ))}
-        <ChannelCard />
-        {/* trailing spacer so the last card can snap fully into view, not flush to the edge */}
-        <span aria-hidden className="shrink-0" style={{ width: '1px' }} />
+        {/* trailing spacer so the last card can snap fully into view on a phone */}
+        <span aria-hidden className="shrink-0 lg:hidden" style={{ width: '1px' }} />
       </div>
       {open != null && <ClipPlayer index={open} setIndex={setOpen} onClose={close} />}
     </section>
