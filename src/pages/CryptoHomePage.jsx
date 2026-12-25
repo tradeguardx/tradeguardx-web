@@ -6,6 +6,7 @@ import { LandingMoneyProvider, useLandingMoney } from '../context/LandingMoneyCo
 import TradingInAction from '../components/landing/TradingInAction';
 import MtSetupVideoSection from '../components/landing/MtSetupVideoSection';
 import HeroLiveDemo from '../components/landing/HeroLiveDemo';
+import StickyTrialBar from '../components/landing/StickyTrialBar';
 import { LandingDivider, RawHtml } from '../landing/LandingParts';
 import { useLandingAnimations } from '../landing/useLandingAnimations';
 import { regionMarkup } from '../lib/venueRegions';
@@ -249,6 +250,8 @@ function CryptoHomeBody({ variant }) {
       <LandingDivider />
       {/* Pricing + FAQ. */}
       <RawHtml className="tgx-home" innerRef={bTailRef} html={BODIES[variant].bTail} region={region} variant={variant} />
+      {/* Phone: Start free trial fixed to the bottom (owner, 26 Dec 2026). */}
+      <StickyTrialBar />
     </>
   );
 }

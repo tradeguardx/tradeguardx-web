@@ -1899,3 +1899,26 @@ html:has([data-tgx]),html:has([data-tgx]) body{color-scheme:light;background:#f4
 .auth-demo { zoom: 0.88; }
 .auth-demo .tgx-demo-card { min-height: 490px; box-shadow: 0 1px 2px rgba(10,17,32,.05), 0 30px 60px -30px rgba(10,17,32,.28) !important; }
 .auth-demo .tgx-demo-status { min-height: 132px; display: flex; flex-direction: column; justify-content: center; }
+
+/* Homepage trial bar on phones (StickyTrialBar, owner 26 Dec 2026). */
+.trial-bar{
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 65;
+  padding: 8px 16px calc(10px + env(safe-area-inset-bottom));
+  background: rgba(255,255,255,.96); backdrop-filter: blur(10px);
+  border-top: 1px solid rgba(10,17,32,.08);
+  box-shadow: 0 -10px 28px -18px rgba(10,17,32,.28);
+  transform: translateY(110%); transition: transform .22s ease;
+}
+.trial-bar[data-show="1"]{ transform: translateY(0); }
+.trial-bar-note{ margin: 0 0 6px; text-align: center; font-size: 13px; line-height: 1.3; color: #475569; }
+.trial-bar-btn{
+  display: flex; align-items: center; justify-content: center; width: 100%; height: 50px;
+  border-radius: 12px; font-size: 16px; font-weight: 700; color: #052418; text-decoration: none;
+  background: linear-gradient(180deg,#14e0b6,#00c9a2);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.45), 0 0 0 1px rgba(0,140,112,.55);
+}
+/* Room at the end of the page, so the bar never covers the last footer rows. */
+@media (max-width: 767.98px){
+  body.has-trial-bar footer{ padding-bottom: calc(104px + env(safe-area-inset-bottom)); }
+}
+@media (prefers-reduced-motion: reduce){ .trial-bar{ transition: none; } }

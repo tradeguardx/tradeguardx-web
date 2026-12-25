@@ -99,6 +99,7 @@ export default function Footer() {
           initial={{ opacity: 0, y: 12 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
+          data-final-cta
           className="relative mx-auto flex max-w-7xl flex-col items-center gap-7 overflow-hidden rounded-[28px] border border-[rgba(0,160,128,0.22)] px-6 py-14 text-center md:py-16"
           style={{ background: 'radial-gradient(60% 120% at 50% 0%, rgba(0,184,148,0.16), transparent 70%), radial-gradient(40% 90% at 92% 100%, rgba(79,110,247,0.10), transparent 70%), #ffffff', boxShadow: '0 1px 2px rgba(10,17,32,.05), 0 30px 60px -36px rgba(10,17,32,.22)' }}
         >
