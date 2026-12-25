@@ -2566,6 +2566,9 @@
      CryptoHomePage. */
   .tgx-home:not([data-variant="india"]) [data-page="india"],
   .tgx-home[data-variant="india"] [data-page="global"]{ display: none !important; }
+  /* "/" has no line in the hero pill since 26 Dec 2026 (owner removed "The
+     trading kill switch you can't bypass"), so the empty pill goes too. */
+  .tgx-home:not([data-variant="india"]) .xbanner-eyebrow{ display: none; }
 
   /* Exness in its brand yellow. */
   .tgx-home .xb-exness{ color: #8a6d00; letter-spacing: -0.02em; }
