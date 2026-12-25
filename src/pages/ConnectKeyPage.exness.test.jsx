@@ -55,14 +55,13 @@ describe('connect an Exness key', () => {
     expect(screen.getByText(/^How to connect Delta/)).toBeInTheDocument();
   });
 
-  it('Delta India signs in with Delta by default; the key form (and its video) is one click away', () => {
+  it('Delta India signs in with Delta only; no link to the key form', () => {
     account = { id: 'acc-2', name: 'Delta main', propFirmSlug: 'delta_india' };
     renderFlow();
     expect(screen.getByRole('heading', { name: 'Connect Delta' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Watch how to connect Delta/ })).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Use an API key instead' }));
-    expect(screen.getByRole('button', { name: /Watch how to connect Delta/ })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'sign in with Delta instead' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Use an API key instead' })).toBeNull();
+    expect(screen.queryByText(/Prefer an API key/)).toBeNull();
   });
 
   it('an exchange with no video at all shows neither', () => {

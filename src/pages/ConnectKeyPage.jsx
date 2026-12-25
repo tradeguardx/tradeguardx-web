@@ -106,8 +106,10 @@ export function ConnectKeyFlow({ embedded = false, onConnected, onChoosePlan }) 
 
   const venue = selectedAccount ? brokerLabel(selectedAccount.propFirmSlug) : 'your exchange';
   // A lock holds a working key in place. One that cannot close anything has no
-  // protection to lose, so it can always be swapped (the server agrees).
-  const cooled = g.guard === 'locked' && !g.readOnly && g.connection?.status !== 'failed';
+  // protection to lose, so it can always be swapped (the server agrees). A
+  // revoked one is the same: a key deleted at the exchange mid-lock left the
+  // trader unable to switch protection back on until the lock ran out.
+  const cooled = g.guard === 'locked' && !g.readOnly && !['failed', 'revoked'].includes(g.connection?.status);
   const exchangeSlug = selectedAccount ? exchangeFromBrokerSlug(selectedAccount.propFirmSlug) : null;
   const v = venueFor(exchangeSlug) ?? venueFor('delta_india');
   /* An MT account with a known seat that does not cover it: plan first. */
@@ -511,7 +513,9 @@ export function ConnectKeyFlow({ embedded = false, onConnected, onChoosePlan }) 
           accessToken={accessToken}
           disabled={cooled}
           returnTo={embedded ? '/dashboard/setup' : '/dashboard/connect'}
-          onUseKey={() => setDeltaKeyMode(true)}
+          /* No "Use an API key instead" link (owner, 25 Dec 2026): Delta India
+             connects by sign-in only from the dashboard. ?delta=key still opens
+             the key form, which the callback page uses when sign-in can't. */
           again={deltaLapsed && g.connection?.signedInWithDelta === true}
           notice={deltaLapsed ? 'The connection to Delta stopped working, so nothing is watching this account. Sign in to switch protection back on.' : ''}
         />
