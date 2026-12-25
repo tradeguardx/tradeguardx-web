@@ -30,7 +30,10 @@ const LEAD_CLIPS = [
   { id: 'lead-candles', video: '2pQjv8apHRg', title: '5 candlestick patterns', short: true },
 ];
 
-const CLIPS = [...LEAD_CLIPS, ...DAYS.filter((d) => d.video).sort((a, b) => a.n - b.n)];
+// From the day log, only the titled clips (Exness live proof, Delta 2-min
+// setup): Day 03-05 left the row on 26 Dec 2026 (owner). They stay in
+// thirtyDays.js.
+const CLIPS = [...LEAD_CLIPS, ...DAYS.filter((d) => d.video && d.title).sort((a, b) => a.n - b.n)];
 
 const CHANNEL_URL = 'https://www.youtube.com/@TradeGuardX';
 
