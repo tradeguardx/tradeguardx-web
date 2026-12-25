@@ -28,7 +28,8 @@ const DAY_3 = DAYS.find((d) => d.n === 3 && d.video);
 const CLIPS = [
   { id: 'umpire', video: '9J3rI4UV6Sg', title: 'Khud ko OUT kaun deta hai?', short: true },
   { id: 'rohan', video: 'CfEprXahxGQ', title: '₹500 loss, ₹1,27,500 gone', short: true },
-  ...(DAY_3 ? [{ ...DAY_3, id: 'day3' }] : []),
+  // Its own banner (owner, 26 Dec 2026) in place of the YouTube frame.
+  ...(DAY_3 ? [{ ...DAY_3, id: 'day3', cover: 'https://tradeguardx.com/media/2026/12/day3-lock-50f0bf1f.jpg' }] : []),
   { id: 'odysseus', video: 'sZ4U1EoiYo0', title: 'Ek loss ke baad control kyun nahi?', short: true },
 ];
 
@@ -137,7 +138,7 @@ const ClipCard = forwardRef(function ClipCard({ day, index, preview, onOpen }, r
             // 9:16 cover sits in its middle at full height, so object-cover
             // crops the card straight to it, sharp. hqdefault (480x360) is the
             // fallback if a video has no HD thumbnail.
-            src={`https://i.ytimg.com/vi/${day.video}/maxresdefault.jpg`}
+            src={day.cover ?? `https://i.ytimg.com/vi/${day.video}/maxresdefault.jpg`}
             onError={(e) => {
               const fb = `https://i.ytimg.com/vi/${day.video}/hqdefault.jpg`;
               if (e.currentTarget.src !== fb) e.currentTarget.src = fb;
@@ -148,10 +149,12 @@ const ClipCard = forwardRef(function ClipCard({ day, index, preview, onOpen }, r
             className="absolute inset-0 h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
           />
           {preview && <MutedPreview id={day.video} />}
-          <span className="absolute left-3 top-3"><OutcomeChip day={day} /></span>
+          {/* A custom cover carries its own result (Day 3: "−$3.17 Phir LOCK"). */}
+          {!day.cover && <span className="absolute left-3 top-3"><OutcomeChip day={day} /></span>}
           <span
             className="absolute bottom-3 right-3 flex h-11 w-11 items-center justify-center rounded-full transition-transform duration-200 group-hover:scale-110"
-            style={{ backgroundColor: '#00d4aa', color: '#04120e', boxShadow: '0 8px 26px -6px rgba(0,212,170,0.6)' }}
+            // White ring: stays visible on a mint cover (Day 3) as on a dark one.
+            style={{ backgroundColor: '#00d4aa', color: '#04120e', border: '2.5px solid #fff', boxShadow: '0 6px 18px -4px rgba(5,7,12,0.45)' }}
           >
             <svg width="16" height="18" viewBox="0 0 20 22" fill="currentColor" aria-hidden>
               <path d="M19 9.27a2 2 0 0 1 0 3.46L3 21.66a2 2 0 0 1-3-1.73V2.07A2 2 0 0 1 3 .34Z" />
