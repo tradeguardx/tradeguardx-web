@@ -19,7 +19,17 @@ import { DAYS } from '../../content/thirtyDays';
 
 // All days with a video, oldest first — not a fixed count. Add a day to
 // thirtyDays.js and it shows up here automatically, no second place to update.
-const CLIPS = DAYS.filter((d) => d.video).sort((a, b) => a.n - b.n);
+/*
+ * Reels that lead the row, ahead of the 30-day log (owner, 26 Dec 2026). They
+ * are not trading days, so they carry a title and no P&L, and they stay out of
+ * thirtyDays.js so its numbering and tally are untouched.
+ */
+const LEAD_CLIPS = [
+  { id: 'lead-out', video: '9J3rI4UV6Sg', title: 'Khud ko OUT kaun deta hai?', short: true },
+  { id: 'lead-500', video: 'CfEprXahxGQ', title: '₹500 loss, ₹1,27,500 gone', short: true },
+];
+
+const CLIPS = [...LEAD_CLIPS, ...DAYS.filter((d) => d.video).sort((a, b) => a.n - b.n)];
 
 const CHANNEL_URL = 'https://www.youtube.com/@TradeGuardX';
 
@@ -100,7 +110,7 @@ function MutedPreview({ id }) {
 const ClipCard = forwardRef(function ClipCard({ day, index, preview, onOpen }, ref) {
   const play = () => {
     try {
-      trackCtaClick(`landing_trading_in_action_day${day.n}`);
+      trackCtaClick(`landing_trading_in_action_${day.id ?? `day${day.n}`}`);
     } catch {
       /* analytics is best-effort */
     }
@@ -389,7 +399,7 @@ export default function TradingInAction() {
       >
         {CLIPS.map((day, i) => (
           <ClipCard
-            key={day.n}
+            key={day.id ?? day.n}
             ref={(el) => { cards.current[i] = el; }}
             day={day}
             index={i}
