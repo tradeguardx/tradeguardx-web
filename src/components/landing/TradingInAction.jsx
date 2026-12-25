@@ -28,6 +28,7 @@ const LEAD_CLIPS = [
   { id: 'lead-out', video: '9J3rI4UV6Sg', title: 'Khud ko OUT kaun deta hai?', short: true },
   { id: 'lead-500', video: 'CfEprXahxGQ', title: '₹500 loss, ₹1,27,500 gone', short: true },
   { id: 'lead-candles', video: '2pQjv8apHRg', title: '5 candlestick patterns', short: true },
+  { id: 'lead-odysseus', video: 'sZ4U1EoiYo0', title: 'Ek loss ke baad control kyun nahi?', short: true },
 ];
 
 // From the day log, only the titled clips (Exness live proof, Delta 2-min
