@@ -308,7 +308,7 @@ export default function TradingInAction() {
   return (
     /* id: the hero's "Watch a limit get hit" jumps here (26 Dec 2026). */
     <section id="see-it-work" className="mx-auto w-full max-w-[1240px] scroll-mt-20 py-8">
-      <div className="px-[18px] sm:px-7">
+      <div className="px-[18px] text-center sm:px-7 sm:text-left">
         <span
           className="inline-flex items-center rounded-full border px-3 py-1 text-[11px] font-bold uppercase tracking-[0.16em]"
           style={{ borderColor: 'rgba(0,212,170,0.32)', color: 'var(--accent, #00d4aa)' }}
@@ -318,7 +318,7 @@ export default function TradingInAction() {
         <h2 className="mt-4 font-display text-3xl font-bold leading-tight text-white sm:text-4xl">
           Watch this before your next trade
         </h2>
-        <p className="mt-4 max-w-[54ch] text-[15px] leading-relaxed text-slate-400">
+        <p className="mx-auto mt-4 max-w-[54ch] text-[15px] sm:mx-0 leading-relaxed text-slate-400">
           Short Hindi stories, and real Delta days when my limit locked me.
         </p>
       </div>
@@ -341,7 +341,7 @@ export default function TradingInAction() {
         <span aria-hidden className="shrink-0 lg:hidden" style={{ width: '1px' }} />
       </div>
       {/* The channel, under the cards (owner, 26 Dec 2026). */}
-      <div className="px-[18px] sm:px-7">
+      <div className="px-[18px] text-center sm:px-7 sm:text-left">
         <a
           href={CHANNEL_URL}
           target="_blank"
@@ -352,7 +352,7 @@ export default function TradingInAction() {
         >
           <YouTubeMark className="h-[15px] w-[21px]" />
           <span className="text-[13px] font-semibold text-white">@TradeGuardX</span>
-          <span className="text-[13px] text-slate-400">· Watch every video on YouTube</span>
+          <span className="whitespace-nowrap text-[13px] text-slate-400">· <span className="hidden sm:inline">Watch every video</span><span className="sm:hidden">All videos</span> on YouTube</span>
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" className="text-slate-400" aria-hidden><path d="M7 17 17 7M9 7h8v8" /></svg>
         </a>
       </div>

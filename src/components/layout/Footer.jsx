@@ -110,10 +110,10 @@ export default function Footer() {
               Stop the next mistake before it happens.
             </h3>
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex w-full flex-col items-stretch gap-3 sm:w-auto sm:flex-row sm:items-center">
             <Link
               to="/signup"
-              className="inline-flex items-center gap-2 rounded-xl px-6 py-3.5 text-[15px] font-semibold text-[#052418] transition hover:-translate-y-0.5 active:translate-y-0"
+              className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl px-6 py-3.5 text-[15px] font-semibold text-[#052418] transition hover:-translate-y-0.5 active:translate-y-0"
               style={{ background: 'linear-gradient(180deg,#14e0b6,#00c9a2)', boxShadow: 'inset 0 1px 0 rgba(255,255,255,.45), 0 0 0 1px rgba(0,140,112,.55), 0 10px 22px -10px rgba(0,150,120,.65)' }}
             >
               Start free trial
@@ -123,7 +123,7 @@ export default function Footer() {
             </Link>
             <Link
               to="/support"
-              className="inline-flex items-center gap-2 rounded-xl border border-white/[0.12] bg-surface-950 px-6 py-3.5 text-[15px] font-semibold text-slate-300 transition hover:border-white/[0.2] hover:text-white"
+              className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-white/[0.12] bg-surface-950 px-6 py-3.5 text-[15px] font-semibold text-slate-300 transition hover:border-white/[0.2] hover:text-white"
             >
               Talk to us
             </Link>
