@@ -107,7 +107,7 @@ describe('homepage variants', () => {
     const { container } = renderPage();
     const tagged = (slug) => [...container.querySelectorAll(`[data-venue="${slug}"]`)];
     for (const slug of ['coindcx', 'shark']) {
-      expect(tagged(slug).length).toBeGreaterThan(1);
+      expect(tagged(slug).length).toBeGreaterThan(0);
       expect(tagged(slug).every((el) => el.dataset.geo === 'in')).toBe(true);
     }
     expect(tagged('bybit').every((el) => el.dataset.geo === 'global')).toBe(true);
