@@ -341,7 +341,8 @@ export default function TradingInAction() {
   if (CLIPS.length === 0) return null;
 
   return (
-    <section className="mx-auto w-full max-w-[1240px] py-8">
+    /* id: the hero's "Watch a limit get hit" jumps here (26 Dec 2026). */
+    <section id="see-it-work" className="mx-auto w-full max-w-[1240px] scroll-mt-20 py-8">
       <div className="px-[18px] sm:px-7">
         <span
           className="inline-flex items-center rounded-full border px-3 py-1 text-[11px] font-bold uppercase tracking-[0.16em]"

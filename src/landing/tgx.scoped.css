@@ -3068,3 +3068,15 @@
   .tgx-home{ overflow-x: clip; overflow-y: visible; }
   .tgx-home .hero{ overflow: clip; }
 }
+
+/* Hero from the owner's mockup (26 Dec 2026): one-colour sentence-case
+   headline in three lines, price line under the buttons. */
+.tgx-home .hero .hero-h1{ max-width: 8.4em; }
+.tgx-home .hero-watch svg{ color: #00a685; }
+.tgx-home .hero-price{ margin-top: -8px; font-size: 14px; line-height: 1.6; color: var(--text-2); }
+.tgx-home .hero-price a{ color: #00755f; text-decoration: underline; text-underline-offset: 3px; font-weight: 500; }
+@media (max-width: 860px){
+  /* Phone hero column is display:contents with an order per piece. */
+  .tgx-home .hero-grid .hero-price{ order: 4; margin: -12px auto 30px; }
+  .tgx-home .hero .hero-h1{ margin-left: auto; margin-right: auto; }
+}
