@@ -3,7 +3,10 @@ import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { useSEO } from '../hooks/useSEO';
 
-const FORM_ID = import.meta.env.VITE_FORMSPREE_PARTNER_FORM_ID;
+// Formspree form IDs are public (they ship in the page anyway), so the ID lives
+// here rather than in a Vercel env var: the old env-var form (meevjevz) was
+// deleted on Formspree's side and the page failed until someone noticed.
+const FORM_ID = 'mpqvzpkq';
 
 const CHANNELS = [
   { value: 'youtube', label: 'YouTube' },
