@@ -1,6 +1,5 @@
 import { forwardRef, useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Link } from 'react-router-dom';
 import { trackCtaClick } from '../../lib/analytics';
 import { DAYS } from '../../content/thirtyDays';
 
@@ -29,7 +28,7 @@ const CLIPS = [
   { id: 'umpire', video: '9J3rI4UV6Sg', title: 'Khud ko OUT kaun deta hai?', short: true },
   { id: 'rohan', video: 'CfEprXahxGQ', title: '₹500 loss, ₹1,27,500 gone', short: true },
   // Its own banner (owner, 26 Dec 2026) in place of the YouTube frame.
-  ...(DAY_3 ? [{ ...DAY_3, id: 'day3', cover: 'https://tradeguardx.com/media/2026/12/day3-lock-50f0bf1f.jpg' }] : []),
+  ...(DAY_3 ? [{ ...DAY_3, id: 'day3', title: 'Day 3: limit hit, account locked', cover: 'https://tradeguardx.com/media/2026/12/day3-lock-50f0bf1f.jpg' }] : []),
   { id: 'odysseus', video: 'sZ4U1EoiYo0', title: 'Ek loss ke baad control kyun nahi?', short: true },
 ];
 
@@ -153,8 +152,8 @@ const ClipCard = forwardRef(function ClipCard({ day, index, preview, onOpen }, r
           {!day.cover && <span className="absolute left-3 top-3"><OutcomeChip day={day} /></span>}
           <span
             className="absolute bottom-3 right-3 flex h-11 w-11 items-center justify-center rounded-full transition-transform duration-200 group-hover:scale-110"
-            // White ring: stays visible on a mint cover (Day 3) as on a dark one.
-            style={{ backgroundColor: '#00d4aa', color: '#04120e', border: '2.5px solid #fff', boxShadow: '0 6px 18px -4px rgba(5,7,12,0.45)' }}
+            // White circle, ink arrow (owner, 26 Dec 2026): reads on any cover.
+            style={{ backgroundColor: '#fff', color: '#0a1120', boxShadow: '0 6px 20px -6px rgba(5,7,12,0.45)' }}
           >
             <svg width="16" height="18" viewBox="0 0 20 22" fill="currentColor" aria-hidden>
               <path d="M19 9.27a2 2 0 0 1 0 3.46L3 21.66a2 2 0 0 1-3-1.73V2.07A2 2 0 0 1 3 .34Z" />
@@ -317,36 +316,11 @@ export default function TradingInAction() {
           Trading in action
         </span>
         <h2 className="mt-4 font-display text-3xl font-bold leading-tight text-white sm:text-4xl">
-          Watch it <span style={{ color: 'var(--accent, #00d4aa)' }}>lock</span> a real account
+          Watch this before your next trade
         </h2>
         <p className="mt-4 max-w-[54ch] text-[15px] leading-relaxed text-slate-400">
-          Real trades on Delta Exchange, including the days I hit my limit.
+          Short Hindi stories, and real Delta days when my limit locked me.
         </p>
-        {/* The homepage's link into the tutorials (24 Nov 2026): the strongest
-            page on the site passing weight to the setup course. */}
-        <Link
-          to="/tutorials"
-          onClick={() => { try { trackCtaClick('landing_tutorials'); } catch { /* best-effort */ } }}
-          className="mt-4 inline-flex items-center gap-1.5 text-[14px] font-semibold hover:underline"
-          style={{ color: 'var(--accent, #00d4aa)' }}
-        >
-          New here? Watch the free kill switch tutorials
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M5 12h14M13 6l6 6-6 6" /></svg>
-        </Link>
-        <br />
-        <a
-          href={CHANNEL_URL}
-          target="_blank"
-          rel="noopener noreferrer"
-          onClick={() => { try { trackCtaClick('landing_trading_in_action_channel'); } catch { /* best-effort */ } }}
-          className="mt-5 inline-flex items-center gap-2.5 rounded-full border px-3.5 py-2 transition-colors hover:bg-white/[0.06]"
-          style={{ borderColor: 'rgba(255,255,255,0.14)' }}
-        >
-          <YouTubeMark className="h-[15px] w-[21px]" />
-          <span className="text-[13px] font-semibold text-white">@TradeGuardX</span>
-          <span className="text-[13px] text-slate-400">· Watch every video on YouTube</span>
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" className="text-slate-400" aria-hidden><path d="M7 17 17 7M9 7h8v8" /></svg>
-        </a>
       </div>
 
       <div
@@ -365,6 +339,22 @@ export default function TradingInAction() {
         ))}
         {/* trailing spacer so the last card can snap fully into view on a phone */}
         <span aria-hidden className="shrink-0 lg:hidden" style={{ width: '1px' }} />
+      </div>
+      {/* The channel, under the cards (owner, 26 Dec 2026). */}
+      <div className="px-[18px] sm:px-7">
+        <a
+          href={CHANNEL_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={() => { try { trackCtaClick('landing_trading_in_action_channel'); } catch { /* best-effort */ } }}
+          className="mt-6 inline-flex items-center gap-2.5 rounded-full border px-3.5 py-2 transition-colors hover:bg-white/[0.06]"
+          style={{ borderColor: 'rgba(255,255,255,0.14)' }}
+        >
+          <YouTubeMark className="h-[15px] w-[21px]" />
+          <span className="text-[13px] font-semibold text-white">@TradeGuardX</span>
+          <span className="text-[13px] text-slate-400">· Watch every video on YouTube</span>
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" className="text-slate-400" aria-hidden><path d="M7 17 17 7M9 7h8v8" /></svg>
+        </a>
       </div>
       {open != null && <ClipPlayer index={open} setIndex={setOpen} onClose={close} />}
     </section>
