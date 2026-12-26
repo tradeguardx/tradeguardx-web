@@ -11,6 +11,8 @@ import {
   moneyFns,
   pnlOf,
   ruleShort,
+  ruleStopDays,
+  tradeBrokeRule,
   weekdayShort,
 } from './shareData';
 import { formatDateKey } from './userZone';
@@ -365,6 +367,8 @@ export function buildTradeCard({ trades, breaches, currency = 'USD', tradeUid, c
   }
 
   const [hero, dec] = heroParts(plain(Math.abs(realized)));
+  /* A trade the guard had to stop is not one "inside my rules". */
+  const broke = tradeBrokeRule(t, breaches);
   return {
     ...base,
     badge: green ? 'Closed green' : 'Closed',
@@ -373,15 +377,15 @@ export function buildTradeCard({ trades, breaches, currency = 'USD', tradeUid, c
     dec,
     tone: green ? 'mint' : 'red',
     pillText: `${long ? 'Long' : 'Short'} · held ${holdText(t)}`,
-    headline: green
-      ? `${instrumentOf(t.symbol)} closed green, inside my rules.`
-      : `${instrumentOf(t.symbol)} closed red, inside my rules.`,
+    headline: `${instrumentOf(t.symbol)} closed ${green ? 'green' : 'red'}${broke ? '.' : ', inside my rules.'}`,
     heroNote: green ? 'banked' : 'taken',
     ach: green ? 'Green trade' : 'Logged and reviewed',
     tier: tierFor({ guarded: false, saved: 0, green }),
-    cap: green
-      ? `${instrumentOf(t.symbol)} closed at ${money(realized)}, inside the rules I set before I opened it.`
-      : `${instrumentOf(t.symbol)} closed at ${money(realized)}. Inside my rules, logged, and reviewed — that is the job.`,
+    cap: broke
+      ? `${instrumentOf(t.symbol)} closed at ${money(realized)}. Logged and reviewed.`
+      : green
+        ? `${instrumentOf(t.symbol)} closed at ${money(realized)}, inside the rules I set before I opened it.`
+        : `${instrumentOf(t.symbol)} closed at ${money(realized)}. Inside my rules, logged, and reviewed — that is the job.`,
     saved: null,
     chart: ownPath(priced?.paths),
     type: 'plain',
@@ -398,6 +402,10 @@ export function buildDayCard({ trades, breaches, currency = 'USD', now = Date.no
   const { money, plain } = moneyFns(currency);
   const guards = guardClosures(trades, breaches);
   const guarded = bucket.trades.some((t) => guards.has(t.tradeUid ?? t.id));
+  /* The guard blocked a trade today (a lock, the cap, the risk limit). The
+     day is then not "all inside the rules", even though nothing was closed
+     by a loss limit. */
+  const stopped = ruleStopDays(trades, breaches).has(key);
   const green = bucket.pnl >= 0;
   // The day's own P&L, never the modelled saving. See the note in the trade
   // card: a figure nobody can check does not get to be the big one.
@@ -408,7 +416,7 @@ export function buildDayCard({ trades, breaches, currency = 'USD', now = Date.no
     venue: venueMark(venue),
     sym: 'Daily recap',
     meta: `${bucket.count} ${bucket.count === 1 ? 'trade' : 'trades'} · ${fmtDayShort(bucket.trades[0].closedAt)}`,
-    badge: guarded ? 'Guard stepped in' : green ? 'Green day' : 'Day logged',
+    badge: guarded || stopped ? 'Guard stepped in' : green ? 'Green day' : 'Day logged',
     label: savedToday > 0 ? 'Kept by my rules' : green ? 'Banked today' : 'Taken today',
     hero,
     dec,
@@ -421,14 +429,18 @@ export function buildDayCard({ trades, breaches, currency = 'USD', now = Date.no
       ? `instead of ${money(bucket.pnl - savedToday)} without the guard`
       : guarded
         ? 'your rule closed the day'
-        : `${bucket.count} ${bucket.count === 1 ? 'trade' : 'trades'}, all inside the rules`,
+        : stopped
+          ? `${bucket.count} ${bucket.count === 1 ? 'trade' : 'trades'} · the guard blocked one`
+          : `${bucket.count} ${bucket.count === 1 ? 'trade' : 'trades'}, all inside the rules`,
     ach: guarded ? 'Quit while ahead' : green ? 'Green day' : 'Day logged',
     tier: guarded ? EPIC : RARE,
     date: fmtDay(bucket.trades[0].closedAt),
     reelStory: 'day',
     cap: savedToday > 0
       ? `My rules closed the day at ${money(bucket.pnl)}. Without them it was heading to ${money(bucket.pnl - savedToday)}.`
-      : `${bucket.count} ${bucket.count === 1 ? 'trade' : 'trades'} today, ${money(bucket.pnl)}, every one inside the rules I set while calm.`,
+      : stopped
+        ? `${bucket.count} ${bucket.count === 1 ? 'trade' : 'trades'} today, ${money(bucket.pnl)}. I pushed past a rule and the guard stopped it.`
+        : `${bucket.count} ${bucket.count === 1 ? 'trade' : 'trades'} today, ${money(bucket.pnl)}, every one inside the rules I set while calm.`,
     available: true,
     saved: savedToday > 0 ? savedToday : null,
     days: null,
@@ -458,6 +470,11 @@ export function buildWeekCard({ trades, breaches, currency = 'USD', ghosts = {},
   // that stayed inside your limit was never stopped by anything, and saying
   // it was is a claim about your rules that did not happen.
   const guarded = days.filter((d) => d.ghost != null).length;
+  /* Days the guard closed a position or blocked a trade, priced or not. With
+     even one of them, "every day inside the rules" is not true. */
+  const stops = ruleStopDays(trades, breaches);
+  const acted = bucket.filter((b) => stops.has(b.day) || b.trades.some((t) => guards.has(t.tradeUid ?? t.id))).length;
+  const actedLine = `The guard stepped in on ${acted === 1 ? 'one day' : `${acted} days`}.`;
   const green = total >= 0;
   // What the week actually did. The saving goes under it, not over it.
   const [hero, dec] = heroParts(plain(Math.abs(total)));
@@ -484,7 +501,9 @@ export function buildWeekCard({ trades, breaches, currency = 'USD', ghosts = {},
     reelStory: 'week',
     cap: saved
       ? `${up} green ${up === 1 ? 'day' : 'days'}, ${guarded} ${guarded === 1 ? 'day' : 'days'} the guard stepped in. Week closed ${money(total)} instead of ${money(noGuard)}.`
-      : `${up} up, ${down} down, ${money(total)} on the week — every day inside the rules I locked at the start of it.`,
+      : acted > 0
+        ? `${up} up, ${down} down, ${money(total)} on the week. ${actedLine}`
+        : `${up} up, ${down} down, ${money(total)} on the week — every day inside the rules I locked at the start of it.`,
     available: true,
     saved,
     days,
@@ -497,8 +516,11 @@ export function buildWeekCard({ trades, breaches, currency = 'USD', ghosts = {},
     heroSub: saved ? `${plain(saved)} avoided · ${money(noGuard)} without the guard` : null,
     headline: saved
       ? `${guarded} ${guarded === 1 ? 'day' : 'days'} the guard stepped in. The week still closed ${money(total)}.`
-      : `${up} up, ${down} down. Every day inside the rules I locked.`,
+      : acted > 0
+        ? `${up} up, ${down} down. ${actedLine}`
+        : `${up} up, ${down} down. Every day inside the rules I locked.`,
     guarded,
+    acted,
     // The reel's limit line. Null draws no line at all, which is correct for
     // an account with no daily-loss rule — there was no limit to stop at.
     dailyLoss,
@@ -622,7 +644,9 @@ export function stripItems(cards, { currency = 'USD', visuals, now = Date.now() 
           vLabel: `green ${c.upDays === 1 ? 'day' : 'days'} of ${c.days?.length ?? 0}`,
           note: c.guarded > 0
             ? `${c.guarded === 1 ? 'One day' : `${c.guarded} days`} stopped by your rules · ${c.pill} on the week`
-            : `${c.pill} on the week, every day inside the rules`,
+            : c.acted > 0
+              ? `${c.pill} on the week · the guard stepped in on ${c.acted === 1 ? 'one day' : `${c.acted} days`}`
+              : `${c.pill} on the week, every day inside the rules`,
         }
         : {
           v: c.pill,

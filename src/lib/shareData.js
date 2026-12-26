@@ -65,6 +65,52 @@ export function isGuardClose(breach) {
   return GUARD_CLOSE_TYPES.has(String(t));
 }
 
+/**
+ * The breach types that mean a rule was pushed past and the guard answered,
+ * without closing a running position: a trade opened during a lock and closed
+ * on sight, a trade over the day's cap, a trade risking more than the limit.
+ *
+ * A day with one of these is not a day "inside the rules". The day card said
+ * so anyway (26 Dec 2026), on the same screen as a trade marked "Blocked by
+ * lock", because it only asked whether a rule had CLOSED a position.
+ */
+export const RULE_STOP_TYPES = new Set([
+  'trade_blocked_cooldown',
+  'max_trades_day_exceeded',
+  'risk_per_trade_exceeded',
+]);
+
+const flagged = (v) => v === true || v === 'true' || v === 1;
+
+/** This trade was opened during a lock and closed by the guard. */
+export function tradeWasBlocked(t) {
+  return flagged(t?.metadata?.blocked) && !flagged(t?.metadata?.notBlocked);
+}
+
+/** The trade itself broke a rule: blocked by a lock, or a rule-stop breach is stamped on it. */
+export function tradeBrokeRule(t, breaches) {
+  if (tradeWasBlocked(t)) return true;
+  const uid = t?.tradeUid ?? t?.id;
+  if (uid == null) return false;
+  return (breaches ?? []).some((b) => b?.tradeUid === uid && RULE_STOP_TYPES.has(String(b?.breachType || b?.ruleSlug || '')));
+}
+
+/** The days (user's calendar) on which the guard had to stop a trade that broke a rule. */
+export function ruleStopDays(trades, breaches) {
+  const out = new Set();
+  for (const b of breaches ?? []) {
+    if (!RULE_STOP_TYPES.has(String(b?.breachType || b?.ruleSlug || ''))) continue;
+    const k = b?.createdAt ? dayKey(b.createdAt) : null;
+    if (k) out.add(k);
+  }
+  for (const t of trades ?? []) {
+    if (!tradeWasBlocked(t)) continue;
+    const k = t?.closedAt ? dayKey(t.closedAt) : null;
+    if (k) out.add(k);
+  }
+  return out;
+}
+
 /*
  * Day and month keys are on the USER's calendar (lib/userZone): a share card
  * says "my Tuesday", which is a calendar day, not the 05:00 engine reset

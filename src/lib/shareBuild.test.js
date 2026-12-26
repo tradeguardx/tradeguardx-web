@@ -147,6 +147,37 @@ describe('the day card', () => {
     expect(c.saved).toBeNull();
     expect(c.pillText).not.toMatch(/without the guard/);
   });
+
+  it('says "all inside the rules" on a day nothing was stopped', () => {
+    const c = buildDayCard({ trades: [CLOSED({ pnl: 120 })], breaches: [], now });
+    expect(c.pillText).toMatch(/all inside the rules/);
+    expect(c.cap).toMatch(/inside the rules/);
+  });
+
+  it('never says "inside the rules" on a day the guard blocked a trade', () => {
+    // The card sat beside a trade marked "Blocked by lock" and said the
+    // opposite (26 Dec 2026).
+    const byBreach = buildDayCard({
+      trades: [CLOSED({ pnl: 120 })],
+      breaches: [BREACH({ ruleSlug: null, breachType: 'trade_blocked_cooldown', createdAt: '2026-09-30T08:00:00Z' })],
+      now,
+    });
+    const byFlag = buildDayCard({ trades: [CLOSED({ pnl: 120, metadata: { blocked: true } })], breaches: [], now });
+    for (const c of [byBreach, byFlag]) {
+      expect(c.pillText).not.toMatch(/inside the rules/);
+      expect(c.cap).not.toMatch(/inside the rules/);
+      expect(c.badge).toBe('Guard stepped in');
+    }
+  });
+
+  it('a block on another day does not mark today', () => {
+    const c = buildDayCard({
+      trades: [CLOSED({ pnl: 120 })],
+      breaches: [BREACH({ ruleSlug: null, breachType: 'max_trades_day_exceeded', createdAt: '2026-09-28T08:00:00Z' })],
+      now,
+    });
+    expect(c.pillText).toMatch(/all inside the rules/);
+  });
 });
 
 describe('the week card', () => {
@@ -178,6 +209,23 @@ describe('the week card', () => {
     const c = buildWeekCard({ trades: week, breaches: [], ghosts: { '2026-09-29': 921.6 } });
     expect(c.days.every((d) => d.ghost === undefined)).toBe(true);
     expect(c.saved).toBeNull();
+  });
+
+  it('says every day was inside the rules only when the guard never acted', () => {
+    const clean = buildWeekCard({ trades: week, breaches: [] });
+    expect(clean.headline).toMatch(/Every day inside the rules/);
+    expect(clean.acted).toBe(0);
+
+    const blocked = buildWeekCard({ trades: week, breaches: [BREACH({ ruleSlug: null, breachType: 'trade_blocked_cooldown', createdAt: '2026-09-29T09:00:00Z' })] });
+    expect(blocked.acted).toBe(1);
+    expect(blocked.headline).not.toMatch(/inside the rules/);
+    expect(blocked.cap).not.toMatch(/inside the rules/);
+    expect(blocked.cap).toMatch(/stepped in on one day/);
+
+    // A rule that closed the day, with no priced saving, is not a clean week either.
+    const closed = buildWeekCard({ trades: week, breaches: [BREACH({ createdAt: '2026-09-29T06:00:05Z' })] });
+    expect(closed.acted).toBe(1);
+    expect(closed.headline).not.toMatch(/inside the rules/);
   });
 });
 
