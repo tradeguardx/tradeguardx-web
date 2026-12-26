@@ -538,6 +538,17 @@ describe('billing step — the free window it promises', () => {
     expect(screen.getAllByText(/Subscribe · Monthly/).length).toBeGreaterThan(0);
   });
 
+  /* Plan & billing after the free trial, never paid (owner, 26 Dec 2026). */
+  it('says the free trial has ended, and that the guard comes back on today', async () => {
+    eligibility = { trialDays: 0, fullTrialDays: 0 };
+    render(<BillingStep rail={false} trialEnded />);
+    await screen.findByText('Choose how you pay');
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/Your free trial has ended\. Turn your guard back on/);
+    await waitFor(() => expect(screen.getByText(/Pro switches your guard back on today/)).toBeTruthy());
+    expect(screen.queryByText(/serious trader/)).toBeNull();
+    expect(screen.queryByText(/Pay ₹0 today/)).toBeNull();
+  });
+
   /* Paying on the free day charges today (owner, 10 Dec 2026): no "$0 today". */
   it('someone on their free day who picks a plan pays today', async () => {
     eligibility = { trialDays: 0, fullTrialDays: 0 };

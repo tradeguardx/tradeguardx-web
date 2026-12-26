@@ -516,6 +516,13 @@ export default function BillingPage() {
     );
   }
 
+  /* Free trial used, never paid (owner, 26 Dec 2026): nothing here is theirs
+     to manage. No next payment, nothing being protected, no invoices. Show the
+     plans, as for someone with no plan at all, told the trial has ended. */
+  if (state === 'ended' && endedFrom === 'trial' && !bp?.legacyFree) {
+    return <BillingStep rail={false} trialEnded keyConnected={life?.id !== 's0' && life?.id !== 's2'} />;
+  }
+
   /* Only trial, cancelled and active have a bar. A failed payment has none:
      there is no grace period, so nothing is counting down (spec, pf). */
   const periodDays = { monthly: 30, quarterly: 91, yearly: 365 }[interval] ?? 30;

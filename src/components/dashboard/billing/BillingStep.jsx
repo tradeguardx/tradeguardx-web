@@ -105,7 +105,7 @@ const fmtDay = (d) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'sh
  * 4 Dec 2026, US dollars elsewhere), the MT pass in the Trial Plan row, the MT protections, no setup steps, no
  * coupons or offers (MT checkout takes none), checkout per MT account.
  */
-export default function BillingStep({ onStarted, setupCta, stepsDone: stepsDoneIn, onBack, revenge, passUntil = null, mt = null, stepNames = STEP_NAMES, confirming = false, returnTo, keyConnected = false, signIn = false, rail = true }) {
+export default function BillingStep({ onStarted, setupCta, stepsDone: stepsDoneIn, onBack, revenge, passUntil = null, mt = null, stepNames = STEP_NAMES, confirming = false, returnTo, keyConnected = false, signIn = false, rail = true, trialEnded = false }) {
   /* Setup passes its own step names and position (MetaTrader pays at step 3). */
   const names = stepNames;
   const last = names.length - 1;
@@ -671,6 +671,15 @@ export default function BillingStep({ onStarted, setupCta, stepsDone: stepsDoneI
                     <span style={{ color: 'var(--mint)' }}>{freeTrialDays === 1 ? 'free day' : `${freeTrialDays}-day free trial`}</span>
                   </>
                 )
+                : trialEnded
+                ? (
+                  /* Free trial used, never paid (owner, 26 Dec 2026): Plan &
+                     billing shows the plans, not an empty plan card. */
+                  <>
+                    Your free trial has ended.{' '}
+                    <span style={{ color: 'var(--mint)' }}>Turn your guard back on</span>
+                  </>
+                )
                 : charged
                 ? 'Don’t buy this unless you’re a serious trader'
                 : (
@@ -699,6 +708,8 @@ export default function BillingStep({ onStarted, setupCta, stepsDone: stepsDoneI
                   {user?.trialEndsAt ? <>Your free trial ends {formatResumes(user.trialEndsAt)}. </> : null}
                   Pay now and your guard stays on with no break. Cancel any time.
                 </>
+              ) : trialEnded && !mt ? (
+                <>Your rules and trades are saved. Pro switches your guard back on today. Cancel any time.</>
               ) : charged ? (
                 <>
                   {mt ? (mt.preview ? 'Your MetaTrader account is already connected, so protection switches on as soon as you pay. ' : 'Each plan covers one MetaTrader account; you connect it right after paying. ') : 'Pro switches your guard on today. '}

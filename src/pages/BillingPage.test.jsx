@@ -43,7 +43,7 @@ vi.mock('../lib/promoLink', () => ({ getLinkPromoCode: () => null }));
 vi.mock('../lib/analytics', () => ({ trackBilling: vi.fn() }));
 vi.mock('../components/support/supportBus', () => ({ openSupport: vi.fn() }));
 vi.mock('../components/dashboard/billing/BillingStep', () => ({
-  default: ({ setupCta }) => <div>billing setup step{setupCta ? ` · ${setupCta.label}` : ''}</div>,
+  default: ({ setupCta, trialEnded }) => <div>billing setup step{setupCta ? ` · ${setupCta.label}` : ''}{trialEnded ? ' · trial ended' : ''}</div>,
 }));
 
 import BillingPage from './BillingPage';
@@ -127,62 +127,19 @@ describe('Plan & billing, case by case', () => {
     expect(await screen.findByText('billing setup step')).toBeTruthy();
   });
 
-  it('te: PLAN ENDED, never charged, Subscribe charges now', async () => {
+  /* Free trial used, never paid (owner, 26 Dec 2026): the plans themselves,
+     not an empty plan card with "Next payment: None". The picker's own tests
+     cover its offer, coupon and charge-today wording. */
+  it('te: trial ended, never charged, gets the plan picker told the trial ended', async () => {
     show('te', { user: { access: 'expired', isExpired: true }, subscription: { status: 'trialing', source: 'free', currentPeriodEnd: '2026-10-01T00:00:00Z' } });
-    expect(await screen.findByText('PLAN ENDED')).toBeTruthy();
-    expect(screen.getByText(/Your free trial has ended, so nothing is protecting your accounts/)).toBeTruthy();
-    expect(screen.getByText('No invoices. You were never charged.')).toBeTruthy();
-    expect(screen.getByText('Your data is safe')).toBeTruthy();
-    // The hero button and the Monthly card both offer it.
-    expect((await screen.findAllByRole('button', { name: 'Subscribe · ₹1,299' })).length).toBe(2);
+    expect(await screen.findByText('billing setup step · trial ended')).toBeTruthy();
+    expect(screen.queryByText('PLAN ENDED')).toBeNull();
+    expect(screen.queryByText('What your plan is protecting')).toBeNull();
+    expect(screen.queryByText('Billing details')).toBeNull();
   });
 
-  describe('trial ended, an offer is on', () => {
-    const lapsed = { user: { access: 'expired', isExpired: true }, subscription: { status: 'trialing', source: 'free', currentPeriodEnd: '2026-10-01T00:00:00Z' } };
+  describe('a retry that failed', () => {
     const OFFER = { code: 'DIWALI25', discountPct: 25, cycles: 1, intervals: ['monthly', 'quarterly', 'yearly'], audience: 'in', headline: 'DIWALI OFFER', title: null };
-
-    it('prices every button at the offer and sends the code', async () => {
-      siteOffer.value = OFFER;
-      validate.mockResolvedValue({ valid: true, code: 'DIWALI25', percentOff: 25, cycles: 1 });
-      show('te', lapsed);
-      const buttons = await screen.findAllByRole('button', { name: 'Subscribe · ₹974' });
-      expect(buttons.length).toBe(2);
-      expect(screen.getByText('Diwali offer applied · 25% off your first payment')).toBeTruthy();
-      expect(screen.getByText(/first payment, then ₹1,299 per month/)).toBeTruthy();
-      fireEvent.click(buttons[0]);
-      await waitFor(() => expect(checkout).toHaveBeenCalledWith(expect.objectContaining({ interval: 'monthly', couponCode: 'DIWALI25' })));
-    });
-
-    it('shows list price until the server confirms the offer', async () => {
-      siteOffer.value = OFFER;
-      validate.mockResolvedValue({ valid: false, reason: 'EXPIRED' });
-      show('te', lapsed);
-      expect((await screen.findAllByRole('button', { name: 'Subscribe · ₹1,299' })).length).toBe(2);
-      expect(screen.queryByText(/applied/)).toBeNull();
-    });
-
-    it('takes a typed code and reprices', async () => {
-      validate.mockResolvedValue({ valid: true, code: 'SAVE10', percentOff: 10, cycles: null });
-      show('te', lapsed);
-      await screen.findByLabelText(/Coupon code|Referral from/);
-      fireEvent.change(screen.getByLabelText('Coupon code'), { target: { value: 'save10' } });
-      fireEvent.click(screen.getByRole('button', { name: 'Apply' }));
-      const good = await screen.findAllByRole('button', { name: 'Subscribe · ₹1,169' });
-      fireEvent.click(good[0]);
-      await waitFor(() => expect(checkout).toHaveBeenCalledWith(expect.objectContaining({ couponCode: 'SAVE10' })));
-    });
-
-    it('a refused code is not sent, so checkout can still apply the offer', async () => {
-      validate.mockResolvedValue({ valid: false, reason: 'UNKNOWN' });
-      show('te', lapsed);
-      await screen.findByLabelText(/Coupon code|Referral from/);
-      fireEvent.change(screen.getByLabelText('Coupon code'), { target: { value: 'NOPE' } });
-      fireEvent.click(screen.getByRole('button', { name: 'Apply' }));
-      expect(await screen.findByText('We don’t recognise that code.')).toBeTruthy();
-      fireEvent.click(screen.getAllByRole('button', { name: 'Subscribe · ₹1,299' })[0]);
-      await waitFor(() => expect(checkout).toHaveBeenCalled());
-      expect(checkout.mock.calls[0][0].couponCode).toBeUndefined();
-    });
 
     it('a failed retry (pg) gets no coupon field: it pays through the portal', async () => {
       siteOffer.value = OFFER;
