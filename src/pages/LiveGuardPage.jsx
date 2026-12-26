@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { lockProgressPct } from '../lib/lockProgress';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useTradingAccounts } from '../context/TradingAccountContext';
@@ -355,19 +356,15 @@ export default function LiveGuardPage() {
   // The sweep speed IS the signal. These three numbers are the spec.
   const SWEEP = { calm: '3.4s', caution: '2.2s', danger: '1.4s' };
 
-  /**
-   * The spec asks for "{n}% served", which needs the time the lock was
-   * ARMED. trading_accounts stores cooldown_until and cooldown_reason and
-   * no start, and the spec forbids server changes — so served is not a
-   * number we hold. Printing one would be the $0.00 unrealised mistake
-   * again: a measurement-shaped value nobody measured.
-   *
-   * The track instead shows what IS known — how much of a day is left to
-   * sit out — draining rather than filling, and the label says that.
-   * Restore the spec's wording once cooldown_started_at exists.
-   */
-  const DAY_MS = 24 * 3600 * 1000;
-  const remainingPct = `${Math.min(100, Math.max(0, Math.round(((g.lockRemainingMs ?? 0) / DAY_MS) * 100)))}%`;
+  /* Locked → Released fills as the lock is served (lib/lockProgress.js). It
+     used to drain, which showed a fresh lock as nearly released. */
+  const armedAt = g.account?.cooldownArmedAt ? Date.parse(g.account.cooldownArmedAt) : null;
+  const servedPct = `${Math.max(2, lockProgressPct({
+    remainingMs: g.lockRemainingMs,
+    untilMs: g.lockUntil ? Number(new Date(g.lockUntil)) : null,
+    armedAtMs: Number.isFinite(armedAt) ? armedAt : null,
+    windowMs: cdActive ? cdHours * 3600_000 : null,
+  })).toFixed(1)}%`;
 
   /**
    * §6.2 wants an intraday equity curve. Nothing persists one — the
@@ -583,14 +580,14 @@ export default function LiveGuardPage() {
                 <div style={sx("font:700 10.5px/1 Manrope,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-faint)")}>Trading resumes in</div>
                 {/* "6d 12h 48m", not 156:48:17: a week-long lock in hours ran off
                     a phone screen, and nobody thinks in 156 hours. */}
-                <div className="lg-clock" style={sx("margin-top:12px;font:700 60px/1 'Space Grotesk',sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.04em;color:var(--ink);white-space:nowrap")}><BigClock ms={g.lockRemainingMs} /></div>
+                <div className="lg-clock" style={sx("margin-top:12px;font:700 60px/1 'Space Grotesk',sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.04em;color:var(--red);white-space:nowrap")}><BigClock ms={g.lockRemainingMs} /></div>
                 <div style={sx('margin-top:12px;font-size:13px;line-height:1.55;color:var(--ink-2)')}>
                   Releases at <strong style={sx('color:var(--ink);font-weight:700')}>{clockAt(g.lockUntil)} {dayAt(g.lockUntil)}</strong> · {/* An unknown reason is not guessed at: "a rule started this" showed on
                       an account with no rules on. */}
                   {manual ? 'Lockout — you started this' : lockInfo ? `Lockout — ${lockInfo.name}` : 'Lockout'}
                 </div>
                 <div style={sx('margin-top:18px;height:8px;border-radius:999px;background:var(--surface-3);overflow:hidden')}>
-                  <div style={sx('height:100%;border-radius:999px;transition:width .6s ease;background:var(--ink)', { width: remainingPct })} />
+                  <div style={sx('height:100%;border-radius:999px;transition:width .6s ease;background:var(--red-solid)', { width: servedPct })} />
                 </div>
                 <div style={sx("display:flex;justify-content:space-between;gap:12px;margin-top:9px;font:700 11px/1 Manrope,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-faint)")}>
                   <span>Locked</span><span>{formatRemaining(g.lockRemainingMs)} left</span><span>Released</span>
