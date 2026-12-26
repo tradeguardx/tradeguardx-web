@@ -110,6 +110,7 @@ export function deltaErrorKind(err) {
   if (/STATE/.test(code)) return 'state';
   if (/CODE/.test(code)) return 'code';
   if (code === 'DELTA_UNAVAILABLE') return 'unavailable';
+  if (code === 'EXCHANGE_ACCOUNT_IN_USE') return 'inuse';
   return 'other';
 }
 
@@ -121,6 +122,12 @@ export const DELTA_ERRORS = {
   notopen: { title: 'Delta sign-in is not open yet', body: 'We are still finishing this with Delta. Nothing was changed. You can connect with an API key meanwhile.' },
   missing: { title: 'Nothing to finish here', body: 'We did not get an answer from Delta. Start again from the connect page.' },
   other: { title: 'Delta was not connected', body: '' },
+  /* One Delta account, one TradeGuardX login. Trying again cannot work, so
+     the screen says what will: the other login, or us. */
+  inuse: {
+    title: 'This Delta account is on another TradeGuardX login',
+    body: 'A Delta account can be protected under one TradeGuardX login only. Sign in with the login that has it and disconnect Delta there, then connect here. Nothing on your Delta account was changed.',
+  },
   /* Delta signed the trader in, but the sign-in cannot close positions yet. */
   notenforceable: {
     title: 'Signed in, but not connected yet',

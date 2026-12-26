@@ -92,7 +92,9 @@ function Shell() {
    * layout's banner immediately above the step's own: two amber bars, the
    * same four words, stacked. Repetition is not emphasis.
    */
-  const setupFlow = pathname.includes('/dashboard/setup') || pathname.includes('/dashboard/activate');
+  // The Delta callback says its own piece (connecting, or why it failed): the
+  // "Connect Delta" band above it would be a second, contradicting ask.
+  const setupFlow = pathname.includes('/dashboard/setup') || pathname.includes('/dashboard/activate') || pathname.includes('/connect/delta/callback');
   /*
    * `needsMandate` deliberately does NOT lock the dashboard.
    *

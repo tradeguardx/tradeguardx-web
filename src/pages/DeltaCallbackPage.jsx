@@ -14,6 +14,7 @@ import {
   loadDeltaFlow,
 } from '../lib/delta';
 import { sx } from '../components/dashboard/shell/sx';
+import { openSupport } from '../components/support/supportBus';
 
 /*
  * /oauth/delta/callback (Delta OAuth partner flow, 22 Dec 2026).
@@ -123,8 +124,11 @@ export default function DeltaCallbackPage() {
   };
 
   return (
-    <div style={sx('min-height:100vh;display:grid;place-items:center;padding:24px;background:var(--surface-2)')}>
-      <div style={sx('width:100%;max-width:460px;padding:26px 28px;border:1px solid var(--line);border-radius:18px;background:var(--surface);box-shadow:var(--shadow-card)')}>
+    /* At the top of the page, not centred in a screen-tall box: inside the
+       dashboard that put the card below the fold on a phone, under the tab
+       bar (owner, 26 Dec 2026). */
+    <div style={sx('display:grid;justify-items:center;padding:8px 0 24px')}>
+      <div role={phase === 'error' ? 'alert' : 'status'} style={sx('width:100%;max-width:460px;padding:22px 22px;border:1px solid var(--line);border-radius:18px;background:var(--surface);box-shadow:var(--shadow-card)')}>
         {phase === 'working' ? (
           <>
             <h1 style={sx("margin:0;font:600 20px/1.3 'Space Grotesk',sans-serif;color:var(--ink)")}>Connecting Delta…</h1>
@@ -135,7 +139,9 @@ export default function DeltaCallbackPage() {
             <h1 style={sx("margin:0;font:600 20px/1.3 'Space Grotesk',sans-serif;color:var(--ink)")}>{copy.title}</h1>
             <p style={sx('margin:8px 0 0;font-size:13px;line-height:1.6;color:var(--ink-2)')}>{body}</p>
             <div style={sx('display:flex;gap:10px;flex-wrap:wrap;margin-top:18px')}>
-              {keyFirst ? (
+              {error?.kind === 'inuse' ? (
+                <button type="button" onClick={() => openSupport('My Delta account says it is already on another TradeGuardX login. Please help me move it to this one.')} style={primary(true)}>Get help</button>
+              ) : keyFirst ? (
                 <button type="button" onClick={useKey} style={primary(true)}>Connect with an API key</button>
               ) : (
                 <button type="button" onClick={retry} disabled={restarting} style={primary(!restarting)}>
