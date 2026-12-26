@@ -872,11 +872,14 @@ export default function RulesTerminal() {
         action: life?.band?.cta && life?.band?.to ? { label: life.band.cta, to: life.band.to } : { label: 'Choose a plan', to: '/dashboard/account/billing' },
       };
     } else if (cooled) {
-      const left = cooldownUntilMs ? Math.max(0, cooldownUntilMs - guardNow) : Math.max(0, guardSel.lockRemainingMs ?? 0);
+      /* No clock here. The countdown lives on Live guard (and in the top
+         bar on every page); three pages each ticking the same lock was
+         noise. This card says what the lock means for THIS page. */
       hero = {
         tone: 'red', icon: 'lock', word: 'Locked out', chip: onOf,
-        big: left ? <BigClock ms={left} /> : 'Locked', small: !left,
-        line: cooldownUntilMs ? `Trading resumes ${formatResumes(cooldownUntilMs)}. Rules can\u2019t change until then.` : 'Rules can\u2019t change until trading resumes.',
+        big: 'Rules are frozen', small: true,
+        line: cooldownUntilMs ? `Trading resumes ${formatResumes(cooldownUntilMs)}. Nothing here can change until then.` : 'Nothing here can change until trading resumes.',
+        action: { label: 'See the countdown', to: '/dashboard/live' },
         why: <>{cooldownNote.body} {supportLink('My account is locked out and I would like it released early.\n\nReason: ', 'Ask support to release it')} · we usually reply within 30 minutes.</>,
       };
     } else if (onCount > 0 && guardSel.enforcement === 'unprotected' && (guardSel.gaps ?? []).some((x) => x.key === 'key' || x.key === 'setup')) {

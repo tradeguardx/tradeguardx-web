@@ -197,7 +197,12 @@ describe('payment failed (pf)', () => {
 
   it('marks the sidebar: LOCKED pages, "!" on Plan & billing, rules SAVED', async () => {
     mount('/dashboard/overview');
-    await waitFor(() => expect(screen.getAllByText('LOCKED').length).toBe(2));
+    // Live guard is locked. Journal is not marked: All trades and Tax are
+    // still open, so its item opens All trades instead of a lock card.
+    await waitFor(() => expect(screen.getAllByText('LOCKED').length).toBe(1));
+    const nav = screen.getByRole('navigation', { name: 'Dashboard' });
+    const journal = [...nav.querySelectorAll('a')].find((a) => a.textContent.trim() === 'Journal');
+    expect(journal.getAttribute('href')).toBe('/dashboard/trades');
     expect(screen.getByText('SAVED')).toBeTruthy();
     expect(screen.getByText('Pro · payment failed')).toBeTruthy();
   });

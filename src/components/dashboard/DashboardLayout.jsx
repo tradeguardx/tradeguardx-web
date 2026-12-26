@@ -25,6 +25,8 @@ import AvatarMenu from './shell/AvatarMenu';
 import NotificationPanel from './shell/NotificationPanel';
 import { KillSwitchButton, KillSwitchModal } from './shell/KillSwitch';
 import BottomTabs from './shell/BottomTabs';
+import ReviewTabs from './shell/ReviewTabs';
+import { isReviewPath } from './shell/reviewNav';
 import LifecycleLock from './shell/LifecycleLock';
 import LifecycleToast from './shell/LifecycleToast';
 import DashboardSkeleton from './shell/DashboardSkeleton';
@@ -238,6 +240,9 @@ function Shell() {
               comes first: protection and money outrank confirming an email. */}
           {!setupFlow && ready && !(lockedRoute && life?.lock) && <GuardBand />}
           <VerifyEmailBanner />
+          {/* Journal · All trades · Tax centre. Above the page lock, so the
+              open tabs stay in reach while one of them is locked. */}
+          {ready && isReviewPath(pathname) && <ReviewTabs />}
           {/* The trial banner used to sit here, directly under the guard band
               and the same size as it — two alarms competing. It is now a line
               inside GuardBand. */}

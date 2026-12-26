@@ -1,9 +1,10 @@
-import { useState, useId } from 'react';
+import { useEffect, useRef, useState, useId } from 'react';
 import { Link } from 'react-router-dom';
 import { sx } from '../shell/sx';
 import { fmtMoney } from '../../../lib/session';
 import { getUserZone } from '../../../lib/userZone';
 import { instrumentOf } from '../../../lib/labels';
+import { GRADE } from '../../revenge/revengeFormat';
 
 /**
  * Overview, built like an app screen (Dec 2026).
@@ -46,6 +47,8 @@ const ICONS = {
   target: ['M12 21a9 9 0 100-18 9 9 0 000 18z', 'M12 16a4 4 0 100-8 4 4 0 000 8z'],
   clock: ['M12 21a9 9 0 100-18 9 9 0 000 18z', 'M12 7v5l3 2'],
   off: ['M12 21a9 9 0 100-18 9 9 0 000 18z', 'M8 12h8'],
+  // a gauge with its needle: the revenge score (same mark as the sidebar)
+  gauge: ['M4 16a8 8 0 1116 0', 'M12 16l4.2-4.6M7 16h.01M17 16h.01'],
 };
 
 export function Icon({ name, size = 18, color = 'currentColor', stroke = 1.9 }) {
@@ -85,6 +88,47 @@ export function StatusPill({ tone = 'neutral', icon, word, size = 'md', title })
 
 const CARD = 'border-radius:22px;background:var(--surface);box-shadow:var(--shadow-card);border:1px solid var(--line)';
 const BTN = 'display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:11px 18px;border-radius:12px;font-size:13.5px;font-weight:700;text-decoration:none;cursor:pointer;border:1px solid transparent';
+
+/* Motion is off in tests and for anyone who asked their device for less of it. */
+const canAnimate = () => typeof window !== 'undefined'
+  && typeof window.requestAnimationFrame === 'function'
+  && import.meta.env?.MODE !== 'test'
+  && !window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+
+/**
+ * A number that runs up to its value when it first appears, and glides to a
+ * new one when it changes. `format` turns the running number into text, so
+ * the currency and decimals are the caller's. Screen readers get the final
+ * value at once, never the running one.
+ */
+export function CountUp({ value, format = (n) => String(Math.round(n)), ms = 650 }) {
+  const target = Number(value);
+  const [shown, setShown] = useState(() => (Number.isFinite(target) && canAnimate() ? 0 : target));
+  const from = useRef(Number.isFinite(target) && canAnimate() ? 0 : target);
+  useEffect(() => {
+    if (!Number.isFinite(target)) return undefined;
+    if (!canAnimate() || from.current === target) { from.current = target; setShown(target); return undefined; }
+    const start = from.current;
+    const t0 = performance.now();
+    let raf = 0;
+    const tick = (t) => {
+      const k = Math.min(1, (t - t0) / ms);
+      const v = start + (target - start) * (1 - Math.pow(1 - k, 3));
+      from.current = v;
+      setShown(k < 1 ? v : target);
+      if (k < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [target, ms]);
+  if (!Number.isFinite(target)) return <span>{format(target)}</span>;
+  return (
+    <span style={sx('font-variant-numeric:tabular-nums')}>
+      <span aria-hidden>{format(shown)}</span>
+      <span style={sx('position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap')}>{format(target)}</span>
+    </span>
+  );
+}
 
 /** "6d 15h 12m" with small unit letters — a countdown you read in one glance. */
 export function BigClock({ ms }) {
@@ -129,7 +173,8 @@ export function Ring({ pct, tone = 'mint', label = 'left', text, size = 168 }) {
         <circle
           cx={size / 2} cy={size / 2} r={r} fill="none" stroke={t.solid} strokeWidth={stroke} strokeLinecap="round"
           strokeDasharray={c} strokeDashoffset={c * (1 - v / 100)}
-          style={{ transition: 'stroke-dashoffset .8s cubic-bezier(.2,.8,.2,1)', filter: `drop-shadow(0 4px 10px ${t.tint})` }}
+          className="ovx-ring-arc"
+          style={{ '--ovx-c': c, transition: 'stroke-dashoffset .8s cubic-bezier(.2,.8,.2,1)', filter: `drop-shadow(0 4px 10px ${t.tint})` }}
         />
       </svg>
       <div style={sx('position:absolute;inset:0;display:grid;place-content:center;text-align:center')}>
@@ -184,11 +229,11 @@ export function Hero({ hero }) {
         </span>
         {hero.chip && <span style={sx('font-size:12.5px;color:var(--ink-3)')}>{hero.chip}</span>}
       </div>
-      <div className="ovx-big" style={sx("margin-top:16px;font:700 46px/1 'Space Grotesk',sans-serif;letter-spacing:-.04em;color:var(--ink)", hero.small ? { fontSize: 30, lineHeight: 1.15, letterSpacing: '-.03em' } : null)}>{hero.big}</div>
+      <div className={hero.small ? 'ovx-big ovx-big--s' : 'ovx-big'} style={sx("margin-top:16px;font:700 46px/1 'Space Grotesk',sans-serif;letter-spacing:-.04em;color:var(--ink)", hero.small ? { fontSize: 30, lineHeight: 1.15, letterSpacing: '-.03em' } : null)}>{hero.big}</div>
       {hero.line && <div style={sx('margin-top:10px;font-size:14.5px;line-height:1.45;color:var(--ink-2)')}>{hero.line}</div>}
       {hero.bar && !hero.ring && (
         <div style={sx('margin-top:16px;height:8px;border-radius:999px;background:var(--surface-3);overflow:hidden')}>
-          <div style={sx('height:100%;border-radius:999px;transition:width .5s ease', { width: `${Math.max(0, Math.min(100, hero.bar.pct))}%`, background: t.solid })} />
+          <div className="ovx-fill" style={sx('height:100%;border-radius:999px;transition:width .5s ease', { width: `${Math.max(0, Math.min(100, hero.bar.pct))}%`, background: t.solid })} />
         </div>
       )}
       {(hero.action || hero.why) && (
@@ -230,7 +275,7 @@ export function Tiles({ tiles }) {
               </div>
             ) : t.bar != null ? (
               <div aria-hidden style={sx('margin-top:8px;height:5px;border-radius:999px;background:var(--surface-3);overflow:hidden')}>
-                <div style={sx('height:100%;border-radius:999px;transition:width .5s ease', { width: `${Math.max(0, Math.min(100, t.bar))}%`, background: t.barColor ?? 'var(--mint-solid)' })} />
+                <div className="ovx-fill" style={sx('height:100%;border-radius:999px;transition:width .5s ease', { width: `${Math.max(0, Math.min(100, t.bar))}%`, background: t.barColor ?? 'var(--mint-solid)' })} />
               </div>
             ) : null}
             {t.sub && <div style={sx('margin-top:6px;font-size:12px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis', t.subFg ? { color: t.subFg } : null)} title={typeof t.sub === 'string' ? t.sub : undefined}>{t.sub}</div>}
@@ -358,7 +403,7 @@ export function DayChart({ points, currency, limit = null }) {
           const isLast = i === points.length - 1;
           const c = isLast ? tone.solid : p.pnl > 0 ? 'var(--mint-solid)' : p.pnl < 0 ? 'var(--red-solid)' : 'var(--ink-faint)';
           const d = isLast ? 11 : 7;
-          return <span key={p.t + ':' + i} aria-hidden style={sx('position:absolute;border-radius:50%', { left: `calc(${pctX(i + 1)} - ${d / 2}px)`, top: `calc(${pctY(p.cum)} - ${d / 2}px)`, width: d, height: d, background: c, boxShadow: `0 0 0 ${isLast ? 3 : 2}px var(--surface)` })} />;
+          return <span key={p.t + ':' + i} aria-hidden className="ovx-dot" style={sx('position:absolute;border-radius:50%', { animationDelay: `${Math.min(1.1, 0.25 + (i / Math.max(1, points.length - 1)) * 0.8).toFixed(2)}s`, left: `calc(${pctX(i + 1)} - ${d / 2}px)`, top: `calc(${pctY(p.cum)} - ${d / 2}px)`, width: d, height: d, background: c, boxShadow: `0 0 0 ${isLast ? 3 : 2}px var(--surface)` })} />;
         })}
       </div>
       <div style={sx('display:flex;justify-content:space-between;margin-top:8px;font-size:11.5px;color:var(--ink-faint);font-variant-numeric:tabular-nums')}>
@@ -380,6 +425,46 @@ export function NextStep({ step }) {
       </div>
       <Link to={step.to} style={sx(BTN, { background: 'var(--ink)', color: 'var(--surface)' })}>{step.cta}</Link>
     </section>
+  );
+}
+
+/**
+ * The revenge report, on Overview.
+ *
+ * It was one sidebar item among fourteen, behind another button, and it is
+ * the thing people buy for. `cached` is the last score this device saw
+ * (lib/revengeCache): Overview never asks the server for the report. With no
+ * score seen here, the card invites; it never shows a number it does not have.
+ */
+export function RevengeCard({ cached }) {
+  const grade = cached?.grade ? GRADE[cached.grade] : null;
+  const t = TONE[grade?.tone] ?? TONE.neutral;
+  const r = 23;
+  const c = 2 * Math.PI * r;
+  return (
+    <Link to="/dashboard/revenge" className="ovx-next ovx-revenge" style={sx(CARD, 'display:flex;align-items:center;gap:14px;padding:16px 18px;flex-wrap:wrap;text-decoration:none;color:inherit')}>
+      {cached ? (
+        <span role="img" aria-label={`Revenge score ${cached.score} out of 100`} style={sx('position:relative;flex:none;width:56px;height:56px;display:grid;place-items:center')}>
+          <svg aria-hidden width="56" height="56" viewBox="0 0 56 56" style={{ position: 'absolute', inset: 0, transform: 'rotate(-90deg)' }}>
+            <circle cx="28" cy="28" r={r} fill="none" stroke="var(--surface-3)" strokeWidth="6" />
+            <circle className="ovx-ring-arc" cx="28" cy="28" r={r} fill="none" stroke={t.solid} strokeWidth="6" strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c * (1 - cached.score / 100)} style={{ '--ovx-c': c }} />
+          </svg>
+          <span style={sx("position:relative;font:700 18px/1 'Space Grotesk',sans-serif;letter-spacing:-.03em;font-variant-numeric:tabular-nums;color:var(--ink)")}>{cached.score}</span>
+        </span>
+      ) : (
+        <IconDot name="gauge" tone="mint" size={44} />
+      )}
+      <span style={sx('flex:1 1 240px;min-width:0')}>
+        <span style={sx('display:flex;align-items:center;gap:8px;flex-wrap:wrap')}>
+          <span style={sx('font-size:14.5px;font-weight:700;color:var(--ink)')}>{cached ? 'Your revenge score' : 'How do you trade after a loss?'}</span>
+          {grade && <span style={sx('font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:999px', { background: t.tint, color: t.fg })}>{grade.label}</span>}
+        </span>
+        <span style={sx('display:block;margin-top:3px;font-size:13px;line-height:1.45;color:var(--ink-3)')}>
+          {cached ? (cached.verdict ?? '100 means you never chase a loss.') : 'Your revenge report scores it out of 100 from your own trades, and shows what chasing losses cost you.'}
+        </span>
+      </span>
+      <span className="ovx-revenge-go" style={sx(BTN, { background: 'var(--ink)', color: 'var(--surface)' })}>{cached ? 'Open report' : 'See my score'}<Icon name="chevron" size={14} stroke={2.4} /></span>
+    </Link>
   );
 }
 

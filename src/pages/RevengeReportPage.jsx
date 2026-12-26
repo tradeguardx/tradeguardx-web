@@ -18,6 +18,7 @@ import RevengeBuilding from '../components/revenge/RevengeBuilding';
 import RevengeLocked from '../components/revenge/RevengeLocked';
 import RevengeShareModal from '../components/revenge/RevengeShareModal';
 import { handleFrom } from '../hooks/useShareData';
+import { saveRevengeScore } from '../lib/revengeCache';
 
 /**
  * THE REVENGE REPORT — how someone trades after a loss, scored like an SEO
@@ -176,6 +177,8 @@ export default function RevengeReportPage() {
 
   const building = unlock.phase === 'building';
   const report = res && !res.locked && !res.building && !res.needsUnlock ? res : null;
+  /* Overview shows this score without asking for the report again. */
+  useEffect(() => { saveRevengeScore(accountId, report, months); }, [accountId, report, months]);
   const period = PERIODS.find((x) => x.months === months);
   const planOff = life?.unprotected || life?.setup;
 

@@ -4,7 +4,7 @@
  * hook order, a selector fed the wrong shape.
  */
 import { describe, expect, it, vi, beforeEach } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter, Routes, Route } from 'react-router-dom';
 
 const account = {
@@ -106,7 +106,13 @@ describe('dashboard shell', () => {
     expect(labels).toContain('Settings');
     expect(labels).toContain('Plan & billing');
     expect(nav.querySelector('a[href="/dashboard/account/billing"]')).toBeTruthy();
-    expect(labels).toContain('Economic calendar');
+    // Eight items, not fourteen (26 Dec 2026): All trades and Tax are tabs of
+    // Journal, a working connection lives on Accounts, the rest is under More.
+    expect(labels).toEqual(['Overview', 'guard', 'Rules', 'Journal', 'Revenge report', 'Accounts', 'Plan & billing', 'Settings']);
+    expect(labels).not.toContain('Economic calendar');
+    fireEvent.click(screen.getByRole('button', { name: 'More' }));
+    const more = [...nav.querySelectorAll('.dsb-more-list a')].map((a) => a.textContent.replace(/\d+/g, '').trim());
+    expect(more).toEqual(['Economic calendar', 'Tutorials', 'Refer a friend']);
     for (const gone of ['Alerts', 'Security', 'Support']) expect(labels).not.toContain(gone);
     expect(nav.querySelector('a[href="/dashboard/alerts"]')).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Support' }).getAttribute('href')).toBe('/dashboard/support');

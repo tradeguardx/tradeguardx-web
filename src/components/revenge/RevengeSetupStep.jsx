@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { sx } from '../dashboard/shell/sx';
 import { fetchRevengeReport } from '../../api/tradesApi';
+import { saveRevengeScore } from '../../lib/revengeCache';
 import { useRevengeUnlock } from '../../hooks/useRevengeUnlock';
 import { CARD, GRADE, LABEL, monthsForDays, PERIODS } from './revengeFormat';
 import { Chip, RevengeStyles, ScoreRing } from './RevengeParts';
@@ -39,6 +40,8 @@ export default function RevengeSetupStep({ accessToken, tradingAccountId, accoun
   useEffect(() => { onReportRef.current = onReport; }, [onReport]);
   const setReport = (r, m) => {
     setReportRaw(r);
+    // So Overview can show the score the moment setup ends.
+    saveRevengeScore(tradingAccountId, r, m);
     onReportRef.current?.({ report: r, months: m });
   };
 

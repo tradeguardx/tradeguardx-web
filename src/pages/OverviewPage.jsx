@@ -18,7 +18,8 @@ import { getUserZone } from '../lib/userZone';
 import { nextResetAt } from '../lib/dailyReset';
 import { brokerLabel, instrumentOf } from '../lib/labels';
 import { resolveAmount } from '../components/dashboard/RuleStatusCards';
-import { BigClock, DayChart, Hero, NextStep, SetupRow, Tiles, TradeList } from '../components/dashboard/overview/OverviewParts';
+import { BigClock, CountUp, DayChart, Hero, NextStep, RevengeCard, SetupRow, Tiles, TradeList } from '../components/dashboard/overview/OverviewParts';
+import { readRevengeScore } from '../lib/revengeCache';
 
 export default function OverviewPage() {
   const { session, user } = useAuth();
@@ -119,6 +120,19 @@ export default function OverviewPage() {
   const budgetLeft = s.lossLimit ? Math.max(0, s.lossLimit - s.budgetUsed) : null;
   const lifeOff = Boolean(life && (life.ended || life.setup));
 
+  /* With no loss limit: what the default one would have done today, from
+     today's own trades. Null unless it would really have stopped the day. */
+  const lossHint = useMemo(() => {
+    if (lossOn || !points?.length) return null;
+    const tpl = (g.rules?.templates ?? []).find((t) => t.slug === 'daily-loss');
+    const defaults = Object.fromEntries((tpl?.definition?.fields ?? []).map((f) => [f.key, f.value]));
+    const limit = resolveAmount(defaults, s.dayBase, 'dailyLossAmount', 'dailyLossPct');
+    if (!limit) return null;
+    const last = points[points.length - 1].cum;
+    const hit = points.find((p) => p.cum <= -limit);
+    return hit && last < -limit ? { limit, at: hit.t, kept: -limit - last } : null;
+  }, [lossOn, points, g.rules, s.dayBase]);
+
   // ── the hero: colour + icon + one word, then one big thing ────────────
   const manual = g.lockReason === 'manual';
   const lockName = manual ? null : RULE_LOCKS[g.lockReason]?.name ?? (g.lockReason && lockReasonLabel(g.lockReason) !== 'Rule' ? lockReasonLabel(g.lockReason) : null);
@@ -153,6 +167,21 @@ export default function OverviewPage() {
       big: 'No rules on', line: 'Turn one on and the guard starts watching.',
       action: { label: 'Turn on a rule', to: '/dashboard/rules' },
     };
+  } else if (!lossOn) {
+    /* Rules are on, but not the one that ends a bad day. This used to read
+       "Protected" in green with a small amber tile beside it: the main thing
+       missing was the quietest thing on the page (26 Dec 2026). */
+    const others = `${rulesOn} other ${rulesOn === 1 ? 'rule is' : 'rules are'} on`;
+    hero = {
+      tone: 'amber', icon: 'alert', word: 'No loss limit', noLimit: true,
+      chip: `${rulesOn} ${rulesOn === 1 ? 'rule' : 'rules'} on`,
+      big: 'Nothing ends a bad day yet', small: true,
+      line: lossHint
+        ? `A ${fmtMoney(lossHint.limit, cur, { decimals: 0 })} daily loss limit would have stopped you at ${timeLabel(lossHint.at)} today and kept about ${fmtMoney(lossHint.kept, cur, { decimals: 0 })}.`
+        : `Your ${others}, but no rule closes your trades and locks the day once the losses add up.`,
+      action: { label: 'Set a loss limit', to: '/dashboard/rules' },
+      why: `A daily loss limit is the rule that stops the day: when today\u2019s loss reaches the amount you choose, we close your positions and lock the account until the day resets. Your rules run on our servers, even with this tab closed.`,
+    };
   } else {
     const used = s.budgetPct ?? 0;
     const tone = used >= 80 ? 'red' : used >= 50 ? 'amber' : 'mint';
@@ -162,7 +191,7 @@ export default function OverviewPage() {
       ...(waiting
         ? { big: <SkeletonValue w="5ch" label="Loading loss budget" />, line: 'Reading today\u2019s figures\u2026' }
         : budgetLeft != null
-          ? { big: fmtMoney(budgetLeft, cur, { decimals: 0 }), line: `left of today\u2019s ${fmtMoney(s.lossLimit, cur, { decimals: 0 })} loss limit`, bar: { pct: 100 - used }, ring: { pct: 100 - used, label: 'of limit left' } }
+          ? { big: <CountUp value={budgetLeft} format={(n) => fmtMoney(n, cur, { decimals: 0 })} />, line: `left of today\u2019s ${fmtMoney(s.lossLimit, cur, { decimals: 0 })} loss limit`, bar: { pct: 100 - used }, ring: { pct: 100 - used, label: 'of limit left' } }
           : cap && tradesToday != null
             ? { big: `${Math.max(0, cap - tradesToday)} trades left`, line: `of ${cap} today`, bar: { pct: (Math.max(0, cap - tradesToday) / cap) * 100 }, ring: { pct: (Math.max(0, cap - tradesToday) / cap) * 100, label: 'of trades left' } }
             : { big: 'Watching', line: 'Every fill is checked against your rules.' }),
@@ -181,7 +210,7 @@ export default function OverviewPage() {
       icon: 'wallet', label: 'P&L today',
       tone: pnl == null ? 'neutral' : pnl < 0 ? 'red' : pnl > 0 ? 'mint' : 'neutral',
       fg: pnl == null ? 'var(--ink-3)' : pnl < 0 ? 'var(--red)' : pnl > 0 ? 'var(--mint)' : 'var(--ink)',
-      value: noKey ? '\u2014' : waiting ? <SkeletonValue w="4ch" label="Loading today's P&L" /> : pnl == null ? '\u2014' : fmtMoney(pnl, cur, { sign: true }),
+      value: noKey ? '\u2014' : waiting ? <SkeletonValue w="4ch" label="Loading today's P&L" /> : pnl == null ? '\u2014' : <CountUp value={pnl} format={(n) => fmtMoney(n, cur, { sign: true })} />,
       sub: noKey ? 'No key connected' : null,
       /* The day's line under the number: real closed trades only. */
       spark: !noKey && !waiting && points && points.length > 1 ? points.map((p) => p.cum) : null,
@@ -208,29 +237,20 @@ export default function OverviewPage() {
     /* The limit itself is the big card's line; said again here it was a
        wasted tile. With a limit on, this one answers the next question:
        when does the day start over. */
-    lossOn && s.lossLimit && !lifeOff && resetIn
-      ? { icon: 'clock', label: 'Day resets', tone: 'neutral', value: resetIn, sub: `at ${timeLabel(resetAt)} · limits start fresh`, bar: dayPct, barColor: 'var(--ink-2)', to: '/dashboard/rules' }
+    (hero.noLimit || (lossOn && s.lossLimit)) && !lifeOff && resetIn
+      ? { icon: 'clock', label: 'Day resets', tone: 'neutral', value: resetIn, sub: `at ${timeLabel(resetAt)} · ${hero.noLimit ? 'new day starts' : 'limits start fresh'}`, bar: dayPct, barColor: 'var(--ink-2)', to: '/dashboard/rules' }
       : lossOn && s.lossLimit
       ? { icon: 'limit', label: 'Loss limit', tone: lifeOff ? 'neutral' : 'mint', value: fmtMoney(s.lossLimit, cur, { decimals: 0 }), sub: lifeOff ? 'Not enforced' : 'Per day', to: '/dashboard/rules' }
       : { icon: 'limit', label: 'Loss limit', tone: 'amber', fg: 'var(--ov-warn)', value: 'None set', sub: 'Tap to set one', to: '/dashboard/rules' },
   ];
 
   /* ── one piece of advice, from their own day ───────────────────────────
-     Only when today's trades say something. Plain "set a loss limit" and
-     "turn on alerts" live in Your setup below, so they are never said twice. */
+     Only when today's trades say something. A missing loss limit is the big
+     card's own message now, and "turn on alerts" lives in Your setup below,
+     so nothing is said twice. */
   const blockingGap = g.gap && ['setup', 'key', 'billing'].includes(g.gap.key);
   const heroAsks = Boolean(hero.action);
   let step = null;
-  if (g.loaded && !blockingGap && !lifeOff && !heroAsks && !lossOn && points?.length) {
-    const tpl = (g.rules?.templates ?? []).find((t) => t.slug === 'daily-loss');
-    const defaults = Object.fromEntries((tpl?.definition?.fields ?? []).map((f) => [f.key, f.value]));
-    const limit = resolveAmount(defaults, s.dayBase, 'dailyLossAmount', 'dailyLossPct');
-    const last = points[points.length - 1].cum;
-    const hit = limit ? points.find((p) => p.cum <= -limit) : null;
-    if (hit && last < -limit) {
-      step = { icon: 'bulb', title: `A ${fmtMoney(limit, cur, { decimals: 0 })} loss limit would have stopped you at ${timeLabel(hit.t)}`, line: `and kept about ${fmtMoney(-limit - last, cur, { decimals: 0 })} today.`, cta: 'Set a loss limit', to: '/dashboard/rules' };
-    }
-  }
   if (!step && g.loaded && !blockingGap && !lifeOff && !heroAsks && !capOn && (tradesToday ?? 0) >= 10) {
     step = { icon: 'bulb', title: `${tradesToday} trades today`, line: 'A trade cap ends the day after the number you choose.', cta: 'Set a trade cap', to: '/dashboard/rules' };
   }
@@ -279,6 +299,12 @@ export default function OverviewPage() {
   /* Everything done is one quiet tick beside the title, not a row of its own
      between the numbers and the chart. Pressing it opens the list. */
   const allSet = g.loaded && setupItems.every((i) => i.state === 'ok');
+  /* The big card already asks for the loss limit: the setup row does not ask
+     again. It folds to the pill, which says honestly how much is done. */
+  const setupLeft = setupItems.filter((i) => i.state !== 'ok' && !(hero.noLimit && i.id === 'loss'));
+  const setupQuiet = g.loaded && setupLeft.length === 0;
+  const setupDone = setupItems.filter((i) => i.state === 'ok').length;
+  const revengeSeen = readRevengeScore(selectedTradingAccountId);
   return (
     <div className="ovx">
       {/* The walkthrough only while the key, account or plan is unfinished. */}
@@ -286,10 +312,10 @@ export default function OverviewPage() {
 
       <div className="ovx-title" style={sx('display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 16px')}>
         <h1 style={sx("margin:0;font:600 26px/1.1 'Space Grotesk',sans-serif;letter-spacing:-.03em")}>Overview</h1>
-        {allSet && (
+        {setupQuiet && (
           <button type="button" aria-expanded={setupOpen} onClick={() => setSetupOpen((v) => !v)} className="ovx-allset" style={sx('display:inline-flex;align-items:center;gap:7px;padding:7px 12px 7px 9px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink-2);font-size:12.5px;font-weight:600;cursor:pointer')}>
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--mint)" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
-            Setup complete
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke={allSet ? 'var(--mint)' : 'var(--ink-faint)'} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+            {allSet ? 'Setup complete' : `${setupDone} of ${setupItems.length} set up`}
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden style={{ transform: setupOpen ? 'rotate(180deg)' : 'none', transition: 'transform .15s' }}><path d="M6 9l6 6 6-6" /></svg>
           </button>
         )}
@@ -301,9 +327,11 @@ export default function OverviewPage() {
       </div>
 
       <div className="ovx-stack">
-        {(!allSet || setupOpen) && <SetupRow items={setupItems} loading={!g.loaded} startOpen />}
+        {(!setupQuiet || setupOpen) && <SetupRow items={setupItems} loading={!g.loaded} startOpen />}
         <DayChart points={points} currency={cur} limit={lossOn && !lifeOff ? s.lossLimit : null} />
         <NextStep step={step} />
+        {/* The revenge report: one card, the score when this device has seen it. */}
+        {g.loaded && !blockingGap && !lifeOff && <RevengeCard cached={revengeSeen} />}
         <TradeList rows={rows} currency={cur} loading={today === null && Boolean(selectedTradingAccountId)} />
         <ShareCardsStrip
           show={g.loaded && g.guard !== 'unprotected' && g.guard !== 'loading' && canShare && !lifeOff}

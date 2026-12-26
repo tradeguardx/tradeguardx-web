@@ -213,7 +213,6 @@ export default function LiveGuardPage() {
    */
   const lockInfo = manual ? null : RULE_LOCKS[g.lockReason] ?? null;
   // TODO(api): the lockout carries no armed-at; elapsed is estimated from the longest window.
-  const lockPct = g.lockUntil ? `${Math.max(0, Math.min(100, (1 - g.lockRemainingMs / (12 * 3600_000)) * 100)).toFixed(1)}%` : '0%';
 
   // ── cooldown (rule-triggered) ───────────────────────────────────────
   const cdRule = ruleConfig(g.rules, 'close-after-losses');
@@ -857,14 +856,13 @@ export default function LiveGuardPage() {
                   <span style={sx('width:7px;height:7px;border-radius:50%;background:var(--red-solid);animation:tgxPulse 2s ease-in-out infinite')} />
                   <span style={sx('font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--red);font-weight:700')}>{manual ? 'Manual lockout' : lockInfo ? lockInfo.name : 'Lockout'}</span>
                 </div>
-                <div style={sx('display:flex;align-items:baseline;gap:12px;margin-top:11px;flex-wrap:wrap')}>
-                  <span style={sx("font:700 38px/1 'Space Grotesk',sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.035em;color:var(--ink)")}>{formatRemaining(g.lockRemainingMs)}</span>
-                  <span style={sx('font-size:12.5px;color:var(--ink-2)')}>{lockInfo?.daily ? 'until your daily reset' : 'until release'}</span>
+                {/* No second clock here. The countdown is the big one at the top of
+                    this page; this card says what holds the lock and until when. */}
+                <div style={sx("margin-top:10px;font:600 17px/1.3 'Space Grotesk',sans-serif;letter-spacing:-.015em;color:var(--ink)")}>
+                  Until {dayAt(g.lockUntil)} at <span style={sx('font-variant-numeric:tabular-nums')}>{clockAt(g.lockUntil)}</span>
                 </div>
-                <div style={sx('margin-top:13px;height:5px;border-radius:999px;background:var(--surface-3);overflow:hidden')}><div style={sx('height:100%;border-radius:999px;background:var(--red-solid)', { width: lockPct })} /></div>
-                <div style={sx('display:flex;justify-content:space-between;gap:12px;margin-top:9px;font-size:11.5px;color:var(--ink-3);flex-wrap:wrap')}>
-                  <span>{manual ? 'Armed by you' : 'No early exit'}</span>
-                  <span style={sx('text-align:right;white-space:nowrap')}>Trading resumes {dayAt(g.lockUntil)} at <strong style={sx('color:var(--ink);font-weight:700;font-variant-numeric:tabular-nums')}>{clockAt(g.lockUntil)}</strong></span>
+                <div style={sx('margin-top:5px;font-size:12.5px;line-height:1.5;color:var(--ink-2)')}>
+                  {manual ? 'You started this lock. It cannot be ended early.' : lockInfo?.daily ? 'It lifts at your daily reset. There is no early exit.' : 'There is no early exit.'}
                 </div>
                 {!lockInfo && <p style={sx('margin:11px 0 0;padding-top:11px;border-top:1px solid var(--red-line);font-size:12.5px;line-height:1.5;color:var(--ink-2)')}>{armedBody}</p>}
               </div>

@@ -1,6 +1,7 @@
 import { NavLink, useLocation } from 'react-router-dom';
 import { useGuard } from '../../../context/GuardContext';
 import { ICON } from './icons';
+import { isReviewPath } from './reviewNav';
 import { sx } from './sx';
 
 /**
@@ -33,12 +34,13 @@ const TABS = [
   { id: 'overview', to: '/dashboard/overview', label: 'Home', end: true },
   { id: 'live', to: '/dashboard/live', label: 'Live' },
   { id: 'rules', to: '/dashboard/rules', label: 'Rules' },
-  { id: 'journal', to: '/dashboard/journal', label: 'Journal' },
+  // Lit on All trades and the Tax centre too: they are tabs of the same page.
+  { id: 'journal', to: '/dashboard/journal', label: 'Journal', match: isReviewPath },
 ];
 
 function Tab({ tab, dot }) {
   const { pathname } = useLocation();
-  const on = tab.end ? pathname === tab.to : pathname.startsWith(tab.to);
+  const on = tab.match ? tab.match(pathname) : tab.end ? pathname === tab.to : pathname.startsWith(tab.to);
   const d = ICON[tab.id] ?? ['', ''];
   return (
     <NavLink

@@ -1,20 +1,36 @@
+import { useState } from 'react';
 import { NavLink, Link, useLocation } from 'react-router-dom';
 import { usesDeltaSignIn } from '../../../lib/deltaSignIn';
 import BrandMark from '../../common/BrandMark';
 import { useGuard } from '../../../context/GuardContext';
 import { useTradingAccounts } from '../../../context/TradingAccountContext';
-import { accountHasTaxCentre } from '../../../lib/venues';
 import { useAuth } from '../../../context/AuthContext';
 import { ICON } from './icons';
 import { useUpcomingCalendar } from '../../../hooks/useUpcomingCalendar';
 import { sx } from './sx';
 import { SETTINGS_TABS, isSettingsPath } from './settingsNav';
+import { REVIEW_TABS, isReviewPath } from './reviewNav';
 
 /**
  * Sidebar — transcribed from the reference <aside> (lines 240–299).
  * Every inline style is the reference's, converted mechanically by sx().
  * Badges derive from guard state and counts; nothing is hardcoded.
+ *
+ * EIGHT ITEMS, NOT FOURTEEN (26 Dec 2026). The list had grown one feature at
+ * a time until Tax centre sat at the same level as Rules, and a new user read
+ * fourteen destinations before finding the three that protect them.
+ *   - Journal holds All trades and the Tax centre as tabs (reviewNav.js).
+ *   - The connection item shows only while there is something to connect.
+ *     Once connected, it is reached from Accounts, where the account is.
+ *   - Economic calendar, Tutorials and Refer a friend sit under More, closed
+ *     until asked for, and open by themselves when one of them is the page.
+ * Every URL is unchanged, so no link, lock or redirect moved.
  */
+
+const MORE_KEY = 'tgx_nav_more';
+function readMore() {
+  try { return window.localStorage?.getItem(MORE_KEY) === '1'; } catch { return false; }
+}
 
 const GROUP_LABEL = "font:700 10.5px/1 Manrope,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-faint);padding:18px 9px 8px";
 const ITEM = "position:relative;width:100%;display:flex;align-items:center;gap:11px;padding:9px 10px;margin-bottom:2px;border:0;border-radius:10px;text-align:left;font-size:13.5px;font-weight:500;letter-spacing:-.005em;text-decoration:none";
@@ -69,11 +85,9 @@ function connectLabel(g) {
 
 export default function Sidebar({ onNavigate }) {
   const guard = useGuard();
-  const { accounts, selectedAccount } = useTradingAccounts();
-  /* The tax centre covers Indian exchanges only (Delta, CoinDCX, Shark). On
-     an Exness or BloFin account there is nothing behind the link, so it is
-     not offered — the page itself still explains why if reached by URL. */
-  const taxOn = accountHasTaxCentre(selectedAccount);
+  const { pathname } = useLocation();
+  const [moreOpen, setMoreOpen] = useState(readMore);
+  const { accounts } = useTradingAccounts();
   const { user } = useAuth();
   const g = guard.selected;
   const life = guard.life;
@@ -91,31 +105,44 @@ export default function Sidebar({ onNavigate }) {
     ? (accounts.length > 1 ? `${planWord} · ${accounts.length} accounts` : `${planWord} plan`)
     : (accounts.length > 1 ? `${accounts.length} accounts` : ''));
 
+  const needsConnect = !g.loaded || !g.account || Boolean(g.gaps?.some((x) => x.key === 'key' || x.key === 'setup'));
   const protect = [
     { id: 'overview', to: '/dashboard/overview', label: 'Overview', end: true },
     { id: 'live', to: '/dashboard/live', label: 'Live guard', ...(g.guard === 'armed' ? { badge: 'live', badgeTone: 'mint' } : g.guard === 'locked' ? { badge: 'Locked', badgeTone: 'red' } : g.guard === 'watching' ? { badge: 'Alerts', badgeTone: 'amber' } : { badge: '' }) },
     { id: 'rules', to: '/dashboard/rules', label: 'Rules', badge: g.loaded && g.rulesTotal ? `${g.rulesOn}/${g.rulesTotal}` : '', badgeTone: g.loaded && g.rulesTotal ? (g.rulesOn > 0 ? 'mint' : 'amber') : undefined },
-    // The calendar's job is the news-time auto-lock, so it sits with protection
-    // rather than under a heading of its own.
-    { id: 'calendar', to: '/dashboard/calendar', label: 'Economic calendar', badge: upcomingHigh ? String(upcomingHigh) : '' },
   ];
   const review = [
-    { id: 'journal', to: '/dashboard/journal', label: 'Journal' },
+    // One item for Journal, All trades and the Tax centre: lit on any of them.
+    { id: 'journal', to: '/dashboard/journal', label: 'Journal', match: isReviewPath },
     { id: 'revenge', to: '/dashboard/revenge', label: 'Revenge report' },
-    { id: 'trades', to: '/dashboard/trades', label: 'All trades' },
-    ...(taxOn ? [{ id: 'tax', to: '/dashboard/tax', label: 'Tax centre' }] : []),
   ];
-  const setup = [
+  const account = [
     { id: 'accounts', to: '/dashboard/account/trading', label: 'Accounts', badge: accounts.length ? String(accounts.length) : '' },
-    { id: 'connect', to: '/dashboard/connect', label: connectLabel(g), badge: g.loaded && g.account && g.gaps?.some((x) => x.key === 'key') ? '!' : '', badgeTone: 'red' },
-    { id: 'tutorials', to: '/dashboard/tutorials', label: 'Tutorials' },
+    // Only while there is something to connect. Afterwards the connection is
+    // on the Accounts page, beside the account it belongs to.
+    ...(needsConnect || pathname.startsWith('/dashboard/connect')
+      ? [{ id: 'connect', to: '/dashboard/connect', label: connectLabel(g), badge: g.loaded && g.account && g.gaps?.some((x) => x.key === 'key') ? '!' : '', badgeTone: 'red' }]
+      : []),
     // Its own item: buying should never be hidden under Settings.
     { id: 'plan', to: '/dashboard/account/billing', label: 'Plan & billing' },
     // Alerts and Security are one page with tabs. Each keeps its own URL, so
     // the item is lit on either and opens the first.
     { id: 'settings', to: SETTINGS_TABS[0].to, label: 'Settings', match: isSettingsPath },
+  ];
+  const more = [
+    { id: 'calendar', to: '/dashboard/calendar', label: 'Economic calendar', badge: upcomingHigh ? String(upcomingHigh) : '' },
+    { id: 'tutorials', to: '/dashboard/tutorials', label: 'Tutorials' },
     { id: 'refer', to: '/dashboard/refer', label: 'Refer a friend' },
   ];
+  /* More opens by itself on one of its own pages, so the lit item is never
+     folded away; otherwise it is as the user left it. */
+  const insideMore = more.some((i) => pathname.startsWith(i.to));
+  const moreShown = moreOpen || insideMore;
+  const toggleMore = () => {
+    const next = !moreShown;
+    setMoreOpen(next);
+    try { window.localStorage?.setItem(MORE_KEY, next ? '1' : '0'); } catch { /* blocked storage */ }
+  };
 
   /* Lifecycle badges sit on top of the counts above: a locked page says
      LOCKED, and the "!" goes where the fix is — Plan & billing for a plan
@@ -130,6 +157,14 @@ export default function Sidebar({ onNavigate }) {
       // Open straight on the tab that needs the fix.
       const tab = it.id === 'settings' ? SETTINGS_TABS.find((t) => life?.badges?.[t.id]) : null;
       return { ...it, ...(tab ? { to: tab.to } : {}), badge: mark, badgeFg: 'var(--red)', badgeTone: 'red' };
+    }
+    /* Journal is three pages now. It reads LOCKED only when all of them are;
+       when just the journal is (plan ended: All trades and Tax stay open),
+       the item opens the first page that is still open, not a lock card. */
+    if (it.id === 'journal') {
+      const open = REVIEW_TABS.find((t) => !life?.locks?.includes(t.id));
+      if (!open) return { ...it, badge: 'LOCKED', badgeFg: 'var(--ink-faint)', badgeTone: undefined, locked: true };
+      return open.id === 'journal' ? it : { ...it, to: open.to };
     }
     if (life?.locks?.includes(it.id)) return { ...it, badge: 'LOCKED', badgeFg: 'var(--ink-faint)', badgeTone: undefined, locked: true };
     if (it.id === 'rules' && life?.rulesBadge) return { ...it, badge: life.rulesBadge, badgeFg: 'var(--ink-faint)', badgeTone: undefined };
@@ -155,8 +190,27 @@ export default function Sidebar({ onNavigate }) {
         {protect.map(decorate).map((i) => <NavItem key={i.id} {...i} onNavigate={onNavigate} />)}
         <div style={sx(GROUP_LABEL)}>Review</div>
         {review.map(decorate).map((i) => <NavItem key={i.id} {...i} onNavigate={onNavigate} />)}
-        <div style={sx(GROUP_LABEL)}>Setup</div>
-        {setup.map(decorate).map((i) => <NavItem key={i.id} {...i} onNavigate={onNavigate} />)}
+        <div style={sx(GROUP_LABEL)}>Account</div>
+        {account.map(decorate).map((i) => <NavItem key={i.id} {...i} onNavigate={onNavigate} />)}
+        <button
+          type="button"
+          className="dsb-item dsb-more"
+          aria-expanded={moreShown}
+          aria-controls="dsb-more-list"
+          onClick={toggleMore}
+          style={sx(ITEM, { marginTop: '10px', background: 'transparent', color: 'var(--ink-3)', cursor: 'pointer', fontFamily: 'inherit' })}
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--ink-faint)" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" style={{ flex: 'none' }} aria-hidden><circle cx="5" cy="12" r="1.4" /><circle cx="12" cy="12" r="1.4" /><circle cx="19" cy="12" r="1.4" /></svg>
+          <span style={{ flex: 1 }}>More</span>
+          {/* A release this week is news even with the list closed. */}
+          {!moreShown && upcomingHigh ? <span aria-hidden style={sx('width:6px;height:6px;border-radius:50%;background:var(--ov-warn)')} /> : null}
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--ink-faint)" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden style={{ flex: 'none', transform: moreShown ? 'rotate(180deg)' : 'none', transition: 'transform .18s' }}><path d="M6 9l6 6 6-6" /></svg>
+        </button>
+        {moreShown && (
+          <div id="dsb-more-list" className="dsb-more-list">
+            {more.map(decorate).map((i) => <NavItem key={i.id} {...i} onNavigate={onNavigate} />)}
+          </div>
+        )}
       </nav>
 
       <div style={sx('flex:none;padding:12px 14px;border-top:1px solid var(--line);display:flex;align-items:center;gap:8px')}>
