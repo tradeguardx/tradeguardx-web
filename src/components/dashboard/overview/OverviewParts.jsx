@@ -105,6 +105,19 @@ export function CountUp({ value, format = (n) => String(Math.round(n)), ms = 650
   const target = Number(value);
   const [shown, setShown] = useState(() => (Number.isFinite(target) && canAnimate() ? 0 : target));
   const from = useRef(Number.isFinite(target) && canAnimate() ? 0 : target);
+  /* A number that moves while you watch flashes green or red for a moment,
+     like a price tick. Not on first load: only on a real change. */
+  const last = useRef(null);
+  const [flash, setFlash] = useState(null);
+  useEffect(() => {
+    if (!Number.isFinite(target)) return undefined;
+    const prev = last.current;
+    last.current = target;
+    if (prev == null || prev === target || !canAnimate()) return undefined;
+    setFlash({ dir: target > prev ? 'up' : 'down', n: Date.now() });
+    const id = setTimeout(() => setFlash(null), 900);
+    return () => clearTimeout(id);
+  }, [target]);
   useEffect(() => {
     if (!Number.isFinite(target)) return undefined;
     if (!canAnimate() || from.current === target) { from.current = target; setShown(target); return undefined; }
@@ -123,7 +136,7 @@ export function CountUp({ value, format = (n) => String(Math.round(n)), ms = 650
   }, [target, ms]);
   if (!Number.isFinite(target)) return <span>{format(target)}</span>;
   return (
-    <span style={sx('font-variant-numeric:tabular-nums')}>
+    <span key={flash?.n ?? 0} className={flash ? `ovx-flash ovx-flash--${flash.dir}` : undefined} style={sx('font-variant-numeric:tabular-nums')}>
       <span aria-hidden>{format(shown)}</span>
       <span style={sx('position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap')}>{format(target)}</span>
     </span>
@@ -185,20 +198,41 @@ export function Ring({ pct, tone = 'mint', label = 'left', text, size = 168 }) {
   );
 }
 
-/** The day as a small line, from real closed-trade points only. */
+/** The day as a small line, from real closed-trade points only.
+ *  Soft fill down to a dashed zero line, a dot on the latest point. Nothing
+ *  drawn when every point rounds to $0.00: a line there is rounding noise. */
 function Spark({ values, color }) {
+  const id = useId();
   if (!values || values.length < 2) return null;
   const all = [0, ...values];
   const lo = Math.min(...all);
   const hi = Math.max(...all);
-  const span = hi - lo || 1;
+  if (hi - lo < 0.005) return null;
+  const span = hi - lo;
   const W = 100;
-  const H = 28;
-  const pts = all.map((v, i) => `${((i / (all.length - 1)) * W).toFixed(2)},${(2 + (1 - (v - lo) / span) * (H - 4)).toFixed(2)}`).join(' ');
+  const H = 36;
+  const PAD = 4;
+  const x = (i) => (i / (all.length - 1)) * W;
+  const y = (v) => PAD + (1 - (v - lo) / span) * (H - PAD * 2);
+  const line = all.map((v, i) => `${x(i).toFixed(2)},${y(v).toFixed(2)}`).join(' ');
+  const zero = y(0);
+  const area = `M0,${zero.toFixed(2)} L${line.replaceAll(' ', ' L')} L${W},${zero.toFixed(2)} Z`;
+  const end = all[all.length - 1];
   return (
-    <svg aria-hidden viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" style={sx('display:block;width:100%;height:28px;margin-top:10px;overflow:visible')}>
-      <polyline points={pts} fill="none" stroke={color} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
-    </svg>
+    <div aria-hidden className="ovx-spark" style={sx('position:relative;margin-top:10px', { height: H })}>
+      <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" style={sx('display:block;width:calc(100% - 6px);height:100%;overflow:visible')}>
+        <defs>
+          <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor={color} stopOpacity={end < 0 ? 0.04 : 0.22} />
+            <stop offset="1" stopColor={color} stopOpacity={end < 0 ? 0.22 : 0.04} />
+          </linearGradient>
+        </defs>
+        <line x1="0" x2={W} y1={zero} y2={zero} stroke="var(--line-strong)" strokeWidth="1" strokeDasharray="3 3" vectorEffect="non-scaling-stroke" />
+        <path d={area} fill={`url(#${id})`} />
+        <polyline className="ovx-spark-line" points={line} fill="none" stroke={color} strokeWidth="2.2" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+      </svg>
+      <span className="ovx-spark-dot" style={sx('position:absolute;right:1px;width:9px;height:9px;border-radius:50%;border:2px solid var(--surface);transform:translateY(-50%)', { top: `${(y(end) / H) * 100}%`, background: color, boxShadow: `0 0 0 3px color-mix(in srgb, ${color} 22%, transparent)` })} />
+    </div>
   );
 }
 
@@ -210,19 +244,31 @@ const CTA = {
   neutral: { background: 'var(--ink)', color: 'var(--surface)' },
 };
 
+/* The card's status as a badge on the right, where a ring sits on other
+   cards: the icon on a solid disc inside two soft rings that ripple slowly
+   outward. Replaces a 230px outline icon cropped by the card's corner. */
+export function Emblem({ icon, tone = 'neutral', size = 148 }) {
+  const t = TONE[tone] ?? TONE.neutral;
+  const disc = Math.round(size * 0.46);
+  return (
+    <span aria-hidden className="ovx-emblem" data-tone={tone} style={sx('position:relative;flex:none;display:grid;place-items:center', { width: size, height: size, '--ovx-c': t.solid })}>
+      <span className="ovx-emblem-ring" style={sx('position:absolute;inset:0;border-radius:50%', { background: `radial-gradient(circle, ${t.tint} 0 55%, transparent 72%)`, border: `1px solid ${t.line}` })} />
+      <span className="ovx-emblem-ring ovx-emblem-ring--2" style={sx('position:absolute;border-radius:50%', { inset: Math.round(size * 0.14), border: `1px solid ${t.line}`, background: 'var(--surface)' })} />
+      <span className="ovx-emblem-disc" style={sx('position:relative;display:grid;place-items:center;border-radius:50%;color:#fff', { width: disc, height: disc, background: `linear-gradient(150deg, color-mix(in srgb, ${t.solid} 78%, #fff), ${t.solid})`, boxShadow: `0 10px 24px -10px ${t.solid}, inset 0 1px 0 rgba(255,255,255,.35)` })}>
+        <Icon name={icon} size={Math.round(disc * 0.46)} stroke={2.2} />
+      </span>
+    </span>
+  );
+}
+
 export function Hero({ hero }) {
   const [why, setWhy] = useState(false);
   const t = TONE[hero.tone] ?? TONE.neutral;
   return (
     <section className="ovx-hero" data-ov-hero={hero.tone} data-ov-breathe={hero.breathe ? '1' : undefined} style={sx(CARD, 'position:relative;overflow:hidden;isolation:isolate', { padding: '22px 24px', background: `linear-gradient(165deg, ${t.tint}, var(--surface) 62%)`, borderColor: t.line })}>
-      {/* The status icon, drawn large and faint on the right: the card says
-          what it is about before a word is read, and the empty half has a shape. */}
-      {!hero.ring && <span aria-hidden className="ovx-hero-mark" style={sx('position:absolute;right:-28px;bottom:-40px;z-index:-1;opacity:.09;pointer-events:none', { color: t.solid })}>
-        <Icon name={hero.icon} size={230} stroke={1.4} />
-      </span>}
-      <div className={hero.ring ? 'ovx-hero-row' : undefined} style={hero.ring ? sx('display:flex;align-items:center;gap:24px') : undefined}>
+      <div className="ovx-hero-row" style={sx('display:flex;align-items:center;gap:24px')}>
       <div style={sx('flex:1;min-width:0')}>
-      <div style={sx('display:flex;align-items:center;gap:10px;flex-wrap:wrap')}>
+      <div className={hero.ring ? undefined : 'ovx-hero-head'} style={sx('display:flex;align-items:center;gap:10px;flex-wrap:wrap')}>
         <span style={sx('display:inline-flex;align-items:center;gap:7px;padding:6px 12px 6px 8px;border-radius:999px', { background: t.tint, color: t.fg })}>
           <Icon name={hero.icon} size={16} stroke={2.2} />
           <span style={sx('font-size:13px;font-weight:800;letter-spacing:.01em')}>{hero.word}</span>
@@ -250,7 +296,9 @@ export function Hero({ hero }) {
       )}
       {hero.extra}
       </div>
-      {hero.ring && <Ring pct={hero.ring.pct} tone={hero.tone} label={hero.ring.label} text={hero.ring.text} />}
+      {hero.ring
+        ? <Ring pct={hero.ring.pct} tone={hero.tone} label={hero.ring.label} text={hero.ring.text} />
+        : <Emblem icon={hero.icon} tone={hero.tone} />}
       </div>
       {why && hero.why && <div style={sx('margin:14px 0 0;font-size:13.5px;line-height:1.6;color:var(--ink-2);max-width:60ch')}>{hero.why}</div>}
     </section>
@@ -266,9 +314,13 @@ export function Tiles({ tiles }) {
           <>
             <div style={sx('display:flex;align-items:center;gap:9px;min-width:0')}>
               <IconDot name={t.icon} tone={t.tone} size={30} />
-              <span style={sx('font-size:12.5px;font-weight:600;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis')}>{t.label}</span>
+              <span className="ovx-tile-label" style={sx('font-size:12.5px;font-weight:600;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis')}>{t.label}</span>
             </div>
-            <div style={sx("margin-top:14px;font:700 28px/1.05 'Space Grotesk',sans-serif;letter-spacing:-.03em;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis", { color: t.fg ?? 'var(--ink)' })}>{t.value}</div>
+            <div style={sx("margin-top:14px;font:700 28px/1.05 'Space Grotesk',sans-serif;letter-spacing:-.03em;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis", { color: t.fg ?? 'var(--ink)' })}>
+              {/* Up or down, as a ticker shows it. */}
+              {t.dir && <span aria-hidden className="ovx-tick" style={sx('display:inline-block;margin-right:6px;font-size:.5em;vertical-align:.32em')}>{t.dir === 'up' ? '\u25B2' : '\u25BC'}</span>}
+              {t.value}
+            </div>
             {t.spark ? <Spark values={t.spark} color={t.sparkColor ?? 'var(--ink-3)'} /> : t.pips ? (
               <div aria-hidden style={sx('display:flex;gap:3px;margin-top:8px')}>
                 {t.pips.map((on, i) => <span key={i} style={sx('flex:0 1 10px;min-width:3px;height:6px;border-radius:999px', { background: typeof on === 'string' ? on : on ? (t.barColor ?? 'var(--ink)') : 'var(--surface-3)' })} />)}
@@ -282,9 +334,10 @@ export function Tiles({ tiles }) {
           </>
         );
         const style = sx(CARD, 'display:block;min-width:0;padding:16px;text-decoration:none;color:inherit');
-        if (t.to) return <Link key={t.label} to={t.to} className="ovx-tile" style={style}>{body}</Link>;
-        if (t.onClick) return <button key={t.label} type="button" onClick={t.onClick} className="ovx-tile" style={sx(style, 'text-align:left;font:inherit;cursor:pointer;width:100%')}>{body}</button>;
-        return <div key={t.label} className="ovx-tile" style={style}>{body}</div>;
+        const tn = t.tone ?? 'neutral';
+        if (t.to) return <Link key={t.label} to={t.to} className="ovx-tile" data-tone={tn} style={style}>{body}</Link>;
+        if (t.onClick) return <button key={t.label} type="button" onClick={t.onClick} className="ovx-tile" data-tone={tn} style={sx(style, 'text-align:left;font:inherit;cursor:pointer;width:100%')}>{body}</button>;
+        return <div key={t.label} className="ovx-tile" data-tone={tn} style={style}>{body}</div>;
       })}
     </div>
   );
@@ -305,13 +358,16 @@ const toneOfFg = (fg) => (fg === 'var(--red)' ? 'red' : fg === 'var(--mint)' ? '
  * figure's own colour, so a red number is red twice.
  */
 export function StatTile({ stat, compact }) {
+  const tn = toneOfFg(stat.fg);
+  /* Money that is up or down gets the ticker arrow, like the Overview tiles. */
+  const dir = /P&L/i.test(String(stat.k)) && tn === 'mint' ? 'up' : /P&L/i.test(String(stat.k)) && tn === 'red' ? 'down' : null;
   return (
-    <div className="ovx-stat" style={sx(CARD, 'min-width:0', compact ? 'padding:13px 14px;border-radius:16px' : 'padding:16px 17px;border-radius:18px')}>
+    <div className="ovx-stat" data-tone={tn} style={sx(CARD, 'min-width:0', compact ? 'padding:13px 14px;border-radius:16px' : 'padding:16px 17px;border-radius:18px')}>
       <div style={sx('display:flex;align-items:center;gap:9px;min-width:0')}>
-        <IconDot name={STAT_ICON[stat.k] ?? 'limit'} tone={toneOfFg(stat.fg)} size={compact ? 26 : 30} />
-        <span style={sx('font-size:12.5px;font-weight:600;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis')}>{stat.k}</span>
+        <IconDot name={STAT_ICON[stat.k] ?? 'limit'} tone={tn} size={compact ? 26 : 30} />
+        <span className="ovx-tile-label" style={sx('font-size:12.5px;font-weight:600;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis')}>{stat.k}</span>
       </div>
-      <div style={sx("font:700 27px/1.05 'Space Grotesk',sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.035em", compact ? 'margin-top:10px;font-size:21px' : 'margin-top:13px', { color: stat.fg ?? 'var(--ink)' })}>{stat.v}</div>
+      <div style={sx("font:700 27px/1.05 'Space Grotesk',sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.035em", compact ? 'margin-top:10px;font-size:21px' : 'margin-top:13px', { color: stat.fg ?? 'var(--ink)' })}>{dir && <span aria-hidden className="ovx-tick" style={sx('display:inline-block;margin-right:6px;font-size:.5em;vertical-align:.32em')}>{dir === 'up' ? '\u25B2' : '\u25BC'}</span>}{stat.v}</div>
       {stat.note && <div style={sx('margin-top:6px;font-size:11.5px;line-height:1.45;color:var(--ink-3);text-wrap:pretty')}>{stat.note}</div>}
     </div>
   );
@@ -350,8 +406,19 @@ export function DayChart({ points, currency, limit = null }) {
   /* The loss limit joins the picture once the day has gone a good way toward
      it; on a small red day the line would only squash the chart flat. */
   const showLimit = Number.isFinite(limit) && limit > 0 && minV <= -0.4 * limit;
-  const lo = Math.min(minV, showLimit ? -limit : 0);
-  const hi = Math.max(...vals);
+  let lo = Math.min(minV, showLimit ? -limit : 0);
+  let hi = Math.max(...vals);
+  /* The scale never zooms in past a real amount of money (5% of the loss
+     limit, else one unit): a one-cent day used to fill the card with a red
+     wedge. Now it is a line that barely leaves break-even, which is true. */
+  const floor = Number.isFinite(limit) && limit > 0 ? limit * 0.05 : 1;
+  /* A near-flat day sits in the middle of a shorter card, not against its
+     top edge above an empty box. */
+  const calm = hi - lo < floor / 4;
+  if (hi - lo < floor) {
+    const extra = floor - (hi - lo);
+    lo -= extra / 2; hi += extra / 2;
+  }
   const span = hi - lo || 1;
   const W = 600;
   const H = 140;
@@ -377,7 +444,7 @@ export function DayChart({ points, currency, limit = null }) {
         <span style={sx("font:700 20px/1 'Space Grotesk',sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.02em;white-space:nowrap;flex:none", { color: tone.fg })}>{fmtMoney(last, currency, { sign: true })}</span>
       </div>
       <div style={sx('position:relative;margin:14px 6px 0')}>
-        <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" role="img" aria-label={`P&L through the day, ending ${fmtMoney(last, currency, { sign: true })}`} style={sx('display:block;width:100%;height:140px;overflow:visible')}>
+        <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" role="img" aria-label={`P&L through the day, ending ${fmtMoney(last, currency, { sign: true })}`} style={sx('display:block;width:100%;overflow:visible', { height: calm ? 72 : 140 })}>
           <defs>
             {/* Above break-even is green, below it red: the same day can be both. */}
             <clipPath id={`${uid}-up`}><rect x="0" y="-10" width={W} height={zeroY + 10} /></clipPath>
@@ -407,7 +474,7 @@ export function DayChart({ points, currency, limit = null }) {
         })}
       </div>
       <div style={sx('display:flex;justify-content:space-between;margin-top:8px;font-size:11.5px;color:var(--ink-faint);font-variant-numeric:tabular-nums')}>
-        <span>{timeOf(points[0].t)}</span><span>{timeOf(points[points.length - 1].t)}</span>
+        <span>{timeOf(points[0].t)}</span>{timeOf(points[points.length - 1].t) !== timeOf(points[0].t) && <span>{timeOf(points[points.length - 1].t)}</span>}
       </div>
     </section>
   );
@@ -492,7 +559,7 @@ export function TradeList({ rows, currency, loading }) {
               <span style={sx('display:block;margin-top:2px;font-size:12px;color:var(--ink-3)')}>{r.long ? 'Long' : 'Short'} · {timeOf(r.t)}</span>
             </span>
             <span style={sx('flex:none;text-align:right')}>
-              <span style={sx("display:block;font:700 14.5px/1.1 'Space Grotesk',sans-serif;font-variant-numeric:tabular-nums", { color: loss ? 'var(--red)' : win ? 'var(--mint)' : 'var(--ink-2)' })}>{Number.isFinite(r.pnl) ? fmtMoney(r.pnl, currency, { sign: true }) : '—'}</span>
+              <span style={sx("display:block;font:700 14.5px/1.1 'Space Grotesk',sans-serif;font-variant-numeric:tabular-nums", { color: loss ? 'var(--red)' : win ? 'var(--mint)' : 'var(--ink-2)' })}>{Number.isFinite(r.pnl) ? fmtMoney(r.pnl, currency, { sign: true, decimals: r.pnl && Math.abs(r.pnl) < 0.005 && Math.abs(r.pnl) >= 0.0005 ? 3 : 2 }) : '—'}</span>
               <span style={sx('display:inline-flex;align-items:center;gap:4px;margin-top:3px;font-size:11.5px;font-weight:600', { color: loss ? 'var(--red)' : win ? 'var(--mint)' : 'var(--ink-3)' })}>
                 <Icon name={loss ? 'down' : 'trades'} size={12} stroke={2.4} />{loss ? 'Loss' : win ? 'Win' : 'Flat'}
               </span>
@@ -564,15 +631,15 @@ export function SetupRow({ items, loading, startOpen = false }) {
           const todo = it.state !== 'ok';
           /* Finished steps step back (grey, a small check on the icon); the
              ones left to do stand up: white card, a strip of their colour,
-             and a real button. The check is never the accent colour: with an
-             amber accent a "done" tick read as one more warning. */
+             and a real button. The check is green, like the progress bar
+             above it: done is the one thing here that is simply good. */
           const body = (
             <>
               {todo && <span aria-hidden style={sx('position:absolute;left:0;right:0;top:0;height:3px', { background: t.solid })} />}
               <span style={sx('position:relative;display:inline-grid;place-items:center;width:34px;height:34px;border-radius:11px', todo ? { background: t.tint, color: t.fg } : { background: 'var(--surface-3)', color: 'var(--ink-3)' })}>
                 <Icon name={it.icon} size={17} stroke={2.1} />
                 {!todo && (
-                  <span aria-hidden style={sx('position:absolute;right:-5px;bottom:-5px;display:grid;place-items:center;width:17px;height:17px;border-radius:50%;background:var(--ink-2);color:var(--surface);box-shadow:0 0 0 2px var(--surface-2)')}>
+                  <span aria-hidden style={sx('position:absolute;right:-5px;bottom:-5px;display:grid;place-items:center;width:17px;height:17px;border-radius:50%;background:var(--mint-solid);color:#fff;box-shadow:0 0 0 2px var(--surface-2)')}>
                     <Icon name="check" size={10} stroke={3} />
                   </span>
                 )}

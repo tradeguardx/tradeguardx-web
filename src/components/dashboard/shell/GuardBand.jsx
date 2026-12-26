@@ -72,7 +72,11 @@ export default function GuardBand() {
   const rulesCardSaysKey = selected?.guard !== 'locked' && selected?.enforcement === 'unprotected' && guardRulesOn;
   const rulesSays = (m) => m.id.startsWith('account:') || (m.id.startsWith('plan:') && Boolean(life?.unprotected))
     || (rulesCardSaysKey && (m.id === 'gap:key' || m.id === 'gap:setup'));
-  const messages = bandMessagesOf({ life, selected, user }).filter((m) => !(onOverview && heroSays(m)) && !(onRules && rulesSays(m)) && elsewhere(m.to) && !hidden(m));
+  /* The lock has no band on any page (owner, 27 Dec 2026). The top bar says
+     "Locked" and counts down everywhere; a red card above the Journal or
+     the trade list said it a third time. */
+  const lockBand = (m) => m.id === 'account:locked';
+  const messages = bandMessagesOf({ life, selected, user }).filter((m) => !lockBand(m) && !(onOverview && heroSays(m)) && !(onRules && rulesSays(m)) && elsewhere(m.to) && !hidden(m));
   if (messages.length === 0) return null;
   const [top] = messages;
 

@@ -199,35 +199,48 @@ export default function OverviewPage() {
     };
   }
 
+  /* A loss under one cent used to print as a red "$0.00" beside "2 lost",
+     while the chart below said −$0.01. Sub-cent amounts get a third decimal,
+     so every card on the page tells the same story. */
+  const money = (v) => fmtMoney(v, cur, { sign: true, decimals: v && Math.abs(v) < 0.005 && Math.abs(v) >= 0.0005 ? 3 : 2 });
+  const flatDay = (v) => v == null || Math.abs(v) < 0.0005;
+
   // ── Today: four tiles ─────────────────────────────────────────────────
   const msToReset = resetAt ? Math.max(0, resetAt - Math.max(minute, now ?? 0)) : null;
   const resetIn = msToReset == null ? null : durationLabel(msToReset);
   const dayPct = msToReset == null ? null : Math.max(0, Math.min(100, 100 - (msToReset / 86_400_000) * 100));
   const noKey = g.keyLive === false;
   const pnl = s.pnl;
+  const closesDiffer = today != null && tradesToday != null && today.length !== tradesToday;
   const tiles = [
     {
       icon: 'wallet', label: 'P&L today',
-      tone: pnl == null ? 'neutral' : pnl < 0 ? 'red' : pnl > 0 ? 'mint' : 'neutral',
-      fg: pnl == null ? 'var(--ink-3)' : pnl < 0 ? 'var(--red)' : pnl > 0 ? 'var(--mint)' : 'var(--ink)',
-      value: noKey ? '\u2014' : waiting ? <SkeletonValue w="4ch" label="Loading today's P&L" /> : pnl == null ? '\u2014' : <CountUp value={pnl} format={(n) => fmtMoney(n, cur, { sign: true })} />,
+      tone: flatDay(pnl) ? 'neutral' : pnl < 0 ? 'red' : 'mint',
+      fg: pnl == null ? 'var(--ink-3)' : flatDay(pnl) ? 'var(--ink)' : pnl < 0 ? 'var(--red)' : 'var(--mint)',
+      dir: noKey || waiting || flatDay(pnl) ? null : pnl > 0 ? 'up' : 'down',
+      value: noKey ? '\u2014' : waiting ? <SkeletonValue w="4ch" label="Loading today's P&L" /> : pnl == null ? '\u2014' : <CountUp value={pnl} format={money} />,
       sub: noKey ? 'No key connected' : null,
       /* The day's line under the number: real closed trades only. */
-      spark: !noKey && !waiting && points && points.length > 1 ? points.map((p) => p.cum) : null,
+      /* No line on a day the number above calls flat: it would be a grey
+         slope under "$0.00". */
+      spark: !noKey && !waiting && !flatDay(pnl) && points && points.length > 1 ? points.map((p) => p.cum) : null,
       sparkColor: pnl < 0 ? 'var(--red-solid)' : 'var(--mint-solid)',
     },
     {
       icon: 'trades', label: 'Trades', tone: 'neutral', to: '/dashboard/trades',
       value: tradesToday == null ? '\u2014' : cap ? `${tradesToday} of ${cap}` : String(tradesToday),
-      sub: today && today.length ? `${won} won · ${lost} lost` : null,
-      /* One dot per trade today, green or red, then the cap's empty slots. */
-      pips: today && today.length && today.length <= 30
+      /* The count is the engine's (what the cap rule uses); the dots are
+         closed trades. When they differ (a trade closed in two parts), say
+         how many closes there were and drop the dots: "1 of 1" over two
+         dots read as a mistake. */
+      sub: today && today.length ? `${closesDiffer ? `${today.length} closes · ` : ''}${won} won · ${lost} lost` : null,
+      pips: today && today.length && today.length <= 30 && !closesDiffer
         ? [...today.map((r) => (r.pnl > 0 ? 'var(--mint-solid)' : r.pnl < 0 ? 'var(--red-solid)' : 'var(--ink-faint)')), ...Array.from({ length: Math.max(0, Math.min(30, cap ?? 0) - today.length) }, () => false)]
         : null,
     },
     worst && worst.pnl < 0
       ? {
-        icon: 'down', label: 'Worst trade', tone: 'red', fg: 'var(--red)', value: fmtMoney(worst.pnl, cur, { sign: true }),
+        icon: 'down', label: 'Worst trade', tone: 'red', fg: 'var(--red)', dir: 'down', value: money(worst.pnl),
         /* How much of the day's limit this one trade took. */
         sub: s.lossLimit ? `${instrumentName(worst.symbol)} · ${Math.round((Math.abs(worst.pnl) / s.lossLimit) * 100)}% of limit` : instrumentName(worst.symbol),
         bar: s.lossLimit ? Math.min(100, (Math.abs(worst.pnl) / s.lossLimit) * 100) : null,
@@ -241,7 +254,7 @@ export default function OverviewPage() {
       ? { icon: 'clock', label: 'Day resets', tone: 'neutral', value: resetIn, sub: `at ${timeLabel(resetAt)} · ${hero.noLimit ? 'new day starts' : 'limits start fresh'}`, bar: dayPct, barColor: 'var(--ink-2)', to: '/dashboard/rules' }
       : lossOn && s.lossLimit
       ? { icon: 'limit', label: 'Loss limit', tone: lifeOff ? 'neutral' : 'mint', value: fmtMoney(s.lossLimit, cur, { decimals: 0 }), sub: lifeOff ? 'Not enforced' : 'Per day', to: '/dashboard/rules' }
-      : { icon: 'limit', label: 'Loss limit', tone: 'amber', fg: 'var(--ov-warn)', value: 'None set', sub: 'Tap to set one', to: '/dashboard/rules' },
+      : { icon: 'limit', label: 'Loss limit', tone: 'amber', fg: 'var(--ov-warn)', value: 'None set', sub: locked ? 'Set one when the lock ends' : 'Tap to set one', to: '/dashboard/rules' },
   ];
 
   /* ── one piece of advice, from their own day ───────────────────────────
@@ -288,6 +301,25 @@ export default function OverviewPage() {
       : { id: 'alerts', icon: 'bell', label: 'Alerts', state: 'ok', value: 'On', to: '/dashboard/alerts' },
   ];
 
+  const rows = today ? [...today].reverse().slice(0, 6) : [];
+  /* Everything done is one quiet tick beside the title, not a row of its own
+     between the numbers and the chart. Pressing it opens the list. */
+  const allSet = g.loaded && setupItems.every((i) => i.state === 'ok');
+  /* The big card already asks for the loss limit: the setup row does not ask
+     again. It folds to the pill, which says honestly how much is done. */
+  /* Owner, 27 Dec 2026: the row stays in view until every step is done.
+     It folds to the pill only when nothing is left. */
+  const setupLeft = setupItems.filter((i) => i.state !== 'ok');
+  /* While the guard state loads we do not know yet. The row used to draw its
+     placeholder and then vanish on every reload for anyone with nothing left
+     to do. Now the last answer for this account is remembered, and a first
+     visit starts folded: a row sliding in beats one flashing away. */
+  const quietKey = selectedTradingAccountId ? `tgx_setup_quiet_${selectedTradingAccountId}` : null;
+  const quietNow = setupLeft.length === 0;
+  const setupQuiet = g.loaded ? quietNow : readFlag(quietKey) !== '0';
+  useEffect(() => {
+    if (g.loaded && quietKey) writeFlag(quietKey, quietNow ? '1' : '0');
+  }, [g.loaded, quietKey, quietNow]);
   const sendToSetup = !life
     ? setupIncomplete && !setupDismissed
     : life.id === 's0' || (life.setup && !setupDismissed);
@@ -295,14 +327,6 @@ export default function OverviewPage() {
     return <Navigate to="/dashboard/setup" replace />;
   }
 
-  const rows = today ? [...today].reverse().slice(0, 6) : [];
-  /* Everything done is one quiet tick beside the title, not a row of its own
-     between the numbers and the chart. Pressing it opens the list. */
-  const allSet = g.loaded && setupItems.every((i) => i.state === 'ok');
-  /* The big card already asks for the loss limit: the setup row does not ask
-     again. It folds to the pill, which says honestly how much is done. */
-  const setupLeft = setupItems.filter((i) => i.state !== 'ok' && !(hero.noLimit && i.id === 'loss'));
-  const setupQuiet = g.loaded && setupLeft.length === 0;
   const setupDone = setupItems.filter((i) => i.state === 'ok').length;
   const revengeSeen = readRevengeScore(selectedTradingAccountId);
   return (
@@ -312,7 +336,7 @@ export default function OverviewPage() {
 
       <div className="ovx-title" style={sx('display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 16px')}>
         <h1 style={sx("margin:0;font:600 26px/1.1 'Space Grotesk',sans-serif;letter-spacing:-.03em")}>Overview</h1>
-        {setupQuiet && (
+        {g.loaded && setupQuiet && (
           <button type="button" aria-expanded={setupOpen} onClick={() => setSetupOpen((v) => !v)} className="ovx-allset" style={sx('display:inline-flex;align-items:center;gap:7px;padding:7px 12px 7px 9px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink-2);font-size:12.5px;font-weight:600;cursor:pointer')}>
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke={allSet ? 'var(--mint)' : 'var(--ink-faint)'} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
             {allSet ? 'Setup complete' : `${setupDone} of ${setupItems.length} set up`}
@@ -342,6 +366,13 @@ export default function OverviewPage() {
       </div>
     </div>
   );
+}
+
+function readFlag(key) {
+  try { return key ? window.localStorage.getItem(key) : null; } catch { return null; }
+}
+function writeFlag(key, v) {
+  try { window.localStorage.setItem(key, v); } catch { /* private mode: the row just starts folded */ }
 }
 
 /** 4h 05m, 38m: how long until the day starts over. */

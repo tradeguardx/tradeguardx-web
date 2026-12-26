@@ -178,7 +178,7 @@ describe('R1 · an engine-set lock shows from the live row', () => {
     // One update, no waiting on a poll.
     expect(strip('Locked out')).toBe(true);
     expect(ksArmed()).toBe('1');
-    expect(screen.getByText(/Lockout — Daily loss protection/)).toBeTruthy();
+    expect(screen.getByText(/Locked by Daily loss protection/)).toBeTruthy();
     // And it came from the push, not from refetching the account list.
     expect(fetchTradingAccounts.mock.calls.length).toBe(callsBefore);
   });
@@ -265,7 +265,8 @@ describe('the hero sentence never promises a target that is not set', () => {
     await waitFor(() => expect(screen.getByText(/Up so far today, including your open trade\./)).toBeTruthy());
     expect(screen.queryByText(/locks itself at —/)).toBeNull();
     expect(screen.queryByText(/Banked so far today/)).toBeNull();
-    expect(screen.getByText('No daily target set')).toBeTruthy();
+    /* No target set: no target tile at all (it was a dash over an empty bar). */
+    expect(screen.queryByText('Toward target')).toBeNull();
   });
 });
 

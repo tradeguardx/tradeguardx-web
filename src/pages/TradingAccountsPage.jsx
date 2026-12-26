@@ -775,7 +775,7 @@ export function AddAccountForm({ accessToken, supportedProps, onCreated, onCance
                   </span>
                 </div>
                 {isPlanned ? (
-                  <p className="text-[10px] mt-1.5 ml-[38px] font-semibold uppercase tracking-wider" style={{ color: 'var(--violet)' }}>
+                  <p className="text-[10px] mt-1.5 ml-[38px] font-semibold uppercase tracking-wider" style={{ color: 'var(--ink-3)' }}>
                     Coming soon
                   </p>
                 ) : (

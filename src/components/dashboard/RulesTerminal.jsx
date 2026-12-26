@@ -469,7 +469,7 @@ function RuleRow({ rule, accessToken, tradingAccountId, isRetail, onSaved, coole
   };
 
   const slug = rule.templateSlug ?? rule.id;
-  const accent = ruleAccent(slug);
+  const accent = ruleAccent(slug, rule.enabled !== false && Boolean(rule.enabled));
   const glyph = RULE_GLYPH[slug] ?? ICON.rules;
   const lossPlain = slug === 'close-after-losses' ? lossStreakPlain(values) : null;
   const plain = lossPlain || (slug === 'daily-profit-target' && rule.fields.some((f) => f.key === 'targetAction')

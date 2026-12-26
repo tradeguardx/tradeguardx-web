@@ -87,8 +87,16 @@ export function ruleGlyph(slug) {
   };
 }
 
-export function ruleAccent(slug) {
-  return RULE_ACCENT[slug] ?? { color: 'var(--ink-2)', tint: 'var(--surface-3)' };
+/**
+ * A rule's icon colour says its state, not which rule it is (27 Dec 2026):
+ * green when it is on and guarding, grey when it is off. The fixed pairings
+ * above gave a switched-off rule a red or violet icon, on a dashboard where
+ * red means stop and green means safe.
+ */
+export function ruleAccent(slug, on = true) {
+  return on
+    ? { color: 'var(--mint)', tint: 'var(--mint-tint)' }
+    : { color: 'var(--ink-3)', tint: 'var(--surface-3)' };
 }
 
 // ── UI glyphs (inline, not in the map) ───────────────────────────────────
