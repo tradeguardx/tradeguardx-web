@@ -18,30 +18,168 @@ const CHANNELS = [
   { value: 'other', label: 'Other' },
 ];
 
-const HOW_IT_WORKS = [
-  {
-    n: '01',
-    title: 'You apply',
-    body: 'Tell us about your audience and how you cover trading. We review every application.',
-  },
-  {
-    n: '02',
-    title: 'We set up your code',
-    body: 'Approved partners get a unique discount code, a personal share link, and a payout plan we agree on.',
-  },
-  {
-    n: '03',
-    title: 'You earn',
-    body: 'Commission accrues on every paid subscription that uses your code. Track earnings live in your partner dashboard.',
-  },
+const PERKS = [
+  'Free access to TradeGuardX',
+  'A chance to become an official partner',
+  'Your own code and link',
+  'Early access to new features',
+  'Earn with us',
+]
+
+const APPLY_VENUES = [
+  { name: 'Delta Exchange', logo: '/brokers/delta-exchange.svg' },
+  { name: 'Shark Exchange', logo: 'https://tradeguardx.com/media/2026/12/venue-shark-icon-2b9739c2.png', fill: true },
+  { name: 'Exness', logo: 'https://tradeguardx.com/media/2026/12/venue-exness-icon-cfe52cbb.png', fill: true },
+  { name: 'MetaTrader\u00a05', logo: '/brokers/metatrader.png' },
 ];
+
+function YouTubeIcon() {
+  return (
+    <svg viewBox="0 0 24 24" className="h-5 w-5" aria-hidden>
+      <rect x="1.5" y="5" width="21" height="14" rx="4" fill="#FF0000" />
+      <path d="M10 9l5 3-5 3z" fill="#fff" />
+    </svg>
+  );
+}
+
+function TelegramIcon() {
+  return (
+    <svg viewBox="0 0 24 24" className="h-5 w-5" aria-hidden>
+      <circle cx="12" cy="12" r="10.5" fill="#229ED9" />
+      <path d="M6.2 11.7l9.9-3.9c.5-.2.9.1.8.8l-1.7 8c-.1.6-.5.7-1 .4l-2.6-1.9-1.3 1.2c-.1.1-.3.3-.6.3l.2-2.7 4.8-4.4c.2-.2 0-.3-.3-.1l-6 3.8-2.6-.8c-.5-.2-.6-.5.4-.7z" fill="#fff" />
+    </svg>
+  );
+}
+
+function InstagramIcon() {
+  return (
+    <svg viewBox="0 0 24 24" className="h-5 w-5" aria-hidden>
+      <defs>
+        <linearGradient id="tgx-ig" x1="0" y1="1" x2="1" y2="0">
+          <stop offset="0" stopColor="#FEDA75" />
+          <stop offset="0.35" stopColor="#FA7E1E" />
+          <stop offset="0.65" stopColor="#D62976" />
+          <stop offset="1" stopColor="#4F5BD5" />
+        </linearGradient>
+      </defs>
+      <rect x="2" y="2" width="20" height="20" rx="6" fill="url(#tgx-ig)" />
+      <circle cx="12" cy="12" r="4.2" fill="none" stroke="#fff" strokeWidth="1.8" />
+      <circle cx="17.3" cy="6.7" r="1.2" fill="#fff" />
+    </svg>
+  );
+}
+
+const APPLY_CHANNELS = [
+  { name: 'YouTube', icon: <YouTubeIcon /> },
+  { name: 'Telegram', icon: <TelegramIcon /> },
+  { name: 'Instagram', icon: <InstagramIcon /> },
+];
+
+function CriteriaCard({ n, title, children }) {
+  return (
+    <div
+      className="relative overflow-hidden rounded-2xl p-5 sm:p-6"
+      style={{
+        border: '1px solid rgba(0,160,128,0.22)',
+        background: 'linear-gradient(160deg, rgba(0,184,148,0.08) 0%, rgba(255,255,255,1) 55%)',
+        boxShadow: '0 1px 2px rgba(10,17,32,.04), 0 10px 28px -20px rgba(0,117,95,.35)',
+      }}
+    >
+      <div className="flex items-center gap-3">
+        <span
+          className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full font-display text-xs font-bold"
+          style={{ background: 'linear-gradient(135deg, #00d4aa 0%, #10b981 100%)', color: '#07090f' }}
+        >
+          {n}
+        </span>
+        <h3 className="font-display text-base font-bold text-white">{title}</h3>
+      </div>
+      <div className="mt-4">{children}</div>
+    </div>
+  );
+}
+
+function WhoCanApply() {
+  return (
+    <section className="mt-8" aria-labelledby="who-can-apply">
+      <p id="who-can-apply" className="text-[11px] font-bold uppercase tracking-[0.18em]" style={{ color: '#00755f' }}>
+        Who can apply
+      </p>
+      <div className="mt-3 grid gap-3 md:grid-cols-2">
+        <CriteriaCard n="1" title="You trade on one of these">
+          <ul className="grid grid-cols-2 gap-2">
+            {APPLY_VENUES.map((v) => (
+              <li
+                key={v.name}
+                className="flex items-center gap-2.5 rounded-xl px-3 py-2.5"
+                style={{ border: '1px solid rgba(10,17,32,0.08)', backgroundColor: '#ffffff' }}
+              >
+                <span
+                  className="flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-lg"
+                  style={{ border: '1px solid rgba(10,17,32,0.06)', backgroundColor: '#f6f7f9' }}
+                >
+                  <img
+                    src={v.logo}
+                    alt=""
+                    loading="lazy"
+                    className={v.fill ? 'h-full w-full object-cover' : 'h-5 w-5 object-contain'}
+                  />
+                </span>
+                <span className="text-[13px] font-semibold leading-tight text-white">{v.name}</span>
+              </li>
+            ))}
+          </ul>
+        </CriteriaCard>
+
+        <CriteriaCard n="2" title="You create for traders">
+          <div className="flex items-end gap-3">
+            <span className="font-display text-5xl font-bold leading-none tracking-tight" style={{ color: '#00755f' }}>
+              100+
+            </span>
+            <span className="pb-1 text-sm leading-snug text-slate-400">
+              subscribers or followers
+              <br />
+              on any one of these
+            </span>
+          </div>
+          <ul className="mt-4 flex flex-wrap gap-2">
+            {APPLY_CHANNELS.map(({ name, icon }) => (
+              <li
+                key={name}
+                className="flex items-center gap-2 rounded-full py-1.5 pl-2 pr-3.5"
+                style={{ border: '1px solid rgba(10,17,32,0.08)', backgroundColor: '#ffffff' }}
+              >
+                {icon}
+                <span className="text-[13px] font-semibold text-white">{name}</span>
+              </li>
+            ))}
+          </ul>
+        </CriteriaCard>
+      </div>
+    </section>
+  );
+}
+
+function Check() {
+  return (
+    <span
+      className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full"
+      style={{ backgroundColor: 'rgba(0,184,148,0.14)' }}
+      aria-hidden
+    >
+      <svg className="h-3 w-3" fill="none" stroke="#00755f" strokeWidth={3} viewBox="0 0 24 24">
+        <path strokeLinecap="round" strokeLinejoin="round" d="M5 12.5l4.5 4.5L19 7" />
+      </svg>
+    </span>
+  );
+}
 
 export default function PartnerApplyPage() {
   useSEO({
-    title: 'Partner with TradeGuardX',
+    title: 'TradeGuardX for creators: free access for the top 50',
     rawTitle: true,
     description:
-      'Refer paying customers to TradeGuardX and earn recurring commission. Apply to our partner program for trading creators and educators.',
+      'We are picking 50 trading creators to get TradeGuardX free and a chance to become an official partner. Apply in two minutes.',
     url: 'https://tradeguardx.com/partner-with-us',
   });
 
@@ -101,7 +239,7 @@ export default function PartnerApplyPage() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-          className="mb-14 max-w-3xl"
+          className="mb-10 max-w-4xl"
         >
           <div
             className="mb-6 inline-flex items-center gap-2 rounded-full border px-4 py-1.5"
@@ -113,41 +251,25 @@ export default function PartnerApplyPage() {
             </span>
           </div>
           <h1 className="font-display text-4xl font-bold leading-[1.05] tracking-tight text-white md:text-5xl lg:text-[3.5rem]">
-            Earn recurring commission for every trader you bring to TradeGuardX.
+            Top 50 creators get free access to TradeGuardX.
           </h1>
           <p className="mt-5 max-w-2xl text-base leading-relaxed text-slate-400 md:text-lg">
-            We work with trading creators, educators and community
-            leaders. If your audience trades — and you'd vouch for protecting
-            their accounts — we want to talk.
+            We're picking 50 trading creators. Each one gets TradeGuardX free and a
+            chance to become an official TradeGuardX partner.
           </p>
+          <ul className="mt-6 flex flex-wrap gap-x-5 gap-y-3">
+            {PERKS.map((perk) => (
+              <li key={perk} className="flex items-center gap-2 text-sm font-semibold text-white">
+                <Check />
+                {perk}
+              </li>
+            ))}
+            <li className="flex items-center text-sm font-semibold" style={{ color: '#00755f' }}>
+              and many more perks
+            </li>
+          </ul>
+          <WhoCanApply />
         </motion.header>
-
-        {/* How it works */}
-        <section className="mb-16 grid gap-4 md:grid-cols-3">
-          {HOW_IT_WORKS.map((step, i) => (
-            <motion.div
-              key={step.n}
-              initial={{ opacity: 0, y: 16 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: i * 0.08, duration: 0.4 }}
-              className="rounded-2xl p-6"
-              style={{
-                border: '1px solid rgba(10,17,32,0.07)',
-                backgroundColor: 'rgba(10,17,32,0.025)',
-              }}
-            >
-              <p
-                className="font-display text-sm font-bold tracking-[0.18em]"
-                style={{ color: '#00755f' }}
-              >
-                {step.n}
-              </p>
-              <h3 className="mt-2 font-display text-lg font-bold text-white">{step.title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-slate-400">{step.body}</p>
-            </motion.div>
-          ))}
-        </section>
 
         {/* Form */}
         <motion.section
@@ -155,7 +277,8 @@ export default function PartnerApplyPage() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: '-60px' }}
           transition={{ duration: 0.5 }}
-          className="overflow-hidden rounded-3xl p-[1px]"
+          id="apply"
+          className="scroll-mt-24 overflow-hidden rounded-3xl p-[1px]"
           style={{
             background: 'rgba(10,17,32,0.09)',
           }}
@@ -166,10 +289,10 @@ export default function PartnerApplyPage() {
             ) : (
               <>
                 <h2 className="font-display text-2xl font-bold text-white md:text-3xl">
-                  Apply to the program
+                  Apply now
                 </h2>
                 <p className="mt-2 max-w-xl text-sm text-slate-400">
-                  We'll review and reply within 3 business days. Required fields are marked with <span className="text-[#00755f]">*</span>.
+                  Takes two minutes. We reply within 3 business days. Required fields are marked with <span className="text-[#00755f]">*</span>.
                 </p>
 
                 <form onSubmit={onSubmit} className="mt-8 grid gap-5">
@@ -184,16 +307,32 @@ export default function PartnerApplyPage() {
                     />
                   </Field>
 
-                  <Field label="Email" name="email" required>
-                    <input
-                      name="email"
-                      type="email"
-                      required
-                      placeholder="alice@example.com"
-                      autoComplete="email"
-                      className="w-full rounded-xl border border-white/[0.17] bg-white/[0.03] px-4 py-3 text-sm text-white placeholder-slate-500 transition focus:border-accent/40 focus:bg-white/[0.04] focus:outline-none"
-                    />
-                  </Field>
+                  <div className="grid gap-5 sm:grid-cols-2">
+                    <Field label="Email" name="email" required>
+                      <input
+                        name="email"
+                        type="email"
+                        required
+                        placeholder="alice@example.com"
+                        autoComplete="email"
+                        className="w-full rounded-xl border border-white/[0.17] bg-white/[0.03] px-4 py-3 text-sm text-white placeholder-slate-500 transition focus:border-accent/40 focus:bg-white/[0.04] focus:outline-none"
+                      />
+                    </Field>
+                    <Field label="Phone (WhatsApp)" name="phone" required>
+                      <input
+                        id="phone"
+                        name="phone"
+                        type="tel"
+                        required
+                        inputMode="tel"
+                        pattern="\+?[0-9 ]{7,20}"
+                        title="Phone number with country code, e.g. +91 98765 43210"
+                        placeholder="+91 98765 43210"
+                        autoComplete="tel"
+                        className="w-full rounded-xl border border-white/[0.17] bg-white/[0.03] px-4 py-3 text-sm text-white placeholder-slate-500 transition focus:border-accent/40 focus:bg-white/[0.04] focus:outline-none"
+                      />
+                    </Field>
+                  </div>
 
                   <div className="grid gap-5 sm:grid-cols-2">
                     <Field label="Primary channel" name="primary_channel" required>
@@ -250,7 +389,7 @@ export default function PartnerApplyPage() {
                     />
                   </Field>
 
-                  <Field label="Preferred discount code (optional)" name="requested_coupon_code" hint="3–16 characters, letters and numbers only.">
+                  <Field label="Code for your audience (optional)" name="requested_coupon_code" hint="3–16 characters, letters and numbers only.">
                     <input
                       name="requested_coupon_code"
                       type="text"

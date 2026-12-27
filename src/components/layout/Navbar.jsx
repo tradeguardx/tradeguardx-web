@@ -65,14 +65,15 @@ export default function Navbar() {
   const navLinks = [
     // The MetaTrader homepage (owner, 28 Nov 2026).
     { label: 'MetaTrader', to: '/metatrader' },
-    // The free revenge report: the no-commitment way in, so it gets a badge.
-    { label: 'Revenge report', to: '/revenge-report', badge: 'Free' },
+    // Revenge report removed from the top menu (owner, 27 Dec 2026); still in the footer.
     // Which venues we support is the second question every visitor has, and it
     // used to be answerable only from inside the docs sidebar.
     { label: 'Exchanges', to: '/exchanges' },
     { label: 'Pricing', to: '/pricing' },
     // Guides moved to the footer only (owner, 28 Nov 2026).
     { label: 'Blog', to: '/blog' },
+    // Creator programme (owner, 27 Dec 2026).
+    { label: 'Partner', to: '/partner-with-us' },
   ].filter((link) => !(link.globalOnly && onIndiaPage));
 
   return (
