@@ -550,7 +550,7 @@ export default function SetupPage() {
         </div>
       )}
 
-      {stepKey === 'key' && <ConnectKeyFlow embedded onConnected={() => go(at + 1)} onChoosePlan={() => go(billingIdx)} />}
+      {stepKey === 'key' && <ConnectKeyFlow embedded onConnected={() => go(at + 1)} onChoosePlan={() => go(billingIdx)} onPreviewNext={mtFlow ? () => go(rulesIdx) : undefined} />}
 
       {stepKey === 'rules' && selectedAccount?.id && (
         <SetupRulesStep

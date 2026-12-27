@@ -104,7 +104,7 @@ function savePending(accountId, v) {
  */
 /* freeTrialNext: connected and the free trial is still to be started (8 Dec
    2026), so the button after the proof names that step. */
-export default function MtConnectFlow({ accountId, accessToken, onConnected, onPreview, onChoosePlan, preview: preview0 = null, disabled = false, note = null, freeTrialNext = false, userId = null }) {
+export default function MtConnectFlow({ accountId, accessToken, onConnected, onPreview, onChoosePlan, onPreviewNext, preview: preview0 = null, disabled = false, note = null, freeTrialNext = false, userId = null }) {
   const [previewData, setPreviewData] = useState(preview0);
   const pending0 = loadPending(accountId);
   const [chosen0] = useState(() => loadChosen(accountId));
@@ -324,7 +324,11 @@ export default function MtConnectFlow({ accountId, accessToken, onConnected, onP
     return (
       <MtConnectedProof
         preview={previewData}
-        action={onChoosePlan ? (
+        /* In setup the rules come before the plan (owner, 27 Dec 2026): the
+           connected account leads on to them, not straight to pricing. */
+        action={onPreviewNext ? (
+          <button type="button" onClick={onPreviewNext} style={primary(true)}>Set your rules →</button>
+        ) : onChoosePlan ? (
           <button type="button" onClick={onChoosePlan} style={primary(true)}>{freeTrialNext ? 'Start your free trial →' : 'Choose your plan →'}</button>
         ) : null}
       />

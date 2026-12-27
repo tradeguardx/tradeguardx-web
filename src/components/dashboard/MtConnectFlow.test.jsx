@@ -181,4 +181,14 @@ describe('MtConnectFlow', () => {
     await flush();
     expect(screen.getByRole('alert').textContent).toMatch(/needs a plan before it can connect/);
   });
+
+  it('in setup the connected (preview) account leads on to the rules, not to pricing (27 Dec 2026)', async () => {
+    const onPreviewNext = vi.fn();
+    const onChoosePlan = vi.fn();
+    const preview = { balance: 1000, equity: 1000, currency: 'USD', positions: [] };
+    render(<MemoryRouter><MtConnectFlow accountId="ta-1" accessToken="t" preview={preview} onChoosePlan={onChoosePlan} onPreviewNext={onPreviewNext} freeTrialNext /></MemoryRouter>);
+    fireEvent.click(screen.getByRole('button', { name: 'Set your rules →' }));
+    expect(onPreviewNext).toHaveBeenCalled();
+    expect(onChoosePlan).not.toHaveBeenCalled();
+  });
 });

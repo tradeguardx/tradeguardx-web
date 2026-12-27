@@ -58,7 +58,7 @@ function shortWhen(iso) {
   return d.toLocaleString(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 }
 
-export function ConnectKeyFlow({ embedded = false, onConnected, onChoosePlan }) {
+export function ConnectKeyFlow({ embedded = false, onConnected, onChoosePlan, onPreviewNext }) {
   const { session, user } = useAuth();
   const { selectedAccount, refreshTradingAccounts } = useTradingAccounts();
   const { selected: g, refresh } = useGuard();
@@ -497,6 +497,7 @@ export function ConnectKeyFlow({ embedded = false, onConnected, onChoosePlan }) 
             preview={selectedAccount.mtPreview && !mtCovered(selectedAccount.mtSeat) ? selectedAccount.mtPreview : null}
             onPreview={async () => { await refreshTradingAccounts?.(); await refresh(); }}
             onChoosePlan={onChoosePlan ?? (() => navigate('/dashboard/setup'))}
+            onPreviewNext={onPreviewNext}
             onConnected={async (summary) => {
               triggerHistoryBackfill({ accessToken, tradingAccountId: selectedAccount.id }).catch(() => {});
               onConnected?.(summary);
