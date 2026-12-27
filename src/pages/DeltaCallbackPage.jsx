@@ -93,7 +93,10 @@ export default function DeltaCallbackPage() {
           // toast must not contradict it.
           toast.info('Delta connected, but not protected', 'Delta did not allow trading, so we cannot close positions yet. Connect again and allow trading.');
         }
-        navigate(returnTo, { replace: true });
+        /* Back into setup: say so, so setup opens on the revenge score rather
+           than its first undone step (the score counts as done once the key
+           is in, so a fresh load jumped straight to the plan; 27 Dec 2026). */
+        navigate(/setup/.test(returnTo) ? `${returnTo}${returnTo.includes('?') ? '&' : '?'}connected=1` : returnTo, { replace: true });
       })
       .catch((e) => {
         setError({ kind: deltaErrorKind(e), message: deltaErrorMessage(e) });

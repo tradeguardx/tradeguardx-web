@@ -49,6 +49,10 @@ export function Chip({ tone, children }) {
 }
 
 /** Counts up to `score` when `animate`, so the reveal lands on the number. */
+/* The server still titles this check "Tilt days"; the app does not use the
+   word (27 Dec 2026). Titles by id, so the server text can stay as it is. */
+const CHECK_TITLE = { tiltDays: 'Days made worse after a loss' };
+
 export function ScoreRing({ score, tone, animate = false, size = 132 }) {
   const reduce = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   const [shown, setShown] = useState(animate && !reduce ? 0 : score ?? 0);
@@ -68,7 +72,7 @@ export function ScoreRing({ score, tone, animate = false, size = 132 }) {
   const c = 2 * Math.PI * r;
   const v = score == null ? 0 : Math.max(0, Math.min(100, animate ? shown : score));
   return (
-    <svg width={size} height={size} viewBox="0 0 132 132" role="img" aria-label={score == null ? 'No score' : `Revenge score ${score} out of 100`} style={{ flex: 'none' }}>
+    <svg width={size} height={size} viewBox="0 0 132 132" role="img" aria-label={score == null ? 'No score' : `Discipline score ${score} out of 100`} style={{ flex: 'none' }}>
       <circle cx="66" cy="66" r={r} fill="none" stroke="var(--surface-3)" strokeWidth="11" />
       <circle cx="66" cy="66" r={r} fill="none" stroke={score == null ? 'var(--surface-3)' : toneFg(tone)} strokeWidth="11" strokeLinecap="round" strokeDasharray={`${(v / 100) * c} ${c}`} transform="rotate(-90 66 66)" />
       <text x="66" y="64" textAnchor="middle" style={{ font: "600 36px 'Space Grotesk',sans-serif", fill: 'var(--ink)' }}>{score == null ? '—' : animate ? shown : score}</text>
@@ -108,7 +112,7 @@ export function CheckCard({ check, money }) {
       <div style={sx('padding:16px 18px')}>
         <div style={sx('display:flex;align-items:center;gap:10px;flex-wrap:wrap')}>
           <Chip tone={st.tone}>{st.label}</Chip>
-          <span style={sx('font-size:14.5px;font-weight:700;letter-spacing:-.005em')}>{check.title}</span>
+          <span style={sx('font-size:14.5px;font-weight:700;letter-spacing:-.005em')}>{CHECK_TITLE[check.id] ?? check.title}</span>
           <span style={{ flex: 1 }} />
           {value && <span style={sx("font:600 15px/1 'Space Grotesk',sans-serif;font-variant-numeric:tabular-nums", { color: toneFg(st.tone) })}>{value}</span>}
           <span className="rv-check-weight" style={sx('font-size:11.5px;color:var(--ink-faint)')}>{check.weight}% of score</span>

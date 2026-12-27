@@ -190,12 +190,12 @@ export function lifecycleView(id, ctx = {}) {
     case 's2':
       return {
         ...base,
-        /* Six steps (4 Dec 2026): exchange, name, key, score, plan, rules. s2 is at the key, step 3. */
-        pill: id === 's0' ? 'Set up · 0 of 6' : 'Not protected',
+        /* Five steps (27 Dec 2026): exchange, key, score, rules, plan. s2 is at the key, step 2. */
+        pill: id === 's0' ? 'Set up · 0 of 5' : 'Not protected',
         /* Amber while the key has simply not been connected yet (a step to
            do). Red only for a key that worked and then stopped. */
         tone: id === 's0' ? 'neutral' : ctx.keyState === 'failed' ? 'red' : 'amber',
-        plan: id === 's0' ? 'Setup · step 1 of 6' : 'Setup · step 3 of 6',
+        plan: id === 's0' ? 'Setup · step 1 of 5' : 'Setup · step 2 of 5',
         band: id === 's0'
           ? { tone: 'neutral', title: 'Finish setup to switch your guard on.', body: 'About three minutes. Until then nothing is watching your trades.', cta: 'Continue setup', to: ONBOARDING }
           : ctx.keyState === 'failed'
@@ -241,7 +241,7 @@ export function lifecycleView(id, ctx = {}) {
         ...base,
         pill: 'Guard off',
         tone: 'amber',
-        plan: 'Setup · step 5 of 6',
+        plan: 'Setup · step 5 of 5',
         band: { tone: 'amber', title: ctx.signIn ? 'Delta connected. Guard is off.' : 'Key connected. Guard is off.', body: ctx.freeTrial ? 'Start your free trial or choose Pro to switch it on.' : 'Choose a plan to switch it on.', cta: ctx.freeTrial ? 'Start free trial' : 'Choose a plan', to: ONBOARDING },
         /* Never paid: everything but setup, the revenge report (the reason
            to start), rules as drafts, and the account pages waits for the

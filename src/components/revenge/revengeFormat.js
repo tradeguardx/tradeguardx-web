@@ -13,12 +13,42 @@ export const PERIODS = [
   { months: 3, label: '3 months' },
 ];
 
+/* The server's four grades. Still read by the Overview card and the plan
+   step, which were left as they are; the revenge report uses bandOf below. */
 export const GRADE = {
   calm: { label: 'Calm', tone: 'mint' },
   someTilt: { label: 'Some tilt', tone: 'amber' },
   revengeProne: { label: 'Revenge-prone', tone: 'amber' },
   onTilt: { label: 'On tilt', tone: 'red' },
 };
+
+/*
+ * THE DISCIPLINE SCORE, IN WORDS (owner, 27 Dec 2026).
+ *
+ * The number is the server's and is not touched: 0 to 100, higher is better.
+ * What it is CALLED is decided here, from the number alone, so every screen
+ * says the same thing: five labels, three colours, three headlines. The
+ * server's own four grades ("on tilt" and friends) are no longer shown.
+ */
+const BANDS = [
+  { upTo: 20, label: 'Very poor', tone: 'red', headline: 'After a loss, you trade to get it back.' },
+  { upTo: 40, label: 'Poor', tone: 'red', headline: 'After a loss, you trade to get it back.' },
+  { upTo: 60, label: 'Average', tone: 'amber', headline: 'You sometimes trade to win your money back.' },
+  { upTo: 80, label: 'Good', tone: 'mint', headline: 'You stay calm after most losses.' },
+  { upTo: 100, label: 'Excellent', tone: 'mint', headline: 'You stay calm after most losses.' },
+];
+/** { label, tone, headline } for a score, or null when there is no score. */
+export function bandOf(score) {
+  const n = Number(score);
+  if (score == null || !Number.isFinite(n)) return null;
+  return BANDS.find((b) => Math.round(n) <= b.upTo) ?? BANDS[BANDS.length - 1];
+}
+/** The one headline for a report: by score, or that nothing was found. */
+export function headlineOf(report) {
+  if (!report || report.score == null) return null;
+  if (report.revengeTrades === 0) return 'No revenge trades found.';
+  return bandOf(report.score)?.headline ?? null;
+}
 
 export const STATUS = {
   good: { label: 'Good', tone: 'mint' },

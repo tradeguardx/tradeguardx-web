@@ -30,10 +30,10 @@ describe('setup: the revenge report between the key and billing', () => {
     const onContinue = mount();
     expect(screen.getByText('Building your revenge report')).toBeTruthy();
     await waitFor(() => expect(unlockRevengeReport).toHaveBeenCalledWith(expect.objectContaining({ months: 'auto' })));
-    expect(await screen.findByText('Your revenge report is unlocked', {}, { timeout: 5000 })).toBeTruthy();
-    expect(screen.getByRole('img', { name: 'Revenge score 38 out of 100' })).toBeTruthy();
+    expect(await screen.findByRole('img', { name: /Discipline score/ }, { timeout: 5000 })).toBeTruthy();
+    expect(screen.getByRole('img', { name: 'Discipline score 38 out of 100' })).toBeTruthy();
     expect(screen.getByText('After a loss, you trade to get it back.')).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: /Fix this — switch on the guard/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Fix this: set up my guard/ }));
     expect(onContinue).toHaveBeenCalled();
   });
 
@@ -46,22 +46,22 @@ describe('setup: the revenge report between the key and billing', () => {
   it('too few trades: says so honestly and carries on — no fake score', async () => {
     fetchRevengeReport.mockImplementation(async () => ({ ...report, enoughData: false, score: null, trades: 3 }));
     const onContinue = mount(vi.fn(), 'Go to your dashboard');
-    expect(await screen.findByText('Not enough trades to read yet', {}, { timeout: 5000 })).toBeTruthy();
-    expect(screen.queryByRole('img', { name: /Revenge score/ })).toBeNull();
+    expect(await screen.findByText('Not enough trades yet', {}, { timeout: 5000 })).toBeTruthy();
+    expect(screen.queryByRole('img', { name: /Discipline score/ })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Go to your dashboard' }));
     expect(onContinue).toHaveBeenCalled();
   });
 
   it('can always be skipped, even while it builds', async () => {
     const onContinue = mount();
-    fireEvent.click(screen.getByRole('button', { name: 'Skip to choosing a plan' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Continue without my score' }));
     await waitFor(() => expect(onContinue).toHaveBeenCalled());
   });
 
   it('starts the read under React StrictMode (dev double mount) — never an endless animation', async () => {
     render(<StrictMode><MemoryRouter><RevengeSetupStep accessToken="t" tradingAccountId="a1" onContinue={vi.fn()} /></MemoryRouter></StrictMode>);
     await waitFor(() => expect(unlockRevengeReport).toHaveBeenCalledTimes(1));
-    expect(await screen.findByText('Your revenge report is unlocked', {}, { timeout: 5000 })).toBeTruthy();
+    expect(await screen.findByRole('img', { name: /Discipline score/ }, { timeout: 5000 })).toBeTruthy();
   });
   it('hands the report up, and shows it at once when they come back to it', async () => {
     const onReport = vi.fn();
@@ -71,7 +71,7 @@ describe('setup: the revenge report between the key and billing', () => {
     unlockRevengeReport.mockClear();
     fetchRevengeReport.mockClear();
     render(<MemoryRouter><RevengeSetupStep accessToken="t" tradingAccountId="a1" onContinue={vi.fn()} initial={{ report, months: 1 }} /></MemoryRouter>);
-    expect(screen.getByText('Your revenge report is unlocked')).toBeTruthy();
+    expect(screen.getByRole('img', { name: /Discipline score/ })).toBeTruthy();
     await new Promise((r) => setTimeout(r, 20));
     expect(unlockRevengeReport).not.toHaveBeenCalled();
     expect(fetchRevengeReport).not.toHaveBeenCalled();
@@ -83,8 +83,8 @@ describe('setup: the revenge report between the key and billing', () => {
       checks: [...report.checks, { id: 'cost', title: 'Cost of revenge', weight: 15, status: 'problem', value: 41, unit: '%', finding: '', evidence: [], fix: { rule: 'daily-loss', text: 'Daily loss limit: x' } }],
     };
     render(<MemoryRouter><RevengeSetupStep accessToken="t" tradingAccountId="a1" onContinue={vi.fn()} initial={{ report: withData, months: 1 }} /></MemoryRouter>);
-    expect(screen.getByText('41%')).toBeTruthy();
-    expect(screen.getByText(/your worst day/)).toBeTruthy();
+    expect(screen.getByText('41% of losses: revenge trades')).toBeTruthy();
+    expect(screen.getByText('Your worst day')).toBeTruthy();
     expect(screen.getByText('Your guard is off.')).toBeTruthy();
     expect(screen.queryByText(/After 17 of your 25 losing trades/)).toBeNull(); // the sentence lives in the full report
     fireEvent.click(screen.getByRole('button', { name: 'See my full report' }));

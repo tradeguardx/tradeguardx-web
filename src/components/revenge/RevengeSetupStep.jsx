@@ -3,12 +3,11 @@ import { sx } from '../dashboard/shell/sx';
 import { fetchRevengeReport } from '../../api/tradesApi';
 import { saveRevengeScore } from '../../lib/revengeCache';
 import { useRevengeUnlock } from '../../hooks/useRevengeUnlock';
-import { CARD, GRADE, LABEL, monthsForDays, PERIODS } from './revengeFormat';
-import { Chip, RevengeStyles, ScoreRing } from './RevengeParts';
+import { CARD, monthsForDays, PERIODS } from './revengeFormat';
+import { RevengeStyles } from './RevengeParts';
 import RevengeBuilding from './RevengeBuilding';
 import RevengeReportView from './RevengeReportView';
-import { RuleChips } from './RevengeRulePlan';
-import { DamageStrip, GuardOffLine } from './RevengeHook';
+import RevengeScoreCard from './RevengeScoreCard';
 
 /**
  * Setup, between "Connect key" and billing: the moment their own trading is
@@ -24,7 +23,7 @@ import { DamageStrip, GuardOffLine } from './RevengeHook';
  * they come back from the billing step: shown at once, no second read.
  * `onReport` hands each finished report up, so that step can show the score.
  */
-export default function RevengeSetupStep({ accessToken, tradingAccountId, accountName, exchangeName, onContinue, continueLabel, initial, onReport }) {
+export default function RevengeSetupStep({ accessToken, tradingAccountId, account, accountName, exchangeName, onContinue, continueLabel, initial, onReport }) {
   const unlock = useRevengeUnlock({ accessToken, tradingAccountId });
   const [report, setReportRaw] = useState(initial?.report ?? null);
   const [months, setMonths] = useState(initial?.months ?? 1);
@@ -74,10 +73,10 @@ export default function RevengeSetupStep({ accessToken, tradingAccountId, accoun
   }, [accessToken, tradingAccountId, unlock]);
 
   const ready = Boolean(report) && (unlock.phase === 'ready' || Boolean(initial?.report));
-  const grade = report?.grade ? GRADE[report.grade] : null;
+  const periodLabel = PERIODS.find((p) => p.months === months)?.label;
     const skip = (
     <button type="button" onClick={onContinue} style={sx('padding:6px 2px;border:0;background:none;color:var(--ink-3);font-size:12.5px;font-weight:600;text-decoration:underline;cursor:pointer')}>
-      Skip to {continueLabel ? continueLabel.toLowerCase() : 'choosing a plan'}
+      Continue without my score
     </button>
   );
 
@@ -98,51 +97,19 @@ export default function RevengeSetupStep({ accessToken, tradingAccountId, accoun
           </>
         )
       ) : !report.enoughData ? (
-        <div className="rv-in" style={sx(`padding:28px 24px;${CARD};text-align:center`)}>
-          <div style={sx("font:600 20px/1.3 'Space Grotesk',sans-serif;letter-spacing:-.015em")}>Not enough trades to read yet</div>
-          <p style={sx('margin:8px auto 0;max-width:50ch;font-size:13.5px;line-height:1.6;color:var(--ink-3)')}>
-            We found {report.trades || 'no'} closed trade{report.trades === 1 ? '' : 's'} in the last few months — too few to call it a pattern. Your revenge report builds itself as you trade; it lives under Review → Revenge report.
-          </p>
-          <button type="button" onClick={onContinue} style={sx('margin-top:18px;padding:12px 20px;border:0;border-radius:12px;background:var(--mint-solid);color:var(--on-mint);font-size:14px;font-weight:800;cursor:pointer')}>{continueLabel || 'Continue'}</button>
-        </div>
+        <>
+          <RevengeScoreCard report={report} account={account} thin onContinue={onContinue} continueLabel={continueLabel} />
+          <p style={sx('margin:10px 0 0;text-align:center;font-size:12px;color:var(--ink-3)')}>Your score builds itself as you trade. It lives under Review → Revenge report.</p>
+        </>
       ) : (
         <>
-          <section className="rv-pop rv-pad" style={sx(`padding:26px 24px;${CARD};text-align:center;position:relative;overflow:hidden`)}>
-            <div style={sx('position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 60% 55% at 50% 0%,var(--mint-tint),transparent 70%)')} />
-            <div style={sx('position:relative;display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;background:var(--mint-tint);border:1px solid var(--mint-line);color:var(--mint);font-size:12px;font-weight:800;letter-spacing:.02em')}>
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M7 11V8a5 5 0 019.6-2" /><path d="M5 11h14v9H5z" /></svg>
-              Your revenge report is unlocked
-            </div>
-            <div style={sx('position:relative;margin-top:18px;display:grid;place-items:center')}>
-              {/* A slow glow in the grade's colour behind the number: alive, not alarming. */}
-              <span aria-hidden className="rv-motion" style={sx('position:absolute;width:150px;height:150px;border-radius:50%;filter:blur(34px);animation:rvPulse 2.8s ease-in-out infinite', { background: grade?.tone && grade.tone !== 'mint' ? `var(--${grade.tone}-tint)` : 'var(--mint-tint)' })} />
-              <ScoreRing score={report.score} tone={grade?.tone ?? 'neutral'} animate size={124} />
-            </div>
-            <div style={sx('position:relative;margin-top:10px;display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap')}>
-              <span style={sx(LABEL)}>Revenge score · {PERIODS.find((p) => p.months === months)?.label}</span>
-              {grade && <Chip tone={grade.tone}>{grade.label}</Chip>}
-            </div>
-            <div className="rv-in" style={sx("position:relative;margin-top:10px;font:600 21px/1.3 'Space Grotesk',sans-serif;letter-spacing:-.02em", { animationDelay: '1s' })}>{report.verdict}</div>
-            <DamageStrip report={report} periodLabel={PERIODS.find((p) => p.months === months)?.label} delay={1.2} />
-            <div className="rv-in" style={sx('position:relative;margin-top:16px', { animationDelay: '1.5s' })}>
-              <RuleChips report={report} />
-            </div>
-            <div className="rv-in" style={sx('position:relative;margin-top:18px;display:flex;justify-content:center;gap:10px;flex-wrap:wrap', { animationDelay: '1.7s' })}>
-              <button type="button" onClick={onContinue} className="rv-motion rv-full-sm" style={sx('padding:13px 22px;border:0;border-radius:12px;color:var(--on-mint);font-size:14.5px;font-weight:800;cursor:pointer;box-shadow:var(--glow-mint);background-size:200% 100%;animation:rvShine 2.8s linear infinite', { backgroundImage: 'linear-gradient(110deg,var(--mint-solid) 40%,#fff6 50%,var(--mint-solid) 60%)', backgroundColor: 'var(--mint-solid)' })}>
-                {continueLabel ? <>Fix this — {continueLabel.toLowerCase()} →</> : <><span className="rv-hide-sm">Fix this — switch on the guard →</span><span className="rv-show-sm">Switch on the guard →</span></>}
-              </button>
-              <button type="button" onClick={toggleFull} aria-expanded={full} className="rv-full-sm" style={sx('padding:12px 18px;border:1px solid var(--line-strong);border-radius:12px;background:var(--surface);color:var(--ink);font-size:14px;font-weight:700;cursor:pointer')}>
-                {full ? 'Hide the full report' : 'See my full report'}
-              </button>
-            </div>
-            {!continueLabel && <GuardOffLine delay={1.9} />}
-          </section>
+          <RevengeScoreCard report={report} account={account} periodLabel={periodLabel} onContinue={onContinue} continueLabel={continueLabel} onFull={toggleFull} fullOpen={full} />
 
           {full && (
             <div ref={fullRef} className="rv-unblur" style={sx('scroll-margin-top:90px')}>
               <RevengeReportView
                 report={report}
-                periodLabel={PERIODS.find((p) => p.months === months)?.label}
+                periodLabel={periodLabel}
                 months={months}
                 cta={{
                   label: continueLabel || 'Switch on the guard →',
@@ -153,7 +120,6 @@ export default function RevengeSetupStep({ accessToken, tradingAccountId, accoun
               />
             </div>
           )}
-          <div style={sx('margin-top:12px;text-align:center')}>{skip}</div>
         </>
       )}
     </div>

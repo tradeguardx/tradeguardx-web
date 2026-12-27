@@ -2057,3 +2057,37 @@ html:has([data-tgx]),html:has([data-tgx]) body{color-scheme:light;background:#f4
   .rl-seg-btn{flex:1;min-width:0!important;padding:9px 4px!important}
   .rl-arm{width:100%}
 }
+/* Setup revenge card (27 Dec 2026) */
+.rvc-cta:hover{filter:brightness(1.04);transform:translateY(-1px)}
+.rvc-bar{transform-origin:left;animation:rvcGrow .9s cubic-bezier(.2,.7,.2,1) .7s both}
+@keyframes rvcGrow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@media (prefers-reduced-motion:reduce){.rvc-bar{animation:none}}
+@media (max-width:520px){.rvc{padding:20px 18px 18px!important}.rvc h2{font-size:22px!important}}
+/* Wide card: the finding on the left, the fix on the right. */
+@container (min-width:760px){
+  .rvc-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:34px;align-items:center}
+  .rvc-b{padding:22px;border-radius:18px;background:var(--surface-2);border:1px solid var(--line)}
+  .rvc-b .rvc-rules-wrap{margin-top:0!important}
+  .rvc-b .rvc-rules{grid-template-columns:1fr!important}
+}
+
+/* Setup rules step: one row per rule; on a phone the number drops under the name. */
+.srs-row{display:grid;grid-template-columns:38px minmax(0,1fr) 200px 44px;grid-template-areas:"ico text num sw" ". choice choice choice";align-items:center;column-gap:14px;row-gap:12px;padding:16px 18px}
+.srs-ico{grid-area:ico}.srs-text{grid-area:text}.srs-num{grid-area:num}.srs-sw{grid-area:sw}.srs-choice{grid-area:choice}
+.srs-row input:disabled{cursor:not-allowed;-webkit-text-fill-color:var(--ink-3)}
+@container (max-width:520px){
+  .srs-row{grid-template-columns:38px minmax(0,1fr) 44px;grid-template-areas:"ico text sw" "num num num" "choice choice choice";padding:15px 14px}
+}
+
+/* Setup rules step: the save bar. Note left, buttons right; stacked on a phone, main button first. */
+.srs-foot{display:block}
+.srs-btns{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.srs-skip:hover{border-color:var(--ink-3)!important;color:var(--ink)!important}
+@container (max-width:680px){
+  .srs-foot{display:block}
+  .srs-btns{flex-direction:column-reverse;align-items:stretch}
+}
+
+/* Setup plan step, "your guard" card: not on a phone (owner, 27 Dec 2026), so
+   the plans and the button come straight after the headline. */
+@media (max-width:640px){.bs-ready{display:none!important}}

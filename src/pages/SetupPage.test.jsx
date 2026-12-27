@@ -10,13 +10,10 @@ import { MemoryRouter, useLocation } from 'react-router-dom';
  * dialog it used to live in.
  */
 
+const createTradingAccount = vi.fn(() => Promise.resolve({ id: 'acc-new' }));
 vi.mock('../api/tradingAccountsApi', () => ({
-  fetchSupportedProps: () => Promise.resolve([{ brokerId: 'delta_india', name: 'Delta', status: 'active' }]),
-}));
-vi.mock('./TradingAccountsPage', () => ({
-  AddAccountForm: ({ onCreated }) => (
-    <button type="button" onClick={() => onCreated({ id: 'acc-new' })}>create account</button>
-  ),
+  fetchSupportedProps: () => Promise.resolve([{ brokerId: 'delta_india', name: 'Delta', status: 'active', defaultTimezone: 'Asia/Kolkata', defaultResetTimeLocal: '05:30' }]),
+  createTradingAccount: (a) => createTradingAccount(a),
 }));
 vi.mock('./ConnectKeyPage', () => ({
   ConnectKeyFlow: ({ embedded, onConnected }) => (
@@ -36,10 +33,19 @@ vi.mock('../components/dashboard/billing/BillingStep', () => ({
   ),
 }));
 vi.mock('../components/dashboard/VenueMark', () => ({ default: () => <span /> }));
+vi.mock('../components/revenge/SetupRulesStep', () => ({
+  default: ({ onContinue, next, thin }) => (
+    <div>
+      <span>{`rules step${thin ? ' (no score)' : ''}`}</span>
+      <button type="button" onClick={onContinue}>{`save rules → ${next}`}</button>
+    </div>
+  ),
+}));
 vi.mock('../components/revenge/RevengeSetupStep', () => ({
-  default: ({ onContinue, continueLabel }) => (
+  default: ({ onContinue, continueLabel, onReport }) => (
     <div>
       <span>revenge score step</span>
+      <button type="button" onClick={() => onReport?.({ report: { trades: 3, enoughData: false }, months: 3 })}>too few trades</button>
       <button type="button" onClick={onContinue}>{continueLabel || 'fix this — start free trial'}</button>
     </div>
   ),
@@ -59,13 +65,16 @@ const accountsCtx = {
 };
 vi.mock('../context/TradingAccountContext', () => ({ useTradingAccounts: () => accountsCtx }));
 const toastInfo = vi.fn();
-vi.mock('../components/common/ToastProvider', () => ({ useToast: () => ({ info: toastInfo, success: vi.fn(), error: vi.fn() }) }));
+const toastError = vi.fn();
+vi.mock('../components/common/ToastProvider', () => ({ useToast: () => ({ info: toastInfo, success: vi.fn(), error: toastError }) }));
 
 const { default: SetupPage } = await import('./SetupPage');
 
 const mount = (path = '/dashboard/setup') => render(<MemoryRouter initialEntries={[path]}><SetupPage /></MemoryRouter>);
 
 beforeEach(() => {
+  createTradingAccount.mockClear();
+  toastError.mockClear();
   auth.user = { access: 'none', isTrial: false };
   accountsCtx.accounts = [];
   accountsCtx.selectedAccount = null;
@@ -80,27 +89,31 @@ describe('setup, as a page', () => {
   });
 
   /* Connect, then pay (owner, 4 Dec 2026): exchange → name → key → score → plan → rules. */
-  it('goes venue → name → key → revenge score → plan, and the plan step sends checkout back to setup', async () => {
+  it('goes venue → key → score → rules → plan, and the plan step sends checkout back to setup', async () => {
     mount();
     fireEvent.click(await screen.findByText('Delta'));
-    expect(await screen.findByText('create account')).toBeTruthy();
-    fireEvent.click(screen.getByText('create account'));
+    // Picking the exchange makes the account, named for them: no name step (27 Dec 2026).
     expect(await screen.findByText('connect-flow embedded=true')).toBeTruthy();
+    expect(createTradingAccount).toHaveBeenCalledWith(expect.objectContaining({ propFirmSlug: 'delta_india', name: expect.stringMatching(/^Delta \w+/), timezone: 'Asia/Kolkata', dailyResetTimeLocal: '05:30' }));
     expect(screen.queryByText('billing step')).toBeNull();
     fireEvent.click(screen.getByText('connect'));
     expect(await screen.findByText('revenge score step')).toBeTruthy();
+    // The score leads to the rules, never straight to the plan (27 Dec 2026).
     fireEvent.click(screen.getByText('fix this — start free trial'));
+    expect(await screen.findByText(/^rules step/)).toBeTruthy();
+    expect(screen.queryByText('billing step')).toBeNull();
+    expect(screen.queryByText('Next')).toBeNull(); // the step's own Skip and Save only
+    fireEvent.click(screen.getByText('save rules → plan'));
     expect(await screen.findByText('billing step')).toBeTruthy();
     expect(screen.getByText('returnTo=setup')).toBeTruthy();
-    // Back from the plan goes to the score they just saw.
+    // Back from the plan goes to the rules they just set.
     fireEvent.click(screen.getByText('billing back'));
-    expect(await screen.findByText('revenge score step')).toBeTruthy();
+    expect(await screen.findByText(/^rules step/)).toBeTruthy();
   });
 
   it('"connect the key later" with no plan goes on to the plan, not out of setup', async () => {
     mount();
     fireEvent.click(await screen.findByText('Delta'));
-    fireEvent.click(await screen.findByText('create account'));
     fireEvent.click(await screen.findByText("I'll connect later"));
     expect(await screen.findByText('billing step')).toBeTruthy();
   });
@@ -109,7 +122,6 @@ describe('setup, as a page', () => {
     auth.user = { access: 'active', isTrial: false };
     mount();
     fireEvent.click(await screen.findByText('Delta'));
-    fireEvent.click(await screen.findByText('create account'));
     fireEvent.click(await screen.findByText('connect'));
     fireEvent.click(await screen.findByText('fix this — start free trial'));
     expect(await screen.findByText('Set your rules', { selector: 'h2' })).toBeTruthy();
@@ -125,10 +137,11 @@ describe('setup, as a page', () => {
     expect(await screen.findByText('connect-flow embedded=true')).toBeTruthy();
     fireEvent.click(screen.getByText('connect'));
     expect(await screen.findByText('revenge score step')).toBeTruthy();
-    expect(screen.getByText('Your revenge score', { selector: 'h2' })).toBeTruthy();
+    expect(screen.getByText('Your discipline score', { selector: 'h2' })).toBeTruthy();
     fireEvent.click(screen.getByText('fix this — start free trial'));
     expect(await screen.findByText('Set your rules', { selector: 'h2' })).toBeTruthy();
-    expect(screen.getByText('Done')).toBeTruthy();
+    // Already paid: the rules step is the last thing, and says so.
+    expect(screen.getByText('save rules → done')).toBeTruthy();
     expect(screen.queryByText('billing step')).toBeNull();
   });
 
@@ -137,7 +150,6 @@ describe('setup, as a page', () => {
     guardCtx.refresh.mockClear();
     mount();
     fireEvent.click(await screen.findByText('Delta'));
-    fireEvent.click(await screen.findByText('create account'));
     fireEvent.click(await screen.findByText("I'll connect later"));
     await vi.waitFor(() => expect(guardCtx.refresh).toHaveBeenCalled());
     expect(screen.queryByText('revenge score step')).toBeNull();
@@ -149,7 +161,6 @@ describe('setup, as a page', () => {
     auth.user = { access: 'active', isTrial: false };
     mount();
     fireEvent.click(await screen.findByText('Delta'));
-    fireEvent.click(await screen.findByText('create account'));
     expect(await screen.findByText('connect-flow embedded=true')).toBeTruthy();
   });
 
@@ -159,7 +170,6 @@ describe('setup, as a page', () => {
     auth.user = { access: 'trial', isTrial: true, trialAutoRenews: true };
     mount();
     fireEvent.click(await screen.findByText('Delta'));
-    fireEvent.click(await screen.findByText('create account'));
     expect(await screen.findByText('connect-flow embedded=true')).toBeTruthy();
     expect(screen.queryByText('billing step')).toBeNull();
   });
@@ -171,7 +181,6 @@ describe('setup, as a page', () => {
     toastInfo.mockClear();
     mount();
     fireEvent.click(await screen.findByText('Delta'));
-    fireEvent.click(await screen.findByText('create account'));
     expect(await screen.findByText('connect-flow embedded=true')).toBeTruthy();
     expect(screen.queryByText('billing step')).toBeNull();
     fireEvent.click(screen.getByText("I'll connect later"));
@@ -185,7 +194,6 @@ describe('setup, as a page', () => {
     auth.user = { access: 'trial', isTrial: true, trialAutoRenews: false };
     mount();
     fireEvent.click(await screen.findByText('Delta'));
-    fireEvent.click(await screen.findByText('create account'));
     expect(await screen.findByText('connect-flow embedded=true')).toBeTruthy();
     expect(screen.queryByText('billing step')).toBeNull();
   });
@@ -196,7 +204,6 @@ describe('setup, as a page', () => {
     auth.user = { access: 'trial', isTrial: true, trialAutoRenews: false, subscriptionCanceled: true };
     mount();
     fireEvent.click(await screen.findByText('Delta'));
-    fireEvent.click(await screen.findByText('create account'));
     expect(await screen.findByText('connect-flow embedded=true')).toBeTruthy();
     expect(screen.queryByText('billing step')).toBeNull();
   });
@@ -205,7 +212,6 @@ describe('setup, as a page', () => {
     auth.user = { access: 'active', isTrial: false };
     mount();
     fireEvent.click(await screen.findByText('Delta'));
-    fireEvent.click(await screen.findByText('create account'));
     expect(await screen.findByText(/connect later/i)).toBeTruthy();
   });
 });
@@ -248,19 +254,69 @@ describe('a second account', () => {
     guardCtx.selected = { gaps: [{ key: 'key' }] };
     mount('/dashboard/setup?new=1');
     fireEvent.click(await screen.findByText('Delta'));
-    expect(await screen.findByText('create account')).toBeTruthy();
+    expect(await screen.findByText(/connect-flow/)).toBeTruthy();
+    expect(createTradingAccount).toHaveBeenCalledTimes(1);
   });
 });
 
 describe('resuming and the last step label', () => {
-  it('a return visit with ?venue= in the URL resumes at Connect key, not "Name the account", when the account exists', async () => {
+  it('a return visit with ?venue= in the URL resumes at Connect key and makes no account, when the account exists', async () => {
     auth.user = { access: 'active', isTrial: false };
     accountsCtx.accounts = [{ id: 'acc-1', name: 'Exness-Demo' }];
     accountsCtx.selectedAccount = { id: 'acc-1', name: 'Exness-Demo' };
     guardCtx.selected = { gaps: [{ key: 'key' }] };
     mount('/dashboard/setup?venue=delta_india');
     expect(await screen.findByText(/connect-flow/)).toBeTruthy();
-    expect(screen.queryByText('create account')).toBeNull();
+    expect(createTradingAccount).not.toHaveBeenCalled();
+  });
+
+  it('back from signing in at Delta (?connected=1): the revenge score, not the plan', async () => {
+    accountsCtx.accounts = [{ id: 'acc-1', name: 'Delta main', propFirmSlug: 'delta_india' }];
+    accountsCtx.selectedAccount = { id: 'acc-1', name: 'Delta main', propFirmSlug: 'delta_india' };
+    guardCtx.selected = { gaps: [{ key: 'rules' }] }; // key in, no plan yet
+    mount('/dashboard/setup?connected=1');
+    expect(await screen.findByText('revenge score step')).toBeTruthy();
+    expect(screen.queryByText('billing step')).toBeNull();
+    fireEvent.click(screen.getByText('fix this — start free trial'));
+    expect(await screen.findByText(/^rules step/)).toBeTruthy();
+  });
+
+  it('a score with too few trades is passed over: straight on to the rules, and Back skips it', async () => {
+    accountsCtx.accounts = [{ id: 'acc-1', name: 'Delta main', propFirmSlug: 'delta_india' }];
+    accountsCtx.selectedAccount = { id: 'acc-1', name: 'Delta main', propFirmSlug: 'delta_india' };
+    guardCtx.selected = { gaps: [{ key: 'rules' }] };
+    mount('/dashboard/setup?connected=1');
+    fireEvent.click(await screen.findByText('too few trades'));
+    expect(await screen.findByText('rules step (no score)')).toBeTruthy();
+    expect(screen.queryByText('revenge score step')).toBeNull();
+    fireEvent.click(screen.getByText('Back'));
+    expect(await screen.findByText('connect-flow embedded=true')).toBeTruthy();
+  });
+
+  it('MetaTrader: connect → rules → plan, no score', async () => {
+    const mt = { id: 'mt-1', name: 'Elefin MT5', propFirmSlug: 'mt', mtSeat: null };
+    accountsCtx.accounts = [mt];
+    accountsCtx.selectedAccount = mt;
+    guardCtx.selected = { gaps: [{ key: 'rules' }] }; // connected, no rules, no plan
+    mount('/dashboard/setup');
+    expect(await screen.findByText('rules step (no score)')).toBeTruthy();
+    expect(screen.queryByText('revenge score step')).toBeNull();
+    fireEvent.click(screen.getByText('save rules → plan'));
+    expect(await screen.findByText('billing step')).toBeTruthy();
+    fireEvent.click(screen.getByText('billing back'));
+    expect(await screen.findByText(/^rules step/)).toBeTruthy();
+  });
+
+  it('a plain return with the key in resumes at the rules; with rules saved, at the plan', async () => {
+    accountsCtx.accounts = [{ id: 'acc-1', name: 'Delta main', propFirmSlug: 'delta_india' }];
+    accountsCtx.selectedAccount = { id: 'acc-1', name: 'Delta main', propFirmSlug: 'delta_india' };
+    guardCtx.selected = { gaps: [{ key: 'rules' }] };
+    const first = mount('/dashboard/setup');
+    expect(await screen.findByText(/^rules step/)).toBeTruthy();
+    first.unmount();
+    guardCtx.selected = { gaps: [] }; // rules drafted, still no plan
+    mount('/dashboard/setup');
+    expect(await screen.findByText('billing step')).toBeTruthy();
   });
 
   it('Delta India: the step is "Connect Delta", with no talk of a key', async () => {
@@ -279,16 +335,25 @@ describe('resuming and the last step label', () => {
     let seen = '';
     const Probe = () => { seen = useLocation().search; return null; };
     render(<MemoryRouter initialEntries={['/dashboard/setup?venue=delta_india&new=1']}><SetupPage /><Probe /></MemoryRouter>);
-    fireEvent.click(await screen.findByText('create account'));
+    fireEvent.click(await screen.findByText('Delta'));
     expect(await screen.findByText(/connect-flow/)).toBeTruthy();
     expect(seen).toBe('?venue=delta_india');
   });
 
-  it('?venue= with new=1 still opens "Name account" for a second account', async () => {
+  it('?venue= with new=1 opens the exchange picker for a second account; a page load never makes one', async () => {
     accountsCtx.accounts = [{ id: 'acc-1', name: 'Exness-Demo' }];
     accountsCtx.selectedAccount = { id: 'acc-1', name: 'Exness-Demo' };
     mount('/dashboard/setup?venue=delta_india&new=1');
-    expect(await screen.findByText('create account')).toBeTruthy();
+    expect(await screen.findByText('Where do you trade?')).toBeTruthy();
+    expect(createTradingAccount).not.toHaveBeenCalled();
+  });
+
+  it('a failed create stays on the exchange step and says so', async () => {
+    createTradingAccount.mockRejectedValueOnce(new Error('Server said no'));
+    mount();
+    fireEvent.click(await screen.findByText('Delta'));
+    expect(await screen.findByText('Where do you trade?')).toBeTruthy();
+    await vi.waitFor(() => expect(toastError).toHaveBeenCalledWith('Could not create the account', 'Server said no'));
   });
 
   it('someone who already holds a plan sees "Plan active", never a ticked "Start free trial"', async () => {
@@ -304,16 +369,16 @@ describe('resuming and the last step label', () => {
 });
 
 describe('going back over finished steps', () => {
-  it('Back to "Name account" for an existing account shows its name, not a blank create form', async () => {
+  it('Back to the exchange step for an existing account shows its name, never a second create', async () => {
     accountsCtx.accounts = [{ id: 'acc-1', name: 'Exness-Demo' }];
     accountsCtx.selectedAccount = { id: 'acc-1', name: 'Exness-Demo' };
     guardCtx.selected = { gaps: [{ key: 'key' }] };
     mount();
-    // No key yet, so they are on the key step; its Back goes to the name.
+    // No key yet, so they are on the key step; its Back goes to the exchange.
     await screen.findByText(/connect-flow/);
     fireEvent.click(screen.getByText('Back'));
     expect(await screen.findByText('Exness-Demo')).toBeTruthy();
-    expect(screen.queryByText('create account')).toBeNull();
+    expect(screen.queryByText('Where do you trade?', { selector: 'button' })).toBeNull();
     expect(screen.getByText('Add another account')).toBeTruthy();
   });
 

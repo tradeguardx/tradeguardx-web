@@ -28,7 +28,7 @@ describe('revenge share card', () => {
 
   it('captions the score, the grade and their worst number, then asks', () => {
     expect(shareCaption(report, 'tradeguardx.com')).toBe(
-      "My revenge score: 43/100 — revenge-prone. 33% of my losses, I was back in within 15 min. What's yours? tradeguardx.com",
+      "My discipline score: 43/100 (average). 33% of my losses, I was back in within 15 min. What's yours? tradeguardx.com",
     );
   });
 

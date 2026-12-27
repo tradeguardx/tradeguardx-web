@@ -110,7 +110,7 @@ export default function RevengeShareModal({ open, onClose, report, handle = null
   const card = { variant, report, monthLabel, amounts, handle };
 
   return createPortal(
-    <div data-tgx-modal="1" role="dialog" aria-modal="true" aria-label="Share your revenge score" onClick={onClose} style={sx('position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(3,5,10,.72);backdrop-filter:blur(4px)')}>
+    <div data-tgx-modal="1" role="dialog" aria-modal="true" aria-label="Share your discipline score" onClick={onClose} style={sx('position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(3,5,10,.72);backdrop-filter:blur(4px)')}>
       <div onClick={(e) => e.stopPropagation()} style={sx('position:relative;width:100%;max-width:780px;max-height:calc(100vh - 32px);overflow:auto;border-radius:20px;border:1px solid var(--line);background:var(--surface);color:var(--ink);box-shadow:var(--shadow-pop)')}>
         <button type="button" aria-label="Close" onClick={onClose} style={sx('position:absolute;top:12px;right:12px;z-index:1;display:grid;place-items:center;width:34px;height:34px;border:0;border-radius:10px;background:var(--surface-2);color:var(--ink-2);cursor:pointer')}>
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg>
@@ -125,12 +125,12 @@ export default function RevengeShareModal({ open, onClose, report, handle = null
 
           <div style={sx('min-width:0;display:flex;flex-direction:column;gap:16px')}>
             <div>
-              <h2 style={sx("margin:0;font:600 20px/1.25 'Space Grotesk',sans-serif;letter-spacing:-.02em")}>Share your revenge score</h2>
+              <h2 style={sx("margin:0;font:600 20px/1.25 'Space Grotesk',sans-serif;letter-spacing:-.02em")}>Share your discipline score</h2>
               <p style={sx('margin:5px 0 0;font-size:13px;line-height:1.5;color:var(--ink-3)')}>Every trader has one. Most never look. Post yours and ask them theirs.</p>
             </div>
 
             <div role="radiogroup" aria-label="Design" style={sx('display:flex;gap:4px;padding:4px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2)')}>
-              {[['chaser', 'The character'], ['meter', 'Tilt meter']].map(([k, label]) => (
+              {[['chaser', 'The character'], ['meter', 'Score meter']].map(([k, label]) => (
                 <button key={k} type="button" role="radio" aria-checked={variant === k} onClick={() => { setVariant(k); setDone(null); }} style={sx('flex:1;padding:8px 10px;border:0;border-radius:9px;font-size:12.5px;font-weight:700;cursor:pointer', variant === k ? { background: 'var(--surface)', color: 'var(--ink)', boxShadow: 'var(--shadow-card)' } : { background: 'transparent', color: 'var(--ink-3)' })}>{label}</button>
               ))}
             </div>

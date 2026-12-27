@@ -51,7 +51,7 @@ describe('revenge report page', () => {
   it('shows the report once unlocked: score, checks with their fix, profile', async () => {
     mount();
     expect(await screen.findByText('After a loss, you trade to get it back.')).toBeTruthy();
-    expect(screen.getByRole('img', { name: 'Revenge score 38 out of 100' })).toBeTruthy();
+    expect(screen.getByRole('img', { name: 'Discipline score 38 out of 100' })).toBeTruthy();
     expect(screen.getByText('1 : 1.33')).toBeTruthy();
     expect(screen.getByText(/opened PAXGUSD 2 min later/)).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Set up Break after losses in a row' })).toBeTruthy();
@@ -61,9 +61,9 @@ describe('revenge report page', () => {
   it('locked: the report blurred behind "Unlock", then the build, then the reveal', async () => {
     fetchRevengeReport.mockImplementationOnce(async () => ({ locked: true, status: 'locked' }));
     mount();
-    expect(await screen.findByText('Know your revenge score')).toBeTruthy();
+    expect(await screen.findByText('Know your discipline score')).toBeTruthy();
     fireEvent.click(screen.getByRole('radio', { name: 'Last 2 months' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Show my revenge score' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Show my discipline score' }));
     expect(await screen.findByText('Building your revenge report')).toBeTruthy();
     await waitFor(() => expect(unlockRevengeReport).toHaveBeenCalledWith(expect.objectContaining({ months: 2 })));
     expect(await screen.findByText('After a loss, you trade to get it back.', {}, { timeout: 5000 })).toBeTruthy();
@@ -73,9 +73,9 @@ describe('revenge report page', () => {
     guard.selected = { loaded: true, connection: null };
     fetchRevengeReport.mockImplementationOnce(async () => ({ locked: true, status: 'locked' }));
     mount();
-    expect(await screen.findByText('Know your revenge score')).toBeTruthy();
+    expect(await screen.findByText('Know your discipline score')).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Connect Delta' })).toBeTruthy();
-    expect(screen.queryByRole('button', { name: 'Show my revenge score' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Show my discipline score' })).toBeNull();
   });
 
   it('a longer period than the snapshot holds reads the extra months first', async () => {
@@ -114,16 +114,16 @@ describe('revenge report page', () => {
     const ctx = await import('../context/TradingAccountContext');
     const spy = vi.spyOn(ctx, 'useTradingAccounts').mockReturnValue({ selectedTradingAccountId: '', selectedAccount: null, accountsLoading: false });
     mount();
-    expect(await screen.findByText('Know your revenge score')).toBeTruthy();
-    expect(screen.getByRole('link', { name: 'Get my revenge score' }).getAttribute('href')).toBe('/dashboard/setup');
+    expect(await screen.findByText('Know your discipline score')).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Get my discipline score' }).getAttribute('href')).toBe('/dashboard/setup');
     spy.mockRestore();
   });
   it('shares the score: a button on the score card opens the share card, money hidden', async () => {
     mount();
     fireEvent.click(await screen.findByRole('button', { name: /Share my score/ }));
-    expect(screen.getByRole('dialog', { name: 'Share your revenge score' })).toBeTruthy();
+    expect(screen.getByRole('dialog', { name: 'Share your discipline score' })).toBeTruthy();
     expect(screen.getByRole('switch', { name: /Show ₹ amounts/ }).getAttribute('aria-checked')).toBe('false');
-    expect(screen.getByText(/My revenge score: 38\/100/)).toBeTruthy();
+    expect(screen.getByText(/My discipline score: 38\/100/)).toBeTruthy();
   });
 });
 

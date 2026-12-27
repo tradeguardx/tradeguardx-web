@@ -3,12 +3,13 @@ import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useGuard } from '../context/GuardContext';
 import { useTradingAccounts } from '../context/TradingAccountContext';
-import { fetchSupportedProps } from '../api/tradingAccountsApi';
+import { createTradingAccount, fetchSupportedProps } from '../api/tradingAccountsApi';
+import { randomAccountName } from '../lib/accountName';
 import { activateMt } from '../api/exchangeCredentialsApi';
-import { AddAccountForm } from './TradingAccountsPage';
 import { ConnectKeyFlow } from './ConnectKeyPage';
 import BillingStep from '../components/dashboard/billing/BillingStep';
 import RevengeSetupStep from '../components/revenge/RevengeSetupStep';
+import SetupRulesStep from '../components/revenge/SetupRulesStep';
 import VenuePicker from '../components/dashboard/VenuePicker';
 import VenueMark from '../components/dashboard/VenueMark';
 import StepsBar from '../components/dashboard/shell/StepsBar';
@@ -63,22 +64,26 @@ import { isMtAccount, mtCovered, UNPROTECTED_STATES } from '../lib/lifecycle';
  * who stops short of any of them is unprotected and does not know it.
  */
 /*
- * CONNECT, THEN PAY (owner, 4 Dec 2026): exchange → name → key → revenge
- * score → plan → rules. The key and the free revenge score come before
- * money, as they did before 30 Nov (plan first, 30 Nov–4 Dec). MetaTrader
- * stays plan first: a MetaApi terminal costs money from the moment it is
- * created (MT_STEPS).
+ * CONNECT, SCORE, RULES, THEN PAY (owner, 27 Dec 2026): exchange → connect
+ * → discipline score → rules → plan. No "Name account" step: picking the
+ * exchange creates the account with a made-up name (lib/accountName.js) and
+ * the timezone the profile took from this device at sign-up; both are
+ * changed later, in Accounts and Settings. The rules come BEFORE the plan
+ * now: they are saved as drafts (the server takes rules with no plan), filled
+ * in from the trader's own trades, and are still there after the payment
+ * page. Was score → plan → rules (4 Dec). MetaTrader (MT_STEPS) has no
+ * score: connect → rules → plan. A score with too few trades to say anything
+ * is passed over: straight on to the rules.
  */
 const PLAN_STEP = { key: 'billing', label: 'Choose plan', h: 'Choose your plan', p: 'Start your free trial, or choose Pro. The guard only runs once this is done.' };
 const STEPS = [
   { key: 'venue', label: 'Choose exchange', h: 'Where do you trade?', p: 'This is the account the guard will watch. You can add others later.' },
-  { key: 'name', label: 'Name account', h: 'Name the account', p: 'Just a label so you can tell this account from the others. The key comes next.' },
   { key: 'key', label: 'Connect key', h: 'Connect the key', p: 'This is the step that makes your rules real. Until it is done the account is listed here but nothing is watching it.' },
   /* The reward for connecting the key: their own last month read back to
      them, free. Ticked the moment the key connects — it informs, never blocks. */
-  { key: 'report', label: 'Your revenge score', h: 'Your revenge score', p: 'Key connected. Before anything else, here is how you have been trading after a loss — read from your own trades.' },
+  { key: 'report', label: 'Your discipline score', h: 'Your discipline score', p: 'Key connected. Before anything else, here is how you have been trading after a loss — read from your own trades.' },
+  { key: 'rules', label: 'Set your rules', h: 'Set your rules', p: 'Choose the limits the guard will enforce. They are saved as a draft and start working when your plan is active.' },
   PLAN_STEP,
-  { key: 'rules', label: 'Set your rules', h: 'Set your rules', p: 'Your account is connected. Now choose the limits the guard enforces on it.' },
 ];
 
 /* Delta India signs in on Delta's page (23 Dec 2026): nothing called a key
@@ -88,9 +93,7 @@ const DELTA_SIGNIN_STEPS = STEPS.map((s) => (
     ? { ...s, label: 'Connect Delta', h: 'Connect your Delta account' }
     : s.key === 'report'
       ? { ...s, p: 'Connected. Before anything else, here is how you have been trading after a loss — read from your own trades.' }
-      : s.key === 'name'
-        ? { ...s, p: 'Just a label so you can tell this account from the others. Connecting comes next.' }
-        : s
+      : s
 ));
 
 /*
@@ -102,10 +105,9 @@ const DELTA_SIGNIN_STEPS = STEPS.map((s) => (
  */
 const MT_STEPS = [
   STEPS[0],
-  { ...STEPS[1], p: 'Just a label so you can tell this account from the others. Connecting comes next.' },
   { key: 'key', label: 'Connect MetaTrader', h: 'Connect MetaTrader', p: 'About 2 minutes: pick your broker’s server, then log in on MetaApi’s secure page. We never see your password.' },
+  { key: 'rules', label: 'Set your rules', h: 'Set your rules', p: 'MetaTrader is connected. Choose the limits the guard will enforce. They are saved as a draft and start working when your plan is active.' },
   { ...PLAN_STEP, p: '' },
-  { key: 'rules', label: 'Set your rules', h: 'Set your rules', p: 'MetaTrader is connected. Now choose the limits the guard enforces on this account.' },
 ];
 
 function Rail({ at, done, labels, steps = STEPS }) {
@@ -171,18 +173,11 @@ export default function SetupPage() {
   const [createdHere, setCreatedHere] = useState(false);
   /* Null until they navigate. The step shown is derived from what is actually
      done, and this only overrides it once they move themselves — see `at`. */
-  /*
-   * `?venue=` only jumps to "Name account" when this pass is creating a NEW
-   * account. Picking an exchange writes it into the URL, so a reload or a
-   * return visit carried it too — and landed someone whose account already
-   * exists back on "Name the account", one click from a duplicate. Without
-   * `new=1` the step is derived from what is actually done (first undone),
-   * which for a brand-new user with ?venue= is "Name account" anyway.
-   */
-  const [pickedStep, setPickedStep] = useState(() => {
-    if (fresh) return params.get('venue') ? 1 : 0;
-    return null;
-  });
+  /* A fresh run (?new=1) starts at the exchange, even with ?venue= in the
+     URL: picking it is what creates the account, never a page load. */
+  const [pickedStep, setPickedStep] = useState(() => (fresh ? 0 : null));
+  // Creating the account for the exchange they just picked.
+  const [creating, setCreating] = useState(false);
 
   useEffect(() => {
     let alive = true;
@@ -240,23 +235,21 @@ export default function SetupPage() {
     const account = fresh ? createdHere : hasAccount;
     if (mtFlow) {
       return [
-        Boolean(slug) || account,
         account,
         account && noGap('key'),
-        account && mtCovered(selectedAccount?.mtSeat),
         account && noGap('rules'),
+        account && mtCovered(selectedAccount?.mtSeat),
       ];
     }
     return [
-      Boolean(slug) || account,
       account,
       account && noGap('key'),
-      account && noGap('key'), // the revenge score: there as soon as the key is
+      account && noGap('key'), // the discipline score: there as soon as the key is
+      account && noGap('rules'),
       // Back from checkout: paid, even if the plan has not reached us yet.
       hasMandate || planOff || paidReturn,
-      account && noGap('rules'),
     ];
-  }, [slug, hasAccount, hasMandate, planOff, fresh, createdHere, g, mtFlow, selectedAccount?.mtSeat, paidReturn]);
+  }, [hasAccount, hasMandate, planOff, fresh, createdHere, g, mtFlow, selectedAccount?.mtSeat, paidReturn]);
 
   /*
    * RESUME WHERE THEY STOPPED.
@@ -294,12 +287,18 @@ export default function SetupPage() {
   const labels = mtFlow ? MT_STEPS.map((s) => s.label) : steps.map((s) => (s.key === 'billing' ? billingLabel : s.label));
 
   const allDone = !fresh && done.every(Boolean);
-  /* The name step has nothing to create for an existing account, unless this
-     pass is adding a new one (?new=1) and has not created it yet. */
-  const namedAlready = Boolean(selectedAccount?.name) && (fresh ? createdHere : done[1]);
+  /* This pass already has its account: the exchange step must not make a
+     second one, unless they ask to add another (?new=1). */
+  const accountReady = Boolean(selectedAccount?.id) && (fresh ? createdHere : done[0]);
 
   const firstUndone = done.indexOf(false);
-  const at = pickedStep ?? Math.max(0, firstUndone);
+  /* Just back from connecting at Delta (?connected=1): show the score.
+     Resuming at the first undone step skipped it, because the score counts
+     as done the moment the key is in. Only once the key really is in. */
+  const reportIdx = steps.findIndex((s) => s.key === 'report');
+  const keyIdx = steps.findIndex((s) => s.key === 'key');
+  const connectedReturn = params.get('connected') === '1' && reportIdx >= 0 && keyIdx >= 0 && done[keyIdx];
+  const at = pickedStep ?? (connectedReturn ? reportIdx : Math.max(0, firstUndone));
   const step = steps[at];
   const stepKey = step?.key;
 
@@ -308,11 +307,19 @@ export default function SetupPage() {
   const [revenge, setRevenge] = useState(null);
   const revengeHere = revenge && revenge.accountId === selectedAccount?.id ? revenge : null;
 
+  /* A score with nothing to show (too few trades): no stop on it, straight
+     on to the rules (owner, 27 Dec 2026). */
+  const emptyScore = Boolean(revengeHere?.report) && !revengeHere.report.enoughData;
   const go = (i) => {
     setPickedStep(i);
+    // ?connected=1 has done its job once they move; a reload resumes normally.
+    if (params.get('connected')) setParams((p) => { const n = new URLSearchParams(p); n.delete('connected'); return n; }, { replace: true });
     // Each step starts at the top, after it has painted (see scrollPageTop).
     scrollPageTop();
   };
+
+  /* Back from the rules over an empty score lands on the step before it. */
+  const back = () => go(steps[at - 1]?.key === 'report' && emptyScore ? at - 2 : at - 1);
 
   const mtPaidReturn = params.get('mt') === 'paid';
   const seatPending = mtFlow && mtPaidReturn && !mtCovered(selectedAccount?.mtSeat);
@@ -352,8 +359,33 @@ export default function SetupPage() {
         return next;
       }, { replace: true });
     }
-    // Next: the key (crypto, Exness) or the plan (MetaTrader). Step 3 either way.
-    go(2);
+    go(steps.findIndex((s) => s.key === 'key'));
+  };
+
+  /* Picking the exchange makes the account (owner, 27 Dec 2026): a made-up
+     name and the venue's own day settings; the daily reset follows the
+     profile's timezone, taken from this device at sign-up. */
+  const createFor = async (picked) => {
+    const v = venues.find((p) => p.brokerId === picked);
+    if (!v || !accessToken || creating) return;
+    setCreating(true);
+    try {
+      const created = await createTradingAccount({
+        accessToken,
+        name: randomAccountName(v.name, (accounts ?? []).map((a) => a.name)),
+        propFirmSlug: v.brokerId,
+        equityMode: v.equityMode,
+        timezone: v.defaultTimezone || 'UTC',
+        dailyResetTimeLocal: v.defaultResetTimeLocal || '00:00',
+        dailyLossBasis: v.dailyLossBasis,
+        dashboardUrl: v.dashboardUrl ?? undefined,
+      });
+      await afterCreate(created);
+    } catch (e) {
+      toast.error('Could not create the account', e?.message || 'Try again.');
+    } finally {
+      setCreating(false);
+    }
   };
 
   /*
@@ -379,14 +411,16 @@ export default function SetupPage() {
     }
     return hasMandate ? finish() : go(billingIdx);
   };
-  /* After the revenge score: the plan, unless they already hold one (or it is
-     off), then the rules. */
+  /* After the discipline score: always the rules (27 Dec 2026). */
   const afterReport = () => {
-    if (planOff) {
-      toast.info('Account connected. Your guard is off until your plan is active.');
-      return go(rulesIdx);
-    }
-    return go(done[billingIdx] ? rulesIdx : billingIdx);
+    if (planOff) toast.info('Account connected. Your guard is off until your plan is active.');
+    return go(rulesIdx);
+  };
+  /* After the rules: the plan, unless they already hold one (or it is off),
+     in which case setup is finished. */
+  const afterRules = async () => {
+    await guard.refresh?.();
+    return done[billingIdx] ? finish() : go(billingIdx);
   };
 
   const finish = async () => {
@@ -415,7 +449,7 @@ export default function SetupPage() {
      another tab. There is nothing to set up, so do not pretend otherwise. */
   /* Not while they are looking at a step: connecting the key can finish
      setup for someone who already pays, and they still see their score. */
-  if (pickedStep == null && !accountsLoading && guard.loaded !== false && done.every(Boolean)) {
+  if (pickedStep == null && !connectedReturn && !accountsLoading && guard.loaded !== false && done.every(Boolean)) {
     return <Navigate to="/dashboard/overview" replace />;
   }
 
@@ -431,8 +465,10 @@ export default function SetupPage() {
         <BillingStep
           /* A Pro checkout leaves for Dodo and comes back here; the free trial
              (8 Dec 2026) starts on the spot, so setup moves on to rules. */
-          onStarted={(plan) => (plan === 'free_trial' ? go(at + 1) : setPickedStep(at))}
-          onBack={mtFlow ? undefined : () => go(steps.findIndex((s) => s.key === 'report'))}
+          /* The plan is the last step now, MetaTrader too: a free trial that
+             starts on the spot ends setup. */
+          onStarted={(plan) => (plan === 'free_trial' ? finish() : setPickedStep(at))}
+          onBack={() => go(rulesIdx)}
           /* Back to the score they just saw (crypto, Exness): the reason to pay, one tap away. */
           revenge={!mtFlow && revengeHere?.report?.enoughData ? { ...revengeHere.report, months: revengeHere.months } : null}
           mt={mtFlow ? { accountId: selectedAccount?.id, preview: selectedAccount?.mtPreview ?? null } : null}
@@ -440,8 +476,10 @@ export default function SetupPage() {
           stepsDone={at}
           confirming={seatPending}
           returnTo={mtFlow ? undefined : 'setup'}
-          keyConnected={!mtFlow && done[2]}
+          keyConnected={!mtFlow && done[steps.findIndex((s) => s.key === 'key')]}
           signIn={deltaSignIn}
+          /* The left side shows their score and saved rules, not a feature list (27 Dec 2026). */
+          ready={selectedAccount?.id ? { accountId: selectedAccount.id, accountName: selectedAccount.name, venueName: venue?.name ?? (selectedAccount.propFirmSlug ? venueFor(selectedAccount.propFirmSlug)?.name : null), currency: selectedAccount.accountCurrency } : null}
         />
         <div style={sx('max-width:1220px;margin:-48px auto 40px')}><SetupVideoHelp venue={venue && !deltaSignIn ? { slug: venueSlug, name: venue.name } : null} /><FounderHelp step="Choose plan" top={12} /></div>
       </>
@@ -484,51 +522,49 @@ export default function SetupPage() {
         <p style={sx('margin:7px 0 0;font-size:13.5px;line-height:1.6;color:var(--ink-3)')}>{step.p}</p>
       </div>
 
-      {stepKey === 'venue' && (
-        <VenuePicker
-          venues={venues}
-          loading={venuesLoading}
-          onPick={(picked) => {
-            setSlug(picked);
-            // Keep new=1: dropping it made a second-account run forget it was one.
-            setParams(fresh ? { venue: picked, new: '1' } : { venue: picked }, { replace: true });
-            go(1);
-          }}
-        />
-      )}
-
-      {stepKey === 'name' && namedAlready && (
-        /* Back on this step for an account that already exists: show its name
-           instead of a blank create form, which made a duplicate one click away. */
+      {stepKey === 'venue' && accountReady && (
+        /* Back on this step with the account made: show it, never a second
+           create one click away. */
         <div style={sx('display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:16px 18px;border:1px solid var(--line);border-radius:14px;background:var(--surface-2);font-size:13.5px;color:var(--ink-3)')}>
           <span style={sx('flex:1;min-width:min(240px,100%)')}>
-            This account is named <strong style={sx('color:var(--ink)')}>{selectedAccount.name}</strong>. Rename it in Accounts.
+            Your account is <strong style={sx('color:var(--ink)')}>{selectedAccount.name}</strong>. Rename it any time in Accounts.
           </span>
-          <button type="button" onClick={() => navigate('/dashboard/account/trading')} style={sx('padding:9px 14px;border:1px solid var(--line-strong);border-radius:9px;background:var(--surface);color:var(--ink-2);font-size:12.5px;font-weight:600;cursor:pointer')}>Open Accounts</button>
+          <button type="button" onClick={() => go(at + 1)} style={sx('padding:9px 14px;border:1px solid var(--ink);border-radius:9px;background:var(--ink);color:var(--surface);font-size:12.5px;font-weight:700;cursor:pointer')}>Continue</button>
           <button type="button" onClick={() => navigate('/dashboard/setup?new=1')} style={sx('padding:9px 14px;border:0;background:none;color:var(--ink-3);font-size:12.5px;font-weight:600;text-decoration:underline;cursor:pointer')}>Add another account</button>
         </div>
       )}
 
-      {stepKey === 'name' && !namedAlready && (
-        <AddAccountForm
-          accessToken={accessToken}
-          supportedProps={venues}
-          onCreated={afterCreate}
-          onCancel={() => go(0)}
-          /* Success is said by the next step appearing. A failure must be
-             said: a silent no-op here looked like a button that does
-             nothing. */
-          toast={{ success: () => {}, error: (title, description) => toast.error(title, description) }}
-          presetSlug={slug}
-          /* The key is step three's job. Collecting it here too left that step
-             with nothing to do and put two instruction lists on screen. */
-          skipKey
-        />
+      {stepKey === 'venue' && !accountReady && (
+        <div aria-busy={creating} style={sx(creating ? 'opacity:.55;pointer-events:none' : '')}>
+          <VenuePicker
+            venues={venues}
+            loading={venuesLoading}
+            onPick={(picked) => {
+              setSlug(picked);
+              // Keep new=1 until the account exists: afterCreate drops it.
+              setParams(fresh ? { venue: picked, new: '1' } : { venue: picked }, { replace: true });
+              createFor(picked);
+            }}
+          />
+          {creating && <p role="status" style={sx('margin:12px 0 0;font-size:13px;font-weight:600;color:var(--ink-3)')}>Setting up your account…</p>}
+        </div>
       )}
 
       {stepKey === 'key' && <ConnectKeyFlow embedded onConnected={() => go(at + 1)} onChoosePlan={() => go(billingIdx)} />}
 
-      {stepKey === 'rules' && (
+      {stepKey === 'rules' && selectedAccount?.id && (
+        <SetupRulesStep
+          key={selectedAccount.id}
+          accessToken={accessToken}
+          account={selectedAccount}
+          report={mtFlow ? null : revengeHere?.report ?? null}
+          thin={mtFlow || !revengeHere?.report?.enoughData}
+          next={done[billingIdx] ? 'done' : 'plan'}
+          onContinue={afterRules}
+        />
+      )}
+
+      {stepKey === 'rules' && !selectedAccount?.id && (
         <div style={sx('display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:16px 18px;border:1px solid var(--mint-line);border-radius:14px;background:var(--mint-tint);font-size:13.5px;color:var(--ink-2)')}>
           <span style={sx('flex:1;min-width:min(240px,100%)')}>
             <strong style={sx('color:var(--ink)')}>{selectedAccount?.name || 'Your account'} is connected.</strong> Switch on a daily loss limit, a trade cap or any other rule and the guard enforces it straight away.
@@ -542,11 +578,15 @@ export default function SetupPage() {
           key={selectedAccount.id}
           accessToken={accessToken}
           tradingAccountId={selectedAccount.id}
+          account={selectedAccount}
           accountName={selectedAccount.name}
           exchangeName={(venue ?? (selectedAccount.propFirmSlug ? venueFor(selectedAccount.propFirmSlug) : null))?.name}
           onContinue={afterReport}
           initial={revengeHere}
-          onReport={(r) => setRevenge({ ...r, accountId: selectedAccount.id })}
+          onReport={(r) => {
+            setRevenge({ ...r, accountId: selectedAccount.id });
+            if (!r.report?.enoughData) go(rulesIdx); // nothing to show: straight on to the rules
+          }}
         />
       ) : (
         /* No account to read yet: never a dead end — the way on is still here. */
@@ -558,7 +598,7 @@ export default function SetupPage() {
 
       {at > 0 && (
         <footer style={sx('display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:30px;padding-top:18px;border-top:1px solid var(--line)')}>
-          <button type="button" onClick={() => go(at - 1)} style={sx('padding:9px 14px;border:1px solid var(--line-strong);border-radius:9px;background:var(--surface);color:var(--ink-2);font-size:12.5px;font-weight:600;cursor:pointer')}>
+          <button type="button" onClick={back} style={sx('padding:9px 14px;border:1px solid var(--line-strong);border-radius:9px;background:var(--surface);color:var(--ink-2);font-size:12.5px;font-weight:600;cursor:pointer')}>
             Back
           </button>
           <span style={{ flex: 1 }} />
@@ -581,7 +621,8 @@ export default function SetupPage() {
           {/* Delta sign-in, not connected yet: "I'll connect later" is the one
               honest way past. A second button that also skips ("Next") sat
               where the eye expects the way forward (23 Dec 2026). */}
-          {stepKey === 'report' || (deltaSignIn && stepKey === 'key' && !done[at]) ? null : at < steps.length - 1 ? (
+          {/* The rules step has its own Skip and Save: a Next here did the same as Skip. */}
+          {stepKey === 'report' || (stepKey === 'rules' && selectedAccount?.id) || (deltaSignIn && stepKey === 'key' && !done[at]) ? null : at < steps.length - 1 ? (
             /* On the key step the real action is inside the step (paste and
                verify). Until that is done Next is a quiet button, so the
                darkest thing on the page is not the way past the step. */

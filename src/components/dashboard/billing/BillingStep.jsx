@@ -20,6 +20,7 @@ import { offerCoversInterval, offerLabel, discountWording, offerPrice } from '..
 const MONTHS = { monthly: 1, quarterly: 3, yearly: 12 };
 import { MT_PROTECTIONS, PROTECTIONS, GLYPH, COUPON_REFUSAL } from './billingContent';
 import NoticeCard from '../shell/NoticeCard';
+import GuardReady from './GuardReady';
 import CelebrationOverlay from '../CelebrationOverlay';
 import { formatResumes } from '../shell/format';
 import ConfettiBurst from './ConfettiBurst';
@@ -58,8 +59,8 @@ function Glyph({ d, size = 15, width = 2 }) {
   );
 }
 
-/* Setup's order since 4 Dec 2026: key and revenge score, then the plan (SetupPage STEPS). */
-const STEP_NAMES = ['Choose exchange', 'Name account', 'Connect key', 'Your revenge score', 'Choose plan', 'Set your rules'];
+/* Setup's order since 27 Dec 2026: key, discipline score, rules, then the plan (SetupPage STEPS). */
+const STEP_NAMES = ['Choose exchange', 'Connect key', 'Your discipline score', 'Set your rules', 'Choose plan'];
 const PLAN_STEP = STEP_NAMES.indexOf('Choose plan');
 
 /* Fallback only, when the pricing endpoint fails: the rupee plan, re-priced
@@ -105,7 +106,7 @@ const fmtDay = (d) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'sh
  * 4 Dec 2026, US dollars elsewhere), the MT pass in the Trial Plan row, the MT protections, no setup steps, no
  * coupons or offers (MT checkout takes none), checkout per MT account.
  */
-export default function BillingStep({ onStarted, setupCta, stepsDone: stepsDoneIn, onBack, revenge, passUntil = null, mt = null, stepNames = STEP_NAMES, confirming = false, returnTo, keyConnected = false, signIn = false, rail = true, trialEnded = false }) {
+export default function BillingStep({ onStarted, setupCta, stepsDone: stepsDoneIn, onBack, revenge, passUntil = null, mt = null, stepNames = STEP_NAMES, confirming = false, returnTo, keyConnected = false, signIn = false, rail = true, trialEnded = false, ready = null }) {
   /* Setup passes its own step names and position (MetaTrader pays at step 3). */
   const names = stepNames;
   const last = names.length - 1;
@@ -156,6 +157,7 @@ export default function BillingStep({ onStarted, setupCta, stepsDone: stepsDoneI
      a discount can never be shown against a price it was not checked for. */
   const [applied, setApplied] = useState(null);
   const [couponBusy, setCouponBusy] = useState(false);
+  const [codeOpen, setCodeOpen] = useState(false);
   /* The site offer is shown, not applied: it goes on when they press Apply
      (owner, 12 Nov 2026). `offerRun` counts presses so the applied animation
      replays each time it goes on. */
@@ -394,6 +396,7 @@ export default function BillingStep({ onStarted, setupCta, stepsDone: stepsDoneI
     // checkout must not put it back on by itself (payments skipReferral).
     if (invited && typed === invited.code) setReferralRemoved(true);
     setCoupon('');
+    setCodeOpen(true); // keep the box open for another code
     setApplied(null);
     requestAnimationFrame(() => document.getElementById('bs-coupon')?.focus());
   };
@@ -581,7 +584,9 @@ export default function BillingStep({ onStarted, setupCta, stepsDone: stepsDoneI
           <NoticeCard title="Confirming your payment…" body="This takes a few seconds. The next step opens by itself." />
         </div>
       )}
-      {guardOff && (
+      {/* Not in setup's "guard is ready" view: the headline says it, and this
+          band read as the opposite of the card beside it (27 Dec 2026). */}
+      {guardOff && !ready && (
         <div style={{ maxWidth: 1220, margin: '0 auto', paddingTop: 22 }}>
           <NoticeCard
             title="Your guard is off."
@@ -640,14 +645,15 @@ export default function BillingStep({ onStarted, setupCta, stepsDone: stepsDoneI
             * one makes the same point where it is being demonstrated.
             */}
           <div style={{ marginTop: 0, marginBottom: 22, maxWidth: 720 }}>
-            {onBack && (revenge ? <ScoreReminder report={revenge} onBack={onBack} /> : (
+            {onBack && (revenge && !ready ? <ScoreReminder report={revenge} onBack={onBack} /> : (
               <button type="button" onClick={onBack} className="bs-back" style={{ display: 'inline-flex', alignItems: 'center', gap: 7, margin: '0 0 16px', padding: '7px 12px 7px 10px', border: '1px solid var(--line-strong)', borderRadius: 999, background: 'var(--surface)', color: 'var(--ink-2)', fontSize: 12.5, fontWeight: 700, cursor: 'pointer' }}>
                 <span aria-hidden>←</span> Back
               </button>
             ))}
-            <div className="steps-lg" style={{ font: '700 11.5px/1 Manrope,sans-serif', letterSpacing: '.06em', textTransform: 'uppercase', color: 'var(--mint)' }}>
+            {/* In setup the step bar above already says where they are. */}
+            {!ready && <div className="steps-lg" style={{ font: '700 11.5px/1 Manrope,sans-serif', letterSpacing: '.06em', textTransform: 'uppercase', color: 'var(--mint)' }}>
               {rail ? `Step ${Math.min(stepsDone, last) + 1} of ${last + 1}${mt ? ' · MetaTrader' : stepsDone >= last ? ' · Last step' : ''}` : 'Plan & billing'}
-            </div>
+            </div>}
             <h1 style={{ margin: '10px 0 0', font: "600 clamp(24px,2.4vw,28px)/1.14 'Space Grotesk',sans-serif", letterSpacing: '-.03em', textWrap: 'pretty' }}>
               {inFreeTrial && !freeTrialOn && charged
                 ? (
@@ -662,6 +668,22 @@ export default function BillingStep({ onStarted, setupCta, stepsDone: stepsDoneI
                   <>
                     Keep your guard on{' '}
                     <span style={{ color: 'var(--mint)' }}>after your free trial</span>
+                  </>
+                )
+                : ready && isPass
+                ? (
+                  /* Setup, free trial picked (owner, 27 Dec 2026): they built it, now they switch it on. */
+                  <>
+                    Your guard is ready.{' '}
+                    <span style={{ color: 'var(--mint)' }}>Turn it on free for {freeTrialDays === 1 ? '24 hours' : `${freeTrialDays} days`}.</span>
+                  </>
+                )
+                : ready && !trialEnded
+                ? (
+                  /* Setup, a paid plan picked: the button says "Pay … and turn on my guard". */
+                  <>
+                    Your guard is ready.{' '}
+                    <span style={{ color: 'var(--mint)' }}>Turn it on today.</span>
                   </>
                 )
                 : freeTrialOn
@@ -697,13 +719,9 @@ export default function BillingStep({ onStarted, setupCta, stepsDone: stepsDoneI
                 once told lapsed trialists "nothing is charged today" directly
                 under a headline that was about to charge them. The date only
                 appears once the server has said how many days are free. */}
+            {!freeTrialOn && (
             <p style={{ margin: '10px 0 0', fontSize: 14, lineHeight: 1.55, color: 'var(--ink-2)', textWrap: 'pretty' }}>
-              {freeTrialOn ? (
-                <>
-                  <b style={{ color: 'var(--mint)' }}>Everything on for {freeTrialDays === 1 ? '24 hours' : `${freeTrialDays} days`}</b>
-                  {' · no card · nothing to pay. After that, choose a plan to keep your guard on.'}
-                </>
-              ) : charged && inFreeTrial && !mt ? (
+              {charged && inFreeTrial && !mt ? (
                 <>
                   {user?.trialEndsAt ? <>Your free trial ends {formatResumes(user.trialEndsAt)}. </> : null}
                   Pay now and your guard stays on with no break. Cancel any time.
@@ -727,6 +745,7 @@ export default function BillingStep({ onStarted, setupCta, stepsDone: stepsDoneI
                 </>
               )}
             </p>
+            )}
 
           </div>
             {/* Hidden on a phone. On a laptop the list sits beside the plans
@@ -735,7 +754,10 @@ export default function BillingStep({ onStarted, setupCta, stepsDone: stepsDoneI
                 what someone opened this screen to see. The headline still
                 makes the argument, and the protections are one tap away in
                 the product they are about to have. */}
-            <div className="bs-protections">
+            {ready && (
+              <GuardReady accessToken={session?.access_token} accountId={ready.accountId} accountName={ready.accountName} venueName={ready.venueName} currency={ready.currency} revenge={revenge} onEditRules={onBack} extras={!mt} />
+            )}
+            <div className="bs-protections" hidden={Boolean(ready)}>
               {/*
                 * Summary always, detail on demand. Someone who already knows
                 * why they are here never opens a row; someone weighing it can
@@ -984,14 +1006,18 @@ export default function BillingStep({ onStarted, setupCta, stepsDone: stepsDoneI
                 {/* Codes are offered on every option but only ever reach a paid
                     plan: a discount on the Trial Plan would be the free trial
                     again by another name (payments refuses them too). */}
-                {!mt && (
+                {/* Hidden while the free trial is picked; on a paid plan a small
+                    "Have a code?" link (owner, 27 Dec 2026, reversing the
+                    always-open box of 9 Nov): an empty box sends people off to
+                    hunt for a code. Open by itself when a code is already in it. */}
+                {!mt && !isPass && !(codeOpen || typed || showInvited) && (
+                  <button type="button" onClick={() => { setCodeOpen(true); requestAnimationFrame(() => document.getElementById('bs-coupon')?.focus()); }}
+                    style={{ marginTop: 12, padding: 0, border: 0, background: 'none', color: 'var(--ink-3)', fontSize: 12.5, fontWeight: 600, textDecoration: 'underline', cursor: 'pointer' }}>
+                    Have a code?
+                  </button>
+                )}
+                {!mt && !isPass && (codeOpen || typed || showInvited) && (
                 <div style={{ marginTop: 14 }}>
-                  {isPass && (
-                    <p data-pass-coupon-note style={{ margin: '0 0 8px', fontSize: 11.5, lineHeight: 1.45, color: 'var(--ink-faint)' }}>
-                      Codes apply to Monthly, Quarterly and Yearly. The free trial needs none.
-                    </p>
-                  )}
-                  {/* Always open (owner, 9 Nov 2026): no "Have a coupon?" link to find. */}
                     <div>
                       <label htmlFor="bs-coupon" style={{ display: 'block', fontSize: 11.5, color: 'var(--ink-faint)', marginBottom: 6 }}>
                         {showInvited ? (
@@ -1034,7 +1060,7 @@ export default function BillingStep({ onStarted, setupCta, stepsDone: stepsDoneI
                         )}
                       </div>
 
-                      {isPass ? null : !typed ? (
+                      {!typed ? (
                         <p style={{ margin: '7px 0 0', fontSize: 11.5, lineHeight: 1.45, color: 'var(--ink-faint)' }}>
                           {offerApplied
                             ? `A code you enter here replaces the ${offerLabel(offer).toLowerCase()}.`
@@ -1079,11 +1105,11 @@ export default function BillingStep({ onStarted, setupCta, stepsDone: stepsDoneI
                     : busy
                     ? (isPass || !charged ? 'Starting your trial…' : 'Opening checkout…')
                     : isPass
-                      ? 'Start free trial'
+                      ? 'Turn on my guard free'
                       : inFreeTrial && charged
-                      ? `Pay ${money(payable)} · ${cur.name}`
+                      ? `Pay ${money(payable)} and keep my guard on`
                       : charged
-                      ? `Subscribe · ${cur.name}`
+                      ? `Pay ${money(payable)} and turn on my guard`
                       : inFreeTrial
                       ? `Keep it on · ${cur.name}`
                       : `Start ${freeDays == null ? 'free trial' : `${freeDays} day${freeDays === 1 ? '' : 's'} free`} · ${cur.name}`}
@@ -1104,6 +1130,9 @@ export default function BillingStep({ onStarted, setupCta, stepsDone: stepsDoneI
                     No card, no AutoPay, nothing to cancel. Your free {freeTrialDays === 1 ? 'day' : `${freeTrialDays} days`} starts{' '}
                     {mt ? 'now and covers this MetaTrader account' : keyConnected ? `now, and ${signIn ? 'Delta' : 'your key'} is already connected, so the guard is on straight away` : 'now'}.
                     {' '}When it ends, your guard switches off until you choose a plan. Your rules stay saved. One free trial per person.
+                    {/* As the engine does it (enforcementGuard.canEnforceLock, credentials.shouldLoad): rule locks
+                        need a live plan, a kill switch the trader armed runs to its end. */}
+                    {' '}If you are locked when it ends, a lock from your rules stops being enforced; a kill switch you turned on yourself keeps running until its timer ends.
                   </p>
                 ) : (
                   /*

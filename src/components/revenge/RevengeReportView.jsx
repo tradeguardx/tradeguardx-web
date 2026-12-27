@@ -1,5 +1,5 @@
 import { sx } from '../dashboard/shell/sx';
-import { CARD, GRADE, GRID, LABEL, dateKeyDay, userDay, userTime, moneyOf, worstTimeLabel } from './revengeFormat';
+import { CARD, GRID, LABEL, bandOf, headlineOf, dateKeyDay, userDay, userTime, moneyOf, worstTimeLabel } from './revengeFormat';
 import { CheckCard, Chip, ScoreRing, Section, Stat } from './RevengeParts';
 import RulePlan from './RevengeRulePlan';
 import { instrumentOf, symbolLabel } from '../../lib/labels';
@@ -15,7 +15,7 @@ const RANK = { problem: 0, warning: 1, good: 2, na: 3 };
  */
 export default function RevengeReportView({ report, periodLabel, months = 1, reveal = false, animateScore = reveal, cta, onShare }) {
   const money = moneyOf(report?.currency);
-  const grade = report?.grade ? GRADE[report.grade] : null;
+  const grade = bandOf(report?.score);
   const p = report.profile;
   const s = report.streaks;
   let step = 0;
@@ -27,10 +27,10 @@ export default function RevengeReportView({ report, periodLabel, months = 1, rev
         <ScoreRing score={report.score} tone={grade?.tone ?? 'neutral'} animate={animateScore} />
         <div style={sx('flex:1;min-width:min(260px,100%)')}>
           <div className="rv-score-head__meta" style={sx('display:flex;align-items:center;gap:10px;flex-wrap:wrap')}>
-            <span style={sx(LABEL)}>Revenge score{periodLabel ? ` · ${periodLabel}` : ''}</span>
+            <span style={sx(LABEL)}>Discipline score{periodLabel ? ` · ${periodLabel}` : ''}</span>
             {grade && <Chip tone={grade.tone}>{grade.label}</Chip>}
           </div>
-          <div style={sx("margin-top:10px;font:600 22px/1.25 'Space Grotesk',sans-serif;letter-spacing:-.02em")}>{report.verdict}</div>
+          <div style={sx("margin-top:10px;font:600 22px/1.25 'Space Grotesk',sans-serif;letter-spacing:-.02em")}>{headlineOf(report) ?? report.verdict}</div>
           <div style={sx('margin-top:8px;font-size:13px;color:var(--ink-3)')}>
             {report.trades} closed trade{report.trades === 1 ? '' : 's'}
             {report.enoughData ? ` · ${report.revengeTrades} revenge trade${report.revengeTrades === 1 ? '' : 's'}` : ''} · 100 means you never chase a loss.

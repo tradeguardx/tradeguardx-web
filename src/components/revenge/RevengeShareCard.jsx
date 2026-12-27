@@ -31,7 +31,7 @@ const RevengeShareCard = forwardRef(function RevengeShareCard({ variant = 'chase
         <span style={{ font: `700 15px/1 ${FONT.head}`, letterSpacing: '-.01em' }}>TradeGuardX</span>
         <span style={{ flex: 1 }} />
         <span style={{ font: `600 9.5px/1 ${FONT.mono}`, letterSpacing: '.14em', color: C.ink3, textTransform: 'uppercase' }}>
-          {variant === 'meter' ? `Revenge score${monthLabel ? ` · ${monthLabel}` : ''}` : monthLabel}
+          {variant === 'meter' ? `Discipline score${monthLabel ? ` · ${monthLabel}` : ''}` : monthLabel}
         </span>
       </div>
 
@@ -40,7 +40,7 @@ const RevengeShareCard = forwardRef(function RevengeShareCard({ variant = 'chase
       <span style={{ flex: 1 }} />
       <div style={{ display: 'flex', alignItems: 'center', gap: 12, paddingTop: 12, borderTop: `1px solid ${C.line}` }}>
         <div style={{ flex: 1, minWidth: 0 }}>
-          <div style={{ font: `600 15px/1.25 ${FONT.head}` }}>What’s your revenge score?</div>
+          <div style={{ font: `600 15px/1.25 ${FONT.head}` }}>What’s your discipline score?</div>
           <div style={{ marginTop: 3, fontSize: 11, color: C.ink3 }}>Free from your own trades · <span style={{ color: C.brand, fontWeight: 700 }}>tradeguardx.com</span></div>
         </div>
         <div style={{ flex: 'none', display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 5 }}>
@@ -70,7 +70,7 @@ function Chaser({ report, amounts }) {
       <div style={{ marginTop: 16, display: 'flex', alignItems: 'center', gap: 16 }}>
         <Gauge score={report.score} />
         <div style={{ minWidth: 0 }}>
-          <div style={{ font: `600 9.5px/1 ${FONT.mono}`, letterSpacing: '.14em', color: C.ink3, textTransform: 'uppercase' }}>My revenge score</div>
+          <div style={{ font: `600 9.5px/1 ${FONT.mono}`, letterSpacing: '.14em', color: C.ink3, textTransform: 'uppercase' }}>My discipline score</div>
           <div style={{ marginTop: 6, display: 'flex', alignItems: 'baseline', gap: 6 }}>
             <span style={{ font: `700 54px/1 ${FONT.head}`, letterSpacing: '-.04em' }}>{report.score}</span>
             <span style={{ fontSize: 14, color: C.ink3 }}>/ 100</span>
@@ -143,8 +143,8 @@ function Gauge({ score }) {
       <line x1={cx} y1={cy} x2={nx} y2={ny} stroke="#eef3fa" strokeWidth="3.5" strokeLinecap="round" />
       <circle cx={cx} cy={cy} r="6.5" fill="#eef3fa" />
       <circle cx={cx} cy={cy} r="3" fill={C.bg} />
-      <text x="8" y="86" style={{ font: `600 7.5px ${FONT.mono}`, fill: C.ink3, letterSpacing: '.1em' }}>ON TILT</text>
-      <text x="132" y="86" textAnchor="end" style={{ font: `600 7.5px ${FONT.mono}`, fill: C.ink3, letterSpacing: '.1em' }}>CALM</text>
+      <text x="8" y="86" style={{ font: `600 7.5px ${FONT.mono}`, fill: C.ink3, letterSpacing: '.1em' }}>POOR</text>
+      <text x="132" y="86" textAnchor="end" style={{ font: `600 7.5px ${FONT.mono}`, fill: C.ink3, letterSpacing: '.1em' }}>EXCELLENT</text>
     </svg>
   );
 }
@@ -200,7 +200,7 @@ function Meter({ report, amounts }) {
         <div style={{ height: 9, borderRadius: 999, background: `linear-gradient(90deg, ${BAR[0]}, ${BAR[1]} 38%, ${BAR[2]} 66%, ${BAR[3]})` }} />
         <span style={{ position: 'absolute', top: -5, left: `calc(${pos}% - 9px)`, width: 18, height: 18, borderRadius: '50%', background: '#eef3fa', border: `3px solid ${C.bg}`, boxSizing: 'border-box' }} />
         <div style={{ marginTop: 7, display: 'flex', justifyContent: 'space-between', font: `600 7.5px/1 ${FONT.mono}`, letterSpacing: '.1em', textTransform: 'uppercase' }}>
-          {['On tilt', 'Revenge-prone', 'Steady', 'Calm'].map((l, i) => <span key={l} style={{ color: i === zone ? '#eef3fa' : C.ink3 }}>{l}</span>)}
+          {['Poor', 'Average', 'Good', 'Excellent'].map((l, i) => <span key={l} style={{ color: i === zone ? '#eef3fa' : C.ink3 }}>{l}</span>)}
         </div>
       </div>
 

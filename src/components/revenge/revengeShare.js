@@ -1,4 +1,4 @@
-import { moneyOf } from './revengeFormat';
+import { bandOf, moneyOf } from './revengeFormat';
 import { currencySymbol } from '../../lib/session';
 
 /* Share-card data: fixed brand colours (share art is seen outside the app's
@@ -12,11 +12,13 @@ export const C = {
   brand: '#00d4aa',
   tone: { mint: '#3ae8c0', amber: '#f8cd68', red: '#ff8a7a' },
 };
+/* The share card keeps the server's four grades for its character and
+   colours, but the WORDS are the dashboard's score bands (revengeFormat). */
 export const GRADE = {
-  calm: { label: 'Calm', tone: 'mint' },
-  someTilt: { label: 'Some tilt', tone: 'amber' },
-  revengeProne: { label: 'Revenge-prone', tone: 'amber' },
-  onTilt: { label: 'On tilt', tone: 'red' },
+  calm: { tone: 'mint' },
+  someTilt: { tone: 'amber' },
+  revengeProne: { tone: 'amber' },
+  onTilt: { tone: 'red' },
 };
 const RANK = { problem: 0, warning: 1, good: 2, na: 3 };
 // First person: it is their card, about them.
@@ -46,10 +48,10 @@ export function shareStats(report, { amounts = false } = {}) {
 }
 
 export function shareCaption(report, link) {
-  const g = GRADE[report?.grade]?.label;
+  const g = bandOf(report?.score)?.label;
   const [first] = shareStats(report);
   const stat = first ? ` ${first.big} ${first.small}.` : '';
-  return `My revenge score: ${report.score}/100${g ? ` — ${g.toLowerCase()}` : ''}.${stat} What's yours? ${link}`;
+  return `My discipline score: ${report.score}/100${g ? ` (${g.toLowerCase()})` : ''}.${stat} What's yours? ${link}`;
 }
 
 

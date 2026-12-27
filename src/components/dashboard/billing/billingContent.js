@@ -24,7 +24,7 @@ export const PROTECTIONS = [
     detail: "We cannot stop an order being placed inside the exchange's own app — no exchange gives anyone that switch. We close the position immediately after it opens, then check you are actually flat.",
     n: '01',
     title: 'Rule-based kill switch',
-    body: 'At your limit we close your positions, cancel open orders and lock the day — in about 120ms, with the app closed.',
+    body: 'At your limit we close your positions, cancel open orders and lock the day — within seconds, with the app closed.',
     gradient: 'linear-gradient(145deg,#ff8a80,#d63a2f)',
     color: '#fff',
     glyph: 'shield',

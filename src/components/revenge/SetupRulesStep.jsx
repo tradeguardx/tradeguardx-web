@@ -1,0 +1,284 @@
+import { useEffect, useMemo, useState } from 'react';
+import { sx } from '../dashboard/shell/sx';
+import { fetchRulesBundle, saveRuleInstance } from '../../api/rulesApi';
+import { currencySymbol } from '../../lib/session';
+import { buildFields } from '../dashboard/RulesTerminal';
+import { CARD } from './revengeFormat';
+import { niceFloor, rulesToOffer, suggestRules } from './revengeSuggest';
+
+/**
+ * Setup, between the discipline score and the plan (owner, 27 Dec 2026):
+ * the rules the score pointed at, already filled in with the trader's own
+ * numbers, every value editable, saved as a DRAFT.
+ *
+ * A draft is a real saved rule (user-service accepts rules with no plan:
+ * ruleAccess.ts "setup"), so it is still there after the payment page. It
+ * enforces nothing until a plan is active, and this step says so: it never
+ * says the guard is on.
+ *
+ * Values, in order: what they already saved > the suggestion from their
+ * trades (revengeSuggest) > the rule's own default. A rule with no
+ * suggestion shows its default and is just as editable.
+ */
+
+/*
+ * THE FOUR RULES OF SETUP, FLAT AMOUNTS ONLY (owner, 27 Dec 2026).
+ *
+ * Daily loss limit, risk per trade, trades per day, profit target: one
+ * number each, in the account's currency. No "% of balance" choice here and
+ * no second-level settings (warning level, what happens at the target): those
+ * keep their defaults and stay editable on the Rules page, as do all the
+ * other rules.
+ */
+const SETUP_RULES = [
+  { slug: 'daily-loss', name: 'Daily loss limit', why: 'Stops the day at a loss you choose.', fields: ['dailyLossAmount'] },
+  { slug: 'max-trades-day', name: 'Trades per day', why: 'Caps how many trades you take in a day.', fields: ['maxTrades'] },
+  { slug: 'daily-profit-target', name: 'Daily profit target', why: 'Stops the day once you have made what you set out to.', fields: ['dailyTargetAmount'] },
+  { slug: 'close-after-losses', name: 'Cooldown after losses', why: 'After losses in a row, blocks new trades for a few hours.', fields: ['consecutiveLosses', 'cooldownHours'] },
+];
+const ICON = {
+  'daily-loss': 'M8 3v3M16 3v3M4 9h16M5 5h14v15H5zM10 14.5h4',
+  'max-trades-day': 'M4 9h16M4 15h16M10 3L8 21M16 3l-2 18',
+  'daily-profit-target': 'M12 21a9 9 0 100-18 9 9 0 000 18zM12 16a4 4 0 100-8 4 4 0 000 8zM12 12h.01',
+  'close-after-losses': 'M10 9v6M14 9v6M21 12a9 9 0 11-18 0 9 9 0 0118 0z',
+};
+const UNIT = { dailyLossAmount: 'a day', maxTrades: 'trades', dailyTargetAmount: 'a day', consecutiveLosses: 'losses', cooldownHours: 'hours' };
+const FIELD_LABEL = { consecutiveLosses: 'Losses in a row', cooldownHours: 'Cooldown hours' };
+const CHOICE_LABEL = { onBreach: 'If a trade goes over' };
+const SETUP_SLUGS = SETUP_RULES.map((r) => r.slug);
+const AMOUNT_FIELD = { 'daily-loss': 'dailyLossAmount', 'daily-profit-target': 'dailyTargetAmount' };
+
+/**
+ * Every rule comes pre-filled (owner, 27 Dec 2026): what they saved, else a
+ * number from their own trades, else a default. The defaults are the rule
+ * template's own (the same ones the Rules page starts from); where a daily
+ * loss limit is known the others follow it: the profit target is one and a
+ * half times it. The cooldown starts after 2 losses in a row when their
+ * report shows they keep trading after two, otherwise after the template's 3.
+ */
+function prefill(templates, suggested) {
+  const def = (slug, key) => Number(templates.find((t) => t.slug === slug)?.definition?.fields?.find((f) => f.key === key)?.value) || null;
+  const daily = suggested['daily-loss']?.amount ?? def('daily-loss', 'dailyLossAmount');
+  return {
+    'daily-loss': daily,
+    'daily-profit-target': suggested['daily-loss'] ? niceFloor(daily * 1.5) : def('daily-profit-target', 'dailyTargetAmount') ?? (daily ? niceFloor(daily * 1.5) : null),
+  };
+}
+
+function startValues(template, instance, amount, losses) {
+  const fields = buildFields(template, instance);
+  const v = fields.reduce((acc, f) => ({ ...acc, [f.key]: f.value }), {});
+  if (fields.some((f) => f.key === 'mode')) v.mode = 'amount'; // flat only
+  const amountKey = AMOUNT_FIELD[template.slug];
+  const cfg = instance?.config ?? {};
+  if (amountKey && !(Number(cfg[amountKey]) > 0)) v[amountKey] = amount != null ? String(amount) : '';
+  if (template.slug === 'close-after-losses' && !instance && losses) v.consecutiveLosses = String(losses);
+  if (template.slug === 'max-trades-day' && !instance) v.maxTrades = '3';
+  return v;
+}
+
+export default function SetupRulesStep({ accessToken, account, report, thin = false, onContinue, next = 'plan' }) {
+  const [bundle, setBundle] = useState(null);
+  const [error, setError] = useState('');
+  const [state, setState] = useState(null); // slug → { on, values }
+  const [busy, setBusy] = useState(false);
+  const [saveError, setSaveError] = useState('');
+  const sym = currencySymbol(account?.accountCurrency);
+
+  const suggested = useMemo(() => (thin ? {} : suggestRules(report, account)), [report, account, thin]);
+  // Which rules start on: the ones their report points at (two starters when it has nothing to say).
+  const offered = useMemo(() => rulesToOffer(report, { thin: thin || !report?.enoughData }), [report, thin]);
+
+  useEffect(() => {
+    if (!accessToken || !account?.id) return undefined;
+    let alive = true;
+    fetchRulesBundle({ accessToken, tradingAccountId: account.id })
+      .then((b) => {
+        if (!alive) return;
+        // Each rule's starting state, once: saved, else suggested, else default.
+        const saved = new Map((b?.instances ?? []).map((i) => [i.templateSlug, i]));
+        const first = {};
+        const amounts = prefill(b?.templates ?? [], suggested);
+        for (const t of b?.templates ?? []) {
+          if (!SETUP_SLUGS.includes(t.slug)) continue;
+          const inst = saved.get(t.slug);
+          // Trades per day is always on to begin with, at 3 (owner, 27 Dec 2026).
+          const on = inst ? inst.enabled !== false : offered.includes(t.slug) || t.slug === 'max-trades-day';
+          first[t.slug] = { on, values: startValues(t, inst, amounts[t.slug], suggested['close-after-losses']?.losses) };
+        }
+        setBundle(b);
+        setState(first);
+      })
+      .catch((e) => { if (alive) setError(e?.message || 'Could not load the rules.'); });
+    return () => { alive = false; };
+    // Read once per account: `suggested` and `offered` are settled by the time the step shows.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [accessToken, account?.id]);
+
+  const templates = useMemo(() => {
+    const by = new Map((bundle?.templates ?? []).map((t) => [t.slug, t]));
+    return SETUP_RULES.map((r) => by.get(r.slug)).filter(Boolean);
+  }, [bundle]);
+  const instances = useMemo(() => new Map((bundle?.instances ?? []).map((i) => [i.templateSlug, i])), [bundle]);
+
+  const set = (slug, key, value) => setState((s) => ({ ...s, [slug]: { ...s[slug], values: { ...s[slug].values, [key]: value } } }));
+  const toggle = (slug) => setState((s) => ({ ...s, [slug]: { ...s[slug], on: !s[slug].on } }));
+
+  const metaOf = (slug) => SETUP_RULES.find((r) => r.slug === slug);
+  // Only this step's own fields, in its order.
+  const visible = (t) => {
+    const all = buildFields(t, instances.get(t.slug));
+    return metaOf(t.slug).fields.map((k) => all.find((f) => f.key === k)).filter(Boolean);
+  };
+
+  const configOf = (t, values) => {
+    const config = {};
+    for (const f of buildFields(t, instances.get(t.slug))) {
+      if (f.showWhen && values[f.showWhen.key] !== f.showWhen.equals) continue;
+      let val = values[f.key];
+      if (f.type === 'number' && typeof val === 'string' && val !== '') { const n = Number(val); if (!Number.isNaN(n)) val = n; }
+      config[f.key] = val;
+    }
+    /* The warning level is not asked for here: three quarters of the limit,
+       unless they already saved one that still sits below it. */
+    if (t.slug === 'daily-loss') {
+      const limit = Number(config.dailyLossAmount);
+      const had = Number(instances.get(t.slug)?.config?.warningAmount);
+      config.warningAmount = had > 0 && had < limit ? had : Number((limit * 0.75).toPrecision(3));
+    }
+    /* The longer lock must come later than the cooldown they set here. */
+    if (t.slug === 'close-after-losses' && !(Number(config.hardLossCount) > Number(config.consecutiveLosses))) {
+      config.hardLossCount = Number(config.consecutiveLosses) + 2;
+    }
+    return config;
+  };
+
+  const nextLabel = next === 'plan' ? 'Continue to choose a plan' : 'Finish setup';
+
+  const save = async () => {
+    if (busy || !state) return;
+    setSaveError('');
+    // A rule that is on with a blank or zero limit stops nothing.
+    for (const t of templates) {
+      const st = state[t.slug];
+      if (!st?.on) continue;
+      const blank = visible(t).find((f) => f.type === 'number' && !(Number(st.values[f.key]) > 0));
+      if (blank) { setSaveError(`${metaOf(t.slug).name}: enter a number for “${FIELD_LABEL[blank.key] ?? blank.label}”, or switch the rule off.`); return; }
+    }
+    setBusy(true);
+    try {
+      for (const t of templates) {
+        const st = state[t.slug];
+        const inst = instances.get(t.slug);
+        if (!st.on && !inst) continue; // never saved, switched off here: nothing to write
+        await saveRuleInstance({ accessToken, tradingAccountId: account.id, templateSlug: t.slug, config: configOf(t, st.values), enabled: st.on });
+      }
+      await onContinue?.();
+    } catch (e) {
+      setSaveError(e?.details?.error?.message || e?.message || 'Could not save your rules. Please try again.');
+    } finally { setBusy(false); }
+  };
+
+  if (error) {
+    return (
+      <div style={sx(`padding:22px;${CARD}`)}>
+        <div style={sx("font:600 17px/1.3 'Space Grotesk',sans-serif")}>We couldn’t load the rules just now</div>
+        <p style={sx('margin:6px 0 14px;font-size:13.5px;color:var(--ink-3)')}>{error} You can set them on the Rules page afterwards.</p>
+        <button type="button" onClick={onContinue} style={sx('padding:11px 18px;border:0;border-radius:11px;background:var(--mint-solid);color:var(--on-mint);font-size:13.5px;font-weight:800;cursor:pointer')}>{nextLabel}</button>
+      </div>
+    );
+  }
+  if (!state) return <div aria-busy="true" aria-label="Loading your rules" style={sx(`height:260px;${CARD};background:var(--surface-2)`)} />;
+
+  /* One row per rule, all four in a single card: picture, name, the number
+     in a small box, the switch. The number shows even when the rule is off
+     (greyed, switching on makes it editable), so the row never collapses. */
+  const card = (t, i) => {
+    const st = state[t.slug];
+    const fields = visible(t);
+    const { name, why } = metaOf(t.slug);
+    const numbers = fields.filter((f) => f.type !== 'select');
+    const choices = fields.filter((f) => f.type === 'select');
+    return (
+      <section key={t.slug} aria-label={`${name} rule`} className="srs-row" style={sx(i ? 'border-top:1px solid var(--line)' : '')}>
+        <span aria-hidden="true" className="srs-ico" style={sx('display:grid;place-items:center;width:38px;height:38px;border-radius:11px;transition:background .15s ease,color .15s ease', st.on ? { background: 'var(--mint-tint)', color: 'var(--mint-ink)' } : { background: 'var(--surface-2)', color: 'var(--ink-4)' })}>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d={ICON[t.slug]} /></svg>
+        </span>
+        <div className="srs-text" style={sx('min-width:0')}>
+          <div style={sx("font:600 15.5px/1.25 'Space Grotesk',sans-serif", { color: st.on ? 'var(--ink)' : 'var(--ink-2)' })}>{name}</div>
+          <div style={sx('margin-top:2px;font-size:12.5px;line-height:1.4;color:var(--ink-3)')}>{why}</div>
+        </div>
+        <div className="srs-num" style={sx('display:flex;gap:8px')}>
+          {numbers.map((f) => (
+            <span key={f.key} style={sx('flex:1;min-width:0;display:flex;align-items:center;gap:6px;padding:0 12px;height:42px;border:1px solid var(--line-input);border-radius:11px;transition:opacity .15s ease', st.on ? { background: 'var(--surface)' } : { background: 'var(--surface-2)', opacity: 0.6 })}>
+              {f.prefix && <span style={sx('font-size:14px;font-weight:600;color:var(--ink-3)')}>{f.prefix === '$' ? sym : f.prefix}</span>}
+              <input
+                id={`srs-${t.slug}-${f.key}`}
+                aria-label={FIELD_LABEL[f.key] ?? f.label}
+                type="number" inputMode="decimal" min="0" step="any"
+                disabled={!st.on}
+                value={st.values[f.key] ?? ''}
+                onChange={(e) => set(t.slug, f.key, e.target.value)}
+                style={sx("flex:1;min-width:0;width:100%;border:0;outline:0;background:transparent;font:600 15px/1 'Space Grotesk',sans-serif;color:var(--ink);font-variant-numeric:tabular-nums")}
+              />
+              {UNIT[f.key] && <span style={sx('flex:none;font-size:12px;font-weight:600;color:var(--ink-3)')}>{UNIT[f.key]}</span>}
+            </span>
+          ))}
+        </div>
+        <button type="button" role="switch" aria-checked={st.on} aria-label={`${name}: ${st.on ? 'on' : 'off'}`} onClick={() => toggle(t.slug)} className="srs-sw"
+          style={sx('flex:none;position:relative;width:44px;height:26px;border:0;border-radius:999px;cursor:pointer;transition:background .15s ease', { background: st.on ? 'var(--mint-solid)' : 'var(--surface-3)' })}>
+          <span style={sx('position:absolute;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(15,23,42,.3);transition:left .15s ease', { left: st.on ? '21px' : '3px' })} />
+        </button>
+        {st.on && choices.map((f) => (
+          <div key={f.key} className="srs-choice" style={sx('display:flex;align-items:center;gap:10px;flex-wrap:wrap')}>
+            <span style={sx('font-size:12.5px;font-weight:600;color:var(--ink-3)')}>{CHOICE_LABEL[f.key] ?? f.label}</span>
+            <span role="group" aria-label={f.label} style={sx('display:inline-flex;padding:3px;gap:3px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2)')}>
+              {(f.options ?? []).map((o) => {
+                const on = st.values[f.key] === o.value;
+                return (
+                  <button key={o.value} type="button" aria-pressed={on} onClick={() => set(t.slug, f.key, o.value)}
+                    style={sx('padding:6px 12px;border:0;border-radius:7px;font-size:12.5px;font-weight:700;cursor:pointer', on ? { background: 'var(--surface)', color: 'var(--ink)', boxShadow: '0 1px 2px rgba(15,23,42,.14)' } : { background: 'transparent', color: 'var(--ink-3)' })}>
+                    {o.label}
+                  </button>
+                );
+              })}
+            </span>
+          </div>
+        ))}
+      </section>
+    );
+  };
+
+  const anyOn = templates.some((t) => state[t.slug]?.on);
+  const anySuggested = templates.some((t) => suggested[t.slug] && !instances.get(t.slug));
+
+  return (
+    <div className="srs" style={sx('width:100%;container-type:inline-size')}>
+      {anySuggested && (
+        <p style={sx('margin:0 0 14px;font-size:13.5px;line-height:1.55;color:var(--ink-2)')}>
+          The numbers below come from your own trades. Change any of them.
+        </p>
+      )}
+      <div style={sx(`${CARD};border-radius:18px;overflow:hidden`)}>
+        {templates.map(card)}
+      </div>
+
+      {saveError && <p role="alert" style={sx('margin:14px 0 0;padding:11px 13px;border:1px solid var(--red-line);border-radius:11px;background:var(--red-tint);color:var(--red);font-size:13px;font-weight:600')}>{saveError}</p>}
+
+      {/* Save, or skip: never a dead end, the rules can always be set later
+          (owner, 27 Dec 2026). The two buttons, right-aligned; stacked on a
+          phone, main button first. */}
+      <div className="srs-foot" style={sx('margin-top:16px')}>
+        <div className="srs-btns">
+          <button type="button" onClick={() => onContinue?.()} disabled={busy} className="srs-skip" style={sx('min-height:48px;padding:12px 20px;border:1px solid var(--line-strong);border-radius:13px;background:var(--surface);color:var(--ink-2);font-size:14.5px;font-weight:700;cursor:pointer;white-space:nowrap')}>
+            Skip for now
+          </button>
+          <button type="button" onClick={save} disabled={busy} className="rvc-cta srs-save" style={sx('min-height:48px;padding:12px 22px;border:0;border-radius:13px;background:var(--mint-solid);color:var(--on-mint);font-size:15px;font-weight:800;cursor:pointer;box-shadow:var(--glow-mint);display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap', busy ? { opacity: 0.7 } : {})}>
+            {busy ? 'Saving…' : anyOn ? (next === 'plan' ? 'Save rules and choose a plan' : 'Save rules and finish') : nextLabel}
+            {!busy && <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}

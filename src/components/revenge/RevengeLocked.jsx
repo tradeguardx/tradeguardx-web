@@ -52,7 +52,7 @@ export default function RevengeLocked({ months, onMonths, onUnlock, keyState, ac
           </div>
         </div>
 
-        <h2 style={sx("margin:18px 0 0;font:600 23px/1.25 'Space Grotesk',sans-serif;letter-spacing:-.02em")}>Know your revenge score</h2>
+        <h2 style={sx("margin:18px 0 0;font:600 23px/1.25 'Space Grotesk',sans-serif;letter-spacing:-.02em")}>Know your discipline score</h2>
         <p style={sx('margin:8px 0 0;max-width:52ch;font-size:14px;line-height:1.6;color:var(--ink-2)')}>
           We look at your own trades {noAccount ? 'on your exchange' : <>on {accountName ? <b>{accountName}</b> : 'this account'}</>} and show you what you do after a loss.
         </p>
@@ -86,7 +86,7 @@ export default function RevengeLocked({ months, onMonths, onUnlock, keyState, ac
                   : keyState === 'failed' ? 'Your key is disconnected, so we can’t see your trades.' : `Connect your ${exchangeName || 'exchange'} key first, so we can see your trades.`}
             </p>
             <Link to={noAccount ? '/dashboard/setup' : '/dashboard/connect'} style={sx('margin-top:14px;min-height:46px;padding:12px 22px;border-radius:12px;background:var(--mint-solid);color:var(--on-mint);font-size:14.5px;font-weight:800;text-decoration:none')}>
-              {noAccount ? 'Get my revenge score' : signIn ? (keyState === 'failed' ? 'Sign in again' : 'Connect Delta') : keyState === 'failed' ? 'Reconnect key' : 'Connect key'}
+              {noAccount ? 'Get my discipline score' : signIn ? (keyState === 'failed' ? 'Sign in again' : 'Connect Delta') : keyState === 'failed' ? 'Reconnect key' : 'Connect key'}
             </Link>
             {noAccount && <p style={sx('margin:11px 0 0;font-size:11.5px;color:var(--ink-faint)')}>About three minutes. Your score is ready the moment your key connects.</p>}
           </>
@@ -113,7 +113,7 @@ export default function RevengeLocked({ months, onMonths, onUnlock, keyState, ac
               className="rv-motion"
               style={sx('margin-top:14px;display:inline-flex;align-items:center;gap:9px;min-height:48px;padding:12px 26px;border:0;border-radius:13px;color:var(--on-mint);font-size:15px;font-weight:800;cursor:pointer;background-size:200% 100%;animation:rvShine 2.8s linear infinite;box-shadow:var(--glow-mint)', { backgroundImage: 'linear-gradient(110deg,var(--mint-solid) 40%,color-mix(in srgb,var(--mint-solid) 55%,#fff) 50%,var(--mint-solid) 60%)' })}
             >
-              <Lock size={16} /> Show my revenge score
+              <Lock size={16} /> Show my discipline score
             </button>
             <p style={sx('margin:11px 0 0;font-size:11.5px;color:var(--ink-faint)')}>Takes a few seconds. We only read your trades.</p>
           </>

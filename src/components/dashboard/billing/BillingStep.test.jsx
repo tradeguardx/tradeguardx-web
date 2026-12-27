@@ -1,5 +1,5 @@
 import { describe, expect, it, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
 
 /**
  * The acceptance checks from the billing-step brief, as tests.
@@ -65,7 +65,15 @@ vi.mock('react-router-dom', async (orig) => ({ ...(await orig()), useNavigate: (
 /* MT mode prices by band; pinned so the test does not depend on the machine's locale. */
 vi.mock('../../../lib/priceBands', async (orig) => ({ ...(await orig()), detectBand: async () => 'b' }));
 
+const rulesBundle = { value: { templates: [], instances: [] } };
+vi.mock('../../../api/rulesApi', () => ({ fetchRulesBundle: async () => rulesBundle.value }));
 const { default: BillingStep } = await import('./BillingStep');
+/* The code box sits behind "Have a code?" on paid plans (27 Dec 2026). */
+const codeBox = () => {
+  const link = screen.queryByRole('button', { name: 'Have a code?' });
+  if (link) fireEvent.click(link);
+  return screen.getByPlaceholderText('Enter code');
+};
 
 beforeEach(() => {
   eligibility = { trialDays: 7, fullTrialDays: 7 };
@@ -107,14 +115,14 @@ describe('billing step', () => {
   });
 
   it('never says the key is connected, or ticks it, before it is (s2)', async () => {
-    render(<BillingStep stepsDone={2} />);
+    render(<BillingStep stepsDone={1} />);
     expect(await screen.findByText(/Your guard switches on once your key is connected/)).toBeInTheDocument();
     // and it still sells: no detour back to setup before a key exists
     expect(screen.queryByRole('button', { name: 'Continue setup' })).toBeNull();
     expect(screen.queryByText(/Your key is connected/)).toBeNull();
-    // exchange and account ticked; the key is the next step (3rd), the plan comes after the score (4 Dec 2026)
+    // the exchange ticked; the key is the next step (2nd), no name step since 27 Dec 2026
     const current = document.querySelector('.steps-lg [aria-current="step"]');
-    expect(current?.textContent).toBe('3');
+    expect(current?.textContent).toBe('2');
     // and the phone bar says the same step
     expect(document.querySelector('.steps-sm [aria-current="step"]')?.textContent).toMatch(/Connect key/);
   });
@@ -262,16 +270,18 @@ describe('billing step', () => {
     expect(screen.getByText(/stop clicking/)).toBeTruthy();
   });
 
-  /* Owner, 9 Nov 2026: the coupon field is always open, no link to find. */
-  it('shows the coupon field without a link', async () => {
+  /* Owner, 27 Dec 2026: an empty box sends people off to hunt for a code. */
+  it('keeps the code box behind a small "Have a code?" link', async () => {
     render(<BillingStep />);
-    expect(await screen.findByPlaceholderText('Enter code')).toBeTruthy();
-    expect(screen.queryByRole('button', { name: /Have a coupon/ })).toBeNull();
+    expect(await screen.findByRole('button', { name: 'Have a code?' })).toBeTruthy();
+    expect(screen.queryByPlaceholderText('Enter code')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Have a code?' }));
+    expect(codeBox()).toBeTruthy();
   });
 
   it('sends a typed coupon to checkout', async () => {
     render(<BillingStep />);
-    fireEvent.change(screen.getByPlaceholderText('Enter code'), { target: { value: ' save20 ' } });
+    fireEvent.change(codeBox(), { target: { value: ' save20 ' } });
     fireEvent.click(await screen.findByRole('button', { name: /Start 7 days free/ }));
     await vi.waitFor(() => expect(checkout).toHaveBeenCalled());
     expect(checkout.mock.calls[0][0]).toMatchObject({ couponCode: 'SAVE20' });
@@ -297,7 +307,7 @@ describe('billing step', () => {
   it('does not send a typed code the server refused', async () => {
     validate.mockResolvedValue({ valid: false, reason: 'UNKNOWN' });
     render(<BillingStep />);
-    fireEvent.change(screen.getByPlaceholderText('Enter code'), { target: { value: 'PRODUCTHUNT' } });
+    fireEvent.change(codeBox(), { target: { value: 'PRODUCTHUNT' } });
     fireEvent.click(screen.getByRole('button', { name: 'Apply' }));
     await vi.waitFor(() => expect(validate).toHaveBeenCalled());
     await screen.findByRole('alert');
@@ -309,7 +319,7 @@ describe('billing step', () => {
   it('lets a typed code beat the one we carried for them', async () => {
     carried.referral = 'REF123';
     render(<BillingStep />);
-    fireEvent.change(screen.getByPlaceholderText('Enter code'), { target: { value: 'MINE' } });
+    fireEvent.change(codeBox(), { target: { value: 'MINE' } });
     fireEvent.click(await screen.findByRole('button', { name: /Start 7 days free/ }));
     await vi.waitFor(() => expect(checkout).toHaveBeenCalled());
     expect(checkout.mock.calls[0][0]).toMatchObject({ couponCode: 'MINE' });
@@ -319,6 +329,7 @@ describe('billing step', () => {
      before we have asked Dodo whether the code is real. */
   it('claims nothing until the code has been checked', async () => {
     render(<BillingStep />);
+    codeBox();
     expect(screen.getByText(/Press Apply to see the new price/i)).toBeTruthy();
     expect(screen.queryByText(/% off applied/)).toBeNull();
     // The full price still stands until something is actually applied.
@@ -327,7 +338,7 @@ describe('billing step', () => {
 
   it('prices the selected plan after Apply, and the timeline with it', async () => {
     render(<BillingStep />);
-    fireEvent.change(screen.getByPlaceholderText('Enter code'), { target: { value: 'save15' } });
+    fireEvent.change(codeBox(), { target: { value: 'save15' } });
     fireEvent.click(screen.getByRole('button', { name: 'Apply' }));
     await screen.findByText(/15% off applied/);
     // Monthly ₹1,299 less 15% = ₹1,104, on the plan row and in the timeline.
@@ -341,7 +352,7 @@ describe('billing step', () => {
 
   it('locks an applied code and offers Remove, which puts the full price back', async () => {
     render(<BillingStep />);
-    const input = screen.getByPlaceholderText('Enter code');
+    const input = codeBox();
     fireEvent.change(input, { target: { value: 'save15' } });
     fireEvent.click(screen.getByRole('button', { name: 'Apply' }));
     await screen.findByText(/15% off applied/);
@@ -358,7 +369,7 @@ describe('billing step', () => {
   it('keeps Apply for a refused code so it can be corrected', async () => {
     validate.mockResolvedValue({ valid: false, reason: 'UNKNOWN' });
     render(<BillingStep />);
-    const input = screen.getByPlaceholderText('Enter code');
+    const input = codeBox();
     fireEvent.change(input, { target: { value: 'pRASH84RG' } });
     fireEvent.click(screen.getByRole('button', { name: 'Apply' }));
     await screen.findByRole('alert');
@@ -369,14 +380,14 @@ describe('billing step', () => {
   it('says how long the discount lasts', async () => {
     validate.mockResolvedValue({ valid: true, code: 'FIRST', percentOff: 50, cycles: 1 });
     render(<BillingStep />);
-    fireEvent.change(screen.getByPlaceholderText('Enter code'), { target: { value: 'first' } });
+    fireEvent.change(codeBox(), { target: { value: 'first' } });
     fireEvent.click(screen.getByRole('button', { name: 'Apply' }));
     expect(await screen.findByText(/Covers your first payment, then the full price/)).toBeTruthy();
   });
 
   it('keeps the discount when the plan changes, if it is good there too', async () => {
     render(<BillingStep />);
-    fireEvent.change(screen.getByPlaceholderText('Enter code'), { target: { value: 'save15' } });
+    fireEvent.change(codeBox(), { target: { value: 'save15' } });
     fireEvent.click(screen.getByRole('button', { name: 'Apply' }));
     await screen.findByText(/15% off applied/);
     fireEvent.click(screen.getByRole('radio', { name: /Yearly/ }));
@@ -395,7 +406,7 @@ describe('billing step', () => {
         : { valid: false, reason: 'WRONG_PLAN' },
     );
     render(<BillingStep />);
-    fireEvent.change(screen.getByPlaceholderText('Enter code'), { target: { value: 'monthly10' } });
+    fireEvent.change(codeBox(), { target: { value: 'monthly10' } });
     fireEvent.click(screen.getByRole('button', { name: 'Apply' }));
     await screen.findByText(/10% off applied/);
     expect(screen.getByText('₹1,169')).toBeTruthy();
@@ -415,7 +426,7 @@ describe('billing step', () => {
   ])('explains a refused code (%s)', async (reason, text) => {
     validate.mockResolvedValue({ valid: false, reason });
     render(<BillingStep />);
-    fireEvent.change(screen.getByPlaceholderText('Enter code'), { target: { value: 'nope' } });
+    fireEvent.change(codeBox(), { target: { value: 'nope' } });
     fireEvent.click(screen.getByRole('button', { name: 'Apply' }));
     expect(await screen.findByText(text)).toBeTruthy();
   });
@@ -425,7 +436,7 @@ describe('billing step', () => {
   it('blames itself, not the code, when the check fails', async () => {
     validate.mockRejectedValue(new Error('network'));
     render(<BillingStep />);
-    fireEvent.change(screen.getByPlaceholderText('Enter code'), { target: { value: 'save15' } });
+    fireEvent.change(codeBox(), { target: { value: 'save15' } });
     fireEvent.click(screen.getByRole('button', { name: 'Apply' }));
     expect(await screen.findByText(/still be applied at checkout/)).toBeTruthy();
   });
@@ -444,7 +455,7 @@ describe('billing step', () => {
 
   it('reads a coupon verdict straight off the api result', async () => {
     render(<BillingStep />);
-    fireEvent.change(screen.getByPlaceholderText('Enter code'), { target: { value: 'save15' } });
+    fireEvent.change(codeBox(), { target: { value: 'save15' } });
     fireEvent.click(screen.getByRole('button', { name: 'Apply' }));
     // Enveloped, this said "We don't recognise that code" for a valid one.
     expect(await screen.findByText(/15% off applied/)).toBeTruthy();
@@ -456,7 +467,7 @@ describe('billing step', () => {
   it('leaves the savings badges alone when the coupon applies to everything', async () => {
     render(<BillingStep />);
     expect(await screen.findByText('SAVE 42%')).toBeTruthy();
-    fireEvent.change(screen.getByPlaceholderText('Enter code'), { target: { value: 'save15' } });
+    fireEvent.change(codeBox(), { target: { value: 'save15' } });
     fireEvent.click(screen.getByRole('button', { name: 'Apply' }));
     await screen.findByText(/15% off applied/);
     expect(screen.getByText('SAVE 42%')).toBeTruthy();
@@ -475,7 +486,7 @@ describe('billing step', () => {
         : { valid: false, reason: 'WRONG_PLAN' },
     );
     render(<BillingStep />);
-    fireEvent.change(screen.getByPlaceholderText('Enter code'), { target: { value: 'monthly10' } });
+    fireEvent.change(codeBox(), { target: { value: 'monthly10' } });
     fireEvent.click(screen.getByRole('button', { name: 'Apply' }));
     await screen.findByText(/10% off applied/);
     expect(screen.queryByText('SAVE 42%')).toBeNull();
@@ -535,7 +546,7 @@ describe('billing step — the free window it promises', () => {
     expect(screen.queryByText(/₹0 charged/)).toBeNull();
     expect(screen.queryByText(/Pay ₹0 today/)).toBeNull();
     expect(screen.queryByText(/Nothing is charged today/)).toBeNull();
-    expect(screen.getAllByText(/Subscribe · Monthly/).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/Pay .+ and turn on my guard/).length).toBeGreaterThan(0);
   });
 
   /* Plan & billing after the free trial, never paid (owner, 26 Dec 2026). */
@@ -559,7 +570,7 @@ describe('billing step — the free window it promises', () => {
     expect(screen.getByText(/Pay now and your guard stays on/)).toBeTruthy();
     expect(screen.queryByText(/Pay ₹0 today/)).toBeNull();
     expect(screen.queryByText(/after your free trial/)).toBeNull();
-    expect(screen.getAllByText(/Pay ₹[0-9,]+ · Monthly/).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/Pay ₹[0-9,]+ and keep my guard on/).length).toBeGreaterThan(0);
   });
 
   /* 9 Nov 2026: nothing is free. The pass is one payment, no coupon, no mandate. */
@@ -571,7 +582,7 @@ describe('billing step — the free window it promises', () => {
       expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/Start your free day/);
       expect(screen.getByRole('radio', { name: /Free trial/ })).toHaveAttribute('aria-checked', 'true');
       expect(screen.queryByText(/Trial Plan|₹199/)).toBeNull();
-      fireEvent.click(screen.getByRole('button', { name: 'Start free trial' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Turn on my guard free' }));
       await waitFor(() => expect(startTrial).toHaveBeenCalled());
       expect(checkout).not.toHaveBeenCalled();
       expect(refetch).toHaveBeenCalled();
@@ -696,7 +707,7 @@ describe('billing step — the site offer, to apply', () => {
     render(<BillingStep />);
     await applyOffer();
     await screen.findByText(/Diwali offer applied/);
-    fireEvent.change(screen.getByPlaceholderText('Enter code'), { target: { value: 'save15' } });
+    fireEvent.change(codeBox(), { target: { value: 'save15' } });
     // Typing drops the offer at once: no chip, no card, no unverified price.
     expect(screen.queryByText(/Diwali offer/)).toBeNull();
     expect(screen.queryByText('₹909')).toBeNull();
@@ -774,7 +785,7 @@ describe('billing step — a friend\'s referral, shown', () => {
     render(<BillingStep />);
     await screen.findByText('Referral from Rahul M.');
     await screen.findByText(/10% off applied/);
-    expect(screen.getByPlaceholderText('Enter code').value).toBe('RAHUL10');
+    expect(codeBox().value).toBe('RAHUL10');
     fireEvent.click(await screen.findByRole('button', { name: /Start 7 days free/ }));
     await vi.waitFor(() => expect(checkout).toHaveBeenCalled());
     expect(checkout.mock.calls[0][0]).toMatchObject({ couponCode: 'RAHUL10' });
@@ -805,6 +816,44 @@ describe('billing step — a friend\'s referral, shown', () => {
 });
 
 
+describe('setup: what they are about to switch on (27 Dec 2026)', () => {
+  const report = { enoughData: true, score: 28, revengeTrades: 42, checks: [{ id: 'cost', value: 56 }] };
+  it('their score and saved rules replace the feature list; the free day hides the code box', async () => {
+    eligibility = { trialDays: 0, fullTrialDays: 0 };
+    auth.user = { ...auth.user, freeTrialAvailable: true, freeTrialDays: 1 };
+    rulesBundle.value = {
+      templates: [{ slug: 'daily-loss', name: 'Daily loss protection' }],
+      instances: [
+        { templateSlug: 'close-after-losses', enabled: true, config: { consecutiveLosses: 2, cooldownHours: 3 } },
+        { templateSlug: 'daily-loss', enabled: true, config: { mode: 'amount', dailyLossAmount: 15 } },
+        { templateSlug: 'max-trades-day', enabled: false, config: { maxTrades: 3 } },
+      ],
+    };
+    try {
+      render(<BillingStep revenge={report} onBack={() => {}} ready={{ accountId: 'acc-1', currency: 'USD' }} />);
+      expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Your guard is ready. Turn it on free for 24 hours.');
+      expect(screen.getByText(/Discipline score 28 of 100/)).toBeTruthy();
+      expect(screen.getByText('Revenge trades caused 56% of your losses')).toBeTruthy();
+      const rules = await screen.findByRole('region', { name: 'Your rules' });
+      await within(rules).findByText('$15');
+      expect(within(rules).getAllByRole('listitem').map((li) => li.textContent)).toEqual(['Daily loss limit$15', 'Cooldown after losses2 losses · 3 h']);
+      expect(screen.queryByText('Every device, every terminal')).toBeNull();
+      // Free day picked: no code box, no link to one.
+      expect(screen.queryByPlaceholderText('Enter code')).toBeNull();
+      expect(screen.queryByRole('button', { name: 'Have a code?' })).toBeNull();
+      expect(screen.getByRole('button', { name: 'Turn on my guard free' })).toBeTruthy();
+      expect(screen.getByText(/tax reports, AI journal, unlimited accounts/)).toBeTruthy();
+      expect(screen.getByText(/a lock from your rules stops being enforced; a kill switch you turned on yourself keeps running/)).toBeTruthy();
+      // A paid plan picked: the free headline goes.
+      fireEvent.click(screen.getByRole('radio', { name: /Monthly/ }));
+      expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Your guard is ready. Turn it on today.');
+    } finally {
+      auth.user = { access: 'none', isTrial: false };
+      rulesBundle.value = { templates: [], instances: [] };
+    }
+  });
+});
+
 describe('MetaTrader mode (same page, MT seat)', () => {
   it('USD seat prices and the $5 pass, MT protections, coupon box, setup rail, checkout per MT account', async () => {
     render(<BillingStep mt={{ accountId: 'ta-mt' }} stepNames={['Choose exchange', 'Name account', 'Choose plan', 'Connect MetaTrader', 'Set your rules']} stepsDone={2} />);
@@ -818,7 +867,7 @@ describe('MetaTrader mode (same page, MT seat)', () => {
     expect(screen.getAllByText('Connect MetaTrader').length).toBeGreaterThan(0);
     expect(screen.getAllByText(/Step 3 of 5/).length).toBeGreaterThan(0);
 
-    fireEvent.click(screen.getByRole('button', { name: /Subscribe · Monthly/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Pay .+ and turn on my guard/ }));
     await waitFor(() => expect(checkout).toHaveBeenCalled());
     expect(checkout).toHaveBeenCalledWith(expect.objectContaining({ planSlug: 'mt', interval: 'monthly', tradingAccountId: 'ta-mt' }));
     expect(validate).not.toHaveBeenCalled();
@@ -827,7 +876,7 @@ describe('MetaTrader mode (same page, MT seat)', () => {
   it('no codes or offers on MetaTrader (owner, 4 Dec 2026): no box, nothing sent', async () => {
     render(<BillingStep mt={{ accountId: 'ta-mt' }} />);
     expect(screen.queryByLabelText(/Coupon code/)).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: /Subscribe · Monthly/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Pay .+ and turn on my guard/ }));
     await waitFor(() => expect(checkout).toHaveBeenCalled());
     expect(checkout.mock.calls.at(-1)[0].couponCode).toBeUndefined();
     expect(validate).not.toHaveBeenCalled();
@@ -837,7 +886,7 @@ describe('MetaTrader mode (same page, MT seat)', () => {
     auth.user = { ...auth.user, freeTrialAvailable: true, freeTrialDays: 1 };
     try {
       render(<BillingStep mt={{ accountId: 'ta-mt', preview: {} }} />);
-      fireEvent.click(screen.getByRole('button', { name: 'Start free trial' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Turn on my guard free' }));
       await waitFor(() => expect(activate).toHaveBeenCalledWith(expect.objectContaining({ accountId: 'ta-mt' })));
       expect(checkout).not.toHaveBeenCalled();
     } finally {

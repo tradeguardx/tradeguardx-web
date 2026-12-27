@@ -1078,24 +1078,25 @@ export default function RulesTerminal() {
 }
 
 /* The one step setup still needs, above the rules it unlocks. */
-const SETUP_STEP_NAMES = ['Exchange', 'Account', 'Key', 'Revenge score', 'Guard on'];
+const SETUP_STEP_NAMES = ['Exchange', 'Key', 'Discipline score', 'Rules', 'Plan'];
 function setupGateCopy(lifeId, keyState, signIn = false) {
   /* MetaTrader connects first, then the plan step (8 Dec 2026). */
-  if (lifeId === 'mn') return { step: 3, title: 'Connect MetaTrader to use these rules', body: 'Finish setup: connect MetaTrader on MetaApi’s secure page, then switch protection on. About a minute.', cta: 'Continue setup' };
+  if (lifeId === 'mn') return { step: 2, title: 'Connect MetaTrader to use these rules', body: 'Finish setup: connect MetaTrader on MetaApi’s secure page, then switch protection on. About a minute.', cta: 'Continue setup' };
   if (lifeId === 'ms') return { step: 4, title: 'Switch protection on to use these rules', body: 'MetaTrader is connected. Finish the plan step in setup and every rule below switches on.', cta: 'Continue setup' };
-  if (lifeId === 'mk') return { step: 3, title: 'Connect MetaTrader to use these rules', body: 'Your plan is paid. Connect MetaTrader on MetaApi’s secure page and the rules below act on it.', cta: 'Connect MetaTrader' };
+  if (lifeId === 'mk') return { step: 2, title: 'Connect MetaTrader to use these rules', body: 'Your plan is paid. Connect MetaTrader on MetaApi’s secure page and the rules below act on it.', cta: 'Connect MetaTrader' };
   if (lifeId === 's0') return { step: 1, title: 'Add your trading account to use these rules', body: 'Pick your exchange and name the account — about a minute. Every rule below switches on with your plan.', cta: 'Continue setup' };
   if (lifeId === 's2' && signIn) {
     return keyState === 'failed'
-      ? { step: 3, title: 'Sign in with Delta again to use these rules', body: 'The Delta sign-in stopped working, so no rule can act on your trades. Sign in again, then choose a plan.', cta: 'Sign in again' }
-      : { step: 3, title: 'Connect Delta to use these rules', body: 'Rules act through your Delta account — closing positions and locking the account when a limit is hit. About half a minute.', cta: 'Connect Delta' };
+      ? { step: 2, title: 'Sign in with Delta again to use these rules', body: 'The Delta sign-in stopped working, so no rule can act on your trades. Sign in again, then choose a plan.', cta: 'Sign in again' }
+      : { step: 2, title: 'Connect Delta to use these rules', body: 'Rules act through your Delta account — closing positions and locking the account when a limit is hit. About half a minute.', cta: 'Connect Delta' };
   }
   if (lifeId === 's2') {
     return keyState === 'failed'
-      ? { step: 3, title: 'Reconnect your key to use these rules', body: 'Your key is disconnected, so no rule can act on your trades. Reconnect it, then choose a plan.', cta: 'Reconnect key' }
-      : { step: 3, title: 'Connect your exchange key to use these rules', body: 'Rules act through your key — closing positions and locking the account when a limit is hit. About two minutes.', cta: 'Connect key' };
+      ? { step: 2, title: 'Reconnect your key to use these rules', body: 'Your key is disconnected, so no rule can act on your trades. Reconnect it, then choose a plan.', cta: 'Reconnect key' }
+      : { step: 2, title: 'Connect your exchange key to use these rules', body: 'Rules act through your key — closing positions and locking the account when a limit is hit. About two minutes.', cta: 'Connect key' };
   }
-  /* The plan step is 5 of 6 since 4 Dec (key and revenge score first). */
+  /* Connected, no plan: step 5 of 5, the same number the line under the logo
+     gives (lifecycle s3). Since 27 Dec 2026: exchange, key, score, rules, plan. */
   return { step: 5, title: 'Your rules switch on with your plan', body: `${signIn ? 'Delta is' : 'Your key is'} connected. Start your free trial or choose Pro, then switch on the rules you want and set your limits.`, cta: 'Choose a plan' };
 }
 
@@ -1107,7 +1108,7 @@ const SetupGate = forwardRef(function SetupGate({ lifeId, keyState, signIn = fal
       key={pulse}
       className={pulse ? 'rt-gate--poke' : ''}
       /* MetaTrader setup has 5 steps; crypto and Exness have 6 (plan first, 30 Nov 2026). */
-      eyebrow={`Setup · step ${c.step} of ${lifeId === 'ms' || lifeId === 'mk' || lifeId === 'mn' ? 5 : 6}`}
+      eyebrow={`Setup · step ${c.step} of ${lifeId === 'ms' || lifeId === 'mk' || lifeId === 'mn' ? 4 : 5}`}
       title={c.title}
       body={c.body}
       cta={{ label: c.cta, onClick: onGo }}
