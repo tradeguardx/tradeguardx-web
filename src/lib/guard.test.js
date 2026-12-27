@@ -205,6 +205,14 @@ describe('gapsOf — asked for billing, not blocked', () => {
     expect(billing.cta).toBe('Choose a plan');
   });
 
+  /* Live guard hides the loss bar and target until every gap is either alerts
+     or marked `guarding`. A trial with no card IS enforcing, so its gap must
+     not hide them (27 Dec 2026); no access at all must. */
+  it('marks the no-card trial gap as guarding, and the no-access one not', () => {
+    expect(gapsOf({ ...base, entitled: true, mandate: false }).find((g) => g.key === 'billing').guarding).toBe(true);
+    expect(gapsOf({ ...base, entitled: false, mandate: false }).find((g) => g.key === 'billing').guarding).toBeFalsy();
+  });
+
   /* Fail-open: an unloaded subscription must never accuse someone who has
      paid of not having paid. Both default to true. */
   it('asks nobody from an unloaded state', () => {

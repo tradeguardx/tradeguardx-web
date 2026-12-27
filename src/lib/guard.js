@@ -184,6 +184,9 @@ export function gapsOf({ account, connection, rules, notifications, entitled = t
       entitled
         ? {
             key: 'billing',
+            // Access is live (trial), so the engine IS enforcing: a nudge,
+            // not a missing step. Live guard keeps the limits bar for it.
+            guarding: true,
             short: 'no payment method',
             title: 'No payment method on your trial',
             body: 'Your guard is running, and on the day your trial ends it stops — there is nothing attached to keep it going. Add one now and you keep every day you have left.',

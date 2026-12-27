@@ -190,7 +190,13 @@ export default function LiveGuardPage() {
   const [pnlMain, pnlDec] = splitDecimal(pnlStr);
   const usedPct = s.budgetPct ?? 0;
   const towardTarget = s.target && s.pnl > 0 ? Math.min(100, (s.pnl / s.target) * 100) : 0;
-  const hasLimits = g.setupDone && !!(s.lossLimit || s.target);
+  /*
+   * Limits show once the guard is really enforcing them. A trial with no card
+   * leaves a "no payment method" gap open, but the engine still enforces
+   * (27 Dec 2026: every free-day trader lost the loss bar and target to it).
+   */
+  const guarding = (g.gaps ?? []).every((x) => x.key === 'alerts' || x.guarding);
+  const hasLimits = guarding && !!(s.lossLimit || s.target);
   const budgetLeft = s.lossLimit ? fmt0(Math.max(0, s.lossLimit - s.budgetUsed)) : '—';
   const lossLimit = s.lossLimit ? fmt0(-s.lossLimit) : '—';
   const target = s.target ? fmt0(s.target) : '—';
