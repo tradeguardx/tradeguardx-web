@@ -2048,3 +2048,12 @@ html:has([data-tgx]),html:has([data-tgx]) body{color-scheme:light;background:#f4
 @keyframes ovxFlashUp{0%{background:color-mix(in srgb,var(--mint-solid) 30%,transparent);box-shadow:0 0 0 6px color-mix(in srgb,var(--mint-solid) 30%,transparent)}100%{background:transparent;box-shadow:0 0 0 6px transparent}}
 @keyframes ovxFlashDown{0%{background:color-mix(in srgb,var(--red-solid) 28%,transparent);box-shadow:0 0 0 6px color-mix(in srgb,var(--red-solid) 28%,transparent)}100%{background:transparent;box-shadow:0 0 0 6px transparent}}
 @media (prefers-reduced-motion:reduce){[data-tgx] .ovx-flash{animation:none}}
+/* Rule lock card (27 Dec 2026): segmented switch, full width on a phone. */
+.rl-seg-btn:not([aria-checked="true"]):hover{background:var(--surface)!important;color:var(--ink)!important}
+@media (max-width:640px){
+  .rl-card{padding:18px 16px!important}
+  .rl-controls{flex:1 1 100%!important;align-items:stretch!important}
+  .rl-seg{width:100%}
+  .rl-seg-btn{flex:1;min-width:0!important;padding:9px 4px!important}
+  .rl-arm{width:100%}
+}

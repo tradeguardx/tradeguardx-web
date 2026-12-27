@@ -187,7 +187,8 @@ describe('R1 · an engine-set lock shows from the live row', () => {
     mount('/dashboard/live');
     await waitFor(() => expect(strip('Guard live')).toBe(true));
     act(() => push({ id: 'acc-1', pending_lock_hours: 3, pending_lock_requested_at: iso(-1000), pending_lock_symbols: ['BTCUSD'] }));
-    expect(screen.getAllByText(/Kill switch on/).length).toBeGreaterThan(0);
+    /* The page's own kill switch panel is gone (27 Dec 2026); the header
+       button carries the running countdown. */
     expect(document.querySelector('[data-tgx-kslabel]').textContent).toMatch(/^2h 59m|^3h 00m/);
   });
 
@@ -276,13 +277,12 @@ describe('R4 · switching accounts never shows the previous account', () => {
     // acc-2's trades never arrive: anything shown after the switch is stale.
     server.trades['acc-2'] = () => new Promise(() => {});
     mount('/dashboard/live');
-    await waitFor(() => expect(screen.getByText('You have a trade open')).toBeTruthy());
+    await waitFor(() => expect(screen.getAllByText(/BTCUSD/).length).toBeGreaterThan(0));
     await waitFor(() => expect(screen.getAllByText(/−\$42/).length).toBeGreaterThan(0));
 
     server.hold = new Promise(() => {}); // acc-2's live row is still on its way
     act(() => screen.getByText('switch-to-2').click());
 
-    expect(screen.queryByText('You have a trade open')).toBeNull();
     expect(screen.queryByText(/−\$42/)).toBeNull();
     expect(screen.queryByText(/BTCUSD/)).toBeNull();
   });

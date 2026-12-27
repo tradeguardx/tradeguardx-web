@@ -7,19 +7,13 @@ import { useGuard, useSelectedLiveRow } from '../context/GuardContext';
 import { useToast } from '../components/common/ToastProvider';
 import { FEED, agoLabel, feedOf } from '../lib/liveFeed';
 import { SkeletonValue } from '../components/dashboard/shell/DashboardSkeleton';
-import { useIsMobile } from '../hooks/useIsMobile';
 import { sessionOf, fmtMoney, splitDecimal, ruleConfig } from '../lib/session';
 import { computeRule } from '../components/dashboard/RuleStatusCards';
 import { stopCellFor } from '../lib/stopLoss';
-import { armLockout } from '../api/userApi';
-import LockDurationPicker from '../components/dashboard/shell/LockDurationPicker';
-import { durationLong, lockEndsAt } from '../lib/lockDuration';
-import { OpenTradeLockChoice, PendingLockPanel } from '../components/dashboard/shell/LockChoice';
-import { activePending } from '../lib/keptLock';
 import { setRuleLockDays } from '../api/tradingAccountsApi';
 import { RULE_GLYPH, ruleAccent } from '../components/dashboard/shell/icons';
 import { sx } from '../components/dashboard/shell/sx';
-import { dayLabel, formatRemaining, formatResumes, zoneLabel } from '../components/dashboard/shell/format';
+import { dayLabel, formatRemaining, zoneLabel } from '../components/dashboard/shell/format';
 import { getUserZone } from '../lib/userZone';
 import { RULE_LOCKS, ruleLockNow } from '../lib/guard';
 import { instrumentOf } from '../lib/labels';
@@ -118,7 +112,6 @@ export default function LiveGuardPage() {
     () => (Array.isArray(activity.trades) ? activity.trades.filter((x) => String(pick(x, 'status') || '').toUpperCase() === 'OPEN') : null),
     [activity.trades],
   );
-  const loadPositions = activity.refresh;
   const posOpen = (positions?.length ?? 0) > 0;
 
   /*
@@ -137,70 +130,10 @@ export default function LiveGuardPage() {
   // shared clock while a position is open (the only time age is judged).
   useEffect(() => (posOpen && !noLiveKey ? subscribeTick() : undefined), [posOpen, noLiveKey, subscribeTick]);
 
-  // ── kill switch (inline) ────────────────────────────────────────────
-  const [hours, setHours] = useState(3);
-  const [rlHelp, setRlHelp] = useState(false);
-  const [stage, setStage] = useState(0);
-  const [busy, setBusy] = useState(false);
-  const [blocked, setBlocked] = useState(false);
-  /* A half-finished arm (stage) or a POSITION_OPEN refusal (blocked) was
-     about the account it happened on. Switching starts the next one clean. */
-  const [controlsFor, setControlsFor] = useState(selectedTradingAccountId);
-  if (controlsFor !== selectedTradingAccountId) {
-    setControlsFor(selectedTradingAccountId);
-    setStage(0);
-    setBlocked(false);
-  }
-  const isMobile = useIsMobile();
-  /**
-   * Commitment controls are collapsed on a phone.
-   *
-   * They are two long explanations and seven buttons at the bottom of the
-   * screen this product tells you to keep open while trading — and they are
-   * deliberately things you do once, while calm, not things you check. Open by
-   * default they pushed everything else up and made the page feel like a
-   * settings screen.
-   *
-   * Collapsing them hides CONTROLS, never STATUS: an active lockout renders in
-   * its own section above this one, and stays there. null means "not chosen
-   * yet", so the default can depend on width without an effect.
-   */
-  const [controlsOpen, setControlsOpen] = useState(null);
+  // ── rule lock ───────────────────────────────────────────────────────
   const armed = g.guard === 'locked';
-  // Must come AFTER `armed` — reading it above its declaration is a temporal
-  // dead zone error that only shows at runtime, which is how it reached the
-  // smoke test rather than the build.
-  const showControls = controlsOpen ?? (armed || !isMobile);
-  // Lockout needs a key that can act — not rules. See canLockOutOf in guard.js.
+  // A freeze only means something once a key can act. See canLockOutOf in guard.js.
   const noEnforce = !armed && !g.canLockOut;
-  const ksGap = g.gap && g.gap.key !== 'alerts' && g.gap.key !== 'rules' ? g.gap : null;
-  const pendingLock = !armed ? activePending(g.pendingLock) : null;
-  // With a trade open the user chooses how the lock starts (LockChoice.jsx).
-  const openChoice = !armed && !noEnforce && !pendingLock && (blocked || posOpen);
-  const armable = !armed && !noEnforce && !pendingLock && !blocked && !posOpen;
-  const openSymbols = [...new Set((positions ?? []).map((x) => pick(x, 'symbol')).filter(Boolean))];
-  const arm = async (whenOpen) => {
-    setBusy(true);
-    try {
-      const res = await armLockout({ accessToken, tradingAccountId: selectedTradingAccountId, hours, whenOpen });
-      await refresh();
-      if (res?.status === 'pending') toast.success(`Kill switch on — ${durationLong(hours)}`, 'Your open trade stays. Any new trade is closed.');
-      else if (whenOpen === 'close_now') toast.success(`Locked out for ${durationLong(hours)}`, 'Closing your open positions now.');
-      else toast.success(`Locked out for ${durationLong(hours)}`, 'Orders placed anywhere in the meantime get closed on sight.');
-      setStage(0);
-      setBlocked(false);
-    } catch (err) {
-      const code = err?.details?.error?.code;
-      if (code === 'POSITION_OPEN') { setBlocked(true); setStage(0); loadPositions(); }
-      else toast.error('Could not start the lockout', err?.details?.error?.message || err?.message || 'Please try again.');
-    } finally { setBusy(false); }
-  };
-  const noEnforceBody = g.readOnly ? 'The key on this account is read-only, so we could not close anything the lockout was meant to stop.' : ksGap ? ksGap.body : 'Connect a key that can close positions and the lockout has something behind it.';
-  const noEnforceCta = g.readOnly ? 'Replace the key' : ksGap ? ksGap.cta : 'Connect a key';
-  const noEnforceTo = g.readOnly ? '/dashboard/connect' : ksGap ? ksGap.to : '/dashboard/connect';
-  const armedBody = g.readOnly
-    ? 'Clears on its own, then the account trades again. Rule and key changes are blocked so you cannot undo it — but the key here is read-only, so we cannot close anything you open in the meantime. This one holds because you decided it does.'
-    : 'Clears on its own, then the account trades again. Support can lift it early if something real happens — you cannot.';
   const manual = g.lockReason === 'manual';
   /**
    * Which rule locked you out, and why the clock reads what it does.
@@ -773,177 +706,58 @@ export default function LiveGuardPage() {
         </section>
       )}
 
-      {/* ── Commitment controls ───────────────────────────────────────── */}
-      <section style={sx('margin-bottom:18px;border:1px solid var(--line);border-radius:22px;background:var(--surface);box-shadow:var(--shadow-card);overflow:hidden')}>
-        {/* Title and chevron on one line, description beneath.
-            One wrapping flex row put the chevron next to the description at
-            phone width, where it read as a control belonging to that sentence
-            rather than to the section. */}
-        <div style={sx('padding:16px 20px;border-bottom:1px solid var(--line)')}>
-          <div style={sx('display:flex;align-items:center;gap:11px')}>
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--ink)" strokeWidth="1.8" strokeLinecap="round" style={{ flex: 'none' }}><path d="M12 3v7" /><path d="M6.4 6.8a8 8 0 1011.2 0" /></svg>
-            <h3 style={sx("flex:1;min-width:0;margin:0;font:600 16px/1.2 'Space Grotesk',sans-serif")}>Commitment controls</h3>
-            {/* A chevron, not a labelled pill. "Show" in a bordered button read
-                as the section's primary action, which it is not — the actions
-                are inside it. Same control as the one on Accounts, so a
-                collapsed section looks the same wherever you meet one. */}
-            <button
-              type="button"
-              onClick={() => setControlsOpen(!showControls)}
-              aria-expanded={showControls}
-              aria-label={showControls ? 'Hide commitment controls' : 'Show commitment controls'}
-              style={sx('flex:none;display:grid;place-items:center;width:32px;height:32px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink-3);cursor:pointer;transition:transform .18s ease', { transform: showControls ? 'rotate(180deg)' : 'none' })}
-            >
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M6 9l6 6 6-6" /></svg>
-            </button>
-          </div>
-          <p style={sx('margin:8px 0 0;font-size:11.5px;line-height:1.5;color:var(--ink-3)')}>{armed && !manual ? `${lockInfo ? 'A rule locked this account' : 'This account is locked'} — the details are below. These two controls are the ones you throw yourself.` : 'Separate from your rules. Both are switches you throw while calm, and neither has an undo.'}</p>
-        </div>
-        {showControls && (
-        <div className="tgx-cells" style={sx('display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))')}>
-
-          <div style={sx('padding:19px 20px;display:flex;flex-direction:column')}>
-            <div style={sx('display:flex;align-items:center;gap:9px;margin-bottom:5px')}>
-              <span style={sx('width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:var(--red-tint);color:var(--red)')}>
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round"><path d="M12 4v7" /><path d="M6.8 7.4a7.4 7.4 0 1010.4 0" /></svg>
-              </span>
-              {/* A rule-armed lockout renders in this panel too. Calling it
-                  "Manual killswitch" while it is showing a lock the engine
-                  armed is how a user ends up asking why THEY set 7 hours. */}
-              <h4 style={sx("margin:0;font:600 14.5px/1.2 'Space Grotesk',sans-serif")}>{armed && !manual ? (lockInfo ? 'Locked by a rule' : 'Locked') : 'Manual killswitch'}</h4>
+      {/* ── Rule lock ─────────────────────────────────────────────────────
+          The manual kill switch used to sit here as a second column; the
+          header button opens the same picker on every page, so it went
+          (owner, 27 Dec 2026). What is left is one row: what it is and what
+          it is set to on the left, a segmented switch on the right. */}
+      <section className="rl-card" style={sx('position:relative;margin-bottom:18px;border:1px solid var(--line);border-radius:22px;background:radial-gradient(70% 140% at 0% 0%, var(--mint-tint), transparent 55%), var(--surface);box-shadow:var(--shadow-card);overflow:hidden;padding:20px 22px')}>
+        <div className="rl-row" style={sx('display:flex;align-items:center;gap:24px;flex-wrap:wrap')}>
+          <div style={sx('flex:1 1 300px;min-width:0;display:flex;gap:14px;align-items:flex-start')}>
+            <span style={sx('flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;color:#fff;background:linear-gradient(150deg, color-mix(in srgb, var(--mint-solid) 75%, #fff), var(--mint-solid));box-shadow:0 8px 18px -8px var(--mint-solid), inset 0 1px 0 rgba(255,255,255,.35)')}>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M6 11V8.4a6 6 0 1112 0V11" /><path d="M5 11h14v9H5z" /></svg>
+            </span>
+            <div style={sx('min-width:0')}>
+              <div style={sx('display:flex;align-items:center;gap:9px;flex-wrap:wrap')}>
+                <h3 style={sx("margin:0;font:600 16px/1.2 'Space Grotesk',sans-serif")}>Rule lock</h3>
+                {rlLocked && <span style={sx('display:inline-flex;align-items:center;gap:6px;padding:3px 9px 3px 7px;border-radius:999px;background:var(--mint-tint);color:var(--mint);font-size:11.5px;font-weight:700')}><span style={sx('width:6px;height:6px;border-radius:50%;background:var(--mint-solid)')} />Rules frozen</span>}
+              </div>
+              <p style={sx('margin:5px 0 0;font-size:13px;line-height:1.5;color:var(--ink-3)')}>Freezes your rules so they can&rsquo;t be edited, loosened or tightened, until it ends.</p>
+              <div style={sx('margin-top:8px;font-size:13px;line-height:1.5;color:var(--ink-2)')}>
+                {rlLocked
+                  ? <>Frozen <strong style={sx('color:var(--ink);font-weight:700;font-variant-numeric:tabular-nums')}>{rl?.mode === 'day' && rl?.lockedUntil ? `until ${dayAt(rl.lockedUntil)} at ${clockAt(rl.lockedUntil)}` : rl?.lockedUntil ? `for ${formatRemaining(new Date(rl.lockedUntil).getTime() - now)} more` : `for ${rl?.days} days`}</strong>. Only <a href="mailto:support@tradeguardx.com">support</a> can end it early.</>
+                  : noEnforce
+                    ? <>Nothing to lock yet: finish setup and switch rules on first.</>
+                    : rlSettling
+                      ? <><strong style={sx('color:var(--amber);font-weight:700;font-variant-numeric:tabular-nums')}>{formatRemaining(Date.parse(rl.locksAt) - now)}</strong> left to change it, then your rules freeze for {rl.days} days.</>
+                      : rlPick === (rl?.days ?? 0)
+                        ? (rlPick === 0 ? <>Now: rules hold <strong style={sx('color:var(--ink);font-weight:700')}>from your first trade until the daily reset</strong>.</> : <>Now: rules lock for <strong style={sx('color:var(--ink);font-weight:700')}>{rlPick} days</strong> after you save.</>)
+                        : <>Save to {rlPick === 0 ? 'use the daily setting' : <>lock your rules for <strong style={sx('color:var(--ink);font-weight:700')}>{rlPick} days</strong></>}.</>}
+              </div>
             </div>
-            {!armed && !pendingLock && (
-              <p style={sx('margin:0 0 13px;font-size:12.5px;line-height:1.55;color:var(--ink-2)')}>Lock yourself out of this account for a window you choose. <strong style={sx('color:var(--ink);font-weight:700')}>You can&rsquo;t call it off yourself</strong> — there is no off button, only the clock. Support can lift it if something real happens.</p>
-            )}
-
-            {noEnforce && (
-              <div style={sx('padding:13px 14px;border:1px solid var(--amber-line);border-radius:11px;background:var(--amber-tint)')}>
-                <div style={sx('font-size:12.5px;font-weight:700;color:var(--amber)')}>Nothing could enforce a lockout yet</div>
-                <p style={sx('margin:5px 0 10px;font-size:12.5px;line-height:1.55;color:var(--ink-2)')}>{noEnforceBody} A lockout you can walk around is not a commitment, so we would rather not offer it here.</p>
-                <button type="button" onClick={() => navigate(noEnforceTo)} style={sx('padding:7px 11px;border:1px solid var(--line-strong);border-radius:8px;background:var(--surface);color:var(--ink);font-size:12px;font-weight:700')}>{noEnforceCta}</button>
-              </div>
-            )}
-
-            {pendingLock && <PendingLockPanel pending={pendingLock} />}
-
-            {openChoice && (
-              <div style={sx('margin-top:auto')}>
-                <OpenTradeLockChoice symbols={openSymbols} hours={hours} setHours={setHours} busy={busy} onArm={arm} />
-              </div>
-            )}
-
-            {armable && (
-              <div style={sx('margin-top:auto')}>
-                <div style={sx('display:flex;align-items:center;min-height:15px;margin-bottom:11px')}>
-                  <span style={sx("font:700 10.5px/1 Manrope,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-faint)")}>Lock duration</span>
-                </div>
-                <div style={sx('margin-bottom:14px')}>
-                  <LockDurationPicker hours={hours} setHours={setHours} disabled={stage === 1} />
-                </div>
-                {stage === 0 && <button type="button" className="ks-arm" onClick={() => setStage(1)} style={sx('width:100%;padding:11px;border:1px solid var(--red-line);border-radius:10px;background:var(--red-tint);color:var(--red);font-size:13px;font-weight:700')}>Arm the lockout</button>}
-                {stage === 1 && (
-                  <div style={sx('padding:13px 14px;border:1px solid var(--red-line);border-radius:11px;background:var(--red-tint)')}>
-                    <div style={sx('font-size:12.5px;font-weight:700;color:var(--red)')}>Read this before you confirm</div>
-                    <p style={sx('margin:5px 0 11px;font-size:12.5px;line-height:1.5;color:var(--ink-2)')}>You will not be able to trade this account for {durationLong(hours)}, until {formatResumes(lockEndsAt(hours))}. There is no cancel. Orders placed anywhere in the meantime get closed on sight.</p>
-                    <div style={sx('display:flex;gap:8px')}>
-                      <button type="button" disabled={busy} onClick={() => arm()} style={sx('flex:1;padding:10px;border:1px solid var(--red-solid);border-radius:9px;background:var(--red-solid);color:#fff;font-size:12.5px;font-weight:700')}>{busy ? 'Arming…' : `Lock me out for ${durationLong(hours)}`}</button>
-                      <button type="button" disabled={busy} onClick={() => setStage(0)} style={sx('padding:10px 13px;border:1px solid var(--line-strong);border-radius:9px;background:var(--surface);color:var(--ink-2);font-size:12.5px;font-weight:600')}>Back</button>
-                    </div>
-                  </div>
-                )}
-              </div>
-            )}
-
-            {armed && lockInfo && (
-              <p style={sx('margin:0 0 13px;font-size:12.5px;line-height:1.55;color:var(--ink-2)')}>{lockInfo.why}</p>
-            )}
-
-            {armed && (
-              <div style={sx('padding:16px 17px;border:1px solid var(--red-line);border-radius:12px;background:var(--red-tint)')}>
-                <div style={sx('display:flex;align-items:center;gap:8px')}>
-                  <span style={sx('width:7px;height:7px;border-radius:50%;background:var(--red-solid);animation:tgxPulse 2s ease-in-out infinite')} />
-                  <span style={sx('font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--red);font-weight:700')}>{manual ? 'Manual lockout' : lockInfo ? lockInfo.name : 'Lockout'}</span>
-                </div>
-                {/* No second clock here. The countdown is the big one at the top of
-                    this page; this card says what holds the lock and until when. */}
-                <div style={sx("margin-top:10px;font:600 17px/1.3 'Space Grotesk',sans-serif;letter-spacing:-.015em;color:var(--ink)")}>
-                  Until {dayAt(g.lockUntil)} at <span style={sx('font-variant-numeric:tabular-nums')}>{clockAt(g.lockUntil)}</span>
-                </div>
-                <div style={sx('margin-top:5px;font-size:12.5px;line-height:1.5;color:var(--ink-2)')}>
-                  {manual ? 'You started this lock. It cannot be ended early.' : lockInfo?.daily ? 'It lifts at your daily reset. There is no early exit.' : 'There is no early exit.'}
-                </div>
-                {!lockInfo && <p style={sx('margin:11px 0 0;padding-top:11px;border-top:1px solid var(--red-line);font-size:12.5px;line-height:1.5;color:var(--ink-2)')}>{armedBody}</p>}
-              </div>
-            )}
           </div>
 
-          <div style={sx('padding:19px 20px;display:flex;flex-direction:column')}>
-            <div style={sx('display:flex;align-items:center;gap:9px;margin-bottom:5px')}>
-              <span style={sx('width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:var(--mint-tint);color:var(--mint)')}>
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round"><path d="M6 11V8.4a6 6 0 1112 0V11" /><path d="M5 11h14v9H5z" /></svg>
-              </span>
-              <h4 style={sx("margin:0;font:600 14.5px/1.2 'Space Grotesk',sans-serif")}>Rule lock</h4>
+          {!rlLocked && !noEnforce && (
+            <div className="rl-controls" style={sx('flex:0 1 auto;display:flex;flex-direction:column;align-items:flex-end;gap:9px')}>
+              <div className="rl-seg" role="radiogroup" aria-label="Rule lock window" style={sx('display:flex;padding:4px;gap:4px;border-radius:14px;background:var(--surface-2);border:1px solid var(--line);box-shadow:inset 0 1px 2px rgba(15,23,42,.06)')}>
+                {[0, 3, 7, 30].map((d) => {
+                  const on = rlPick === d;
+                  return (
+                    <button key={d} type="button" role="radio" aria-checked={on} onClick={() => setPick(d)} className="rl-seg-btn"
+                      style={sx('position:relative;min-width:76px;padding:9px 14px;border:0;border-radius:10px;font-size:13.5px;font-weight:700;cursor:pointer;transition:background .15s ease,color .15s ease,box-shadow .15s ease;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px',
+                        on ? { background: 'var(--ink)', color: 'var(--surface)', boxShadow: '0 6px 14px -8px rgba(15,23,42,.6)' } : { background: 'transparent', color: 'var(--ink-2)' })}>
+                      <span>{d === 0 ? 'Off' : `${d} days`}</span>
+                      {d === 0 && <span style={sx('font-size:9.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;opacity:.65')}>default</span>}
+                    </button>
+                  );
+                })}
+              </div>
+                {rlPick !== (rl?.days ?? 0) && (
+                  <button type="button" className="rl-arm" disabled={rlBusy} onClick={applyLock} style={sx('padding:8px 14px;border:0;border-radius:10px;background:var(--mint-solid);color:var(--on-mint);font-size:12.5px;font-weight:800;box-shadow:0 8px 18px -10px var(--mint-solid);cursor:pointer')}>{rlBusy ? 'Saving…' : rlPick === 0 ? 'Use the daily setting' : `Lock for ${rlPick} days`}</button>
+                )}
             </div>
-            <p style={sx('margin:0 0 13px;font-size:12.5px;line-height:1.55;color:var(--ink-2)')}>Freezes your rules so they can&rsquo;t be edited, loosened or tightened, until it ends.</p>
-
-            {rlLocked && (
-              <div style={sx('padding:16px 17px;border:1px solid var(--mint-line);border-radius:12px;background:var(--mint-tint)')}>
-                {/* Same build as the lock box beside it: label row with a dot,
-                    one headline size, one body size. They sat side by side
-                    with different type (17px against 22px). */}
-                <div style={sx('display:flex;align-items:center;gap:8px')}>
-                  <span style={sx('width:7px;height:7px;border-radius:50%;background:var(--mint-solid)')} />
-                  <span style={sx('font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mint);font-weight:700')}>Rules frozen</span>
-                </div>
-                {/* A day lock ends with the day, and the page's one countdown is
-                    already at the top: here it is a time, not a third clock. */}
-                <div style={sx("margin-top:10px;font:600 17px/1.3 'Space Grotesk',sans-serif;letter-spacing:-.015em;color:var(--ink);font-variant-numeric:tabular-nums")}>{rl?.mode === 'day' && rl?.lockedUntil ? `Until ${dayAt(rl.lockedUntil)} at ${clockAt(rl.lockedUntil)}` : rl?.lockedUntil ? formatRemaining(new Date(rl.lockedUntil).getTime() - now) : `${rl?.days} days`}</div>
-                <p style={sx('margin:5px 0 0;font-size:12.5px;line-height:1.5;color:var(--ink-2)')}>{rl?.mode === 'day' ? 'It lifts at your daily reset.' : `Armed for ${rl?.days} days.`} Only <a href="mailto:support@tradeguardx.com">support</a> can end it early.</p>
-              </div>
-            )}
-
-            {!rlLocked && noEnforce && (
-              <div style={sx('padding:13px 14px;border:1px solid var(--line);border-radius:11px;background:var(--surface-2)')}>
-                <div style={sx('font-size:12.5px;font-weight:700')}>No rules to lock yet</div>
-                <p style={sx('margin:5px 0 0;font-size:12.5px;line-height:1.55;color:var(--ink-2)')}>A freeze window only means something once rules are switched on and something can enforce them. Finish setup and this becomes your commitment.</p>
-              </div>
-            )}
-
-            {!rlLocked && !noEnforce && (
-              <div style={sx('margin-top:auto')}>
-                {rlSettling && (
-                  <div style={sx('display:flex;align-items:center;gap:12px;padding:11px 13px;margin-bottom:12px;border:1px solid var(--amber-line);border-radius:10px;background:var(--amber-tint)')}>
-                    <span style={sx("flex:none;font:700 20px/1 'Space Grotesk',sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.02em;color:var(--amber)")}>{formatRemaining(Date.parse(rl.locksAt) - now)}</span>
-                    <span style={sx('font-size:12px;line-height:1.5;color:var(--ink-2)')}><strong style={sx('color:var(--amber);font-weight:700')}>Setup window running.</strong> You can still change the length now; when it closes your active rules freeze for {rl.days} days.</span>
-                  </div>
-                )}
-                <div style={sx('display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:15px;margin-bottom:10px')}>
-                  <span style={sx("font:700 10.5px/1 Manrope,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-faint)")}>Choose your commitment</span>
-                  <button type="button" onClick={() => setRlHelp((v) => !v)} aria-expanded={rlHelp} aria-controls="rl-help" style={sx('display:inline-flex;align-items:center;gap:6px;padding:0;border:0;background:none;font-size:11.5px;font-weight:600;color:var(--ink-3)')}>
-                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z" /><circle cx="12" cy="12" r="2.6" /></svg>
-                    {rlHelp ? 'Hide' : 'What each option means'}
-                  </button>
-                </div>
-                <div style={sx('display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:4px')} aria-hidden>
-                  {[0, 3, 7, 30].map((d) => <span key={d} style={sx("text-align:center;font:700 10.5px/1 Manrope,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-faint);min-height:9px")}>{d === 7 ? 'Default' : ''}</span>)}
-                </div>
-                <div style={sx('display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px')} role="radiogroup" aria-label="Rule lock window">
-                  {[0, 3, 7, 30].map((d) => <button key={d} type="button" role="radio" aria-checked={rlPick === d} onClick={() => setPick(d)} style={sx(rlPick === d ? DAY_ON : DAY_OFF)}>{d === 0 ? 'Off' : `${d}d`}</button>)}
-                </div>
-                {rlHelp && (
-                  <div id="rl-help" style={sx('display:grid;gap:7px;margin-bottom:13px;padding:11px 12px;border:1px solid var(--line);border-radius:9px;background:var(--surface-2);animation:tgxDrawer .16s ease-out')}>
-                    {[['Off', 'Editable until your first trade of the day. After that they hold until the daily reset.'], ['3 days', 'Active rules lock for three days.'], ['7 days', 'Active rules lock for a week. This is the default.'], ['30 days', 'Active rules lock for a month.']].map(([k, v]) => (
-                      <div key={k} style={sx('display:flex;gap:9px;font-size:12px;line-height:1.5;color:var(--ink-3)')}><span style={sx('flex:none;width:48px;font-weight:700;color:var(--ink-2)')}>{k}</span><span>{v}</span></div>
-                    ))}
-                    <p style={sx('margin:4px 0 0;padding-top:9px;border-top:1px solid var(--line);font-size:12px;color:var(--ink-2);line-height:1.5')}>{rlPick === 0 ? 'Off does not mean always editable. Rules stay editable until your first trade of the day — after that they hold until the next daily reset.' : `Active rules lock for ${rlPick} days. You cannot shorten the window once it is running, and you cannot edit a rule until it expires.`}</p>
-                  </div>
-                )}
-                <button type="button" className="rl-arm" disabled={rlBusy || rlPick === (rl?.days ?? 0)} onClick={applyLock} style={sx('width:100%;padding:11px;border:1px solid var(--mint-line);border-radius:10px;background:var(--mint-tint);color:var(--mint);font-size:13px;font-weight:700')}>{rlBusy ? 'Saving…' : rlPick === 0 ? 'Use the daily setting' : `Lock active rules for ${rlPick} days`}</button>
-              </div>
-            )}
-          </div>
+          )}
         </div>
-        )}
       </section>
 
       {/* ── Open positions ────────────────────────────────────────────── */}

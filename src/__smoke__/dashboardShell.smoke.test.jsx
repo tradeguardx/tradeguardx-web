@@ -143,12 +143,14 @@ describe('dashboard shell', () => {
     if (strip) expect(list.compareDocumentPosition(strip) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
-  it('renders Live guard with the limit scale and commitment controls', async () => {
+  it('renders Live guard with the limit scale and the rule lock', async () => {
     mount('/dashboard/live');
     await waitFor(() => expect(screen.getByText(/loss limit — guard closes everything/)).toBeTruthy());
     expect(screen.getByText('Rule panel')).toBeTruthy();
-    expect(screen.getByText('Commitment controls')).toBeTruthy();
-    expect(screen.getByText('Manual killswitch')).toBeTruthy();
+    /* The manual kill switch lives in the header now; this page keeps the
+       rule lock only (27 Dec 2026). */
+    expect(screen.getByText('Rule lock')).toBeTruthy();
+    expect(screen.queryByText('Manual killswitch')).toBeNull();
     expect(screen.getByText('Rule lock')).toBeTruthy();
     // No placeholder for a chart that cannot arrive: nothing persists an
     // intraday equity series, so the slot and its time axis stay absent
