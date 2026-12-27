@@ -38,6 +38,13 @@ const VENUE_VIDEOS = {
     title: 'Watch: connect Shark Exchange to the kill switch',
     subtitle: 'Creating the API key, whitelisting the IP, ticking Trade Futures and connecting, in about two minutes.',
   },
+  // "How to Set Up a Kill Switch on Delta Exchange (Step by Step)", 27 Dec
+  // 2026 (owner). Delta sign-in, no API key.
+  delta: {
+    id: 'k7eBGvtHawI',
+    title: 'Watch: connect Delta Exchange to the kill switch',
+    subtitle: 'Signing in with Delta, your discipline score, setting your rules and switching the guard on, in under two minutes.',
+  },
   // "How to Connect Bybit to a Kill Switch (3-Minute Setup)", 25 Nov 2026.
   bybit: {
     id: 'FdQR_jIIA7I',
@@ -92,7 +99,7 @@ const venueKey = (slug) => {
   return Object.keys(VENUE_VIDEOS).find((k) => s === k || s.startsWith(`${k}-`) || s.startsWith(`${k}_`)) ?? null;
 };
 
-/** The venue's own walkthrough, or null when it has none (no Delta stand-in). */
+/** The venue's own walkthrough, or null when it has none. */
 export function ownVideoFor(venueSlug) {
   const k = venueKey(venueSlug);
   return k ? VENUE_VIDEOS[k] : null;
@@ -103,14 +110,7 @@ export function ownVideoFor(venueSlug) {
  * exchange that has no proper video yet, never on public pages or /tutorials.
  */
 const DASH_ONLY_VIDEOS = {
-  // "Delta Exchange ko Kill Switch se kaise connect karein? 2-min setup", a
-  // Hindi Short. Replace once the full Delta video is recorded.
-  delta: {
-    id: 'OGmoEeUr3Hc',
-    short: true,
-    title: 'Watch: connect Delta Exchange to the kill switch',
-    subtitle: 'Creating the Delta API key with Trading on, whitelisting our IP and connecting, in under two minutes.',
-  },
+  // Delta has its own video now (VENUE_VIDEOS, 27 Dec 2026).
 };
 
 /** For the dashboard: the venue's own video, else its dashboard-only stop-gap. */

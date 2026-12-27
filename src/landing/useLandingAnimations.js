@@ -130,6 +130,7 @@ export function useLandingAnimations(refs) {
 
     qAll('a[href^="#"]').forEach((a) => {
       const onClick = (e) => {
+        if (e.defaultPrevented) return; // e.g. the India hero video popup took the click
         const id = a.getAttribute('href');
         if (id.length < 2) return;
         const target = document.querySelector(`.tgx-home ${id}`) || document.querySelector(id);

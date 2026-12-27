@@ -150,19 +150,22 @@ export const LESSONS = [
     ],
   },  {
     key: 'delta', section: 'connect', venue: 'delta',
+    notes: [
+      'Use a laptop or desktop.',
+      'There is no API key to make. You sign in on Delta\u2019s own page, and TradeGuardX cannot withdraw your money.',
+    ],
+    chapters: [[0, 'Connect Delta Exchange'], [16, 'Confirm'], [29, 'Your discipline score'], [40, 'Set your rules'], [57, 'Your guard is on'], [69, 'Loss limit and kill switch']],
     title: 'How to connect Delta Exchange',
-    seoTitle: 'How to create an API key on Delta Exchange India and connect a kill switch',
-    desc: 'The new video is on its way. Until then, the steps below and the written guide cover everything.',
-    // Stop-gap, DASHBOARD ONLY (owner, 25 Nov 2026): a 101 s Hindi Short until
-    // the proper Delta video is recorded. Deliberately not `video`, so it stays
-    // out of /tutorials, the sitemap, VideoObject and the public guide pages.
-    dashVideo: { id: 'OGmoEeUr3Hc', seconds: 101, short: true },
+    seoTitle: 'How to set up a kill switch on Delta Exchange India (step by step)',
+    desc: 'Sign in with Delta, see your discipline score, set your rules and switch the guard on. No API key, in under two minutes.',
+    // "How to Set Up a Kill Switch on Delta Exchange (Step by Step)", 27 Dec
+    // 2026 (owner); replaces the dashboard-only Hindi Short OGmoEeUr3Hc.
+    video: { id: 'k7eBGvtHawI', seconds: 97, uploaded: '2026-12-27' },
     guide: '/exchanges/delta/api-key',
     steps: [
-      STEP_OPEN('Delta Exchange'),
-      'On Delta, create an API key and tick Trading. Read Data stays on, and there is no withdrawal option.',
-      'Whitelist our IP on the key. Delta requires it for Trading keys.',
-      'Paste the API key and secret into TradeGuardX.',
+      'In TradeGuardX, choose Delta Exchange and press Connect.',
+      'Sign in on Delta\u2019s own page and confirm. There is no API key to make.',
+      'See your discipline score from your recent trades.',
       STEP_RULES,
     ],
   },  {

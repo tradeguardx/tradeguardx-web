@@ -19,10 +19,9 @@ describe('which video a guide plays', () => {
   });
 
   it('falls back to the general walkthrough for a venue without one', () => {
-    // Delta's guide IS the general walkthrough, and CoinDCX has no video of
-    // its own yet — the fallback is the right introduction to the product
-    // even when it is not the right screencast.
-    expect(videoFor('delta').id).toBe(DEMO_VIDEO_ID);
+    // CoinDCX has no video of its own yet — the fallback is the right
+    // introduction to the product even when it is not the right screencast.
+    expect(videoFor('delta').id).toBe('k7eBGvtHawI');
     expect(videoFor('coindcx').id).toBe(DEMO_VIDEO_ID);
     expect(videoFor(undefined).id).toBe(DEMO_VIDEO_ID);
     expect(videoFor('nonsense').id).toBe(DEMO_VIDEO_ID);
@@ -32,7 +31,7 @@ describe('which video a guide plays', () => {
     expect(videoFor('Shark').id).toBe('VtfAydIu_FQ');
     expect(videoFor('exness').id).toBe('mCfyRweWofY');
     expect(ownVideoFor('exness').id).toBe('mCfyRweWofY');
-    expect(ownVideoFor('delta')).toBeNull();
+    expect(ownVideoFor('delta').id).toBe('k7eBGvtHawI');
     expect(ownVideoFor('shark-exchange').id).toBe('VtfAydIu_FQ');
     expect(ownVideoFor('sharkfin')).toBeNull();
   });

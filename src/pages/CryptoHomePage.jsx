@@ -12,6 +12,9 @@ import { useLandingAnimations } from '../landing/useLandingAnimations';
 import { regionMarkup } from '../lib/venueRegions';
 import { MT_BROKERS_HEADLINE, exnessAndHtml, exnessCardHtml, exnessChipHtml, heroBrokerChipsHtml, heroMoreHtml } from '../lib/mtBrokers';
 import MtBrokerShowcase from '../components/landing/MtBrokerShowcase';
+import { VideoLightbox } from '../components/common/WatchDemoCard';
+import { ownVideoFor } from '../lib/demoVideo';
+import { trackCtaClick } from '../lib/analytics';
 import '../landing/tgx.scoped.css';
 import rawBodyA from '../landing/tgx-body-a.html?raw';
 import rawBodyB from '../landing/tgx-body-b.html?raw';
@@ -210,6 +213,25 @@ function CryptoHomeBody({ variant }) {
    * country's brokers in the row, a moving strip read as "floating".
    */
 
+  /*
+   * India hero "See how it works" (owner, 27 Dec 2026): plays the Delta setup
+   * video in the popup instead of scrolling. Elsewhere the link keeps jumping
+   * to the MetaTrader video under the hero.
+   */
+  const [heroVideoOpen, setHeroVideoOpen] = useState(false);
+  useEffect(() => {
+    const link = aRef.current?.querySelector('.hero-watch');
+    if (!link || region !== 'in') return undefined;
+    const onClick = (e) => {
+      e.preventDefault();
+      try { trackCtaClick('home_hero_see_how_it_works'); } catch { /* best-effort */ }
+      setHeroVideoOpen(true);
+    };
+    // Capture: runs before the landing smooth-scroll handler, which skips a handled click.
+    link.addEventListener('click', onClick, true);
+    return () => link.removeEventListener('click', onClick, true);
+  }, [region, heroHtml]);
+
   useLandingAnimations([aRef, a2Ref, a3Ref, bRef, bTailRef]);
 
   // The raw HTML is written in rupees; rewrite it for the visitor's band.
@@ -231,6 +253,7 @@ function CryptoHomeBody({ variant }) {
   return (
     <>
       {heroDemoNode && createPortal(<HeroLiveDemo />, heroDemoNode)}
+      {heroVideoOpen && <VideoLightbox video={ownVideoFor('delta')} onClose={() => setHeroVideoOpen(false)} />}
       {/* Flat background: base colour and depth glows, no stars. */}
       <div className="landing-bg" aria-hidden />
 
