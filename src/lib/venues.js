@@ -646,7 +646,8 @@ const VENUES = {
     mobilePath: null,
     createSteps: [],
     taxCentre: false,
-    beta: true,
+    // Out of beta (owner, 27 Dec 2026).
+    beta: false,
   },
 };
 
