@@ -12,6 +12,7 @@ const NAMES = {
   'risk-per-trade': 'Risk per trade',
   'close-after-losses': 'Break after losses in a row',
   'position-exit': 'Combined SL & TP',
+  'trading-hours': 'Trading hours',
   'max-total-loss': 'Max drawdown lock',
   'stop-loss-alert': 'Stop-loss alert',
   'minimum-hold': 'Minimum hold time',

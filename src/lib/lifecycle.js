@@ -704,6 +704,7 @@ const RULE_NAMES = {
   'risk-per-trade': 'Risk per trade',
   'max-trades-day': 'Max trades per day',
   'position-exit': 'Combined SL & TP',
+  'trading-hours': 'Trading hours',
   'max-total-loss': 'Max total loss',
   'daily-target': 'Daily target',
   'daily-profit-target': 'Daily target',

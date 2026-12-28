@@ -25,6 +25,7 @@ import { fieldLabel, OUTCOMES, ruleOutcome, trailingState } from '../../lib/rule
 import { ExitTrailForm, ExitTrailPreview, ProfitLockPreview, ProfitTargetForm } from './TrailForm';
 import RuleSentenceForm from './RuleSentenceForm';
 import { ruleSentences } from '../../lib/ruleSentences';
+import { tradingHoursError, tradingHoursText } from '../../lib/tradingHours';
 
 /**
  * Rules — transcribed from the reference (lines 1010–1176) and the Rules &
@@ -211,6 +212,7 @@ const SUMMARY_FORMATTERS = {
     v.hardLossCount == null
       ? `${v.consecutiveLosses} losses in a row → ${v.cooldownHours}h break, every time`
       : `${v.consecutiveLosses} losses in a row → ${v.cooldownHours}h break · ${v.hardLossCount} in a row → ${v.hardCooldownHours}h lock`,
+  'trading-hours': (v) => `A trade opened outside ${tradingHoursText(v)} → closed straight away`,
   'stop-loss-alert': (v) => `A trade has no stop-loss after ${v.alertDelaySeconds}s → alert`,
   hedging: (v) => (v.enabled ? 'blocks opposite-direction trades' : 'off'),
   stacking: (v) => `max ${v.maxPositions} open positions`,
@@ -443,6 +445,10 @@ function RuleRow({ rule, accessToken, tradingAccountId, isRetail, onSaved, coole
     if ((rule.templateSlug ?? rule.id) === 'position-exit') {
       const check = exitTrailSettings(configFromValues());
       if (check?.error) { toast.error('Check the amounts', check.error); return; }
+    }
+    if ((rule.templateSlug ?? rule.id) === 'trading-hours') {
+      const why = tradingHoursError(configFromValues());
+      if (why) { toast.error('Check your trading hours', why); return; }
     }
     // A blank limit is a rule that is on and stops nothing (the engine skips it).
     if ((rule.templateSlug ?? rule.id) === 'risk-per-trade') {

@@ -26,6 +26,7 @@ export function ruleOutcome(slug, cfg = {}) {
     case 'daily-profit-target':
       return 'lock';
     case 'position-exit':
+    case 'trading-hours':
       return 'close';
     case 'risk-per-trade':
       return cfg.onBreach === 'alert' ? 'alert' : 'close';

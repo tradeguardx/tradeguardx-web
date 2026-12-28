@@ -15,7 +15,7 @@
  */
 import { fmtMoney } from './session';
 import { riskIsFlat } from './riskMode';
-import { tradeStatusOf } from './tradeStatus';
+import { outsideHours, tradeStatusOf } from './tradeStatus';
 
 const LOCK_TYPES = new Set([
   'daily_loss_exceeded',
@@ -46,6 +46,7 @@ export function whyOf(status, trade, { currency = 'USD' } = {}) {
   const money = (v) => fmtMoney(v, currency);
   switch (status?.key) {
     case 'blocked':
+      if (outsideHours(trade, status?.breach)) return `You opened this outside your trading hours${c.tradingHours ? ` (${c.tradingHours})` : ''}, so it was closed straight away. It does not count as a trade, and your account is not locked.`;
       return 'You opened this while the account was locked, so it was closed straight away. It does not count as a trade.';
     case 'risk':
       // A flat limit (23 Dec 2026): the engine reports the amount, not a percentage.

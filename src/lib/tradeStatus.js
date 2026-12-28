@@ -81,6 +81,10 @@ export const STATUS = {
 
 const PRIORITY = ['blocked', 'notBlocked', 'untracked', 'kill', 'exit', 'notClosed', 'risk', 'triggered', 'target', 'alert', 'clean'];
 
+/** Closed by the Trading hours rule (no lock): the journal row or its alert says so. */
+export const outsideHours = (trade, breach) =>
+  trade?.metadata?.blockedReason === 'trading_hours' || breach?.breachType === 'trade_closed_outside_hours' || breach?.context?.outsideHours === true;
+
 /** Combined SL & TP: account-level, no lock. */
 const EXIT_FACE = {
   position_exit_loss: { label: 'Closed by Combined SL', tone: 'red' },
@@ -122,6 +126,7 @@ const LOCK_NAME = {
   daily_loss: 'Daily loss limit',
   consecutive_losses: 'Losing streak',
   max_trades_day: 'Max trades reached',
+  trading_hours: 'Trading hours',
   daily_target: 'Profit target',
   profit_lock: 'Profit lock',
   manual_lock: 'Your lock',
@@ -185,7 +190,7 @@ export function tradeStatusOf(trade, breaches = [], { pnl = null, unenforced = f
 
     // Per-trade breaches name the trade.
     if (uid && uidOf(b) === uid) {
-      if (type === 'trade_blocked_cooldown') {
+      if (type === 'trade_blocked_cooldown' || type === 'trade_closed_outside_hours') {
         if (found.has('blocked')) found.set('blocked', { breach: b });
       } else if (type === 'trade_not_blocked') {
         found.delete('blocked');
@@ -238,9 +243,9 @@ export function tradeStatusOf(trade, breaches = [], { pnl = null, unenforced = f
     return {
       key: k,
       ...STATUS[k],
-      label: k === 'alert' && found.get(k).text ? found.get(k).text : (k === 'exit' && EXIT_FACE[breach?.breachType]?.label) || STATUS[k].label,
+      label: k === 'alert' && found.get(k).text ? found.get(k).text : (k === 'blocked' && outsideHours(trade, breach) && 'Closed: outside trading hours') || (k === 'exit' && EXIT_FACE[breach?.breachType]?.label) || STATUS[k].label,
       tone: (k === 'exit' && EXIT_FACE[breach?.breachType]?.tone) || STATUS[k].tone,
-      hint: k === 'kill' && found.get(k).text ? found.get(k).text : STATUS[k].hint,
+      hint: k === 'kill' && found.get(k).text ? found.get(k).text : k === 'blocked' && outsideHours(trade, breach) ? 'Opened outside your trading hours and closed on sight. It does not count as a trade.' : STATUS[k].hint,
       detail: detailOf(k, trade, breach),
       breach,
     };

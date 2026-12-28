@@ -57,6 +57,12 @@ export const RULE_SENTENCES = {
   }),
 };
 
+/** Added after the map so the file reads in the order the rules are listed. */
+RULE_SENTENCES['trading-hours'] = () => ({
+  lines: [['I trade from', f('tradeFrom'), 'to', f('tradeTo')], ['On', f('tradeDays')]],
+  note: 'A trade opened outside these hours or days is closed straight away. Trades opened inside them keep running. Times are in your own timezone; leave both empty to trade all day.',
+});
+
 /** The sentences for a rule, or null when it has none (it keeps the boxes). */
 export function ruleSentences(slug, values = {}) {
   const make = RULE_SENTENCES[slug];

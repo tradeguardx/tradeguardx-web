@@ -1,4 +1,5 @@
 import { sx } from './shell/sx';
+import { DAYS, daysOf, daysText } from '../../lib/tradingHours';
 
 /**
  * A rule's settings as sentences (lib/ruleSentences.js). Reading: the values
@@ -25,6 +26,8 @@ function shown(field, value, sym, token) {
   const bare = token.bare;
   if (field.type === 'select') return token.labels?.[value] ?? (field.options || []).find((o) => o.value === value)?.label ?? '—';
   if (field.type === 'toggle') return value ? 'On' : 'Off';
+  if (field.type === 'days') return daysText(value);
+  if (field.type === 'time') return value ? String(value) : 'any time';
   if (value === '' || value == null) return null;
   const pre = field.prefix === '$' ? sym : field.prefix;
   const n = Number(value);
@@ -51,6 +54,32 @@ function Part({ token, field, values, setValues, editing, sym }) {
               style={sx('display:inline-flex;align-items:center;gap:7px;padding:8px 12px 8px 10px;border-radius:9px;font-size:13px;font-weight:700;color:var(--ink)', { border: on ? '1.5px solid var(--mint-solid)' : '1px solid var(--line-strong)', background: on ? 'var(--mint-tint)' : 'var(--surface)' })}>
               <span aria-hidden="true" style={sx('flex:none;width:14px;height:14px;border-radius:50%;background:var(--surface)', { border: on ? '4px solid var(--mint-solid)' : '1.5px solid var(--line-strong)' })} />
               {token.labels?.[opt.value] ?? opt.label}
+            </button>
+          );
+        })}
+      </span>
+    );
+  }
+  if (field.type === 'time') {
+    return (
+      <span style={sx('display:inline-flex;align-items:center;padding:0 10px;border:1px solid var(--line-strong);border-radius:9px;background:var(--surface)')}>
+        <input type="time" value={value ?? ''} onChange={(e) => set(e.target.value)} aria-label={field.label}
+          style={sx("border:0;outline:0;background:transparent;padding:8px 0;color:var(--ink);font:700 15px/1.2 'Space Grotesk',sans-serif;font-variant-numeric:tabular-nums")} />
+      </span>
+    );
+  }
+  if (field.type === 'days') {
+    /* Seven chips, tick the days you trade. Green is a day you trade. */
+    const on = new Set(daysOf(value));
+    const flip = (k) => set(DAYS.map((d) => d.key).filter((d) => (d === k ? !on.has(d) : on.has(d))));
+    return (
+      <span role="group" aria-label={field.label} style={sx('display:inline-flex;gap:6px;flex-wrap:wrap')}>
+        {DAYS.map((d) => {
+          const ticked = on.has(d.key);
+          return (
+            <button key={d.key} type="button" aria-pressed={ticked} onClick={() => flip(d.key)}
+              style={sx('min-width:42px;padding:8px 0;border-radius:9px;font-size:13px;font-weight:700;text-align:center', { border: ticked ? '1.5px solid var(--mint-solid)' : '1px solid var(--line-strong)', background: ticked ? 'var(--mint-tint)' : 'var(--surface)', color: ticked ? 'var(--ink)' : 'var(--ink-faint)', textDecoration: ticked ? 'none' : 'line-through' })}>
+              {d.label}
             </button>
           );
         })}

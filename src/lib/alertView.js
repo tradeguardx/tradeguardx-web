@@ -36,6 +36,7 @@ const VIEWS = {
     ? { icon: 'rules', kicker: 'Trade closed', tone: 'red', title: 'Risk per trade: trade closed', head: (a) => `Trade over your risk limit closed on ${a}`, go: LIVE, share: true }
     : { icon: 'rules', kicker: 'Over your risk', tone: 'amber', title: 'Stop risks more than your limit', head: (a) => `A stop risks more than your limit on ${a}`, go: OPEN_LIVE }),
   missing_stop_loss: () => ({ icon: 'clock', kicker: 'No stop-loss', tone: 'amber', title: 'Trade without a stop-loss', head: (a) => `Trade without a stop-loss on ${a}`, go: OPEN_LIVE }),
+  trade_closed_outside_hours: () => ({ icon: 'clock', kicker: 'Outside hours', tone: 'amber', title: 'Trade closed: outside your trading hours', head: (a) => `Trade closed outside your trading hours on ${a}`, go: LIVE }),
   trade_blocked_cooldown: () => ({ icon: 'lock', kicker: 'Blocked', tone: 'red', title: 'Trade closed during your lock', head: (a) => `Trade closed during your lock on ${a}`, go: LIVE, share: true }),
   manual_lock_started: () => ({ icon: 'lock', kicker: 'Lock on', tone: 'amber', title: 'Kill switch on', head: (a) => `Kill switch on for ${a}`, go: OPEN_LIVE }),
   manual_lock_closing: () => ({ icon: 'lock', kicker: 'Lock on', tone: 'red', title: 'Lock started: closing trades', head: (a) => `Lock started on ${a}: closing trades`, go: LIVE }),
