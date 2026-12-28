@@ -31,11 +31,12 @@ export async function getCurrentSubscription({
 
 /**
  * Start the free day (owner, 8 Dec 2026): POST /subscriptions/me/free-trial.
- * One per account; 409 FREE_TRIAL_USED after that.
+ * One per account; 409 FREE_TRIAL_USED after that. `onConnect`: setup starting
+ * it by itself; the server refuses unless an exchange really is connected.
  */
-export async function startFreeTrial({ accessToken } = {}) {
+export async function startFreeTrial({ accessToken, onConnect = false } = {}) {
   if (!accessToken) throw new Error('Missing access token for subscription');
-  const payload = await apiPost('/subscriptions/me/free-trial', {}, {
+  const payload = await apiPost('/subscriptions/me/free-trial', onConnect ? { onConnect: true } : {}, {
     baseUrl: SUBSCRIPTION_API_BASE_URL,
     headers: { Authorization: `Bearer ${accessToken}` },
   });

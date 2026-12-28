@@ -451,7 +451,8 @@ export function lifecycleView(id, ctx = {}) {
         plan: 'No plan · trial ended',
         band: {
           tone: 'red',
-          title: 'Your free trial has ended.',
+          /* Ended by its first lock (28 Dec 2026): say what it did for them. */
+          title: ctx.endedByFirstLock ? 'Your guard held its first lock. Your free trial has ended.' : 'Your free trial has ended.',
           body: 'Nothing is protecting your accounts. Your rules are saved. Choose a plan to switch the guard back on.',
           cta: 'Subscribe',
           to: BILLING,

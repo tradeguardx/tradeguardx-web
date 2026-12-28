@@ -78,7 +78,7 @@ function settle(p) {
 }
 
 export function GuardProvider({ children, fastLive = true }) {
-  const { session, user, subscription, subscriptionError } = useAuth();
+  const { session, user, subscription, subscriptionError, refetchSubscription } = useAuth();
   /*
    * Entitlement, mirroring isEntitled() in the engine's exchange/credentials.ts
    * and the `access` the subscription API computes. The engine stopped acting
@@ -465,6 +465,17 @@ export function GuardProvider({ children, fastLive = true }) {
       keyState,
     });
   })();
+  /*
+   * The connect trial ends with its first rule lock (28 Dec 2026). The engine
+   * moves the trial's end a moment after it locks, so read the plan again
+   * then: the band says so while the lock is on screen, not after a reload.
+   */
+  const lockEndsTrial = selectedState.guard === 'locked' && user?.trialEndsAtFirstLock === true;
+  useEffect(() => {
+    if (!lockEndsTrial) return undefined;
+    const t = [3_000, 15_000].map((ms) => setTimeout(() => refetchSubscription?.(), ms));
+    return () => t.forEach(clearTimeout);
+  }, [lockEndsTrial, refetchSubscription]);
   const accountName = selectedState.account?.name ?? '';
   /* The plan's list price for the user's billing period, for "Pay ₹1,299"
      and "Payment received · ₹1,299". Unknown until the pricing call lands;
@@ -495,10 +506,12 @@ export function GuardProvider({ children, fastLive = true }) {
       price: selMt ? null : price,
       // The free day is still on offer (8 Dec 2026).
       freeTrial: user?.freeTrialAvailable === true,
+      // The connect trial, over because its first rule lock ran (28 Dec 2026).
+      endedByFirstLock: Boolean(user?.trialFirstLock),
       mtSeatState: selSeat?.state ?? null,
       mtFreeTrial: selSeat?.freeTrial === true,
     }),
-    [lifeId, accountName, keyState, signIn, price, selMt, selSeat?.periodEnd, selSeat?.state, selSeat?.freeTrial, user?.planStateEndsAt, user?.currentPeriodEnd, user?.trialAutoRenews, user?.freeTrialAvailable],
+    [lifeId, accountName, keyState, signIn, price, selMt, selSeat?.periodEnd, selSeat?.state, selSeat?.freeTrial, user?.planStateEndsAt, user?.currentPeriodEnd, user?.trialAutoRenews, user?.freeTrialAvailable, user?.trialFirstLock],
   );
 
   /*

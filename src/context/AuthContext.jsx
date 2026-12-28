@@ -194,6 +194,14 @@ export function AuthProvider({ children }) {
            server says this account has never had it. Unknown → not offered. */
         freeTrialAvailable: subData?.freeTrial?.available === true,
         freeTrialDays: Number(subData?.freeTrial?.days) || 1,
+        /* The connect trial (28 Dec 2026), crypto and API-key accounts only:
+           starts by itself at connect, ends at the first rule lock or after
+           this many days. Null from a server that does not have it yet, and
+           then nothing starts by itself. */
+        connectTrialDays: Number(subData?.freeTrial?.connectDays) || null,
+        trialEndsAtFirstLock: subData?.connectTrial?.endsAtFirstLock === true,
+        /** { at, until } once a lock has ended (or is ending) the trial. */
+        trialFirstLock: subData?.connectTrial?.firstLock ?? null,
       };
 
       if (!subData?.plan) {

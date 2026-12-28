@@ -135,7 +135,8 @@ export default function BillingStep({ onStarted, setupCta, stepsDone: stepsDoneI
      card, selected, while the server says this account has never had it.
      Otherwise monthly is selected and the card is not shown. */
   const freeTrialOn = user?.freeTrialAvailable === true;
-  const freeTrialDays = user?.freeTrialDays ?? 1;
+  /* With an exchange connected the server gives the longer connect trial. */
+  const freeTrialDays = (!mt && keyConnected && user?.connectTrialDays) || (user?.freeTrialDays ?? 1);
   const [plan, setPlan] = useState(() => (freeTrialOn ? 'tester' : 'monthly'));
   const pickedByHand = useRef(false);
   /* The moment it starts (owner, 8 Dec 2026): a celebration card, then on to
@@ -698,7 +699,7 @@ export default function BillingStep({ onStarted, setupCta, stepsDone: stepsDoneI
                   /* Free trial used, never paid (owner, 26 Dec 2026): Plan &
                      billing shows the plans, not an empty plan card. */
                   <>
-                    Your free trial has ended.{' '}
+                    {user?.trialFirstLock ? 'Your guard held its first lock.' : 'Your free trial has ended.'}{' '}
                     <span style={{ color: 'var(--mint)' }}>Turn your guard back on</span>
                   </>
                 )
@@ -723,11 +724,11 @@ export default function BillingStep({ onStarted, setupCta, stepsDone: stepsDoneI
             <p style={{ margin: '10px 0 0', fontSize: 14, lineHeight: 1.55, color: 'var(--ink-2)', textWrap: 'pretty' }}>
               {charged && inFreeTrial && !mt ? (
                 <>
-                  {user?.trialEndsAt ? <>Your free trial ends {formatResumes(user.trialEndsAt)}. </> : null}
+                  {user?.trialEndsAt ? <>Your free trial ends {user?.trialEndsAtFirstLock ? 'at your first lock, or ' : ''}{formatResumes(user.trialEndsAt)}. </> : null}
                   Pay now and your guard stays on with no break. Cancel any time.
                 </>
               ) : trialEnded && !mt ? (
-                <>Your rules and trades are saved. Pro switches your guard back on today. Cancel any time.</>
+                <>{user?.trialFirstLock ? 'Your free trial ended with it. ' : ''}Your rules and trades are saved. Pro switches your guard back on today. Cancel any time.</>
               ) : charged ? (
                 <>
                   {mt ? (mt.preview ? 'Your MetaTrader account is already connected, so protection switches on as soon as you pay. ' : 'Each plan covers one MetaTrader account; you connect it right after paying. ') : 'Pro switches your guard on today. '}
