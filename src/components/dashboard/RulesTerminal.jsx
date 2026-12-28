@@ -274,26 +274,6 @@ function PositionExitExample({ values, sym }) {
 
 export { ExitTrailPreview };
 
-const OUTCOME_TONE = {
-  red: { background: 'var(--red-tint)', color: 'var(--red)' },
-  blue: { background: 'color-mix(in srgb,var(--blue) 12%,transparent)', color: 'var(--blue)' },
-  amber: { background: 'var(--ov-warn-tint)', color: 'var(--ov-warn)' },
-};
-
-/** The three things a rule can do, said once above the list. */
-export function OutcomeLegend() {
-  return (
-    <div data-rule-legend="1" style={sx('display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin-bottom:18px')}>
-      {Object.entries(OUTCOMES).map(([k, o]) => (
-        <div key={k} style={sx('padding:11px 13px;border:1px solid var(--line);border-radius:14px;background:var(--surface)')}>
-          <span style={sx('display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;padding:3px 8px 3px 6px;border-radius:999px', OUTCOME_TONE[o.tone])}><OvIcon name={o.icon} size={11} stroke={2.6} />{o.label}</span>
-          <span style={sx('display:block;margin-top:6px;font-size:12.5px;line-height:1.45;color:var(--ink-2)')}>{o.legend}</span>
-        </div>
-      ))}
-    </div>
-  );
-}
-
 function fmtLockDate(iso) {
   if (!iso) return '';
   try {
@@ -515,13 +495,14 @@ function RuleRow({ rule, accessToken, tradingAccountId, isRetail, onSaved, coole
             {showPill && <span data-tgx-rxpill="1" style={sx('display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:700;padding:3px 8px 3px 6px;border-radius:999px', { background: tone.bg, color: tone.fg })}>
               <OvIcon name={pillIcon} size={12} stroke={2.6} />{status}
             </span>}
-            {outcome && <OutcomeTag kind={outcomeKey} />}
-            {trailing && <span data-rule-trailing={trailing} style={sx('font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;white-space:nowrap', trailing === 'on' ? { background: 'var(--mint-tint)', color: 'var(--mint)' } : { background: 'var(--surface-3)', color: 'var(--ink-2)' })}>
-              {trailing === 'on' ? 'Trailing on' : 'Has profit trailing'}
-            </span>}
-            {startHere && <span style={sx('font-size:11.5px;font-weight:700;padding:3px 8px;border-radius:999px;background:var(--ov-warn-tint);color:var(--ov-warn)')}>Start here</span>}
+            {startHere && <span style={sx('font-size:11.5px;font-weight:700;color:var(--ov-warn);white-space:nowrap')}>Start here</span>}
           </span>
-          <span style={sx('display:block;font-size:12.5px;color:var(--ink-3);margin-top:3px')}>{summary}</span>
+          {/* One quiet line: what kind of rule it is, then what it does. */}
+          <span style={sx('display:block;font-size:12.5px;line-height:1.5;color:var(--ink-3);margin-top:3px')}>
+            {outcome && <><OutcomeTag kind={outcomeKey} plain /><span aria-hidden="true"> · </span></>}
+            {summary}
+            {trailing && <span data-rule-trailing={trailing} style={sx('font-weight:600', { color: trailing === 'on' ? 'var(--mint)' : 'var(--ink-3)' })}> · {trailing === 'on' ? 'trailing on' : 'can trail profit'}</span>}
+          </span>
         </span>
         {rule.pendingEffectiveAt && (
           <span style={sx('flex:none;display:inline-flex;align-items:center;gap:6px')} title={`${rule.pendingEnabled === false ? 'This rule turns off' : 'Looser limit takes effect'} ${new Date(rule.pendingEffectiveAt).toLocaleString()}`}>
@@ -1069,7 +1050,6 @@ export default function RulesTerminal() {
         </div>
       )}
 
-      {!showSkeleton && <OutcomeLegend />}
       {showSkeleton ? (
         <div style={sx('border:1px solid var(--line);border-radius:22px;background:var(--surface);box-shadow:var(--shadow-card);overflow:hidden')}>
           {[0, 1, 2, 3].map((i) => <div key={i} style={sx('height:64px;border-bottom:1px solid var(--line);background:var(--surface-2);animation:tgxPulse 1.4s ease-in-out infinite')} />)}

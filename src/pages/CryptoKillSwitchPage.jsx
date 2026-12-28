@@ -96,8 +96,8 @@ const SECTIONS = [
   {
     h: 'The rules you can actually set',
     p: [
-      'Seven of them, and every one is on every plan — the paid tier buys more accounts and more history, never more protection. They behave identically on all three exchanges, because it is one engine behind them.',
-      'The column that matters is the last one. Three of these seven never close anything. A trader who believes Max Drawdown is a floor has bought a floor that does not exist, so it says so here rather than in the small print.',
+      'Six of them, and every one is on every plan — the paid tier buys more accounts and more history, never more protection. They behave identically on all three exchanges, because it is one engine behind them.',
+      'The column that matters is the last one. One of these six never closes anything, and it says so here rather than in the small print.',
     ],
     rulesTable: true,
   },
@@ -168,7 +168,7 @@ const SECTIONS = [
  * here, which is what stops the two competing for the same query.
  */
 /**
- * The seven rules, with the honest column.
+ * The six rules, with the honest column.
  *
  * Same ENFORCED_RULES the venue pages render, imported rather than retyped —
  * a second hand-written copy of this list is how a page ends up promising a

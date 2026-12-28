@@ -163,7 +163,7 @@ function normalizePlan(raw, index) {
 // eight flat bullets and left out half the product (the manual kill switch,
 // the warning before the limit, the events calendar). Every line below is
 // checked against what the engine and dashboard actually do — the stop-loss
-// and drawdown rules alert rather than close, so they're listed as alerts.
+// rule alerts rather than closes, so it is listed as an alert.
 const INCLUDED = [
   {
     group: 'Protection',
@@ -173,7 +173,7 @@ const INCLUDED = [
       ['Every rule', 'Daily loss limit, daily profit target, max trades per day, cooldown after losses in a row, risk per trade.'],
       ['A warning before the limit', 'A heads-up as you near your daily loss limit, before anything is closed.'],
       ['Rules that hold', 'Your rules lock at your first trade of the day and stay locked until the reset.'],
-      ['Alerts on Telegram and email', 'Every breach and lock, plus stop-loss and drawdown alerts.'],
+      ['Alerts on Telegram and email', 'Every breach and lock, plus stop-loss alerts.'],
     ],
   },
   {

@@ -23,7 +23,7 @@ export const MT_INCLUDED = [
       ['Manual kill switch', 'Feel the tilt coming? Lock yourself out for 3, 6 or 12 hours. There is no cancel button.'],
       ['Every rule', 'Daily loss limit, daily profit target, max trades per day, cooldown after losses in a row, risk per trade.'],
       ['Rules that hold', 'Your rules lock at your first trade of the day and stay locked until the reset.'],
-      ['Alerts on Telegram and email', 'Every breach and lock, plus stop-loss and drawdown alerts.'],
+      ['Alerts on Telegram and email', 'Every breach and lock, plus stop-loss alerts.'],
     ],
   },
   {

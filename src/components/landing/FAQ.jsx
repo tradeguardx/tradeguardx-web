@@ -13,7 +13,7 @@ export const faqs = [
   },
   {
     q: 'What exactly happens when I breach a rule?',
-    a: 'It depends on the rule. Daily-loss and consecutive-loss limits trigger a kill switch — we cancel your orders, close your positions, and lock the account until your cooldown ends (any new trade you open is closed on sight). Once you hit your daily trade count, any extra trade is closed straight away, the trades you have open stay open, and the account locks once you’re flat. A stop set too wide for your risk-per-trade limit closes just that trade. Softer rules (drawdown, missing stop-loss) alert you. You configure which rules are on.',
+    a: 'It depends on the rule. Daily-loss and consecutive-loss limits trigger a kill switch — we cancel your orders, close your positions, and lock the account until your cooldown ends (any new trade you open is closed on sight). Once you hit your daily trade count, any extra trade is closed straight away, the trades you have open stay open, and the account locks once you’re flat. A stop set too wide for your risk-per-trade limit closes just that trade. A missing stop-loss only alerts you. You configure which rules are on.',
   },
   {
     q: 'Where do I get notified?',
@@ -25,7 +25,7 @@ export const faqs = [
   },
   {
     q: 'What rules can I enforce?',
-    a: 'Seven rules. Five act on your account: daily loss limit, max trades per day, daily profit target, a pause after losses in a row, and risk per trade. Two alert you: a position with no stop-loss, and a drawdown past your threshold. Turn on whichever fit your style.',
+    a: 'Six rules. Five act on your account: daily loss limit, max trades per day, daily profit target, a pause after losses in a row, and risk per trade. One alerts you: a position with no stop-loss. Turn on whichever fit your style.',
   },
   {
     q: 'Can I get around a lock by deleting my API key?',

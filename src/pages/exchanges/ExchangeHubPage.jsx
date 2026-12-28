@@ -47,8 +47,7 @@ function FiresPill({ kind }) {
 
 /**
  * The rules table. `Closes & locks` vs `Alert only` is the column that matters:
- * three of these seven never close anything, and a trader who thinks Max
- * Drawdown is a floor has bought a floor that does not exist. Stacking the
+ * one of these six never closes anything, and the table says so. Stacking the
  * cards on a phone rather than scrolling a table horizontally — a rule you
  * cannot read is the same as a rule you were not told.
  */

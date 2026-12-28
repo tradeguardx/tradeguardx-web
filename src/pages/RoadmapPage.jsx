@@ -21,7 +21,7 @@ const ROADMAP = {
   shipped: [
     { title: 'Server-side kill switch', body: "Breach a rule and we cancel your orders, close your positions at market, and lock the account — from our servers, typically inside 120ms, whether you traded from the web, the exchange app or a third-party client." },
     { title: 'Delta Exchange, CoinDCX and Shark', body: "All three live, all futures, one subscription covering them. Delta India or Global; CoinDCX futures across INR and USDT margin from a single key." },
-    { title: 'Seven risk rules', body: "Daily loss, daily profit target, max trades per day, close after N losses with escalating cooldowns, risk per trade, max drawdown and stop-loss protection. Every rule on every plan." },
+    { title: 'Six risk rules', body: "Daily loss, daily profit target, max trades per day, close after N losses with escalating cooldowns, risk per trade and stop-loss protection. Every rule on every plan." },
     { title: 'Manual lockout', body: "Shut yourself out for 3, 6 or 12 hours when you can feel the tilt coming. No cancel button — you can extend it, never shorten it." },
     { title: 'Rule lock and cooling-off', body: "Tightening a limit applies instantly; loosening waits 24 hours. Your API key is frozen while a lock runs, so pulling the key is not an exit either." },
     { title: 'Tax centre for Indian traders', body: "Your financial-year result rebuilt from raw exchange fills with FIFO lot matching, F&O and VDA kept separate, reconciled against your wallet and exported for your CA." },
@@ -30,7 +30,6 @@ const ROADMAP = {
   inProgress: [
     { title: 'Bybit and Bitget', body: "Both integrations are built and being tested against live accounts before release. Same engine, same rules, same subscription — no regional pricing and nothing to re-learn." },
     { title: 'Combined CA report', body: "Tax figures are reported per account today, because two accounts under one login are not always the same taxpayer. The CA report will let you pick which accounts are yours and produce one combined summary." },
-    { title: 'Max drawdown enforcement', body: "Max Drawdown Alert only alerts today; it does not close or lock. We are working out what a lifetime-drawdown lock should release on before wiring it to the kill switch." },
   ],
   planned: [
     { title: 'Calendar auto-lock', body: "Lock the account automatically around high-impact macro releases — CPI, FOMC, NFP — for a window you choose either side of the print. The control is already on the Economic calendar and currently tells you it arms nothing." },

@@ -196,7 +196,7 @@ describe('the rules table', () => {
     // dailyLoss, dailyTarget, maxTotalLoss, maxTradesDay, riskPerTrade,
     // stopLossAlert. If a rule is added to the engine this number changes and
     // this test is the reminder that the public table has to change with it.
-    expect(ENFORCED_RULES).toHaveLength(7);
+    expect(ENFORCED_RULES).toHaveLength(6);
   });
 
   it('is honest about which rules close something', () => {
@@ -206,14 +206,11 @@ describe('the rules table', () => {
     }, {});
     expect(byKind.full).toBe(4);
     expect(byKind['one position']).toBe(1);
-    expect(byKind['alert only']).toBe(2);
+    expect(byKind['alert only']).toBe(1);
   });
 
-  it('labels Max Drawdown as alert only', () => {
-    // The name says floor and the behaviour is a notification. This one row
-    // being wrong is the single most expensive mistake available on this page.
-    const dd = ENFORCED_RULES.find((r) => r.name.includes('Drawdown'));
-    expect(dd.fires).toBe('alert only');
+  it('no longer lists Max Drawdown (rule removed, 28 Dec 2026)', () => {
+    expect(ENFORCED_RULES.find((r) => r.name.includes('Drawdown'))).toBeUndefined();
   });
 });
 

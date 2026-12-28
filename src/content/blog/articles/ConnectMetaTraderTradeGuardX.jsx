@@ -75,7 +75,6 @@ const RULES = [
   ['Close After N Losses', 'Locks the account after a losing streak (a soft lock first, a hard lock if it continues)'],
   ['Risk Per Trade', 'Closes only the position that risks too much'],
   ['Stop-Loss Protection', 'Alerts you about a position with no stop'],
-  ['Max Drawdown Alert', 'Alerts you when the account drops past your threshold'],
 ];
 
 export default function ConnectMetaTraderTradeGuardX() {
@@ -205,8 +204,8 @@ export default function ConnectMetaTraderTradeGuardX() {
         Open <B>Rules</B> and switch on the protections you want. Limits are in your account’s own currency.
       </P>
       <Figure src={IMG.rules} height={899} alt="The Rules page listing the seven rules, each with an on/off switch" />
-      <P>There are seven rules. Each one is labelled with exactly what it does:</P>
-      <Table compact caption="The seven rules and what each one does" head={['Rule', 'What happens when you break it']} rows={RULES} />
+      <P>There are six rules. Each one is labelled with exactly what it does:</P>
+      <Table compact caption="The six rules and what each one does" head={['Rule', 'What happens when you break it']} rows={RULES} />
       <P>That’s it. Your MetaTrader account is now protected.</P>
 
       <H2 id="every-device">It works on every device</H2>

@@ -47,7 +47,7 @@ const PLANS = [
 
 const INCLUDED = [
   <>Automatic <b>kill switch</b> — cancels orders, closes positions, locks the account</>,
-  <><b>Every rule</b> — daily loss, profit target, risk per trade, trade cap, cooldowns, drawdown, stop-loss</>,
+  <><b>Every rule</b> — daily loss, profit target, risk per trade, trade cap, cooldowns, stop-loss</>,
   <>Manual lockout you <b>cannot call off</b> — 3, 6 or 12 hours</>,
   <><b>Unlimited</b> trading accounts</>,
   <>Delta Exchange <b>and CoinDCX</b> — both included</>,

@@ -35,9 +35,8 @@ import { SITE } from './publicRoutes';
  * stopLossAlert. Seven files, seven rows.
  *
  * `fires` is the honest column and the reason the table is here rather than a
- * list of seven flattering names. Three of these seven never close anything,
- * and a trader who believes Max Drawdown is a floor has bought a floor that
- * does not exist.
+ * list of six flattering names. One of these six never closes anything, and
+ * the table says so.
  *
  * SUPPORT IS NOT PER-VENUE. There is no exchange or venue conditional anywhere
  * in the engine's rule files — the rules read positions, orders and equity
@@ -87,12 +86,6 @@ export const ENFORCED_RULES = [
     does: 'Tells you a position is sitting open with no stop attached.',
     fires: 'alert only',
     detail: 'It never closes it. Force-closing you for not having set a stop yet would be worse than the problem.',
-  },
-  {
-    name: 'Max Drawdown Alert',
-    does: 'Notifies when the account is down past your threshold from its starting balance.',
-    fires: 'alert only',
-    detail: 'Alert only today — it does not close or lock. Do not rely on it as a floor.',
   },
 ];
 
@@ -165,7 +158,7 @@ const VENUE_PAGES = {
         h: 'Which Exness rules can TradeGuardX enforce?',
         rulesTable: true,
         p: [
-          'All seven, with the same behaviour as on every other venue. It is one engine behind all of them, so a daily loss limit means the same thing on Exness as it does on a crypto exchange.',
+          'All six, with the same behaviour as on every other venue. It is one engine behind all of them, so a daily loss limit means the same thing on Exness as it does on a crypto exchange.',
         ],
       },
       {
@@ -268,7 +261,7 @@ const VENUE_PAGES = {
         h: 'Which MetaTrader rules can TradeGuardX enforce?',
         rulesTable: true,
         p: [
-          'All seven, with the same behaviour as on every other venue. It is one engine behind all of them, so a daily loss limit means the same thing on MT5 as it does anywhere else.',
+          'All six, with the same behaviour as on every other venue. It is one engine behind all of them, so a daily loss limit means the same thing on MT5 as it does anywhere else.',
         ],
       },
       {
@@ -349,7 +342,7 @@ const VENUE_PAGES = {
         h: 'Which BloFin rules can TradeGuardX enforce?',
         rulesTable: true,
         p: [
-          'All seven, with the same behaviour as on every other venue. It is one engine behind all of them, so a daily loss limit means the same thing on BloFin as it does anywhere else.',
+          'All six, with the same behaviour as on every other venue. It is one engine behind all of them, so a daily loss limit means the same thing on BloFin as it does anywhere else.',
         ],
       },
       {
@@ -420,7 +413,7 @@ const VENUE_PAGES = {
         h: 'Which Bybit rules can TradeGuardX enforce?',
         rulesTable: true,
         p: [
-          'All seven, with the same behaviour as on every other venue. It is one engine behind all of them, so a daily loss limit means the same thing on Bybit as it does anywhere else.',
+          'All six, with the same behaviour as on every other venue. It is one engine behind all of them, so a daily loss limit means the same thing on Bybit as it does anywhere else.',
         ],
       },
       {
@@ -490,7 +483,7 @@ const VENUE_PAGES = {
         h: 'Which Shark Exchange rules can TradeGuardX enforce?',
         rulesTable: true,
         p: [
-          'All seven on Shark Exchange, with the same behaviour as every other exchange — it is one engine behind all of them. Shark came out of beta once a real key had run through it end to end and the daily-loss rule had fired on a live account.',
+          'All six on Shark Exchange, with the same behaviour as every other exchange — it is one engine behind all of them. Shark came out of beta once a real key had run through it end to end and the daily-loss rule had fired on a live account.',
         ],
       },
       {
@@ -561,7 +554,7 @@ const VENUE_PAGES = {
         h: 'Which CoinDCX rules can TradeGuardX enforce?',
         rulesTable: true,
         p: [
-          'All seven on CoinDCX futures, with the same behaviour as every other venue — it is one engine behind all of them. CoinDCX\'s first live key went through this end to end in September 2026 and surfaced three request-shape bugs, including one where a position with a stop attached read as unprotected. Those are fixed; the venue is proven rather than assumed.',
+          'All six on CoinDCX futures, with the same behaviour as every other venue — it is one engine behind all of them. CoinDCX\'s first live key went through this end to end in September 2026 and surfaced three request-shape bugs, including one where a position with a stop attached read as unprotected. Those are fixed; the venue is proven rather than assumed.',
         ],
       },
       {
@@ -631,7 +624,7 @@ const VENUE_PAGES = {
         h: 'Which Delta Exchange rules can TradeGuardX enforce?',
         rulesTable: true,
         p: [
-          'All seven on Delta Exchange. This is the exchange we built the engine against, and the behaviour of every rule below is the behaviour on Delta — the other venues match it rather than the reverse.',
+          'All six on Delta Exchange. This is the exchange we built the engine against, and the behaviour of every rule below is the behaviour on Delta — the other venues match it rather than the reverse.',
         ],
       },
       {
