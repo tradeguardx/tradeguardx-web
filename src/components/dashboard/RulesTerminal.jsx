@@ -19,9 +19,12 @@ import NoticeCard from './shell/NoticeCard';
 import { currencySymbol, fmtMoney, sessionOf } from '../../lib/session';
 import { formatResumes } from './shell/format';
 import { BigClock, Hero, Icon as OvIcon, Tiles } from './overview/OverviewParts';
-import { profitLockExamples, profitLockSettings, TARGET_ACTIONS, targetActionOf } from '../../lib/profitLock';
-import { exitTrailExamples, exitTrailOn, exitTrailSettings } from '../../lib/exitTrail';
+import { profitLockSettings, TARGET_ACTIONS, targetActionOf } from '../../lib/profitLock';
+import { exitTrailOn, exitTrailSettings } from '../../lib/exitTrail';
 import { fieldLabel, OUTCOMES, ruleOutcome, trailingState } from '../../lib/ruleOutcome';
+import { ExitTrailForm, ExitTrailPreview, ProfitLockPreview, ProfitTargetForm } from './TrailForm';
+import RuleSentenceForm from './RuleSentenceForm';
+import { ruleSentences } from '../../lib/ruleSentences';
 
 /**
  * Rules — transcribed from the reference (lines 1010–1176) and the Rules &
@@ -178,38 +181,37 @@ function ordinal(n) {
 // larger. The percentage variants are currency-free and unchanged.
 const n$ = (v) => (Number.isFinite(Number(v)) && v !== '' ? Number(v).toLocaleString('en-US', { maximumFractionDigits: 2 }) : v);
 const SUMMARY_FORMATTERS = {
+  /* One line under the rule's name, always "when this → that", so a trader
+     reading down the list sees what each rule will do without opening it. */
   'daily-loss': (v, sym = '$') =>
-    v.mode === 'amount'
-      ? `${sym}${n$(v.dailyLossAmount)} · warns at ${sym}${n$(v.warningAmount)} · closes your trades`
-      : `${v.dailyLossPct}% · warns at ${v.warningPct}% · closes your trades`,
+    `Down ${v.mode === 'amount' ? `${sym}${n$(v.dailyLossAmount)}` : `${v.dailyLossPct}%`} in a day → trades closed, account locked until the reset`,
   'daily-profit-target': (v, sym = '$') => {
     const target = v.mode === 'amount' ? `${sym}${n$(v.dailyTargetAmount)}` : `${v.dailyTargetPct}%`;
     const action = targetActionOf(v);
-    if (action === 'close_at_target') return `${target} target · closes your trades at the target`;
+    if (action === 'close_at_target') return `Up ${target} in a day → trades closed, account locked until the reset`;
     if (action === 'trail') {
       const stepping = Number(v.profitLockStep) > 0 && Number(v.profitLockRaise) > 0;
-      return `Trails from ${target} · protects ${sym}${v.profitLockInitial}${stepping ? `, +${sym}${v.profitLockRaise} per ${sym}${v.profitLockStep}` : ''}`;
+      return `Up ${target} in a day → ${sym}${n$(v.profitLockInitial)} of profit protected${stepping ? `, +${sym}${n$(v.profitLockRaise)} for every extra ${sym}${n$(v.profitLockStep)}` : ''}`;
     }
-    return `${target} target · locks after you close your trades`;
+    return `Up ${target} in a day → account locked once you close your trades`;
   },
-  'max-total-loss': (v) => `${v.maxDrawdownPct}% max drawdown`,
+  'max-total-loss': (v) => `Account down ${v.maxDrawdownPct}% from its highest point → alert`,
   'risk-per-trade': (v, sym = '$') =>
-    `${riskIsFlat(v) ? `${sym}${n$(v.maxRiskAmount)} a trade` : `${v.maxRiskPct}% of equity`} · ${v.onBreach === 'alert' ? 'alerts you on a bigger trade' : 'closes a bigger trade'}`,
+    `A trade risks more than ${riskIsFlat(v) ? `${sym}${n$(v.maxRiskAmount)}` : `${v.maxRiskPct}% of your balance`} → ${v.onBreach === 'alert' ? 'alert' : 'that trade is closed'}`,
   'position-exit': (v, sym = '$') => {
     const ok = (x) => x !== '' && x != null && Number(x) > 0;
-    const parts = [ok(v.exitLossAmount) ? `SL ${sym}${n$(v.exitLossAmount)}` : null, ok(v.exitProfitAmount) ? `TP ${sym}${n$(v.exitProfitAmount)}` : null, exitTrailOn(v) && ok(v.exitTrailTrigger) ? `trails from ${sym}${n$(v.exitTrailTrigger)}` : null].filter(Boolean);
-    return parts.length ? `${parts.join(' · ')} · all open trades together` : 'one SL and TP for all open trades together';
+    const parts = [ok(v.exitLossAmount) ? `down ${sym}${n$(v.exitLossAmount)}` : null, ok(v.exitProfitAmount) ? `up ${sym}${n$(v.exitProfitAmount)}` : null].filter(Boolean);
+    const trail = exitTrailOn(v) && ok(v.exitTrailTrigger) ? `trailing from ${sym}${n$(v.exitTrailTrigger)}` : null;
+    if (!parts.length && !trail) return 'One stop-loss and take-profit for all open trades together';
+    return `Open trades together ${[parts.join(' or '), trail].filter(Boolean).join(' · ')} → all closed`;
   },
-  'max-trades-day': (v) => {
-    const n = Number(v.maxTrades);
-    return `${v.maxTrades} a day${Number.isFinite(n) ? ' · then the day locks' : ''}`;
-  },
+  'max-trades-day': (v) => `After ${v.maxTrades} trades in a day → account locked until the reset`,
   // No hard-lock field means the venue runs one repeating break (Exness first).
   'close-after-losses': (v) =>
     v.hardLossCount == null
-      ? `${v.consecutiveLosses} in a row → ${v.cooldownHours}h break, every time`
-      : `${v.consecutiveLosses} in a row → ${v.cooldownHours}h lock · ${v.hardLossCount} in a row → ${v.hardCooldownHours}h`,
-  'stop-loss-alert': (v) => `alerts after ${v.alertDelaySeconds}s unprotected`,
+      ? `${v.consecutiveLosses} losses in a row → ${v.cooldownHours}h break, every time`
+      : `${v.consecutiveLosses} losses in a row → ${v.cooldownHours}h break · ${v.hardLossCount} in a row → ${v.hardCooldownHours}h lock`,
+  'stop-loss-alert': (v) => `A trade has no stop-loss after ${v.alertDelaySeconds}s → alert`,
   hedging: (v) => (v.enabled ? 'blocks opposite-direction trades' : 'off'),
   stacking: (v) => `max ${v.maxPositions} open positions`,
   'minimum-hold': (v) => `min ${v.minHoldMinutes} min hold`,
@@ -241,31 +243,6 @@ function lossStreakPlain(v) {
   return `After ${losses}, trading pauses for ${h}h${hard > n ? `; ${hard} in a row locks you for ${v.hardCooldownHours}h` : ''}. A winning trade resets the count.`;
 }
 
-/** Live "what this does" for the profit lock, from the numbers being typed. */
-function ProfitLockPreview({ values, sym }) {
-  const check = profitLockSettings(values);
-  const m = (n) => `${sym}${Number(n).toLocaleString(undefined, { maximumFractionDigits: 2 })}`;
-  return (
-    <div data-profit-lock-preview="1" style={sx('margin-bottom:15px;padding:11px 13px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2);font-size:12.5px;line-height:1.55;color:var(--ink-2);max-width:82ch')}>
-      {check.error ? (
-        <span style={sx('color:var(--amber)')}>{check.error}</span>
-      ) : (
-        <>
-          <div style={sx('display:grid;gap:3px')}>
-            {profitLockExamples(check.params).map(([peak, floor]) => (
-              <span key={peak}>Profit reaches <strong>{m(peak)}</strong> → we close if it falls back to <strong>{m(floor)}</strong></span>
-            ))}
-          </div>
-          <span style={sx('display:block;margin-top:6px;color:var(--ink-3)')}>
-            Counts all of today&apos;s trades, open and closed. After a close the account is locked until the daily reset.
-            {check.params.step == null ? ' Fill in the last two boxes to make the protected amount rise.' : ' The protected amount never moves down.'}
-          </span>
-        </>
-      )}
-    </div>
-  );
-}
-
 /**
  * "Combined SL & TP" in the trader's own numbers. The name alone does
  * not say that the legs are ADDED UP, which is the whole point for a hedge.
@@ -290,31 +267,7 @@ function PositionExitExample({ values, sym }) {
   );
 }
 
-/** What the four trailing boxes do, in the amounts being typed. */
-export function ExitTrailPreview({ values, sym = '$' }) {
-  const check = exitTrailSettings(values);
-  if (!check) return null;
-  const m = (n) => `${sym}${Number(n).toLocaleString(undefined, { maximumFractionDigits: 2 })}`;
-  return (
-    <div data-exit-trail-preview="1" style={sx('margin-bottom:15px;padding:11px 13px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2);font-size:12.5px;line-height:1.55;color:var(--ink-2);max-width:82ch')}>
-      {check.error ? <span style={sx('color:var(--amber)')}>{check.error}</span> : (
-        <>
-          <div style={sx('display:grid;gap:3px')}>
-            {exitTrailExamples(check.params, values.exitProfitAmount).map(([peak, floor]) => (
-              <span key={peak}>Profit reaches <strong>{m(peak)}</strong> → we close if it falls back to <strong>{m(floor)}</strong></span>
-            ))}
-          </div>
-          <span style={sx('display:block;margin-top:6px;color:var(--ink-3)')}>
-            The lock never moves down, and your account is not locked after a close. In a fast move the close can land below it.
-          </span>
-        </>
-      )}
-      <span style={sx('display:block;margin-top:6px;color:var(--ink-2)')}>
-        Counts only the trades open now, added up, and starts again once they are all closed. To protect the whole day&apos;s profit, use <strong>Daily Profit Target</strong> and choose Trail.
-      </span>
-    </div>
-  );
-}
+export { ExitTrailPreview };
 
 const OUTCOME_TONE = {
   red: { background: 'var(--red-tint)', color: 'var(--red)' },
@@ -525,9 +478,17 @@ function RuleRow({ rule, accessToken, tradingAccountId, isRetail, onSaved, coole
   const accent = ruleAccent(slug, rule.enabled !== false && Boolean(rule.enabled));
   const glyph = RULE_GLYPH[slug] ?? ICON.rules;
   const lossPlain = slug === 'close-after-losses' ? lossStreakPlain(values) : null;
-  const plain = lossPlain || (slug === 'daily-profit-target' && rule.fields.some((f) => f.key === 'targetAction')
-    ? TARGET_ACTIONS[targetActionOf(values)].note
-    : null) || REF_PLAIN[slug] || (RULE_DOCS[slug] ? `${RULE_DOCS[slug].summary} ${RULE_DOCS[slug].trigger}` : rule.description);
+  /* The target in amounts gets its own form (TrailForm): sentences and a
+     ladder in place of the row of boxes. Percent targets keep the boxes. */
+  const targetForm = slug === 'daily-profit-target' && values.mode === 'amount' && rule.fields.some((f) => f.key === 'targetAction');
+  const exitTrailForm = slug === 'position-exit' && rule.fields.some((f) => f.key === 'exitTrailOn');
+  /* Every other rule is read as sentences too (lib/ruleSentences); a rule
+     with none keeps the boxes. */
+  const sentences = targetForm ? null : ruleSentences(slug, values);
+  const boxFields = targetForm || sentences ? [] : visibleFields;
+  // The sentence forms say what the rule does; a paragraph above them repeated it.
+  const plain = sentences || targetForm ? null
+    : lossPlain || (slug === 'daily-profit-target' && rule.fields.some((f) => f.key === 'targetAction') ? TARGET_ACTIONS[targetActionOf(values)].note : null) || REF_PLAIN[slug] || (RULE_DOCS[slug] ? `${RULE_DOCS[slug].summary} ${RULE_DOCS[slug].trigger}` : rule.description);
   const summary = ruleSummaryLine(rule.id, values, rule.description, sym);
   const outcomeKey = ruleOutcome(slug, values);
   const outcome = outcomeKey ? OUTCOMES[outcomeKey] : null;
@@ -593,10 +554,13 @@ function RuleRow({ rule, accessToken, tradingAccountId, isRetail, onSaved, coole
 
       {expanded && (
         <div data-tgx-rxpanel="1" style={sx('padding:2px 18px 19px 63px')}>
-          <p style={sx('margin:0 0 15px;font-size:13px;line-height:1.6;color:var(--ink-2);max-width:82ch')}>{plain}</p>
+          {plain && <p style={sx('margin:0 0 13px;font-size:13px;line-height:1.6;color:var(--ink-3);max-width:82ch')}>{plain}</p>}
+          {sentences && <RuleSentenceForm spec={sentences} fields={visibleFields} values={values} setValues={setValues} editing={editing} sym={sym} />}
 
-          <div style={sx('display:flex;gap:10px;flex-wrap:wrap;margin-bottom:15px')}>
-            {visibleFields.map((field) => (
+          {targetForm && <ProfitTargetForm values={values} setValues={setValues} editing={editing} sym={sym} options={rule.fields.find((f) => f.key === 'targetAction')?.options ?? []} />}
+
+          {boxFields.length > 0 && <div style={sx('display:flex;gap:10px;flex-wrap:wrap;margin-bottom:15px')}>
+            {boxFields.map((field) => (
               <div key={field.key} style={sx('min-width:132px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2)', editing ? { minWidth: 180 } : {}, field.key === 'targetAction' ? { flexBasis: '100%' } : {})}>
                 <div style={sx('font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-faint);font-weight:600')}>{fieldLabel(slug, field, values)}</div>
                 {!editing ? (
@@ -640,13 +604,13 @@ function RuleRow({ rule, accessToken, tradingAccountId, isRetail, onSaved, coole
                 )}
               </div>
             ))}
-          </div>
+          </div>}
 
-          {slug === 'daily-profit-target' && targetActionOf(values) === 'trail' && <ProfitLockPreview values={values} sym={sym} />}
+          {!targetForm && slug === 'daily-profit-target' && targetActionOf(values) === 'trail' && <ProfitLockPreview values={values} sym={sym} />}
           {slug === 'position-exit' && <PositionExitExample values={values} sym={sym} />}
-          {slug === 'position-exit' && <ExitTrailPreview values={values} sym={sym} />}
+          {exitTrailForm && exitTrailOn(values) && <ExitTrailForm values={values} setValues={setValues} editing={editing} sym={sym} />}
 
-          {PARTIAL.has(slug) && (
+          {PARTIAL.has(slug) && !sentences && (
             <div style={sx('padding:12px 14px;margin-bottom:14px;border:1px solid var(--ov-warn-line);border-radius:10px;background:var(--ov-warn-tint);font-size:12.5px;line-height:1.5;color:var(--ink-2)')}>
               <strong style={sx('color:var(--ov-warn);font-weight:700')}>Alerts only.</strong> This rule does not close trades.
             </div>
@@ -659,8 +623,9 @@ function RuleRow({ rule, accessToken, tradingAccountId, isRetail, onSaved, coole
                 : isOn ? 'Saved and switched on — not enforced while your plan is inactive.' : 'Saved and switched off.'}
             </div>
           ) : !isOn ? (
-            <div style={sx('display:flex;align-items:center;gap:10px;padding:11px 13px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2);font-size:12.5px;line-height:1.55;color:var(--ink-2);flex-wrap:wrap')}>
-              <span style={sx('flex:1;min-width:min(220px,100%)')}>Off. You can turn it on any time, even while other rules are locked.{lockNote ? <span style={sx('display:block;margin-top:4px;font-size:11.5px;color:var(--ink-3)')}>{lockNote}</span> : null}</span>
+            /* The same plain button row as a rule that is on; this used to be
+               a grey box as large as the settings above it. */
+            <div style={sx('display:flex;align-items:center;gap:9px;flex-wrap:wrap')}>
               {editing ? (
                 <>
                   <button type="button" disabled={busy} onClick={handleSave} style={sx(BTN_SOLID)}>{busy ? 'Saving…' : 'Save limits'}</button>
@@ -668,10 +633,11 @@ function RuleRow({ rule, accessToken, tradingAccountId, isRetail, onSaved, coole
                 </>
               ) : (
                 <>
+                  <button type="button" disabled={busy} onClick={toggleEnabled} style={sx(BTN_SOLID, 'border-color:var(--mint-solid);background:var(--mint-solid);color:var(--on-mint)')}>{busy ? 'Turning on…' : 'Turn this rule on'}</button>
                   {!cooled && <button type="button" onClick={() => setEditing(true)} style={sx(BTN_GHOST)}>Edit limits</button>}
-                  <button type="button" disabled={busy} onClick={toggleEnabled} style={sx('flex:none;padding:8px 13px;border:1px solid var(--mint-line);border-radius:9px;background:var(--mint-tint);color:var(--mint);font-size:12.5px;font-weight:700')}>{busy ? 'Turning on…' : 'Turn this rule on'}</button>
                 </>
               )}
+              <span style={sx('font-size:11.5px;line-height:1.5;color:var(--ink-3)')}>This rule is off. You can turn it on any time, even while other rules are locked.{lockNote ? ` ${lockNote}` : ''}</span>
             </div>
           ) : editable ? (
             <div style={sx('display:flex;gap:9px;flex-wrap:wrap')}>
@@ -1008,7 +974,7 @@ export default function RulesTerminal() {
         tone: 'mint', icon: 'shield', word: 'Protected', big: `${onCount} of ${total}`, ring: coreRing,
         line: ruleLock?.days
           ? `rules on. They lock for ${ruleLock.days} days, 15 minutes after you save.`
-          : dayMode ? 'Rules are set for the day once you take your first trade.' : 'Changes you save apply right away.',
+          : dayMode ? 'rules on. They are set for the day once you take your first trade.' : 'rules on. Changes you save apply right away.',
       };
     }
   }

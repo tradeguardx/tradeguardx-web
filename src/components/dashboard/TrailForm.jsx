@@ -1,0 +1,202 @@
+import { sx } from './shell/sx';
+import { Amount, SENTENCE } from './RuleSentenceForm';
+import { exitTrailSettings } from '../../lib/exitTrail';
+import { ladderRows, profitLockSettings, TARGET_ACTIONS, targetActionOf } from '../../lib/profitLock';
+
+/**
+ * The profit target and trailing forms (28 Dec 2026, owner: "not easy and not
+ * looking good for traders").
+ *
+ * The old form was a row of grey boxes with capital labels; a trader had to
+ * work out how "Lock profit", "For every increase in profit by" and "Trail
+ * profit by" fit together. Here the settings are read as sentences with the
+ * amounts typed inside them, in the order things happen, and a ladder shows
+ * the result in the trader's own numbers.
+ */
+
+const money = (sym) => (n) => `${sym}${Number(n).toLocaleString(undefined, { maximumFractionDigits: 2 })}`;
+const has = (v) => v !== '' && v != null && Number.isFinite(Number(v));
+
+function Step({ n, title, children }) {
+  return (
+    <div style={sx('display:grid;grid-template-columns:22px minmax(0,1fr);gap:11px;margin-bottom:18px')}>
+      <span aria-hidden="true" style={sx('width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:var(--surface);font-size:11.5px;font-weight:700;margin-top:1px')}>{n}</span>
+      <div style={sx('min-width:0')}>
+        <div style={sx('font-size:13.5px;font-weight:700;color:var(--ink);margin-bottom:9px')}>{title}</div>
+        {children}
+      </div>
+    </div>
+  );
+}
+
+/**
+ * The trail in the trader's own numbers. Each row: how high profit went, and
+ * the part of it that is safe. The dark part of the bar is the safe part.
+ */
+export function TrailLadder({ rows, sym, peakHead = 'If profit reaches' }) {
+  if (!rows.length) return null;
+  const m = money(sym);
+  const max = Math.max(...rows.map(([p]) => p));
+  return (
+    <div data-trail-ladder="1" style={sx('display:grid;gap:9px')}>
+      <div style={sx('display:flex;justify-content:space-between;gap:10px;font-size:11.5px;font-weight:600;color:var(--ink-3)')}>
+        <span>{peakHead}</span><span style={sx('text-align:right')}>we close if it falls back to</span>
+      </div>
+      {rows.map(([peak, floor]) => (
+        <div key={peak} style={sx('display:grid;grid-template-columns:minmax(58px,auto) minmax(40px,1fr) minmax(58px,auto);align-items:center;gap:10px')}>
+          <span style={sx("font:700 13.5px/1 'Space Grotesk',sans-serif;font-variant-numeric:tabular-nums;color:var(--ink)")}>{m(peak)}</span>
+          <span aria-hidden="true" style={sx('position:relative;display:block;height:10px;border-radius:999px;background:var(--surface-3);overflow:hidden')}>
+            <span style={sx('position:absolute;inset:0 auto 0 0;border-radius:999px;background:var(--mint-tint)', { width: `${(peak / max) * 100}%` })} />
+            <span style={sx('position:absolute;inset:0 auto 0 0;border-radius:999px;background:var(--mint-solid)', { width: `${(Math.max(floor, 0) / max) * 100}%` })} />
+          </span>
+          <span style={sx("text-align:right;font:700 13.5px/1 'Space Grotesk',sans-serif;font-variant-numeric:tabular-nums;color:var(--mint)")}>{m(floor)}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function Card({ children, ...rest }) {
+  return <div {...rest} style={sx('padding:13px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2);max-width:620px')}>{children}</div>;
+}
+
+const NOTE = 'display:block;margin-top:10px;font-size:12.5px;line-height:1.55;color:var(--ink-3)';
+const WARN = 'display:block;font-size:12.5px;line-height:1.5;color:var(--amber);font-weight:600';
+
+/** Daily profit target: the ladder and what happens, or why the amounts do not work. */
+export function ProfitLockPreview({ values, sym = '$' }) {
+  const check = profitLockSettings(values);
+  return (
+    <Card data-profit-lock-preview="1">
+      {check.error ? <span style={sx(WARN)}>{check.error}</span> : (
+        <>
+          <TrailLadder rows={ladderRows(check.params)} sym={sym} peakHead="If today’s profit reaches" />
+          <span style={sx(NOTE)}>
+            If profit falls back to the green amount, we close your trades and lock the account until the daily reset.
+            {check.params.step == null ? ' Fill in the second line to make the protected amount rise.' : ' The protected amount never moves down.'}
+            {' '}Counts all of today&apos;s trades, open and closed.
+          </span>
+        </>
+      )}
+    </Card>
+  );
+}
+
+/** Combined SL & TP: the same ladder, for the trades open now, with no lock. */
+export function ExitTrailPreview({ values, sym = '$' }) {
+  const check = exitTrailSettings(values);
+  if (!check) return null;
+  return (
+    <Card data-exit-trail-preview="1">
+      {check.error ? <span style={sx(WARN)}>{check.error}</span> : (
+        <>
+          <TrailLadder rows={ladderRows(check.params, Number(values.exitProfitAmount) || 0)} sym={sym} peakHead="If open profit reaches" />
+          <span style={sx(NOTE)}>
+            If profit falls back to the green amount, we close your open trades. Your account is not locked. The protected amount never moves down. In a fast move the close can land below it.
+          </span>
+        </>
+      )}
+      <span style={sx(NOTE, 'color:var(--ink-2)')}>
+        Counts only the trades open now, added up, and starts again once they are all closed. To protect the whole day&apos;s profit, use <strong>Daily Profit Target</strong> and choose Trail.
+      </span>
+    </Card>
+  );
+}
+
+/** The two trailing sentences; `k` names the four config keys. */
+function TrailSentences({ values, set, sym, k, editing, startText }) {
+  const m = money(sym);
+  const bold = (v) => <strong style={sx('color:var(--ink)')}>{has(v) ? m(v) : '—'}</strong>;
+  const start = k.trigger
+    ? (editing ? <Amount value={values[k.trigger]} onChange={set(k.trigger)} pre={sym} label="If profit reaches" /> : bold(values[k.trigger]))
+    : bold(values[k.fixedTrigger]);
+  const stepping = has(values[k.step]) && Number(values[k.step]) > 0 && has(values[k.raise]) && Number(values[k.raise]) > 0;
+  return (
+    <div style={sx('display:grid;gap:9px;margin-bottom:12px')}>
+      <div style={sx(SENTENCE)}>
+        <span>{startText}</span>{start}<span>we protect</span>
+        {editing ? <Amount value={values[k.initial]} onChange={set(k.initial)} pre={sym} label="Lock profit" /> : bold(values[k.initial])}
+      </div>
+      {(editing || stepping) && (
+        <div style={sx(SENTENCE)}>
+          <span>Then for every extra</span>
+          {editing ? <Amount value={values[k.step]} onChange={set(k.step)} pre={sym} label="For every increase in profit by" /> : bold(values[k.step])}
+          <span>of profit we protect</span>
+          {editing ? <Amount value={values[k.raise]} onChange={set(k.raise)} pre={sym} label="Trail profit by" /> : bold(values[k.raise])}
+          <span>more</span>
+        </div>
+      )}
+    </div>
+  );
+}
+
+const TARGET_KEYS = { fixedTrigger: 'dailyTargetAmount', initial: 'profitLockInitial', step: 'profitLockStep', raise: 'profitLockRaise' };
+const EXIT_KEYS = { trigger: 'exitTrailTrigger', initial: 'exitTrailLock', step: 'exitTrailStep', raise: 'exitTrailRaise' };
+
+/** Daily profit target in amount mode: target, what happens at it, and the trail. */
+export function ProfitTargetForm({ values, setValues, editing, sym = '$', options = [] }) {
+  const set = (key) => (val) => setValues((v) => ({ ...v, [key]: val }));
+  const m = money(sym);
+  const action = targetActionOf(values);
+  const target = has(values.dailyTargetAmount) && Number(values.dailyTargetAmount) > 0 ? m(values.dailyTargetAmount) : 'the target';
+  const trail = (
+    <>
+      <TrailSentences values={values} set={set} sym={sym} k={TARGET_KEYS} editing={editing} startText="When today’s profit reaches" />
+      <ProfitLockPreview values={values} sym={sym} />
+    </>
+  );
+
+  if (!editing) {
+    return (
+      <div data-profit-target-form="view" style={sx('margin-bottom:15px')}>
+        <div style={sx('display:flex;gap:10px;flex-wrap:wrap;margin-bottom:13px')}>
+          <div style={sx('padding:10px 13px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2)')}>
+            <div style={sx('font-size:11.5px;font-weight:600;color:var(--ink-3)')}>Profit target for the day</div>
+            <div style={sx("margin-top:5px;font:700 17px/1 'Space Grotesk',sans-serif;font-variant-numeric:tabular-nums")}>{has(values.dailyTargetAmount) ? m(values.dailyTargetAmount) : '—'}</div>
+          </div>
+          <div style={sx('padding:10px 13px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2);flex:1;min-width:min(240px,100%);max-width:420px')}>
+            <div style={sx('font-size:11.5px;font-weight:600;color:var(--ink-3)')}>When you reach it</div>
+            <div style={sx('margin-top:5px;font-size:14px;font-weight:700;color:var(--ink)')}>{TARGET_ACTIONS[action].label}</div>
+          </div>
+        </div>
+        {action === 'trail' && trail}
+      </div>
+    );
+  }
+
+  return (
+    <div data-profit-target-form="edit" style={sx('margin-bottom:4px')}>
+      <Step n={1} title="Your profit target for the day">
+        <Amount value={values.dailyTargetAmount} onChange={set('dailyTargetAmount')} pre={sym} label="Daily profit target" wide />
+      </Step>
+      <Step n={2} title={`When you reach ${target}`}>
+        <div role="radiogroup" aria-label="When you reach the target" style={sx('display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:9px;max-width:760px')}>
+          {options.map((opt) => {
+            const on = action === opt.value;
+            return (
+              <button key={opt.value} type="button" role="radio" aria-checked={on} onClick={() => set('targetAction')(opt.value)}
+                style={sx('display:block;text-align:left;padding:12px 13px;border-radius:11px', { border: on ? '1.5px solid var(--mint-solid)' : '1px solid var(--line)', background: on ? 'var(--mint-tint)' : 'var(--surface)' })}>
+                <span style={sx('display:flex;align-items:center;gap:8px')}>
+                  <span aria-hidden="true" style={sx('flex:none;width:15px;height:15px;border-radius:50%;display:grid;place-items:center', { border: on ? '4.5px solid var(--mint-solid)' : '1.5px solid var(--line-strong)', background: 'var(--surface)' })} />
+                  <span style={sx('font-size:13.5px;font-weight:700;color:var(--ink)')}>{TARGET_ACTIONS[opt.value]?.label ?? opt.label}</span>
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </Step>
+      {action === 'trail' && <Step n={3} title="How much profit to protect">{trail}</Step>}
+    </div>
+  );
+}
+
+/** Combined SL & TP: the trailing sentences and ladder, shown while trailing is on. */
+export function ExitTrailForm({ values, setValues, editing, sym = '$' }) {
+  const set = (key) => (val) => setValues((v) => ({ ...v, [key]: val }));
+  return (
+    <div data-exit-trail-form="1" style={sx('margin-bottom:15px')}>
+      <TrailSentences values={values} set={set} sym={sym} k={EXIT_KEYS} editing={editing} startText="When open profit reaches" />
+      <ExitTrailPreview values={values} sym={sym} />
+    </div>
+  );
+}

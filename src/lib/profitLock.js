@@ -59,3 +59,9 @@ export function profitLockExamples(p) {
   const peaks = p.step == null ? [p.trigger, p.trigger * 1.5] : [p.trigger, p.trigger + p.step, p.trigger + 2 * p.step];
   return peaks.map((peak) => [peak, profitLockFloor(p, peak)]);
 }
+
+/** Rows for the ladder on the Rules page: [best profit, protected amount], none at or past `cap`. */
+export function ladderRows(params, cap) {
+  const peaks = params.step == null ? [params.trigger] : [0, 1, 2, 3].map((i) => params.trigger + i * params.step);
+  return peaks.filter((p) => !(cap > 0) || p < cap).map((p) => [p, profitLockFloor(params, p)]);
+}
