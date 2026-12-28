@@ -15,6 +15,7 @@ import RevengeSetupStep from '../components/revenge/RevengeSetupStep';
 import SetupRulesStep from '../components/revenge/SetupRulesStep';
 import VenuePicker from '../components/dashboard/VenuePicker';
 import VenueMark from '../components/dashboard/VenueMark';
+import TrialStartedDialog from '../components/dashboard/TrialStartedDialog';
 import StepsBar from '../components/dashboard/shell/StepsBar';
 import FounderHelp from '../components/dashboard/FounderHelp';
 import SetupVideoHelp from '../components/dashboard/SetupVideoHelp';
@@ -339,11 +340,16 @@ export default function SetupPage() {
     !mtFlow && Boolean(accessToken) && Boolean(selectedAccount?.id) && g?.loaded === true && g?.connection?.status === 'active'
     && user?.freeTrialAvailable === true && user?.connectTrialDays != null;
   const trialAsked = useRef(false);
+  const [trialStarted, setTrialStarted] = useState(null);
   useEffect(() => {
     if (!canStartTrial || trialAsked.current) return;
     trialAsked.current = true;
     startFreeTrial({ accessToken, onConnect: true })
-      .then(() => trackBilling('billing_trial_started', { plan: 'connect_trial' }))
+      .then((started) => {
+        trackBilling('billing_trial_started', { plan: 'connect_trial' });
+        // Said once, at the moment it starts: what "free trial" means here.
+        if (started?.started && started?.endsAtFirstLock) setTrialStarted({ endsAt: started.endsAt ?? null });
+      })
       .catch(() => { /* already used, or offline: the plan step is still there */ })
       .finally(() => { refetchSubscription?.(); guard.refresh?.(); });
   }, [canStartTrial, accessToken, refetchSubscription, guard]);
@@ -542,6 +548,14 @@ export default function SetupPage() {
             Go to overview
           </button>
         </div>
+      )}
+
+      {trialStarted && (
+        <TrialStartedDialog
+          endsText={trialStarted.endsAt ? formatResumes(trialStarted.endsAt) : null}
+          days={user?.connectTrialDays ?? 3}
+          onClose={() => setTrialStarted(null)}
+        />
       )}
 
       {/* The trial that just started, on the two steps after connecting. */}
