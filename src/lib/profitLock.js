@@ -65,3 +65,31 @@ export function ladderRows(params, cap) {
   const peaks = params.step == null ? [params.trigger] : [0, 1, 2, 3].map((i) => params.trigger + i * params.step);
   return peaks.filter((p) => !(cap > 0) || p < cap).map((p) => [p, profitLockFloor(params, p)]);
 }
+
+/** A round number near x: 125 → 150, 37.5 → 40, 250 → 250. */
+function roundish(x) {
+  if (!(x > 0)) return null;
+  const unit = 10 ** Math.floor(Math.log10(x)) / 2;
+  return Number((Math.round(x / unit) * unit).toFixed(4));
+}
+
+/**
+ * Rough starting numbers for trailing, from the trader's own profit number
+ * (owner, 28 Dec 2026: "add some rough standard number"). They are only a
+ * place to start; every box stays editable.
+ *
+ *   fixed      the start IS the profit number (daily target): lock 40% of it
+ *   otherwise  the number is a take-profit that closes everything, so trailing
+ *              has to start below it: start at half, lock a quarter
+ * Then for every extra tenth of the number, protect half of that more.
+ */
+export function trailSuggestion(base, { fixed = false } = {}) {
+  const b = Number(base);
+  if (!Number.isFinite(b) || b <= 0) return null;
+  const trigger = fixed ? b : roundish(b / 2);
+  let initial = roundish(fixed ? b * 0.4 : b / 4);
+  if (initial >= trigger) initial = Number((trigger / 2).toFixed(4));
+  const step = roundish(b / 10);
+  const raise = Math.min(step, roundish(step / 2));
+  return { trigger, initial, step, raise };
+}

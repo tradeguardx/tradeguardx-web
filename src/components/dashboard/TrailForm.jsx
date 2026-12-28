@@ -1,7 +1,8 @@
+import { useEffect, useRef } from 'react';
 import { sx } from './shell/sx';
 import { Amount, SENTENCE } from './RuleSentenceForm';
 import { exitTrailSettings } from '../../lib/exitTrail';
-import { ladderRows, profitLockSettings, TARGET_ACTIONS, targetActionOf } from '../../lib/profitLock';
+import { ladderRows, profitLockSettings, TARGET_ACTIONS, targetActionOf, trailSuggestion } from '../../lib/profitLock';
 
 /**
  * The profit target and trailing forms (28 Dec 2026, owner: "not easy and not
@@ -151,6 +152,35 @@ function TrailSentences({ values, set, sym, k, editing, startText }) {
   );
 }
 
+/**
+ * Trailing switched on with its boxes still empty: put rough numbers in, worked
+ * out from the trader's own profit number, so they start from something
+ * sensible and the ladder draws at once. Only ever fills when ALL the boxes are
+ * empty, so it never types over a number the trader gave.
+ */
+function useTrailStart(active, base, k, values, setValues, startAtBase) {
+  const keys = [k.trigger, k.initial, k.step, k.raise].filter(Boolean);
+  const now = keys.map((key) => (has(values[key]) ? String(Number(values[key])) : '')).join('|');
+  /* What we last put in. While the boxes still hold exactly that, the trader
+     has not touched them, so they follow the profit number as it is typed
+     ("5", "50", "500") instead of sticking at the numbers for "5". */
+  const filled = useRef(null);
+  useEffect(() => {
+    if (!active) return;
+    const untouched = now.replace(/\|/g, '') === '' || now === filled.current;
+    if (!untouched) return;
+    const sug = trailSuggestion(base, { fixed: startAtBase });
+    if (!sug) return;
+    const next = { ...(k.trigger ? { [k.trigger]: String(sug.trigger) } : {}), [k.initial]: String(sug.initial), [k.step]: String(sug.step), [k.raise]: String(sug.raise) };
+    const text = keys.map((key) => next[key]).join('|');
+    if (text === now) { filled.current = text; return; }
+    filled.current = text;
+    setValues((v) => ({ ...v, ...next }));
+  // keys is rebuilt each render from k, which is a module constant
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [active, now, base, k, setValues, startAtBase]);
+}
+
 const TARGET_KEYS = { fixedTrigger: 'dailyTargetAmount', initial: 'profitLockInitial', step: 'profitLockStep', raise: 'profitLockRaise' };
 const EXIT_KEYS = { trigger: 'exitTrailTrigger', initial: 'exitTrailLock', step: 'exitTrailStep', raise: 'exitTrailRaise' };
 
@@ -159,6 +189,7 @@ export function ProfitTargetForm({ values, setValues, editing, sym = '$', option
   const set = (key) => (val) => setValues((v) => ({ ...v, [key]: val }));
   const m = money(sym);
   const action = targetActionOf(values);
+  useTrailStart(editing && action === 'trail', values.dailyTargetAmount, TARGET_KEYS, values, setValues, true);
   const target = has(values.dailyTargetAmount) && Number(values.dailyTargetAmount) > 0 ? m(values.dailyTargetAmount) : 'the target';
   const trail = (
     <>
@@ -211,6 +242,8 @@ export function ProfitTargetForm({ values, setValues, editing, sym = '$', option
 /** Combined SL & TP: the trailing sentences and ladder, shown while trailing is on. */
 export function ExitTrailForm({ values, setValues, editing, sym = '$' }) {
   const set = (key) => (val) => setValues((v) => ({ ...v, [key]: val }));
+  /* From the take-profit; with none set, from the stop-loss amount. */
+  useTrailStart(editing, has(values.exitProfitAmount) ? values.exitProfitAmount : values.exitLossAmount, EXIT_KEYS, values, setValues, !has(values.exitProfitAmount));
   return (
     <div data-exit-trail-form="1" style={sx('margin-bottom:15px')}>
       <TrailSentences values={values} set={set} sym={sym} k={EXIT_KEYS} editing={editing} startText="When open profit reaches" />
