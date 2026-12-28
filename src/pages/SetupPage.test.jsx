@@ -459,7 +459,7 @@ describe('the free trial starts by itself at connect (28 Dec 2026)', () => {
     auth.user = { access: 'trial', isTrial: true, trialEndsAtFirstLock: true, trialEndsAt: '2026-12-31T10:00:00Z' };
     mount();
     expect(await screen.findByText(/Your free trial is on/)).toBeTruthy();
-    expect(screen.getByText(/until your first lock, or/)).toBeTruthy();
+    expect(screen.getByText(/until the morning after your first lock, or/)).toBeTruthy();
     // On the trial there is no plan step: rules, then alerts, then finished.
     fireEvent.click(screen.getByText('save rules → alerts'));
     // Nothing is said about the trial's end in a popup until setup is done...
@@ -467,7 +467,7 @@ describe('the free trial starts by itself at connect (28 Dec 2026)', () => {
     fireEvent.click(await screen.findByText('alerts step → done'));
     // ...then once, as the last thing: it ends at the first lock.
     expect(await screen.findByText('You’re all set')).toBeTruthy();
-    expect(screen.getByText('At your first lock')).toBeTruthy();
+    expect(screen.getByText('The morning after your first lock')).toBeTruthy();
     expect(screen.getByText(/if no rule locks you/)).toBeTruthy();
   });
 });

@@ -728,7 +728,7 @@ export default function BillingStep({ onStarted, setupCta, stepsDone: stepsDoneI
                   Pay now and your guard stays on with no break. Cancel any time.
                 </>
               ) : trialEnded && !mt ? (
-                <>{user?.trialFirstLock ? 'Your free trial ended with it. ' : ''}Your rules and trades are saved. Pro switches your guard back on today. Cancel any time.</>
+                <>{user?.trialFirstLock ? 'Your free trial has ended. ' : ''}Your rules and trades are saved. Pro switches your guard back on today. Cancel any time.</>
               ) : charged ? (
                 <>
                   {mt ? (mt.preview ? 'Your MetaTrader account is already connected, so protection switches on as soon as you pay. ' : 'Each plan covers one MetaTrader account; you connect it right after paying. ') : 'Pro switches your guard on today. '}

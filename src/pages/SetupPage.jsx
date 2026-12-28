@@ -578,7 +578,7 @@ export default function SetupPage() {
       {(stepKey === 'report' || stepKey === 'rules') && !mtFlow && user?.trialEndsAtFirstLock && (
         <div role="status" data-connect-trial style={sx('margin:0 0 22px;padding:14px 16px;border:1px solid var(--mint-line);border-radius:14px;background:var(--mint-tint);font-size:13.5px;line-height:1.55;color:var(--ink-2)')}>
           <strong style={sx('color:var(--ink)')}>Your free trial is on. No card needed.</strong>{' '}
-          Set your rules and the guard enforces them straight away. The trial runs until your first lock{user?.trialEndsAt ? `, or ${formatResumes(user.trialEndsAt)}, whichever comes first` : ''}.
+          Set your rules and the guard enforces them straight away. The trial runs until the morning after your first lock{user?.trialEndsAt ? `, or ${formatResumes(user.trialEndsAt)}, whichever comes first` : ''}.
         </div>
       )}
 

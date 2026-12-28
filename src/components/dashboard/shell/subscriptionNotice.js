@@ -115,9 +115,9 @@ export function connectTrialNotice(user) {
       tone: 'amber',
       strong: 'Your guard just made its first lock.',
       text: at
-        ? `The lock runs in full. Your free trial ends with it, ${at}. Choose a plan and your guard stays on.`
-        : 'The lock runs in full, and your free trial ends with it. Choose a plan and your guard stays on.',
-      short: at ? `Free trial ends ${at}, when your lock lifts` : 'Free trial ends when your lock lifts',
+        ? `Your rules keep working until ${at}. Then your free trial ends. Choose a plan and your guard stays on.`
+        : 'Your rules keep working until tomorrow morning. Then your free trial ends. Choose a plan and your guard stays on.',
+      short: at ? `Free trial ends ${at}` : 'Free trial ends tomorrow morning',
       cta: 'Choose a plan',
       to: '/dashboard/account/billing',
     };
@@ -127,7 +127,7 @@ export function connectTrialNotice(user) {
     return {
       tone: 'mint',
       strong: 'Free trial on. No card needed.',
-      text: at ? `It runs until your guard locks you out for the first time, or ${at}, whichever comes first.` : 'It runs until your guard locks you out for the first time.',
+      text: at ? `It runs until the morning after your guard first locks you out, or ${at}, whichever comes first.` : 'It runs until the morning after your guard first locks you out.',
       short: at ? `Free trial · until your first lock, or ${at}` : 'Free trial · until your first lock',
       cta: 'See plans',
       to: '/dashboard/account/billing',

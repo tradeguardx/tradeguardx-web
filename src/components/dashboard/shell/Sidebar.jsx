@@ -234,7 +234,7 @@ function lifecyclePlanLine(life, user, accountsCount) {
   if (!life) return null;
   if (life.id === 't1' || life.id === 't6') {
     /* The connect trial ends at the first lock; a day count alone is not true. */
-    if (user?.trialFirstLock) return 'Free trial · ends with this lock';
+    if (user?.trialFirstLock) return 'Free trial · last day';
     if (user?.trialEndsAtFirstLock) return 'Free trial · until first lock';
     const d = user?.trialDaysLeft;
     return typeof d === 'number' && d > 0 ? `Trial · ${d} day${d === 1 ? '' : 's'} left` : 'Trial · ends today';

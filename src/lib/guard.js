@@ -192,7 +192,7 @@ export function gapsOf({ account, connection, rules, notifications, entitled = t
                (owner, 29 Dec 2026: "we are saying 3 days but its not true"). */
             title: untilFirstLock ? 'Free trial: until your first lock' : 'No payment method on your trial',
             body: untilFirstLock
-              ? 'Your guard is running. The free trial ends the first time a rule locks your account, or after 3 days if none does. That lock runs in full. Choose a plan and your guard stays on after it.'
+              ? 'Your guard is running. The free trial ends the morning after a rule first locks your account, or after 3 days if none does. Choose a plan and your guard stays on after it.'
               : 'Your guard is running, and on the day your trial ends it stops — there is nothing attached to keep it going. Add one now and you keep every day you have left.',
             cta: untilFirstLock ? 'See plans' : 'Set up billing',
             to: '/dashboard/activate',

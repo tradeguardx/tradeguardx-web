@@ -21,8 +21,10 @@ const steps = (endsText, days) => [
   { when: 'Now', title: 'Free, no card', text: 'Every rule works in full.' },
   {
     when: 'Trial ends',
-    title: 'At your first lock',
-    text: 'The first time a rule locks your account. That lock still runs in full.',
+    /* The morning after, not the moment of the lock (owner, 29 Dec 2026): the
+       guard keeps working for the rest of that day. */
+    title: 'The morning after your first lock',
+    text: 'The first time a rule locks your account, your guard keeps working until the next morning.',
     chip: endsText ? `or ${endsText}, if no rule locks you` : `or after ${days} days, if no rule locks you`,
   },
   { when: 'After', title: 'Choose a plan to keep your guard on', text: 'Your rules stay saved.' },

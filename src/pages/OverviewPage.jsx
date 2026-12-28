@@ -290,7 +290,7 @@ export default function OverviewPage() {
           : { id: 'key', icon: 'key', label: 'API key', state: 'ok', value: 'Working', to: '/dashboard/connect' },
     trialOn
       ? user?.trialFirstLock
-        ? { id: 'plan', icon: 'card', label: 'Plan', state: 'warn', value: 'Ends with your lock', cta: 'Choose a plan', to: '/dashboard/account/billing' }
+        ? { id: 'plan', icon: 'card', label: 'Plan', state: 'warn', value: 'Last free day', cta: 'Choose a plan', to: '/dashboard/account/billing' }
         : { id: 'plan', icon: 'card', label: 'Plan', state: 'ok', value: 'Free trial', to: '/dashboard/account/billing' }
       : planBad
       ? { id: 'plan', icon: 'card', label: 'Plan', state: 'bad', value: planWord(life?.plan) ?? 'Off', cta: life?.band?.cta ?? 'Choose a plan', to: life?.band?.to ?? gap('billing')?.to ?? '/dashboard/activate' }
