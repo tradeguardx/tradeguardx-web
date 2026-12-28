@@ -82,7 +82,7 @@ export function hasAlertChannel(settings) {
  * Ordered gaps. Each is { key, title, body, cta, to }. `to` is a dashboard
  * route the CTA navigates to. Returns [] when nothing is missing.
  */
-export function gapsOf({ account, connection, rules, notifications, entitled = true, mandate = true, trialSpent = false, loaded = true }) {
+export function gapsOf({ account, connection, rules, notifications, entitled = true, mandate = true, trialSpent = false, untilFirstLock = false, loaded = true }) {
   // Copy verbatim from the reference's gapOf(). Read-only is not a gap here —
   // it is the 'watching' state, with its own band copy (see describeGuard).
   //
@@ -188,9 +188,13 @@ export function gapsOf({ account, connection, rules, notifications, entitled = t
             // not a missing step. Live guard keeps the limits bar for it.
             guarding: true,
             short: 'no payment method',
-            title: 'No payment method on your trial',
-            body: 'Your guard is running, and on the day your trial ends it stops — there is nothing attached to keep it going. Add one now and you keep every day you have left.',
-            cta: 'Set up billing',
+            /* The connect trial ends at the first rule lock, not on a day
+               (owner, 29 Dec 2026: "we are saying 3 days but its not true"). */
+            title: untilFirstLock ? 'Free trial: until your first lock' : 'No payment method on your trial',
+            body: untilFirstLock
+              ? 'Your guard is running. The free trial ends the first time a rule locks your account, or after 3 days if none does. That lock runs in full. Choose a plan and your guard stays on after it.'
+              : 'Your guard is running, and on the day your trial ends it stops — there is nothing attached to keep it going. Add one now and you keep every day you have left.',
+            cta: untilFirstLock ? 'See plans' : 'Set up billing',
             to: '/dashboard/activate',
           }
         : trialSpent

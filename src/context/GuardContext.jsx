@@ -397,6 +397,7 @@ export function GuardProvider({ children, fastLive = true }) {
         entitled: mt ? seatOk : entitled,
         mandate: mt ? seatOk : mandate,
         trialSpent: mt ? false : trialSpent,
+        untilFirstLock: !mt && user?.trialEndsAtFirstLock === true,
       };
       const enforcement = enforcementOf(input);
       const guard = guardOf(input, now);
@@ -437,7 +438,7 @@ export function GuardProvider({ children, fastLive = true }) {
         canLockOut: canLockOutOf(input),
       };
     },
-    [liveAccounts, perAccount, notifications, now, loaded, entitled, mandate, trialSpent],
+    [liveAccounts, perAccount, notifications, now, loaded, entitled, mandate, trialSpent, user?.trialEndsAtFirstLock],
   );
 
   /*
