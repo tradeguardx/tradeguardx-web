@@ -18,6 +18,7 @@
  */
 
 import { getUserZone } from '../../../lib/userZone';
+import { formatResumes } from './format';
 
 /** "14 Oct" — short, unambiguous, and the same shape everywhere. */
 export function fmtDay(iso) {
@@ -79,6 +80,9 @@ export function subscriptionNotice(user) {
     };
   }
 
+  const connect = connectTrialNotice(user);
+  if (connect) return connect;
+
   return {
     tone: 'mint',
     strong: 'Free trial — everything unlocked.',
@@ -93,4 +97,41 @@ export function subscriptionNotice(user) {
        step. Two buttons for one job must not land in two places. */
     to: '/dashboard/activate',
   };
+}
+
+/** The connect trial's line, or null for every other plan. Leads over the
+ *  plan state's own band: "ends on Thursday" is not the whole truth here. */
+export function connectTrialNotice(user) {
+  if (!user?.isTrial || user.trialAutoRenews || user.subscriptionCanceled) return null;
+  /*
+   * THE CONNECT TRIAL (28 Dec 2026) ends at the first rule lock. Before it,
+   * say both ends; after it, the lock has just proved the product, so this is
+   * the moment the plan is offered. The date is a time too: a lock lifts at
+   * the daily reset, not at midnight.
+   */
+  if (user.trialFirstLock) {
+    const at = user.trialEndsAt ? formatResumes(user.trialEndsAt) : null;
+    return {
+      tone: 'amber',
+      strong: 'Your guard just made its first lock.',
+      text: at
+        ? `The lock runs in full. Your free trial ends with it, ${at}. Choose a plan and your guard stays on.`
+        : 'The lock runs in full, and your free trial ends with it. Choose a plan and your guard stays on.',
+      short: at ? `Free trial ends ${at}, when your lock lifts` : 'Free trial ends when your lock lifts',
+      cta: 'Choose a plan',
+      to: '/dashboard/account/billing',
+    };
+  }
+  if (user.trialEndsAtFirstLock) {
+    const at = user.trialEndsAt ? formatResumes(user.trialEndsAt) : null;
+    return {
+      tone: 'mint',
+      strong: 'Free trial on. No card needed.',
+      text: at ? `It runs until your guard locks you out for the first time, or ${at}, whichever comes first.` : 'It runs until your guard locks you out for the first time.',
+      short: at ? `Free trial · until your first lock, or ${at}` : 'Free trial · until your first lock',
+      cta: 'See plans',
+      to: '/dashboard/account/billing',
+    };
+  }
+  return null;
 }

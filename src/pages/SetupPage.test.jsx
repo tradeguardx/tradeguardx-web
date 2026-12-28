@@ -68,6 +68,9 @@ const toastInfo = vi.fn();
 const toastError = vi.fn();
 vi.mock('../components/common/ToastProvider', () => ({ useToast: () => ({ info: toastInfo, success: vi.fn(), error: toastError }) }));
 
+const startFreeTrial = vi.fn(() => Promise.resolve({ started: true }));
+vi.mock('../api/subscriptionApi', () => ({ startFreeTrial: (a) => startFreeTrial(a) }));
+
 const { default: SetupPage } = await import('./SetupPage');
 
 const mount = (path = '/dashboard/setup') => render(<MemoryRouter initialEntries={[path]}><SetupPage /></MemoryRouter>);
@@ -75,6 +78,8 @@ const mount = (path = '/dashboard/setup') => render(<MemoryRouter initialEntries
 beforeEach(() => {
   createTradingAccount.mockClear();
   toastError.mockClear();
+  startFreeTrial.mockClear();
+  auth.refetchSubscription = vi.fn();
   auth.user = { access: 'none', isTrial: false };
   accountsCtx.accounts = [];
   accountsCtx.selectedAccount = null;
@@ -396,5 +401,56 @@ describe('going back over finished steps', () => {
     view.rerender(<MemoryRouter><SetupPage /></MemoryRouter>);
     expect(await screen.findByText(/Setup is complete/)).toBeTruthy();
     expect(screen.getByText('Go to overview')).toBeTruthy();
+  });
+});
+
+describe('the free trial starts by itself at connect (28 Dec 2026)', () => {
+  const fresh = { access: 'none', isTrial: false, freeTrialAvailable: true, connectTrialDays: 3 };
+  const connected = (propFirmSlug) => {
+    accountsCtx.accounts = [{ id: 'acc-1', name: 'Main', propFirmSlug }];
+    accountsCtx.selectedAccount = accountsCtx.accounts[0];
+    guardCtx.selected = { loaded: true, connection: { status: 'active' }, gaps: [{ key: 'rules' }] };
+  };
+  it('starts once when the key is in, and reads the plan again', async () => {
+    connected('delta_india');
+    auth.user = fresh;
+    const { rerender } = mount();
+    await vi.waitFor(() => expect(auth.refetchSubscription).toHaveBeenCalled());
+    rerender(<MemoryRouter initialEntries={['/dashboard/setup']}><SetupPage /></MemoryRouter>);
+    expect(startFreeTrial).toHaveBeenCalledTimes(1);
+  });
+  it('not before the key is in', async () => {
+    connected('delta_india');
+    guardCtx.selected = { loaded: true, connection: null, gaps: [{ key: 'key' }, { key: 'rules' }] };
+    auth.user = fresh;
+    mount();
+    expect(await screen.findByText('connect-flow embedded=true')).toBeTruthy();
+    expect(startFreeTrial).not.toHaveBeenCalled();
+  });
+  it('not while the account is still loading, when it has no gaps yet', async () => {
+    connected('delta_india');
+    guardCtx.selected = { loaded: false, connection: null, gaps: [] };
+    auth.user = fresh;
+    mount();
+    await new Promise((r) => setTimeout(r, 50));
+    expect(startFreeTrial).not.toHaveBeenCalled();
+  });
+  it('never for MetaTrader, a used trial, or a server without the connect trial', async () => {
+    for (const [slug, user] of [['mt', fresh], ['delta_india', { ...fresh, freeTrialAvailable: false }], ['delta_india', { ...fresh, connectTrialDays: null }]]) {
+      connected(slug);
+      auth.user = user;
+      const view = mount();
+      await screen.findByText(/^rules step/);
+      view.unmount();
+    }
+    expect(startFreeTrial).not.toHaveBeenCalled();
+  });
+  it('says the trial is on and when it ends, and the rules finish setup', async () => {
+    connected('delta_india');
+    auth.user = { access: 'trial', isTrial: true, trialEndsAtFirstLock: true, trialEndsAt: '2026-12-31T10:00:00Z' };
+    mount();
+    expect(await screen.findByText(/Your free trial is on/)).toBeTruthy();
+    expect(screen.getByText(/until your first lock, or/)).toBeTruthy();
+    expect(screen.getByText(/→ done/)).toBeTruthy();
   });
 });

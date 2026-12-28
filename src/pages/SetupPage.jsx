@@ -6,6 +6,9 @@ import { useTradingAccounts } from '../context/TradingAccountContext';
 import { createTradingAccount, fetchSupportedProps } from '../api/tradingAccountsApi';
 import { randomAccountName } from '../lib/accountName';
 import { activateMt } from '../api/exchangeCredentialsApi';
+import { startFreeTrial } from '../api/subscriptionApi';
+import { formatResumes } from '../components/dashboard/shell/format';
+import { trackBilling } from '../lib/analytics';
 import { ConnectKeyFlow } from './ConnectKeyPage';
 import BillingStep from '../components/dashboard/billing/BillingStep';
 import RevengeSetupStep from '../components/revenge/RevengeSetupStep';
@@ -321,6 +324,30 @@ export default function SetupPage() {
   /* Back from the rules over an empty score lands on the step before it. */
   const back = () => go(steps[at - 1]?.key === 'report' && emptyScore ? at - 2 : at - 1);
 
+  /*
+   * THE FREE TRIAL STARTS BY ITSELF AT CONNECT (owner, 28 Dec 2026), crypto
+   * and API-key accounts only. It ends at the first rule lock or after
+   * connectTrialDays; the server decides both, and gives it once per login.
+   * An effect on "the key is in", not a call in one connect handler: signing
+   * in at Delta comes back as a fresh page load, a pasted key does not.
+   * If it cannot start, nothing is lost: the plan step still offers it.
+   *
+   * Reads the CONNECTION, never the ticked steps: while an account is still
+   * loading it has no gaps, so its key step reads done for a moment.
+   */
+  const canStartTrial =
+    !mtFlow && Boolean(accessToken) && Boolean(selectedAccount?.id) && g?.loaded === true && g?.connection?.status === 'active'
+    && user?.freeTrialAvailable === true && user?.connectTrialDays != null;
+  const trialAsked = useRef(false);
+  useEffect(() => {
+    if (!canStartTrial || trialAsked.current) return;
+    trialAsked.current = true;
+    startFreeTrial({ accessToken, onConnect: true })
+      .then(() => trackBilling('billing_trial_started', { plan: 'connect_trial' }))
+      .catch(() => { /* already used, or offline: the plan step is still there */ })
+      .finally(() => { refetchSubscription?.(); guard.refresh?.(); });
+  }, [canStartTrial, accessToken, refetchSubscription, guard]);
+
   const mtPaidReturn = params.get('mt') === 'paid';
   const seatPending = mtFlow && mtPaidReturn && !mtCovered(selectedAccount?.mtSeat);
   /* Back from the MetaTrader checkout on a connected-first account: start its
@@ -517,9 +544,17 @@ export default function SetupPage() {
         </div>
       )}
 
+      {/* The trial that just started, on the two steps after connecting. */}
+      {(stepKey === 'report' || stepKey === 'rules') && !mtFlow && user?.trialEndsAtFirstLock && (
+        <div role="status" data-connect-trial style={sx('margin:0 0 22px;padding:14px 16px;border:1px solid var(--mint-line);border-radius:14px;background:var(--mint-tint);font-size:13.5px;line-height:1.55;color:var(--ink-2)')}>
+          <strong style={sx('color:var(--ink)')}>Your free trial is on. No card needed.</strong>{' '}
+          Set your rules and the guard enforces them straight away. The trial runs until your first lock{user?.trialEndsAt ? `, or ${formatResumes(user.trialEndsAt)}, whichever comes first` : ''}.
+        </div>
+      )}
+
       <div style={sx('margin-bottom:18px;max-width:74ch')}>
         <h2 style={sx("margin:0;font:600 23px/1.2 'Space Grotesk',sans-serif;letter-spacing:-.026em")}>{step.h}</h2>
-        <p style={sx('margin:7px 0 0;font-size:13.5px;line-height:1.6;color:var(--ink-3)')}>{step.p}</p>
+        <p style={sx('margin:7px 0 0;font-size:13.5px;line-height:1.6;color:var(--ink-3)')}>{stepKey === 'rules' && !mtFlow && user?.isTrial ? 'Choose the limits the guard will enforce. They start working as soon as you save them.' : step.p}</p>
       </div>
 
       {stepKey === 'venue' && accountReady && (

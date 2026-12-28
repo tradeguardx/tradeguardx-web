@@ -1,4 +1,4 @@
-import { subscriptionNotice } from './subscriptionNotice';
+import { connectTrialNotice, subscriptionNotice } from './subscriptionNotice';
 
 /*
  * The shell's two lifecycle decisions, kept out of the component files so
@@ -30,6 +30,8 @@ export function pillOf(life, describe, guard) {
  */
 export function planNoticeOf(life, user) {
   if (!life) return subscriptionNotice(user);
+  const connect = ['t1', 't6'].includes(life.id) ? connectTrialNotice(user) : null;
+  if (connect) return connect;
   if (life.band && !life.unprotected && !life.setup) {
     const b = life.band;
     return { tone: b.tone, strong: b.title, text: b.body, short: `${b.title} ${b.body}`, cta: b.cta, to: b.to, dismissible: Boolean(b.dismissible), dismissDays: b.dismissDays ?? 1 };

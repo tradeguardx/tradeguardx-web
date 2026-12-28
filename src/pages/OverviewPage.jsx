@@ -271,7 +271,10 @@ export default function OverviewPage() {
   /* ── Your setup: everything still to do, always in view ───────────────── */
   const gap = (k) => g.gaps?.find((x) => x.key === k) ?? null;
   const rulesTotal = (g.rules?.templates ?? []).length || rulesOn;
-  const planBad = Boolean(gap('billing')) || Boolean(life?.unprotected);
+  /* A running free trial has no card, which the guard counts as a billing gap,
+     but the guard IS on: "Off" here contradicted "Protected" above it. */
+  const trialOn = gap('billing')?.guarding === true && !life?.unprotected;
+  const planBad = !trialOn && (Boolean(gap('billing')) || Boolean(life?.unprotected));
   /* An auto-renewing trial's notice is only news; a plan that will switch the
      guard off (no card, cancelled) is something to do. */
   const planEnding = !planBad && !life?.setup && Boolean(life?.band) && (life.band.tone !== 'neutral' || life.band.cta === 'Choose a plan');
@@ -285,7 +288,11 @@ export default function OverviewPage() {
         : g.readOnly
           ? { id: 'key', icon: 'key', label: 'API key', state: 'warn', value: 'Read-only', cta: 'Replace', to: '/dashboard/connect' }
           : { id: 'key', icon: 'key', label: 'API key', state: 'ok', value: 'Working', to: '/dashboard/connect' },
-    planBad
+    trialOn
+      ? user?.trialFirstLock
+        ? { id: 'plan', icon: 'card', label: 'Plan', state: 'warn', value: 'Ends with your lock', cta: 'Choose a plan', to: '/dashboard/account/billing' }
+        : { id: 'plan', icon: 'card', label: 'Plan', state: 'ok', value: 'Free trial', to: '/dashboard/account/billing' }
+      : planBad
       ? { id: 'plan', icon: 'card', label: 'Plan', state: 'bad', value: planWord(life?.plan) ?? 'Off', cta: life?.band?.cta ?? 'Choose a plan', to: life?.band?.to ?? gap('billing')?.to ?? '/dashboard/activate' }
       : planEnding
         ? { id: 'plan', icon: 'card', label: 'Plan', state: 'warn', value: planWord(life.plan) ?? 'Ends soon', cta: life.band.cta ?? 'Keep it on', to: life.band.to ?? '/dashboard/account/billing' }

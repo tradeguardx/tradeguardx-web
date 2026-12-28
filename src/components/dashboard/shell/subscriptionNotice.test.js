@@ -108,3 +108,18 @@ describe('subscriptionNotice — the compact form', () => {
     }
   });
 });
+
+describe('the connect trial (28 Dec 2026)', () => {
+  const user = { isTrial: true, trialAutoRenews: false, trialEndsAt: '2026-12-31T10:00:00Z' };
+  it('names both ends, and no payment date', () => {
+    const n = subscriptionNotice({ ...user, trialEndsAtFirstLock: true });
+    expect(n.text).toMatch(/first time, or .*whichever comes first/);
+    expect(n.text).not.toMatch(/payment|charge/i);
+  });
+  it('after the first lock, offers the plan and says the lock runs in full', () => {
+    const n = subscriptionNotice({ ...user, trialFirstLock: { at: 'x', until: 'y' } });
+    expect(n.strong).toMatch(/first lock/);
+    expect(n.text).toMatch(/runs in full/);
+    expect(n.cta).toBe('Choose a plan');
+  });
+});

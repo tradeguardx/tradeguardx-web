@@ -29,7 +29,7 @@
  * state is known: ranks 10, 20 and 60 already say it, in the spec's words.
  */
 
-import { subscriptionNotice } from '../components/dashboard/shell/subscriptionNotice';
+import { connectTrialNotice, subscriptionNotice } from '../components/dashboard/shell/subscriptionNotice';
 
 export const RANK = {
   PLAN_OFF: 10,
@@ -104,7 +104,8 @@ export function bandMessagesOf({ life, selected, user }) {
   }
 
   /* ── The plan, ending ─────────────────────────────────────────────── */
-  if (life && !life.unprotected && !life.setup && life.band) {
+  const connect = life && (life.id === 't1' || life.id === 't6') ? connectTrialNotice(user) : null;
+  if (!connect && life && !life.unprotected && !life.setup && life.band) {
     out.push(fromBand(`plan:${life.id}`, RANK.PLAN_ENDING, life.band));
   } else {
     // No-card trial (t1/t6 without a card), or an old API: the existing prompt.
