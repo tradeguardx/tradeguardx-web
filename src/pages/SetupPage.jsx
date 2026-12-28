@@ -350,16 +350,13 @@ export default function SetupPage() {
     !mtFlow && Boolean(accessToken) && Boolean(selectedAccount?.id) && g?.loaded === true && g?.connection?.status === 'active'
     && user?.freeTrialAvailable === true && user?.connectTrialDays != null;
   const trialAsked = useRef(false);
-  const [trialStarted, setTrialStarted] = useState(null);
+  /* The last thing in setup, on the trial: what the trial is (see TrialStartedDialog). */
+  const [trialStarted, setTrialStarted] = useState(false);
   useEffect(() => {
     if (!canStartTrial || trialAsked.current) return;
     trialAsked.current = true;
     startFreeTrial({ accessToken, onConnect: true })
-      .then((started) => {
-        trackBilling('billing_trial_started', { plan: 'connect_trial' });
-        // Said once, at the moment it starts: what "free trial" means here.
-        if (started?.started && started?.endsAtFirstLock) setTrialStarted({ endsAt: started.endsAt ?? null });
-      })
+      .then(() => trackBilling('billing_trial_started', { plan: 'connect_trial' }))
       .catch(() => { /* already used, or offline: the plan step is still there */ })
       .finally(() => { refetchSubscription?.(); guard.refresh?.(); });
   }, [canStartTrial, accessToken, refetchSubscription, guard]);
@@ -466,7 +463,12 @@ export default function SetupPage() {
     return go(alertsIdx);
   };
   /* After the alerts: the plan, unless they already hold one (or it is off). */
-  const afterAlerts = () => (done[billingIdx] ? finish() : go(billingIdx));
+  const afterAlerts = () => {
+    if (!done[billingIdx]) return go(billingIdx);
+    // On the connect trial: say how it works once, then the dashboard.
+    if (!mtFlow && user?.trialEndsAtFirstLock) return setTrialStarted(true);
+    return finish();
+  };
 
   const finish = async () => {
     await refreshTradingAccounts();
@@ -566,9 +568,9 @@ export default function SetupPage() {
 
       {trialStarted && (
         <TrialStartedDialog
-          endsText={trialStarted.endsAt ? formatResumes(trialStarted.endsAt) : null}
+          endsText={user?.trialEndsAt ? formatResumes(user.trialEndsAt) : null}
           days={user?.connectTrialDays ?? 3}
-          onClose={() => setTrialStarted(null)}
+          onClose={() => { setTrialStarted(false); finish(); }}
         />
       )}
 
