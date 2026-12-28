@@ -305,7 +305,7 @@ export function outsideRuleLock(slug) {
   return slug === 'position-exit';
 }
 
-function RuleRow({ rule, accessToken, tradingAccountId, isRetail, onSaved, cooled, ruleLocked: accountRuleLocked, lockNote: accountLockNote, frozenNote, cooldownNote, expanded, onToggleExpand, enforcement, currency, viewOnly = false, viewOnlyWhy = 'plan', onViewOnlyPoke, startHere = false }) {
+function RuleRow({ rule, accessToken, tradingAccountId, isRetail, onSaved, cooled: accountCooled, ruleLocked: accountRuleLocked, lockNote: accountLockNote, frozenNote, cooldownNote, expanded, onToggleExpand, enforcement, currency, viewOnly = false, viewOnlyWhy = 'plan', onViewOnlyPoke, startHere = false }) {
   // The account's settlement currency, not a constant: rule templates are
   // shared across venues but an amount is only meaningful in the currency the
   // account actually settles in.
@@ -317,6 +317,11 @@ function RuleRow({ rule, accessToken, tradingAccountId, isRetail, onSaved, coole
      it stays editable while the other rules show their lock. */
   const free = outsideRuleLock(rule.templateSlug ?? rule.id);
   const ruleLocked = accountRuleLocked && !free;
+  /* The same goes for an account lock (owner, 29 Dec 2026): a lock holds the
+     rules that are ON. A rule that is off can still be set up and turned on,
+     and this one can still be changed. The server already allowed all of it;
+     the page hid the buttons. */
+  const cooled = accountCooled && !free;
   const lockNote = free ? 'Change any time' : accountLockNote;
   // Reference A7/A8 derivations. Off wins over everything.
   const state = !isOn ? 'off' : enforcement === 'armed' ? 'on' : enforcement === 'watching' ? 'alerts' : 'inactive';
@@ -571,7 +576,7 @@ function RuleRow({ rule, accessToken, tradingAccountId, isRetail, onSaved, coole
               ) : (
                 <>
                   <button type="button" disabled={busy} onClick={toggleEnabled} style={sx(BTN_SOLID, 'border:1px solid var(--mint-solid);background:var(--mint-solid);color:var(--on-mint)')}>{busy ? 'Turning on…' : 'Turn this rule on'}</button>
-                  {!cooled && <button type="button" onClick={() => setEditing(true)} style={sx(BTN_GHOST)}>Edit limits</button>}
+                  <button type="button" onClick={() => setEditing(true)} style={sx(BTN_GHOST)}>Edit limits</button>
                 </>
               )}
               <span style={sx('font-size:11.5px;line-height:1.5;color:var(--ink-3)')}>This rule is off. You can turn it on any time, even while other rules are locked.{lockNote ? ` ${lockNote}` : ''}</span>
@@ -843,8 +848,8 @@ export default function RulesTerminal() {
          noise. This card says what the lock means for THIS page. */
       hero = {
         tone: 'red', icon: 'lock', word: 'Locked out', chip: onOf,
-        big: 'Rules are frozen', small: true,
-        line: cooldownUntilMs ? `Trading resumes ${formatResumes(cooldownUntilMs)}. Nothing here can change until then.` : 'Nothing here can change until trading resumes.',
+        big: 'Rules that are on are frozen', small: true,
+        line: cooldownUntilMs ? `Trading resumes ${formatResumes(cooldownUntilMs)}. Until then you can still set up and turn on a rule that is off.` : 'You can still set up and turn on a rule that is off.',
         action: { label: 'See the countdown', to: '/dashboard/live' },
         why: <>{cooldownNote.body} {supportLink('My account is locked out and I would like it released early.\n\nReason: ', 'Ask support to release it')} · we usually reply within 30 minutes.</>,
       };
