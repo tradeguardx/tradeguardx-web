@@ -9,6 +9,7 @@
  *
  *   bare    the sentence already names the unit, so the field's own suffix is dropped
  *   labels  shorter names for a choice's options, to read on from the sentence
+ *   boxes   (on the rule) when editing, labelled boxes side by side in place of the lines
  *   row     (on the rule) short lines sit side by side on one line, wrapping on a phone
  *
  * A line whose setting this account does not have is left out. Wording must
@@ -34,6 +35,12 @@ export const RULE_SENTENCES = {
     lines: [
       ['After', f('consecutiveLosses'), 'losses in a row, pause for', f('cooldownHours', { bare: true }), 'hours'],
       ...(v.hardLossCount == null ? [] : [['After', f('hardLossCount'), 'in a row, lock for', f('hardCooldownHours', { bare: true }), 'hours']]),
+    ],
+    /* Typed in labelled boxes side by side, as it was before (owner, 28 Dec 2026). */
+    boxes: [
+      ['Pause after losses in a row', f('consecutiveLosses')],
+      ['Pause for', f('cooldownHours')],
+      ...(v.hardLossCount == null ? [] : [['Lock after losses in a row', f('hardLossCount')], ['Lock for', f('hardCooldownHours')]]),
     ],
     note: 'A winning trade resets the count.',
   }),

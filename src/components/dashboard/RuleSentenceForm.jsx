@@ -100,7 +100,7 @@ function Part({ token, field, values, setValues, editing, sym }) {
       </button>
     );
   }
-  return <Amount value={value} onChange={set} label={field.label} pre={field.prefix === '$' ? sym : field.prefix} post={token.bare ? null : field.suffix} />;
+  return <Amount value={value} onChange={set} label={field.label} pre={field.prefix === '$' ? sym : field.prefix} post={token.bare ? null : field.suffix} fill={token.fill} />;
 }
 
 export default function RuleSentenceForm({ spec, fields, values, setValues, editing, sym = '$' }) {
@@ -108,6 +108,22 @@ export default function RuleSentenceForm({ spec, fields, values, setValues, edit
   const lines = spec.lines
     .map((line) => line.filter((t) => typeof t === 'string' || byKey[t.f]))
     .filter((line) => line.some((t) => typeof t !== 'string'));
+  const boxes = editing && spec.boxes ? spec.boxes.filter(([, t]) => byKey[t.f]) : null;
+  if (boxes?.length) {
+    return (
+      <div data-rule-sentences="boxes" style={sx('margin-bottom:15px')}>
+        <div style={sx('display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px 14px;align-items:end;max-width:760px')}>
+          {boxes.map(([label, t]) => (
+            <label key={t.f} style={sx('display:grid;gap:5px;font-size:12px;font-weight:600;color:var(--ink-3)')}>
+              {label}
+              <Part token={{ ...t, fill: true }} field={byKey[t.f]} values={values} setValues={setValues} editing sym={sym} />
+            </label>
+          ))}
+        </div>
+        {spec.note && <div style={sx('margin-top:10px;font-size:12.5px;line-height:1.5;color:var(--ink-3)')}>{spec.note}</div>}
+      </div>
+    );
+  }
   return (
     <div data-rule-sentences="1" style={sx('margin-bottom:15px;max-width:82ch')}>
       <div style={sx(spec.row ? 'display:flex;flex-wrap:wrap;align-items:center;column-gap:26px' : 'display:grid', spec.row ? { rowGap: editing ? 8 : 4 } : { gap: editing ? 11 : 7 })}>
