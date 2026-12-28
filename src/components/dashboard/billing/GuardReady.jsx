@@ -46,7 +46,7 @@ function ruleRow(slug, config, sym, name) {
       };
     }
     case 'position-exit': {
-      const parts = [Number(c.exitLossAmount) > 0 && `−${sym}${fmt(c.exitLossAmount)}`, Number(c.exitProfitAmount) > 0 && `+${sym}${fmt(c.exitProfitAmount)}`].filter(Boolean);
+      const parts = [Number(c.exitLossAmount) > 0 && `−${sym}${fmt(c.exitLossAmount)}`, Number(c.exitProfitAmount) > 0 && `+${sym}${fmt(c.exitProfitAmount)}`, c.exitTrailOn === true && 'trailing'].filter(Boolean);
       return { label: 'Combined SL & TP', value: parts.join(' / ') };
     }
     default: return { label: name || 'Rule', value: '' };

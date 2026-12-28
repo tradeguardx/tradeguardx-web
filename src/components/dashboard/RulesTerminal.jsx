@@ -20,6 +20,7 @@ import { currencySymbol, fmtMoney, sessionOf } from '../../lib/session';
 import { formatResumes } from './shell/format';
 import { BigClock, Hero, Icon as OvIcon, Tiles } from './overview/OverviewParts';
 import { profitLockExamples, profitLockSettings, TARGET_ACTIONS, targetActionOf } from '../../lib/profitLock';
+import { exitTrailExamples, exitTrailOn, exitTrailSettings } from '../../lib/exitTrail';
 
 /**
  * Rules — transcribed from the reference (lines 1010–1176) and the Rules &
@@ -38,7 +39,7 @@ const REF_PLAIN = {
   'risk-per-trade': 'Risk is measured from your entry to your stop-loss.',
   'max-total-loss': 'Measures the drop from your account’s highest point, across all days.',
   'max-trades-day': 'After this many trades, the day locks until the reset.',
-  'position-exit': 'One stop-loss and take-profit for all your open positions added up. We close them all together.',
+  'position-exit': 'One stop-loss and take-profit for all your open positions added up. Trailing can lock part of a profit as it grows. We close them all together.',
   'close-after-losses': 'A short break after a few losses in a row, a longer lock after more.',
 };
 // Rules whose enforcement is alert-only today (the engine does not close for them).
@@ -77,11 +78,12 @@ const RULE_DOCS = {
     summary: 'Closes every open position together at a loss or a profit you choose, without locking the account. Made for hedged positions, where the legs only make sense added up.',
     how: [
       'Adds up all your open positions, plus any leg you already closed since the account was last flat.',
-      'Set a loss level, a profit level, or both.',
+      'Set a loss level, a profit level, trailing, or any mix of them.',
+      'Trailing locks part of the profit once you reach a level, and raises that lock as profit grows. If profit falls back to the lock, everything is closed.',
       'Once everything is closed the count starts again from zero for your next positions.',
       'Your daily loss limit still applies on top, and that one does lock the day.',
     ],
-    trigger: 'At either level we cancel open orders and close every position at market. Nothing is locked. On a thinly traded contract the final result can differ from the level you set.',
+    trigger: 'At any of these levels we cancel open orders and close every position at market. Your account is not locked. In a fast move the final result can be worse than the level you set.',
   },
   'daily-loss': {
     summary: 'Caps how much you can lose in a single trading day. When the loss hits your limit, the kill switch closes everything and locks the account until the next daily reset — so one bad day can’t become a blown account.',
@@ -194,7 +196,7 @@ const SUMMARY_FORMATTERS = {
     `${riskIsFlat(v) ? `${sym}${n$(v.maxRiskAmount)} a trade` : `${v.maxRiskPct}% of equity`} · ${v.onBreach === 'alert' ? 'alerts you on a bigger trade' : 'closes a bigger trade'}`,
   'position-exit': (v, sym = '$') => {
     const ok = (x) => x !== '' && x != null && Number(x) > 0;
-    const parts = [ok(v.exitLossAmount) ? `SL ${sym}${n$(v.exitLossAmount)}` : null, ok(v.exitProfitAmount) ? `TP ${sym}${n$(v.exitProfitAmount)}` : null].filter(Boolean);
+    const parts = [ok(v.exitLossAmount) ? `SL ${sym}${n$(v.exitLossAmount)}` : null, ok(v.exitProfitAmount) ? `TP ${sym}${n$(v.exitProfitAmount)}` : null, exitTrailOn(v) && ok(v.exitTrailTrigger) ? `trails from ${sym}${n$(v.exitTrailTrigger)}` : null].filter(Boolean);
     return parts.length ? `${parts.join(' · ')} · all positions together · no lock` : 'one SL and TP for all positions together · no lock';
   },
   'max-trades-day': (v) => {
@@ -283,6 +285,29 @@ function PositionExitExample({ values, sym }) {
   return (
     <div data-position-exit-example="1" style={sx('margin-bottom:14px;font-size:12.5px;color:var(--ink-3)')}>
       Example: <span style={sx('color:var(--ink-2);font-weight:600')}>{line}</span>
+    </div>
+  );
+}
+
+/** What the four trailing boxes do, in the amounts being typed. */
+export function ExitTrailPreview({ values, sym = '$' }) {
+  const check = exitTrailSettings(values);
+  if (!check) return null;
+  const m = (n) => `${sym}${Number(n).toLocaleString(undefined, { maximumFractionDigits: 2 })}`;
+  return (
+    <div data-exit-trail-preview="1" style={sx('margin-bottom:15px;padding:11px 13px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2);font-size:12.5px;line-height:1.55;color:var(--ink-2);max-width:82ch')}>
+      {check.error ? <span style={sx('color:var(--amber)')}>{check.error}</span> : (
+        <>
+          <div style={sx('display:grid;gap:3px')}>
+            {exitTrailExamples(check.params, values.exitProfitAmount).map(([peak, floor]) => (
+              <span key={peak}>Profit reaches <strong>{m(peak)}</strong> → we close if it falls back to <strong>{m(floor)}</strong></span>
+            ))}
+          </div>
+          <span style={sx('display:block;margin-top:6px;color:var(--ink-3)')}>
+            The lock never moves down, and your account is not locked after a close. In a fast move the close can land below it.
+          </span>
+        </>
+      )}
     </div>
   );
 }
@@ -438,6 +463,10 @@ function RuleRow({ rule, accessToken, tradingAccountId, isRetail, onSaved, coole
       const check = profitLockSettings(configFromValues());
       if (check.error) { toast.error('Check the amounts', check.error); return; }
     }
+    if ((rule.templateSlug ?? rule.id) === 'position-exit') {
+      const check = exitTrailSettings(configFromValues());
+      if (check?.error) { toast.error('Check the amounts', check.error); return; }
+    }
     // A blank limit is a rule that is on and stops nothing (the engine skips it).
     if ((rule.templateSlug ?? rule.id) === 'risk-per-trade') {
       const cfg = configFromValues();
@@ -582,6 +611,7 @@ function RuleRow({ rule, accessToken, tradingAccountId, isRetail, onSaved, coole
 
           {slug === 'daily-profit-target' && targetActionOf(values) === 'trail' && <ProfitLockPreview values={values} sym={sym} />}
           {slug === 'position-exit' && <PositionExitExample values={values} sym={sym} />}
+          {slug === 'position-exit' && <ExitTrailPreview values={values} sym={sym} />}
 
           {PARTIAL.has(slug) && (
             <div style={sx('padding:12px 14px;margin-bottom:14px;border:1px solid var(--ov-warn-line);border-radius:10px;background:var(--ov-warn-tint);font-size:12.5px;line-height:1.5;color:var(--ink-2)')}>

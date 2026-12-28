@@ -6,6 +6,7 @@ import { fetchTradingAccounts } from '../../api/tradingAccountsApi';
 import { fetchRulesBundle } from '../../api/rulesApi';
 import { staggerContainer, staggerItem } from './dashboardMotion';
 import { targetActionOf } from '../../lib/profitLock';
+import { exitTrailSettings } from '../../lib/exitTrail';
 
 const FALLBACK_POLL_MS = 30000;
 
@@ -93,8 +94,9 @@ export function computeRule(slug, cfg, live, balance, fmt) {
       const profitAt = n(cfg?.exitProfitAmount);
       const hasLoss = lossAt != null && lossAt > 0;
       const hasProfit = profitAt != null && profitAt > 0;
-      if (!hasLoss && !hasProfit) return { trigger: 'Set, but no exit level configured.', tone: 'muted' };
-      const levels = [hasLoss ? `${fmt(lossAt)} down` : null, hasProfit ? `${fmt(profitAt)} up` : null].filter(Boolean).join(' or ');
+      const trail = exitTrailSettings(cfg ?? {})?.params ?? null;
+      if (!hasLoss && !hasProfit && !trail) return { trigger: 'Set, but no exit level configured.', tone: 'muted' };
+      const levels = [hasLoss ? `${fmt(lossAt)} down` : null, hasProfit ? `${fmt(profitAt)} up` : null, trail ? `trailing from ${fmt(trail.trigger)} up` : null].filter(Boolean).join(' or ');
       const open = Object.values(live.openPnl ?? {}).filter((v) => Number.isFinite(Number(v)));
       const trigger = `Closes all open positions at ${levels} · no lock`;
       if (open.length === 0) return { trigger, status: 'No open positions', tone: 'ok', bar: { pct: 0, color: ACCENT } };
@@ -102,6 +104,11 @@ export function computeRule(slug, cfg, live, balance, fmt) {
       const toward = setPnl < 0 ? (hasLoss ? (-setPnl / lossAt) * 100 : 0) : hasProfit ? (setPnl / profitAt) * 100 : 0;
       const pct = Math.min(Math.max(toward, 0), 100);
       const near = pct >= 75;
+      // The engine's own lock, never one worked out here: it knows the best profit.
+      const lockAt = trail && live.setLock != null ? n(live.setLock) : null;
+      if (lockAt != null) {
+        return { trigger, status: `Trailing: open positions at ${setPnl < 0 ? '−' : ''}${fmt(Math.abs(setPnl))}, closes at ${fmt(lockAt)}`, tone: 'target', bar: { pct: 100, color: GREEN } };
+      }
       return {
         trigger,
         status: setPnl < 0

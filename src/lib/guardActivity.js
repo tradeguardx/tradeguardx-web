@@ -76,6 +76,10 @@ export function whyOf(status, trade, { currency = 'USD' } = {}) {
       const limit = num(c.threshold);
       if (total == null || limit == null) return status.hint;
       const booked = num(c.bookedSinceFlat) ?? 0;
+      if (status.breach?.breachType === 'position_exit_trail') {
+        const best = num(c.peak);
+        return `${best == null ? 'Your open positions' : `Your open positions were up ${money(best)} at best, then`} fell back to your trailing lock of ${money(limit)}, so TradeGuardX closed them. It closes at market price, so in a fast move the final profit can be lower.`;
+      }
       const loss = status.breach?.breachType === 'position_exit_loss';
       const signed = (v) => `${v < 0 ? '−' : '+'}${money(Math.abs(v))}`;
       const lines = [`Your open positions reached ${signed(total)} against your ${money(limit)} Combined ${loss ? 'SL' : 'TP'}, so TradeGuardX closed them.`];

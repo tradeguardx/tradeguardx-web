@@ -26,6 +26,8 @@ const VIEWS = {
   daily_loss_warning: () => ({ icon: 'down', kicker: 'Warning', tone: 'amber', title: 'Daily loss: getting close', head: (a) => `Daily loss limit: getting close on ${a}`, go: OPEN_LIVE }),
   position_exit_loss: () => ({ icon: 'down', kicker: 'Positions closed', tone: 'amber', title: 'Combined SL hit: positions closed', head: (a) => `Combined SL hit on ${a}`, go: OPEN_LIVE }),
   position_exit_profit: () => ({ icon: 'target', kicker: 'Positions closed', tone: 'mint', title: 'Combined TP hit: positions closed', head: (a) => `Combined TP hit on ${a}`, go: OPEN_LIVE }),
+  position_exit_trail: () => ({ icon: 'target', kicker: 'Positions closed', tone: 'mint', title: 'Trailing profit hit: positions closed', head: (a) => `Trailing profit hit on ${a}`, go: OPEN_LIVE }),
+  position_trail_on: () => ({ icon: 'lock', kicker: 'Trailing on', tone: 'mint', title: 'Trailing profit is on', head: (a) => `Trailing profit is on for ${a}`, go: OPEN_LIVE }),
   max_trades_day_lockout: () => ({ icon: 'limit', kicker: 'Limit hit', tone: 'red', title: 'Trade limit reached', head: (a) => `Trade limit reached on ${a}`, go: LIVE, share: true }),
   max_trades_day_exceeded: () => ({ icon: 'limit', kicker: 'Over your cap', tone: 'amber', title: 'More trades than your daily cap', head: (a) => `More trades than your daily cap on ${a}`, go: RULES }),
   consecutive_losses_exceeded: () => ({ icon: 'streak', kicker: 'Locked', tone: 'red', title: 'Losing streak: locked', head: (a) => `Losing streak: ${a} is locked`, go: LIVE, share: true }),

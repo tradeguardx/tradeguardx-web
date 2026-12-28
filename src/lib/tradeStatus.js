@@ -85,6 +85,7 @@ const PRIORITY = ['blocked', 'notBlocked', 'untracked', 'kill', 'exit', 'notClos
 const EXIT_FACE = {
   position_exit_loss: { label: 'Closed by Combined SL', tone: 'red' },
   position_exit_profit: { label: 'Closed by Combined TP', tone: 'mint' },
+  position_exit_trail: { label: 'Closed by trailing profit', tone: 'mint' },
 };
 
 const KILL_REASON = {

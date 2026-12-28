@@ -54,6 +54,8 @@ export function rowFromLive(s, fallbackCurrency = null) {
     consecutiveLosses: s.consecutiveLosses,
     // Booked since the account was last flat (the position-exit rule).
     setBooked: s.setBooked ?? 0,
+    // Where its trailing lock is now, once it is on.
+    setLock: s.setLock ?? null,
     cooldownUntil: s.cooldownUntil ?? null,
     cooldownReason: s.lockReason ?? null,
     pendingLock: s.source === 'db' ? undefined : pending,
