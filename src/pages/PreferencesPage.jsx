@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { usePrefs } from '../context/PrefsContext';
 import { useToast } from '../components/common/ToastProvider';
 import { sx } from '../components/dashboard/shell/sx';
+import Switch from '../components/dashboard/shell/Switch';
 import { initialsOf } from '../components/dashboard/shell/format';
 import TimezoneSetting from '../components/dashboard/TimezoneSetting';
 
@@ -116,9 +117,7 @@ export default function PreferencesPage() {
                 <span style={sx('display:block;font-size:13px;font-weight:600')}>{t.label}</span>
                 <span style={sx('display:block;font-size:12px;line-height:1.55;color:var(--ink-3);margin-top:3px;max-width:78ch')}>{t.note}</span>
               </span>
-              <button type="button" role="switch" aria-checked={t.on} aria-label={t.label} onClick={() => setPref(t.k, !t.on)} style={sx('flex:none;position:relative;display:block;width:38px;height:22px;border-radius:999px;margin-top:1px;padding:0', { background: t.on ? 'var(--mint-solid)' : 'var(--surface-3)', border: `1px solid ${t.on ? 'var(--mint-solid)' : 'var(--line-strong)'}` })}>
-                <span style={sx('position:absolute;top:2px;width:16px;height:16px;border-radius:50%', { left: t.on ? '19px' : '3px', background: t.on ? '#fff' : 'var(--ink-faint)' })} />
-              </button>
+              <Switch on={t.on} label={t.label} onChange={(v) => setPref(t.k, v)} style={{ marginTop: 1 }} />
             </div>
           ))}
         </div>

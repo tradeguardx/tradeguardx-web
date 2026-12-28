@@ -60,7 +60,7 @@ function Glyph({ d, size = 15, width = 2 }) {
 }
 
 /* Setup's order since 27 Dec 2026: key, discipline score, rules, then the plan (SetupPage STEPS). */
-const STEP_NAMES = ['Choose exchange', 'Connect key', 'Your discipline score', 'Set your rules', 'Choose plan'];
+const STEP_NAMES = ['Choose exchange', 'Connect key', 'Your discipline score', 'Set your rules', 'Get alerts', 'Choose plan'];
 const PLAN_STEP = STEP_NAMES.indexOf('Choose plan');
 
 /* Fallback only, when the pricing endpoint fails: the rupee plan, re-priced
@@ -89,7 +89,7 @@ const fmtDay = (d) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'sh
  * (s0, s2). A trial cannot start then, so the button names the step that is
  * actually next and goes there instead of to checkout.
  *
- * `stepsDone` — how many of the five setup steps are finished (default 4:
+ * `stepsDone` — how many of the setup steps are finished (default: all before the plan;
  * everything but billing). Plan & billing passes fewer in s0/s2, so the
  * step list and the band never tick "Connect key" for a key that is not
  * connected.
@@ -106,7 +106,7 @@ const fmtDay = (d) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'sh
  * 4 Dec 2026, US dollars elsewhere), the MT pass in the Trial Plan row, the MT protections, no setup steps, no
  * coupons or offers (MT checkout takes none), checkout per MT account.
  */
-export default function BillingStep({ onStarted, setupCta, stepsDone: stepsDoneIn, onBack, revenge, passUntil = null, mt = null, stepNames = STEP_NAMES, confirming = false, returnTo, keyConnected = false, signIn = false, rail = true, trialEnded = false, ready = null , mine = null}) {
+export default function BillingStep({ onStarted, setupCta, stepsDone: stepsDoneIn, onBack, onEditRules, revenge, passUntil = null, mt = null, stepNames = STEP_NAMES, confirming = false, returnTo, keyConnected = false, signIn = false, rail = true, trialEnded = false, ready = null , mine = null}) {
   /* Setup passes its own step names and position (MetaTrader pays at step 3). */
   const names = stepNames;
   const last = names.length - 1;
@@ -594,8 +594,9 @@ export default function BillingStep({ onStarted, setupCta, stepsDone: stepsDoneI
       )}
       {/* Not in setup's "guard is ready" view: the headline says it, and this
           band read as the opposite of the card beside it (27 Dec 2026). */}
-      {/* Nor beside their own guard card, whose chip already reads Off. */}
-      {guardOff && !ready && !mine && (
+      {/* Nor beside their own guard card once it says On or Off itself. A
+          card that reads "Ready to turn on" (never paid) still needs it. */}
+      {guardOff && !ready && (!mine || mine.status === 'ready') && (
         <div style={{ maxWidth: 1220, margin: '0 auto', paddingTop: 22 }}>
           <NoticeCard
             title="Your guard is off."
@@ -764,7 +765,7 @@ export default function BillingStep({ onStarted, setupCta, stepsDone: stepsDoneI
                 makes the argument, and the protections are one tap away in
                 the product they are about to have. */}
             {ready && (
-              <GuardReady accessToken={session?.access_token} accountId={ready.accountId} accountName={ready.accountName} venueName={ready.venueName} currency={ready.currency} revenge={revenge} onEditRules={onBack} extras={!mt} />
+              <GuardReady accessToken={session?.access_token} accountId={ready.accountId} accountName={ready.accountName} venueName={ready.venueName} currency={ready.currency} revenge={revenge} onEditRules={onEditRules ?? onBack} extras={!mt} />
             )}
             {/* Plan & billing, account connected (29 Dec 2026): the same card,
                 THEIR guard and THEIR rules, in place of the general feature

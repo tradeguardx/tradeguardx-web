@@ -57,7 +57,7 @@ const mount = (props = {}) => {
   return onContinue;
 };
 const saved = () => saveRuleInstance.mock.calls.map(([a]) => a);
-const SAVE = { name: 'Save rules and choose a plan' };
+const SAVE = { name: 'Save rules and continue' };
 
 beforeEach(() => {
   fetchRulesBundle.mockReset().mockResolvedValue({ templates, instances: [] });

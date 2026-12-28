@@ -108,25 +108,22 @@ export function ExitTrailPreview({ values, sym = '$' }) {
 function TrailSentences({ values, set, sym, k, editing, startText }) {
   const m = money(sym);
   const bold = (v) => <strong style={sx('color:var(--ink)')}>{has(v) ? m(v) : '—'}</strong>;
-  const start = k.trigger
-    ? (editing ? <Amount value={values[k.trigger]} onChange={set(k.trigger)} pre={sym} label="If profit reaches" /> : bold(values[k.trigger]))
-    : bold(values[k.fixedTrigger]);
+  const start = bold(values[k.trigger ?? k.fixedTrigger]);
   const stepping = has(values[k.step]) && Number(values[k.step]) > 0 && has(values[k.raise]) && Number(values[k.raise]) > 0;
   /* Editing: four labelled boxes, two by two, the way trailing is set on
      trading platforms (owner's reference, 28 Dec 2026). Reading stays a
      sentence. Where the start is the day's target it is shown, not typed. */
   if (editing) {
-    const cell = (label, node) => (
-      <label style={sx('display:grid;gap:5px;font-size:12px;font-weight:600;color:var(--ink-3)')}>
-        {label}
-        {node}
-      </label>
-    );
+    /* A label only around a box you can type in; the fixed start is text. */
+    const CELL = sx('display:grid;gap:5px;font-size:12px;font-weight:600;color:var(--ink-3)');
+    const cell = (label, node, typed = true) => (typed
+      ? <label style={CELL}>{label}{node}</label>
+      : <div style={CELL}>{label}{node}</div>);
     const fixed = <span style={sx("display:flex;align-items:center;padding:6px 10px;border:1px dashed var(--line-strong);border-radius:9px;background:var(--surface-2);color:var(--ink);font:700 15px/1.2 'Space Grotesk',sans-serif;font-variant-numeric:tabular-nums;margin:3px 0")}>{has(values[k.fixedTrigger]) ? m(values[k.fixedTrigger]) : '—'}</span>;
     const box = (key, label) => <Amount value={values[key]} onChange={set(key)} pre={sym} label={label} fill />;
     return (
       <div data-trail-boxes="1" style={sx('display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px;align-items:end;max-width:440px;margin-bottom:12px')}>
-        {cell('If profit reaches', k.trigger ? box(k.trigger, 'If profit reaches') : fixed)}
+        {k.trigger ? cell('If profit reaches', box(k.trigger, 'If profit reaches')) : cell('If profit reaches', fixed, false)}
         {cell('Lock profit', box(k.initial, 'Lock profit'))}
         {cell('For every increase in profit by', box(k.step, 'For every increase in profit by'))}
         {cell('Trail profit by', box(k.raise, 'Trail profit by'))}
@@ -136,16 +133,11 @@ function TrailSentences({ values, set, sym, k, editing, startText }) {
   return (
     <div style={sx('display:grid;gap:9px;margin-bottom:12px')}>
       <div style={sx(SENTENCE)}>
-        {startText} {start} we protect{' '}
-        {editing ? <Amount value={values[k.initial]} onChange={set(k.initial)} pre={sym} label="Lock profit" /> : bold(values[k.initial])}
+        {startText} {start} we protect {bold(values[k.initial])}
       </div>
-      {(editing || stepping) && (
+      {stepping && (
         <div style={sx(SENTENCE)}>
-          Then for every extra{' '}
-          {editing ? <Amount value={values[k.step]} onChange={set(k.step)} pre={sym} label="For every increase in profit by" /> : bold(values[k.step])}
-          {' '}of profit we protect{' '}
-          {editing ? <Amount value={values[k.raise]} onChange={set(k.raise)} pre={sym} label="Trail profit by" /> : bold(values[k.raise])}
-          {' '}more
+          Then for every extra {bold(values[k.step])} of profit we protect {bold(values[k.raise])} more
         </div>
       )}
     </div>
@@ -155,19 +147,24 @@ function TrailSentences({ values, set, sym, k, editing, startText }) {
 /**
  * Trailing switched on with its boxes still empty: put rough numbers in, worked
  * out from the trader's own profit number, so they start from something
- * sensible and the ladder draws at once. Only ever fills when ALL the boxes are
- * empty, so it never types over a number the trader gave.
+ * sensible and the ladder draws at once.
+ *
+ * It fills ONCE, when trailing is switched on with every box empty. After
+ * that it only follows the profit number while the boxes still hold exactly
+ * what it put there ("5", "50", "500" as the trader types). A trader who
+ * clears the boxes on purpose keeps them clear: "all empty" used to count as
+ * untouched, so emptying the last box typed all of them back in.
  */
 function useTrailStart(active, base, k, values, setValues, startAtBase) {
   const keys = [k.trigger, k.initial, k.step, k.raise].filter(Boolean);
   const now = keys.map((key) => (has(values[key]) ? String(Number(values[key])) : '')).join('|');
-  /* What we last put in. While the boxes still hold exactly that, the trader
-     has not touched them, so they follow the profit number as it is typed
-     ("5", "50", "500") instead of sticking at the numbers for "5". */
-  const filled = useRef(null);
+  const filled = useRef(null); // what we last put in
+  const seeded = useRef(false); // true once the boxes have held anything this time
   useEffect(() => {
-    if (!active) return;
-    const untouched = now.replace(/\|/g, '') === '' || now === filled.current;
+    if (!active) { seeded.current = false; filled.current = null; return; }
+    const empty = now.replace(/\|/g, '') === '';
+    if (!empty) seeded.current = true;
+    const untouched = (empty && !seeded.current) || now === filled.current;
     if (!untouched) return;
     const sug = trailSuggestion(base, { fixed: startAtBase });
     if (!sug) return;
@@ -175,6 +172,7 @@ function useTrailStart(active, base, k, values, setValues, startAtBase) {
     const text = keys.map((key) => next[key]).join('|');
     if (text === now) { filled.current = text; return; }
     filled.current = text;
+    seeded.current = true;
     setValues((v) => ({ ...v, ...next }));
   // keys is rebuilt each render from k, which is a module constant
   // eslint-disable-next-line react-hooks/exhaustive-deps

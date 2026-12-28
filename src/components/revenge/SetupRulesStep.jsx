@@ -77,7 +77,7 @@ function startValues(template, instance, amount, losses) {
   return v;
 }
 
-export default function SetupRulesStep({ accessToken, account, report, thin = false, onContinue, next = 'plan' }) {
+export default function SetupRulesStep({ accessToken, account, report, thin = false, onContinue }) {
   const [bundle, setBundle] = useState(null);
   const [error, setError] = useState('');
   const [state, setState] = useState(null); // slug → { on, values }
@@ -154,7 +154,6 @@ export default function SetupRulesStep({ accessToken, account, report, thin = fa
   };
 
   /* 'alerts': the alerts step follows the rules (29 Dec 2026). */
-  const nextLabel = next === 'alerts' ? 'Continue' : next === 'plan' ? 'Continue to choose a plan' : 'Finish setup';
 
   const save = async () => {
     if (busy || !state) return;
@@ -185,7 +184,7 @@ export default function SetupRulesStep({ accessToken, account, report, thin = fa
       <div style={sx(`padding:22px;${CARD}`)}>
         <div style={sx("font:600 17px/1.3 'Space Grotesk',sans-serif")}>We couldn’t load the rules just now</div>
         <p style={sx('margin:6px 0 14px;font-size:13.5px;color:var(--ink-3)')}>{error} You can set them on the Rules page afterwards.</p>
-        <button type="button" onClick={onContinue} style={sx('padding:11px 18px;border:0;border-radius:11px;background:var(--mint-solid);color:var(--on-mint);font-size:13.5px;font-weight:800;cursor:pointer')}>{nextLabel}</button>
+        <button type="button" onClick={onContinue} style={sx('padding:11px 18px;border:0;border-radius:11px;background:var(--mint-solid);color:var(--on-mint);font-size:13.5px;font-weight:800;cursor:pointer')}>Continue</button>
       </div>
     );
   }
@@ -275,7 +274,7 @@ export default function SetupRulesStep({ accessToken, account, report, thin = fa
             Skip for now
           </button>
           <button type="button" onClick={save} disabled={busy} className="rvc-cta srs-save" style={sx('min-height:48px;padding:12px 22px;border:0;border-radius:13px;background:var(--mint-solid);color:var(--on-mint);font-size:15px;font-weight:800;cursor:pointer;box-shadow:var(--glow-mint);display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap', busy ? { opacity: 0.7 } : {})}>
-            {busy ? 'Saving…' : anyOn ? (next === 'alerts' ? 'Save rules and continue' : next === 'plan' ? 'Save rules and choose a plan' : 'Save rules and finish') : nextLabel}
+            {busy ? 'Saving…' : anyOn ? 'Save rules and continue' : 'Continue'}
             {!busy && <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>}
           </button>
         </div>

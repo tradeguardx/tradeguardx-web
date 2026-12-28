@@ -1,3 +1,4 @@
+import { openLater } from '../lib/openLater';
 import { useCallback, useEffect, useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useGuard } from '../context/GuardContext';
@@ -7,6 +8,8 @@ import {
   fetchNotificationSettings, updateNotificationSettings, createTelegramBindingLink, disconnectTelegram,
 } from '../api/notificationsApi';
 import { sx } from '../components/dashboard/shell/sx';
+import Switch from '../components/dashboard/shell/Switch';
+import StatusLabel from '../components/dashboard/shell/StatusLabel';
 import PhoneInput from '../components/common/LazyPhoneInput';
 import { WhatsappCard } from '../components/dashboard/WhatsappOptIn';
 
@@ -17,22 +20,8 @@ import { WhatsappCard } from '../components/dashboard/WhatsappOptIn';
  */
 
 const MONO = "font:700 10.5px/1 Manrope,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-faint)";
-const CHIP_ON = "font:700 10.5px/1 Manrope,sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:4px 8px;border-radius:999px;background:var(--mint-tint);color:var(--mint)";
-const CHIP_OFF = "font:700 10.5px/1 Manrope,sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:4px 8px;border-radius:999px;background:var(--surface-3);color:var(--ink-3)";
-const CHIP_AMBER = "font:700 10.5px/1 Manrope,sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:4px 8px;border-radius:999px;background:var(--amber-tint);color:var(--amber)";
 const ICON_WRAP = 'flex:none;width:34px;height:34px;border-radius:10px;background:var(--surface-2);border:1px solid var(--line);display:grid;place-items:center';
 
-function Toggle({ on, onClick, label }) {
-  return on ? (
-    <button type="button" role="switch" aria-checked="true" aria-label={label} onClick={onClick} style={sx('flex:none;position:relative;width:38px;height:22px;border-radius:999px;border:0;background:var(--mint-solid)')}>
-      <span style={sx('position:absolute;top:3px;left:19px;width:16px;height:16px;border-radius:50%;background:#fff')} />
-    </button>
-  ) : (
-    <button type="button" role="switch" aria-checked="false" aria-label={label} onClick={onClick} style={sx('flex:none;position:relative;width:38px;height:22px;border-radius:999px;background:var(--surface-3);border:1px solid var(--line)')}>
-      <span style={sx('position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:var(--ink-faint)')} />
-    </button>
-  );
-}
 
 /**
  * Alert settings, shared between the Alerts page and the third stage of the
@@ -95,8 +84,8 @@ export function AlertsSettings({ embedded = false }) {
 
   const connectTg = async () => {
     try {
-      const link = await createTelegramBindingLink({ accessToken });
-      if (link) { window.open(link, '_blank', 'noopener,noreferrer'); toast.success('Opening Telegram', 'Press Start in the bot to finish linking.'); await load(); }
+      const link = await openLater(() => createTelegramBindingLink({ accessToken }));
+      if (link) { toast.success('Opening Telegram', 'Press Start in the bot to finish linking.'); await load(); }
     } catch (e) { toast.error('Could not generate link', e?.message); }
   };
   const disconnectTg = async () => {
@@ -143,14 +132,14 @@ export function AlertsSettings({ embedded = false }) {
           <div style={sx('flex:1;min-width:0')}>
             <div style={sx('display:flex;align-items:center;gap:9px;flex-wrap:wrap')}>
               <span style={sx('font-size:14px;font-weight:600')}>Telegram</span>
-              <span style={sx(tgOn ? CHIP_ON : s?.telegramPending ? CHIP_AMBER : CHIP_AMBER)}>{tgOn ? 'Connected' : s?.telegramPending ? 'Waiting for Start' : 'Off'}</span>
+              <StatusLabel tone={tgOn ? 'on' : s?.telegramPending ? 'wait' : 'off'}>{tgOn ? 'Connected' : s?.telegramPending ? 'Waiting for Start' : 'Off'}</StatusLabel>
             </div>
             <p style={sx('margin:5px 0 0;font-size:12.5px;line-height:1.55;color:var(--ink-2);max-width:62ch')}>Real-time alerts to your Telegram chat. The fastest channel — seconds, not minutes, which matters inside a losing session.</p>
           </div>
           <div style={sx('flex:none;display:flex;align-items:center;gap:10px')}>
             {tgOn ? (
               <>
-                <Toggle on={Boolean(s?.telegramNotificationsEnabled)} label="Telegram alerts" onClick={() => !busy && save({ telegramNotificationsEnabled: !s?.telegramNotificationsEnabled })} />
+                <Switch on={Boolean(s?.telegramNotificationsEnabled)} label="Telegram alerts" onChange={() => !busy && save({ telegramNotificationsEnabled: !s?.telegramNotificationsEnabled })} />
                 <button type="button" onClick={disconnectTg} style={sx('padding:7px 12px;border:1px solid var(--red-line);border-radius:8px;background:transparent;color:var(--red);font-size:12px;font-weight:600')}>Disconnect</button>
               </>
             ) : (
@@ -170,11 +159,11 @@ export function AlertsSettings({ embedded = false }) {
             <div style={sx('flex:1;min-width:0')}>
               <div style={sx('display:flex;align-items:center;gap:9px;flex-wrap:wrap')}>
                 <span style={sx('font-size:14px;font-weight:600')}>Email</span>
-                <span style={sx(emOn ? CHIP_ON : CHIP_OFF)}>{emOn ? 'Connected' : 'Off'}</span>
+                <StatusLabel tone={emOn ? 'on' : 'off'}>{emOn ? 'On' : 'Off'}</StatusLabel>
               </div>
               <p style={sx('margin:5px 0 0;font-size:12.5px;line-height:1.55;color:var(--ink-2)')}>A reliable written record, but slower — it often lands after the position is already closed.</p>
             </div>
-            <Toggle on={emOn} label="Email alerts" onClick={() => !busy && save({ emailNotificationsEnabled: !emOn })} />
+            <Switch on={emOn} label="Email alerts" onChange={() => !busy && save({ emailNotificationsEnabled: !emOn })} />
           </div>
           {emOn && (
             <div style={sx('margin:13px 0 0 48px')}>
@@ -202,11 +191,11 @@ export function AlertsSettings({ embedded = false }) {
             <div style={sx('flex:1;min-width:0')}>
               <div style={sx('display:flex;align-items:center;gap:9px;flex-wrap:wrap')}>
                 <span style={sx('font-size:14px;font-weight:600')}>Mobile</span>
-                <span style={sx(mobileSaved ? CHIP_ON : CHIP_OFF)}>{mobileSaved ? 'Connected' : 'No number'}</span>
+                <StatusLabel tone={mobileSaved ? 'on' : 'off'}>{mobileSaved ? 'Number saved' : 'No number'}</StatusLabel>
               </div>
               <p style={sx('margin:5px 0 0;font-size:12.5px;line-height:1.55;color:var(--ink-2)')}>Risk alerts on your phone. {mobileSaved ? 'Saved. Use the switch above to turn alerts on this number on or off.' : 'Add your number and switch this on to get them there.'}</p>
             </div>
-            <Toggle on={mbOn} label="Mobile alerts" onClick={() => !busy && save({ mobileNotificationsEnabled: !mbOn })} />
+            <Switch on={mbOn} label="Mobile alerts" onChange={() => !busy && save({ mobileNotificationsEnabled: !mbOn })} />
           </div>
           <div style={sx('margin:13px 0 0 48px')}>
             <div style={sx(MONO, { marginBottom: 8 })}>Mobile number</div>

@@ -519,9 +519,12 @@ export default function LiveGuardPage() {
         </div>
 
         <div className="lg-body" style={sx('position:relative;padding:26px 28px 30px')}>
+          {/* Keyed: the two bodies are different screens. Reused, React updated
+              the big number's font in place and dropped its even-width digits,
+              so the figure jumped as it ticked. */}
           {locked ? (
             /* ── Body: locked (§7) ── */
-            <div style={sx('display:flex;gap:30px;align-items:center')}>
+            <div key="locked" style={sx('display:flex;gap:30px;align-items:center')}>
               <div style={sx('flex:1;min-width:0')}>
                 <div style={sx("font:700 10.5px/1 Manrope,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-faint)")}>Trading resumes in</div>
                 {/* "6d 12h 48m", not 156:48:17: a week-long lock in hours ran off
@@ -561,7 +564,7 @@ export default function LiveGuardPage() {
             </div>
           ) : (
             /* ── Body: running (§6) ── */
-            <div style={sx('display:flex;align-items:center;justify-content:space-between;gap:26px;flex-wrap:wrap')}>
+            <div key="running" style={sx('display:flex;align-items:center;justify-content:space-between;gap:26px;flex-wrap:wrap')}>
               <div style={sx('flex:1;min-width:min(280px,100%)')}>
                 <div style={sx("font:700 10.5px/1 Manrope,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-faint)")}>Today · session P&amp;L</div>
                 <div style={sx("margin-top:12px;font:700 62px/1 'Space Grotesk',sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.05em", { color: fg, textShadow: `0 0 48px ${glow}` })}>{waiting ? <SkeletonValue w="4.5ch" label="Loading today's P&L" /> : <>{pnlMain}{pnlDec != null && <span style={sx('font-size:.52em;letter-spacing:-.02em;opacity:.55')}>.{pnlDec}</span>}</>}</div>

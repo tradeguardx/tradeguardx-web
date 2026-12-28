@@ -320,7 +320,7 @@ export default function JournalPage() {
     ? `You are ${money(netPnl, cur, 0)} over ${days} days. ${ruleOn('daily-loss') ? 'Daily loss protection is on — the curve should stop falling at the limit each day.' : 'Daily loss protection is off, so there is no floor under a bad day.'}`
     : `You are ${money(netPnl, cur, 0)} over ${days} days. ${ruleOn('daily-profit-target') ? 'Daily profit target is on, so green days are banked instead of handed back.' : 'Daily profit target is off — switching it on banks a green day before it turns.'}`;
   const readDd = maxDd < 0
-    ? `${recovered ? 'You recovered your worst drawdown' : `You have not recovered a drawdown since ${shortDate(maxDdAt)}`}. Your max drawdown rule is ${ruleOn('max-total-loss') ? 'on — it would have alerted at your limit' : 'off'}.`
+    ? `${recovered ? 'You recovered your worst drawdown' : `You have not recovered a drawdown since ${shortDate(maxDdAt)}`}.`
     : 'No drawdown yet — every closed trade so far has kept the curve at its peak.';
   const readSymbol = bySymbol[0]
     ? (bySymbol[0].net < 0

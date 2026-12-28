@@ -1,5 +1,6 @@
 import { Fragment } from 'react';
 import { sx } from './shell/sx';
+import Switch from './shell/Switch';
 import { DAYS, daysOf, daysText } from '../../lib/tradingHours';
 
 /**
@@ -94,11 +95,7 @@ function Part({ token, field, values, setValues, editing, sym }) {
     );
   }
   if (field.type === 'toggle') {
-    return (
-      <button type="button" role="switch" aria-checked={Boolean(value)} aria-label={field.label} onClick={() => set(!value)} style={sx('position:relative;display:inline-block;vertical-align:middle;width:38px;height:22px;border-radius:999px;padding:0', { background: value ? 'var(--mint-solid)' : 'var(--surface-3)', border: `1px solid ${value ? 'var(--mint-solid)' : 'var(--line)'}` })}>
-        <span style={sx('position:absolute;top:2px;width:16px;height:16px;border-radius:50%', { left: value ? '18px' : '2px', background: value ? '#fff' : 'var(--ink-faint)' })} />
-      </button>
-    );
+    return <Switch on={Boolean(value)} label={field.label} onChange={set} />;
   }
   return <Amount value={value} onChange={set} label={field.label} pre={field.prefix === '$' ? sym : field.prefix} post={token.bare ? null : field.suffix} fill={token.fill} />;
 }

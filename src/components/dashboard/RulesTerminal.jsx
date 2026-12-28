@@ -13,6 +13,7 @@ import { riskIsFlat } from '../../lib/riskMode';
 import { usesDeltaSignIn } from '../../lib/deltaSignIn';
 import { Icon, RULE_GLYPH, ICON, ruleAccent } from './shell/icons';
 import { sx } from './shell/sx';
+import Switch from './shell/Switch';
 import DailyResetLine from './DailyResetLine';
 import VideoLink from '../tutorials/VideoLink';
 import NoticeCard from './shell/NoticeCard';
@@ -22,7 +23,7 @@ import { BigClock, Hero, Icon as OvIcon, Tiles } from './overview/OverviewParts'
 import { profitLockSettings, TARGET_ACTIONS, targetActionOf } from '../../lib/profitLock';
 import { exitTrailOn, exitTrailSettings } from '../../lib/exitTrail';
 import { fieldLabel, OUTCOMES, ruleOutcome, trailingState } from '../../lib/ruleOutcome';
-import { ExitTrailForm, ExitTrailPreview, ProfitLockPreview, ProfitTargetForm } from './TrailForm';
+import { ExitTrailForm, ProfitLockPreview, ProfitTargetForm } from './TrailForm';
 import RuleSentenceForm from './RuleSentenceForm';
 import OutcomeTag from './OutcomeTag';
 import { ruleSentences } from '../../lib/ruleSentences';
@@ -51,7 +52,6 @@ const REF_PLAIN = {
 /** The four rules shown first, here and in setup (SetupRulesStep SETUP_RULES). */
 const MAIN_RULES = ['daily-loss', 'max-trades-day', 'daily-profit-target', 'close-after-losses'];
 // Rules whose enforcement is alert-only today (the engine does not close for them).
-const PARTIAL = new Set(['max-total-loss', 'stop-loss-alert']);
 
 export function buildFields(template, instance) {
   const raw = Array.isArray(template.definition?.fields) ? template.definition.fields : [];
@@ -159,17 +159,6 @@ const RULE_DOCS = {
   },
 };
 
-function ordinal(n) {
-  const v = n % 100;
-  if (v >= 11 && v <= 13) return `${n}th`;
-  switch (n % 10) {
-    case 1: return `${n}st`;
-    case 2: return `${n}nd`;
-    case 3: return `${n}rd`;
-    default: return `${n}th`;
-  }
-}
-
 /**
  * One-line "what it's actually set to" summary for the collapsed card, built
  * entirely from field values already loaded (no new data) — replaces the
@@ -235,19 +224,6 @@ function ruleSummaryLine(templateSlug, values, fallback, sym = '$') {
   }
 }
 
-/** Close after N losses, in the user's own numbers rather than "three … five". */
-function lossStreakPlain(v) {
-  const n = Number(v.consecutiveLosses);
-  const h = Number(v.cooldownHours);
-  if (!(n > 0) || !(h > 0)) return null;
-  const losses = n === 1 ? 'a losing trade' : `${n} losing trades in a row`;
-  if (v.hardLossCount == null) {
-    return `After ${losses}, trading pauses for ${h}h. The count starts again after each break, and a winning trade resets it. It has to stay below your max trades per day, so the break can come before the day's trades run out.`;
-  }
-  const hard = Number(v.hardLossCount);
-  return `After ${losses}, trading pauses for ${h}h${hard > n ? `; ${hard} in a row locks you for ${v.hardCooldownHours}h` : ''}. A winning trade resets the count.`;
-}
-
 /**
  * "Combined SL & TP" in the trader's own numbers. The name alone does
  * not say that the legs are ADDED UP, which is the whole point for a hedge.
@@ -272,7 +248,6 @@ function PositionExitExample({ values, sym }) {
   );
 }
 
-export { ExitTrailPreview };
 
 function fmtLockDate(iso) {
   if (!iso) return '';
@@ -466,7 +441,6 @@ function RuleRow({ rule, accessToken, tradingAccountId, isRetail, onSaved, coole
   const slug = rule.templateSlug ?? rule.id;
   const accent = ruleAccent(slug, rule.enabled !== false && Boolean(rule.enabled));
   const glyph = RULE_GLYPH[slug] ?? ICON.rules;
-  const lossPlain = slug === 'close-after-losses' ? lossStreakPlain(values) : null;
   /* The target in amounts gets its own form (TrailForm): sentences and a
      ladder in place of the row of boxes. Percent targets keep the boxes. */
   const targetForm = slug === 'daily-profit-target' && values.mode === 'amount' && rule.fields.some((f) => f.key === 'targetAction');
@@ -477,7 +451,7 @@ function RuleRow({ rule, accessToken, tradingAccountId, isRetail, onSaved, coole
   const boxFields = targetForm || sentences ? [] : visibleFields;
   // The sentence forms say what the rule does; a paragraph above them repeated it.
   const plain = sentences || targetForm ? null
-    : lossPlain || (slug === 'daily-profit-target' && rule.fields.some((f) => f.key === 'targetAction') ? TARGET_ACTIONS[targetActionOf(values)].note : null) || REF_PLAIN[slug] || (RULE_DOCS[slug] ? `${RULE_DOCS[slug].summary} ${RULE_DOCS[slug].trigger}` : rule.description);
+    : (slug === 'daily-profit-target' && rule.fields.some((f) => f.key === 'targetAction') ? TARGET_ACTIONS[targetActionOf(values)].note : null) || REF_PLAIN[slug] || (RULE_DOCS[slug] ? `${RULE_DOCS[slug].summary} ${RULE_DOCS[slug].trigger}` : rule.description);
   const summary = ruleSummaryLine(rule.id, values, rule.description, sym);
   const outcomeKey = ruleOutcome(slug, values);
   const outcome = outcomeKey ? OUTCOMES[outcomeKey] : null;
@@ -513,29 +487,11 @@ function RuleRow({ rule, accessToken, tradingAccountId, isRetail, onSaved, coole
         )}
 
         {viewOnly ? (
-          <span role="switch" aria-checked={isOn} aria-disabled="true" title={viewOnlyWhy === 'setup' ? 'Switches on once setup is finished' : 'Saved, not enforced while your plan is inactive'} onClick={(e) => { e.stopPropagation(); onViewOnlyPoke?.(); }} style={sx('flex:none;position:relative;display:block;width:38px;height:22px;border-radius:999px;border:1px solid var(--line);background:var(--surface-3);cursor:not-allowed;opacity:.6')}>
-            <span style={sx('position:absolute;top:2px;width:16px;height:16px;border-radius:50%;background:var(--ink-faint)', { left: isOn ? '18px' : '2px' })} />
-          </span>
-        ) : onUnlocked ? (
-          <span role="switch" tabIndex={0} aria-checked="true" aria-label={`Turn off ${rule.name}`} title="Turn this rule off"
-            onClick={(e) => { e.stopPropagation(); void toggleEnabled(); }}
-            onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); void toggleEnabled(); } }}
-            style={sx('flex:none;position:relative;display:block;width:38px;height:22px;border-radius:999px;background:var(--mint-solid);cursor:pointer', { opacity: busy ? 0.5 : 1 })}>
-            <span style={sx('position:absolute;top:3px;left:19px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.35)')} />
-          </span>
-        ) : toggleBlocked ? (
-          <span role="switch" aria-checked="true" aria-disabled="true" title="Locked — you set this window yourself" onClick={(e) => e.stopPropagation()} style={sx('flex:none;position:relative;display:block;width:38px;height:22px;border-radius:999px;background:var(--mint-tint);border:1px solid var(--mint-line);cursor:not-allowed')}>
-            <span style={sx('position:absolute;top:2px;left:18px;width:16px;height:16px;border-radius:50%;background:var(--mint);display:grid;place-items:center')}>
-              <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="var(--surface)" strokeWidth="3" strokeLinecap="round"><path d="M8 10V7.5a4 4 0 018 0V10" /><path d="M6 10h12v9H6z" /></svg>
-            </span>
-          </span>
+          <Switch nested disabled on={isOn} label={rule.name} title={viewOnlyWhy === 'setup' ? 'Switches on once setup is finished' : 'Saved, not enforced while your plan is inactive'} onBlocked={onViewOnlyPoke} />
+        ) : toggleBlocked && !onUnlocked ? (
+          <Switch nested locked label={rule.name} title="Locked — you set this window yourself" />
         ) : (
-          <span role="switch" tabIndex={0} aria-checked="false" aria-label={`Turn on ${rule.name}`} title="Turn this rule on"
-            onClick={(e) => { e.stopPropagation(); void toggleEnabled(); }}
-            onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); void toggleEnabled(); } }}
-            style={sx('flex:none;position:relative;display:block;width:38px;height:22px;border-radius:999px;background:var(--surface-3);border:1px solid var(--line);cursor:pointer', { opacity: busy ? 0.5 : 1 })}>
-            <span style={sx('position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:var(--ink-faint)')} />
-          </span>
+          <Switch nested on={Boolean(onUnlocked)} busy={busy} label={`Turn ${onUnlocked ? 'off' : 'on'} ${rule.name}`} title={`Turn this rule ${onUnlocked ? 'off' : 'on'}`} onChange={() => { void toggleEnabled(); }} />
         )}
 
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" style={{ flex: 'none', color: expanded ? 'var(--ink)' : 'var(--ink-3)' }}><path d={expanded ? 'M7 14l5-5 5 5' : 'M7 10l5 5 5-5'} /></svg>
@@ -577,9 +533,7 @@ function RuleRow({ rule, accessToken, tradingAccountId, isRetail, onSaved, coole
                     })}
                   </div>
                 ) : field.type === 'toggle' ? (
-                  <button type="button" role="switch" aria-checked={Boolean(values[field.key])} onClick={() => setValues((v) => ({ ...v, [field.key]: !v[field.key] }))} style={sx('margin-top:6px;position:relative;display:block;width:38px;height:22px;border-radius:999px;padding:0', { background: values[field.key] ? 'var(--mint-solid)' : 'var(--surface-3)', border: `1px solid ${values[field.key] ? 'var(--mint-solid)' : 'var(--line)'}` })}>
-                    <span style={sx('position:absolute;top:2px;width:16px;height:16px;border-radius:50%', { left: values[field.key] ? '18px' : '2px', background: values[field.key] ? '#fff' : 'var(--ink-faint)' })} />
-                  </button>
+                  <span style={sx('display:block;margin-top:6px')}><Switch on={Boolean(values[field.key])} label={field.label} onChange={(v) => setValues((x) => ({ ...x, [field.key]: v }))} /></span>
                 ) : (
                   <div style={sx('margin-top:6px;display:flex;align-items:center;gap:6px')}>
                     {/* The template ships prefix:"$" from the database and one
@@ -599,12 +553,6 @@ function RuleRow({ rule, accessToken, tradingAccountId, isRetail, onSaved, coole
           {slug === 'position-exit' && <PositionExitExample values={values} sym={sym} />}
           {exitTrailForm && exitTrailOn(values) && <ExitTrailForm values={values} setValues={setValues} editing={editing} sym={sym} />}
 
-          {PARTIAL.has(slug) && !sentences && (
-            <div style={sx('padding:12px 14px;margin-bottom:14px;border:1px solid var(--ov-warn-line);border-radius:10px;background:var(--ov-warn-tint);font-size:12.5px;line-height:1.5;color:var(--ink-2)')}>
-              <strong style={sx('color:var(--ov-warn);font-weight:700')}>Alerts only.</strong> This rule does not close trades.
-            </div>
-          )}
-
           {viewOnly ? (
             <div style={sx('padding:11px 13px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2);font-size:12.5px;line-height:1.55;color:var(--ink-2)')}>
               {viewOnlyWhy === 'setup'
@@ -622,7 +570,7 @@ function RuleRow({ rule, accessToken, tradingAccountId, isRetail, onSaved, coole
                 </>
               ) : (
                 <>
-                  <button type="button" disabled={busy} onClick={toggleEnabled} style={sx(BTN_SOLID, 'border-color:var(--mint-solid);background:var(--mint-solid);color:var(--on-mint)')}>{busy ? 'Turning on…' : 'Turn this rule on'}</button>
+                  <button type="button" disabled={busy} onClick={toggleEnabled} style={sx(BTN_SOLID, 'border:1px solid var(--mint-solid);background:var(--mint-solid);color:var(--on-mint)')}>{busy ? 'Turning on…' : 'Turn this rule on'}</button>
                   {!cooled && <button type="button" onClick={() => setEditing(true)} style={sx(BTN_GHOST)}>Edit limits</button>}
                 </>
               )}
@@ -846,7 +794,7 @@ export default function RulesTerminal() {
   const showSkeleton = Boolean(session?.access_token) && !loadError && (accountsLoading || (Boolean(selectedTradingAccountId) && bundleLoading));
 
   const rowProps = (rule) => ({
-    key: `${rule.id}-${reloadNonce}`, rule, accessToken: session?.access_token, tradingAccountId: selectedTradingAccountId,
+    rule, accessToken: session?.access_token, tradingAccountId: selectedTradingAccountId,
     isRetail: bundle?.isRetail, onSaved: load, cooled, ruleLocked, lockNote, frozenNote, cooldownNote, enforcement: guardSel.enforcement,
     expanded: expandedRuleId === rule.id, onToggleExpand: () => toggleExpandedRule(rule.id),
     viewOnly: rulesViewOnly,
@@ -1061,7 +1009,7 @@ export default function RulesTerminal() {
             <section aria-label="Main rules" style={sx('margin-bottom:20px')}>
               {groupHead('shield', 'mint', 'Main rules', onOf(mainRules))}
               <div className="rx-group" style={sx('border:1px solid var(--line);border-radius:22px;background:var(--surface);box-shadow:var(--shadow-card);overflow:hidden')}>
-                {mainRules.map((rule) => <RuleRow {...rowProps(rule)} startHere={onCount === 0 && !rulesViewOnly && rule.id === 'daily-loss'} />)}
+                {mainRules.map((rule) => <RuleRow key={`${rule.id}-${reloadNonce}`} {...rowProps(rule)} startHere={onCount === 0 && !rulesViewOnly && rule.id === 'daily-loss'} />)}
               </div>
             </section>
           )}
@@ -1069,7 +1017,7 @@ export default function RulesTerminal() {
             <section aria-label="More rules" style={sx('margin-bottom:20px')}>
               {groupHead('rules', 'neutral', 'More rules', onOf(moreRules))}
               <div className="rx-group" style={sx('border:1px solid var(--line);border-radius:22px;background:var(--surface);box-shadow:var(--shadow-card);overflow:hidden')}>
-                {moreRules.map((rule) => <RuleRow {...rowProps(rule)} />)}
+                {moreRules.map((rule) => <RuleRow key={`${rule.id}-${reloadNonce}`} {...rowProps(rule)} />)}
               </div>
             </section>
           )}

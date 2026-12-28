@@ -456,8 +456,7 @@ export default function SetupPage() {
     if (planOff) toast.info('Account connected. Your guard is off until your plan is active.');
     return go(rulesIdx);
   };
-  /* After the rules: the plan, unless they already hold one (or it is off),
-     in which case setup is finished. */
+  /* After the rules: where to send alerts. */
   const afterRules = async () => {
     await guard.refresh?.();
     return go(alertsIdx);
@@ -465,8 +464,10 @@ export default function SetupPage() {
   /* After the alerts: the plan, unless they already hold one (or it is off). */
   const afterAlerts = () => {
     if (!done[billingIdx]) return go(billingIdx);
-    // On the connect trial: say how it works once, then the dashboard.
-    if (!mtFlow && user?.trialEndsAtFirstLock) return setTrialStarted(true);
+    /* On the connect trial, before its first lock: say how it works, then the
+       dashboard. Not once the first lock has happened (the trial is already
+       ending) and not for someone who pays. */
+    if (!mtFlow && user?.isTrial && user?.trialEndsAtFirstLock && !user?.trialFirstLock) return setTrialStarted(true);
     return finish();
   };
 
@@ -515,7 +516,8 @@ export default function SetupPage() {
           /* The plan is the last step now, MetaTrader too: a free trial that
              starts on the spot ends setup. */
           onStarted={(plan) => (plan === 'free_trial' ? finish() : setPickedStep(at))}
-          onBack={() => go(alertsIdx >= 0 ? alertsIdx : rulesIdx)}
+          onBack={() => go(alertsIdx)}
+          onEditRules={() => go(rulesIdx)}
           /* Back to the score they just saw (crypto, Exness): the reason to pay, one tap away. */
           revenge={!mtFlow && revengeHere?.report?.enoughData ? { ...revengeHere.report, months: revengeHere.months } : null}
           mt={mtFlow ? { accountId: selectedAccount?.id, preview: selectedAccount?.mtPreview ?? null } : null}
@@ -570,6 +572,7 @@ export default function SetupPage() {
         <TrialStartedDialog
           endsText={user?.trialEndsAt ? formatResumes(user.trialEndsAt) : null}
           days={user?.connectTrialDays ?? 3}
+          hasRules={done[rulesIdx]}
           onClose={() => { setTrialStarted(false); finish(); }}
         />
       )}
@@ -624,7 +627,6 @@ export default function SetupPage() {
           account={selectedAccount}
           report={mtFlow ? null : revengeHere?.report ?? null}
           thin={mtFlow || !revengeHere?.report?.enoughData}
-          next="alerts"
           onContinue={afterRules}
         />
       )}

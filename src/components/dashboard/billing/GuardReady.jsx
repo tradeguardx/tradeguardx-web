@@ -1,3 +1,4 @@
+import StatusLabel from '../shell/StatusLabel';
 import { useEffect, useState } from 'react';
 import { fetchRulesBundle } from '../../../api/rulesApi';
 import { currencySymbol } from '../../../lib/session';
@@ -60,9 +61,9 @@ const CARD = { borderRadius: 20, background: 'var(--surface)', boxShadow: 'inset
    'ready': setup, about to switch on. 'on': running (free trial).
    'off': plan ended, rules saved. */
 const STATUS = {
-  ready: { chip: 'Ready to turn on', dot: 'var(--amber, #d97706)', note: (v) => `Once it is on, the guard watches every trade${v ? ` on ${v}` : ''} from our servers, even with this page closed.` },
-  on: { chip: 'On now', dot: 'var(--mint-solid)', note: (v) => `The guard is watching every trade${v ? ` on ${v}` : ''} from our servers, even with this page closed.` },
-  off: { chip: 'Off', dot: 'var(--red, #dc2626)', note: () => 'Your rules are saved, but nothing is enforcing them. They start working again as soon as you pay.' },
+  ready: { chip: 'Ready to turn on', tone: 'wait', note: (v) => `Once it is on, the guard watches every trade${v ? ` on ${v}` : ''} from our servers, even with this page closed.` },
+  on: { chip: 'On now', tone: 'on', note: (v) => `The guard is watching every trade${v ? ` on ${v}` : ''} from our servers, even with this page closed.` },
+  off: { chip: 'Off', tone: 'stop', note: () => 'Your rules are saved, but nothing is enforcing them. They start working again as soon as you pay.' },
 };
 
 export default function GuardReady({ accessToken, accountId, accountName, venueName, currency, revenge, onEditRules, extras = true, status = 'ready' }) {
@@ -104,10 +105,7 @@ export default function GuardReady({ accessToken, accountId, accountName, venueN
           <div style={{ font: "600 17px/1.25 'Space Grotesk',sans-serif", color: 'var(--ink)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{accountName || 'Your account'}</div>
           <div style={{ marginTop: 3, fontSize: 12.5, color: 'var(--ink-3)' }}>{venueName ? `${venueName} · connected` : 'Connected'}</div>
         </div>
-        <span className="bs-ready-chip" style={{ flex: 'none', display: 'inline-flex', alignItems: 'center', gap: 6, padding: '5px 10px', borderRadius: 999, background: 'var(--surface-2)', boxShadow: 'inset 0 0 0 1px var(--line)', fontSize: 12, fontWeight: 700, color: 'var(--ink-2)' }}>
-          <span aria-hidden style={{ width: 7, height: 7, borderRadius: '50%', background: st.dot }} />
-          {st.chip}
-        </span>
+        <StatusLabel tone={st.tone} style={{ flex: 'none' }}>{st.chip}</StatusLabel>
       </div>
 
       {band && (

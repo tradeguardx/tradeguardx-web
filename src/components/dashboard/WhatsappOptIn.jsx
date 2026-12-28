@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { CODE_LENGTH, messageFromLink, numberFromLink, toMs, useWhatsapp } from '../../hooks/useWhatsapp';
 import PhoneInput from '../common/LazyPhoneInput';
 import { sx } from './shell/sx';
+import Switch from './shell/Switch';
+import StatusLabel from './shell/StatusLabel';
 
 /**
  * WhatsApp opt-in — shared by the first-time phone prompt and the Alerts page.
@@ -50,25 +52,6 @@ function CheckRow({ checked, onChange, label }) {
   );
 }
 
-function Switch({ on, onClick, label, disabled }) {
-  return (
-    <button
-      type="button"
-      role="switch"
-      aria-checked={on}
-      aria-label={label}
-      disabled={disabled}
-      onClick={onClick}
-      style={sx('flex:none;position:relative;width:38px;height:22px;border-radius:999px', on
-        ? 'border:0;background:var(--mint-solid)'
-        : 'background:var(--surface-3);border:1px solid var(--line)', disabled ? 'opacity:.6' : '')}
-    >
-      <span style={sx('position:absolute;width:16px;height:16px;border-radius:50%', on
-        ? 'top:3px;left:19px;background:#fff'
-        : 'top:2px;left:2px;background:var(--ink-faint)')} />
-    </button>
-  );
-}
 
 /**
  * "+919770239258" → "+91 97702 39258". Deliberately tiny (no phone library
@@ -338,13 +321,12 @@ export function WhatsappConfirmStep({ wa, choices, phone, onDone, onChangeNumber
 
 /* ───────────────────────── Alerts page card ───────────────────────── */
 
-const CHIP = "font:700 10.5px/1 Manrope,sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:4px 8px;border-radius:999px";
-const CHIPS = {
-  off: [CHIP + ';background:var(--surface-3);color:var(--ink-3)', 'Off'],
-  code: [CHIP + ';background:var(--amber-tint);color:var(--amber)', 'Waiting for code'],
-  pending: [CHIP + ';background:var(--amber-tint);color:var(--amber)', 'Waiting for your message'],
-  active: [CHIP + ';background:var(--mint-tint);color:var(--mint)', 'On'],
-  stopped: [CHIP + ';background:var(--amber-tint);color:var(--amber)', 'Stopped'],
+const STATUS = {
+  off: ['off', 'Off'],
+  code: ['wait', 'Waiting for code'],
+  pending: ['wait', 'Waiting for your message'],
+  active: ['on', 'On'],
+  stopped: ['wait', 'Stopped'],
 };
 
 function WhatsappIcon() {
@@ -363,7 +345,7 @@ function SwitchRow({ label, note, on, onClick, disabled }) {
         <div style={sx('font-size:13px;font-weight:600;color:var(--ink)')}>{label}</div>
         <div style={sx('margin-top:2px;font-size:12px;line-height:1.45;color:var(--ink-3)')}>{note}</div>
       </div>
-      <Switch on={on} label={label} onClick={onClick} disabled={disabled} />
+      <Switch on={on} label={label} onChange={onClick} disabled={disabled} />
     </div>
   );
 }
@@ -388,7 +370,7 @@ function SwitchRow({ label, note, on, onClick, disabled }) {
         <div style={sx('font-size:13px;font-weight:600;color:var(--ink)')}>{label}</div>
         <div style={sx('margin-top:2px;font-size:12px;line-height:1.45;color:var(--ink-3)')}>{note}</div>
       </div>
-      <Switch on={on} label={label} onClick={onClick} disabled={disabled} />
+      <Switch on={on} label={label} onChange={onClick} disabled={disabled} />
     </div>
   );
 }
@@ -414,11 +396,12 @@ export function WhatsappCard({ accessToken, savedPhone = null, bare = false, onC
   const [phoneErr, setPhoneErr] = useState('');
   const connectedRef = useRef(false);
   useEffect(() => {
-    if (wa.phase === 'done' && !connectedRef.current) {
+    // Connected just now, or already connected when the card loaded.
+    if ((wa.phase === 'done' || wa.me?.status === 'active') && !connectedRef.current) {
       connectedRef.current = true;
       onConnected?.();
     }
-  }, [wa.phase, onConnected]);
+  }, [wa.phase, wa.me?.status, onConnected]);
 
   if (!wa.available) return null;
   const me = wa.me;
@@ -427,7 +410,7 @@ export function WhatsappCard({ accessToken, savedPhone = null, bare = false, onC
   else if (['sending', 'code', 'verifying'].includes(wa.phase)) status = 'code';
   else if (wa.phase === 'waiting' || wa.phase === 'starting') status = 'pending';
   else if (status === 'pending') status = 'off'; // code ran out or was never followed up
-  const [chipStyle, chipText] = CHIPS[status] ?? CHIPS.off;
+  const [tone, statusText] = STATUS[status] ?? STATUS.off;
   const active = status === 'active';
 
   const phone = draft ? draft.phone : (me.otp?.phone || me.phone || savedPhone || '');
@@ -452,7 +435,7 @@ export function WhatsappCard({ accessToken, savedPhone = null, bare = false, onC
         <div style={sx('flex:1;min-width:0')}>
           <div style={sx('display:flex;align-items:center;gap:9px;flex-wrap:wrap')}>
             <span style={sx('font-size:14px;font-weight:600')}>WhatsApp</span>
-            <span style={sx(chipStyle)}>{chipText}</span>
+            <StatusLabel tone={tone}>{statusText}</StatusLabel>
           </div>
           <p style={sx('margin:5px 0 0;font-size:12.5px;line-height:1.55;color:var(--ink-2);max-width:62ch')}>
             {active

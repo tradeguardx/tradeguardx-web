@@ -49,6 +49,15 @@ describe('trailing starting numbers', () => {
     expect(box('If profit reaches')).toBe('250');
     expect(box('Lock profit')).toBe('100');
   });
+  it('leaves the boxes empty when the trader clears them all', () => {
+    render(<Host start={{ exitTrailOn: true, exitProfitAmount: '500', exitTrailTrigger: '', exitTrailLock: '', exitTrailStep: '', exitTrailRaise: '' }} />);
+    for (const name of ['If profit reaches', 'Lock profit', 'For every increase in profit by', 'Trail profit by']) {
+      fireEvent.change(screen.getByLabelText(name), { target: { value: '' } });
+    }
+    expect(box('If profit reaches')).toBe('');
+    expect(box('Lock profit')).toBe('');
+    expect(box('Trail profit by')).toBe('');
+  });
   it('never types over numbers that were already saved', () => {
     render(<Host start={{ exitTrailOn: true, exitProfitAmount: '500', exitTrailTrigger: '400', exitTrailLock: '90', exitTrailStep: '', exitTrailRaise: '' }} />);
     expect(box('If profit reaches')).toBe('400');

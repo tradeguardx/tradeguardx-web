@@ -5,6 +5,9 @@ import { useToast } from '../common/ToastProvider';
 import { fetchNotificationSettings, updateNotificationSettings, createTelegramBindingLink } from '../../api/notificationsApi';
 import { WhatsappCard } from './WhatsappOptIn';
 import { sx } from './shell/sx';
+import Switch from './shell/Switch';
+import StatusLabel from './shell/StatusLabel';
+import { openLater } from '../../lib/openLater';
 
 /**
  * Setup, after the rules: where the guard tells you what it did (owner,
@@ -16,21 +19,8 @@ import { sx } from './shell/sx';
  * required and the step never blocks: everything here is also on the Alerts
  * page.
  */
-const CHIP = "font:700 10.5px/1 Manrope,sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:4px 8px;border-radius:999px";
-const CHIP_ON = `${CHIP};background:var(--mint-tint);color:var(--mint)`;
-const CHIP_OFF = `${CHIP};background:var(--surface-3);color:var(--ink-3)`;
-const CHIP_WAIT = `${CHIP};background:var(--amber-tint);color:var(--amber)`;
 const ICON_WRAP = 'flex:none;width:34px;height:34px;border-radius:10px;background:var(--surface-2);border:1px solid var(--line);display:grid;place-items:center';
 const ROW = 'display:flex;align-items:center;gap:14px;padding:16px 20px;flex-wrap:wrap';
-
-function Toggle({ on, onClick, label }) {
-  return (
-    <button type="button" role="switch" aria-checked={on} aria-label={label} onClick={onClick}
-      style={sx('flex:none;position:relative;width:38px;height:22px;border-radius:999px;padding:0', on ? { border: 0, background: 'var(--mint-solid)' } : { border: '1px solid var(--line)', background: 'var(--surface-3)' })}>
-      <span style={sx('position:absolute;width:16px;height:16px;border-radius:50%', on ? { top: 3, left: 19, background: '#fff' } : { top: 2, left: 2, background: 'var(--ink-faint)' })} />
-    </button>
-  );
-}
 
 export default function SetupAlertsStep({ next = 'done', onContinue }) {
   const { session, user } = useAuth();
@@ -40,21 +30,24 @@ export default function SetupAlertsStep({ next = 'done', onContinue }) {
   const [s, setS] = useState(null);
   const [waOn, setWaOn] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [leaving, setLeaving] = useState(false);
 
-  const load = useCallback(async (signal) => {
-    if (!accessToken) return;
-    try { const r = await fetchNotificationSettings({ accessToken, signal }); if (r) setS(r); } catch { /* keep what we have */ }
+  /* setS only ever runs after the answer arrives, never during an effect. */
+  const load = useCallback((signal) => {
+    if (!accessToken) return Promise.resolve();
+    return fetchNotificationSettings({ accessToken, signal }).then((r) => { if (r) setS(r); }).catch(() => { /* keep what we have */ });
   }, [accessToken]);
   useEffect(() => {
-    if (!accessToken) return undefined;
     const c = new AbortController();
-    fetchNotificationSettings({ accessToken, signal: c.signal }).then((r) => { if (r) setS(r); }).catch(() => { /* keep what we have */ });
+    void load(c.signal);
     return () => c.abort();
-  }, [accessToken]);
-  // Waiting for "Start" in the Telegram bot: look again until it lands.
+  }, [load]);
+  /* Waiting for "Start" in the Telegram bot: look again until it lands, for
+     two minutes. After that the button is still there to try again. */
   useEffect(() => {
     if (!s?.telegramPending) return undefined;
-    const id = setInterval(() => load(), 4000);
+    let left = 30;
+    const id = setInterval(() => { left -= 1; if (left < 0) clearInterval(id); else void load(); }, 4000);
     return () => clearInterval(id);
   }, [s?.telegramPending, load]);
 
@@ -64,18 +57,25 @@ export default function SetupAlertsStep({ next = 'done', onContinue }) {
 
   const connectTg = async () => {
     try {
-      const link = await createTelegramBindingLink({ accessToken });
-      if (link) { window.open(link, '_blank', 'noopener,noreferrer'); toast.success('Opening Telegram', 'Press Start in the bot to finish.'); await load(); }
+      const link = await openLater(() => createTelegramBindingLink({ accessToken }));
+      if (link) { toast.success('Opening Telegram', 'Press Start in the bot to finish.'); await load(); }
     } catch (e) { toast.error('Could not open Telegram', e?.message || 'Try again.'); }
   };
   const flipEmail = async () => {
-    if (busy) return;
+    if (busy || !s) return; // not before we know whether it is on
     setBusy(true);
     try { const r = await updateNotificationSettings({ accessToken, emailNotificationsEnabled: !emOn }); if (r) setS(r); }
     catch (e) { toast.error('Could not save', e?.message || 'Try again.'); }
     finally { setBusy(false); }
   };
-  const done = async () => { await refresh?.(); onContinue?.(); };
+  /* The step never blocks: a failed refresh must not strand them here. */
+  const done = async () => {
+    if (leaving) return;
+    setLeaving(true);
+    try { await refresh?.(); } catch { /* the dashboard reads it again */ }
+    setLeaving(false);
+    onContinue?.();
+  };
 
   const any = waOn || tgOn || emOn;
 
@@ -92,7 +92,7 @@ export default function SetupAlertsStep({ next = 'done', onContinue }) {
           <div style={sx('flex:1;min-width:150px')}>
             <div style={sx('display:flex;align-items:center;gap:9px;flex-wrap:wrap')}>
               <span style={sx('font-size:14px;font-weight:600')}>Telegram</span>
-              <span style={sx(tgOn ? CHIP_ON : s?.telegramPending ? CHIP_WAIT : CHIP_OFF)}>{tgOn ? 'Connected' : s?.telegramPending ? 'Waiting for Start' : 'Off'}</span>
+              {s && <StatusLabel tone={tgOn ? 'on' : s.telegramPending ? 'wait' : 'off'}>{tgOn ? 'Connected' : s.telegramPending ? 'Waiting for Start' : 'Off'}</StatusLabel>}
             </div>
             <p style={sx('margin:4px 0 0;font-size:12.5px;line-height:1.5;color:var(--ink-2)')}>{tgOn ? 'Alerts go to your Telegram chat.' : 'Opens our bot. Press Start there and you are done.'}</p>
           </div>
@@ -110,11 +110,11 @@ export default function SetupAlertsStep({ next = 'done', onContinue }) {
           <div style={sx('flex:1;min-width:150px')}>
             <div style={sx('display:flex;align-items:center;gap:9px;flex-wrap:wrap')}>
               <span style={sx('font-size:14px;font-weight:600')}>Email</span>
-              <span style={sx(emOn ? CHIP_ON : CHIP_OFF)}>{emOn ? 'On' : 'Off'}</span>
+              {s && <StatusLabel tone={emOn ? 'on' : 'off'}>{emOn ? 'On' : 'Off'}</StatusLabel>}
             </div>
             <p style={sx('margin:4px 0 0;font-size:12.5px;line-height:1.5;color:var(--ink-2);overflow-wrap:anywhere')}>{email ? `Sent to ${email}.` : 'Sent to your sign-in email.'} Slower than the other two.</p>
           </div>
-          <Toggle on={emOn} label="Email alerts" onClick={flipEmail} />
+          <Switch on={emOn} label="Email alerts" busy={busy} disabled={!s} onChange={flipEmail} />
         </div>
       </section>
 
@@ -126,7 +126,7 @@ export default function SetupAlertsStep({ next = 'done', onContinue }) {
 
       <div className="srs-foot" style={sx('margin-top:16px')}>
         <div className="srs-btns">
-          <button type="button" onClick={done} className="rvc-cta srs-save" style={sx('min-height:48px;padding:12px 22px;border:0;border-radius:13px;background:var(--mint-solid);color:var(--on-mint);font-size:15px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px')}>
+          <button type="button" onClick={done} disabled={leaving} className="rvc-cta srs-save" style={sx('min-height:48px;padding:12px 22px;border:0;border-radius:13px;background:var(--mint-solid);color:var(--on-mint);font-size:15px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px')}>
             {next === 'plan' ? 'Continue to choose a plan' : 'Finish setup'}
             <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
           </button>

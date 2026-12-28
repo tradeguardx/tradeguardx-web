@@ -470,8 +470,8 @@ export default function BillingPage() {
       <BillingStep
         passUntil={state === 'pass' ? me?.subscription?.currentPeriodEnd ?? life?.endsAt ?? null : null}
         // s0: nothing set up yet · s2: exchange and account done, key not ·
-        // otherwise key and revenge score done: this is the plan step (5th).
-        stepsDone={life?.id === 's0' ? 0 : life?.id === 's2' ? 2 : 4}
+        // otherwise everything before the plan is done (BillingStep's default).
+        stepsDone={life?.id === 's0' ? 0 : life?.id === 's2' ? 2 : undefined}
         keyConnected={life?.id !== 's0' && life?.id !== 's2'}
       />
     );

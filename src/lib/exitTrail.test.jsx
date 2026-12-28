@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { computeRule } from '../components/dashboard/RuleStatusCards';
-import { ExitTrailPreview } from '../components/dashboard/RulesTerminal';
+import { ExitTrailPreview } from '../components/dashboard/TrailForm';
 import { rowFromLive } from '../api/liveApi';
 import { normalise } from '../hooks/useLiveAccount';
 import { exitTrailExamples, exitTrailSettings } from './exitTrail';
