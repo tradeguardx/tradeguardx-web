@@ -32,6 +32,7 @@ describe('exit trail settings', () => {
     render(<ExitTrailPreview values={ON} sym="₹" />);
     expect(screen.getByText('₹3,000')).toBeInTheDocument();
     expect(screen.getByText(/never moves down/)).toBeInTheDocument();
+    expect(screen.getByText(/Counts only the trades open now/)).toHaveTextContent('use Daily Profit Target and choose Trail');
   });
 });
 

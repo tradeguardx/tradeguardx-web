@@ -308,6 +308,9 @@ export function ExitTrailPreview({ values, sym = '$' }) {
           </span>
         </>
       )}
+      <span style={sx('display:block;margin-top:6px;color:var(--ink-2)')}>
+        Counts only the trades open now, added up, and starts again once they are all closed. To protect the whole day&apos;s profit, use <strong>Daily Profit Target</strong> and choose Trail.
+      </span>
     </div>
   );
 }
