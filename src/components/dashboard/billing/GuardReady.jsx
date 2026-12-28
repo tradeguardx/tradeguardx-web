@@ -56,7 +56,18 @@ function ruleRow(slug, config, sym, name) {
 const ORDER = ['daily-loss', 'max-trades-day', 'daily-profit-target', 'close-after-losses', 'risk-per-trade'];
 const CARD = { borderRadius: 20, background: 'var(--surface)', boxShadow: 'inset 0 0 0 1px var(--line),var(--shadow-card)' };
 
-export default function GuardReady({ accessToken, accountId, accountName, venueName, currency, revenge, onEditRules, extras = true }) {
+/* The chip and the closing line, by what the guard is doing right now.
+   'ready': setup, about to switch on. 'on': running (free trial).
+   'off': plan ended, rules saved. */
+const STATUS = {
+  ready: { chip: 'Ready to turn on', dot: 'var(--amber, #d97706)', note: (v) => `Once it is on, the guard watches every trade${v ? ` on ${v}` : ''} from our servers, even with this page closed.` },
+  on: { chip: 'On now', dot: 'var(--mint-solid)', note: (v) => `The guard is watching every trade${v ? ` on ${v}` : ''} from our servers, even with this page closed.` },
+  off: { chip: 'Off', dot: 'var(--red, #dc2626)', note: () => 'Your rules are saved, but nothing is enforcing them. They start working again as soon as you pay.' },
+};
+
+export default function GuardReady({ accessToken, accountId, accountName, venueName, currency, revenge, onEditRules, extras = true, status = 'ready' }) {
+  const st = STATUS[status] ?? STATUS.ready;
+  const off = status === 'off'; // amber, not green: nothing is being enforced
   const [rules, setRules] = useState(null); // null while loading; [] when none are on
   useEffect(() => {
     if (!accessToken || !accountId) return undefined;
@@ -94,8 +105,8 @@ export default function GuardReady({ accessToken, accountId, accountName, venueN
           <div style={{ marginTop: 3, fontSize: 12.5, color: 'var(--ink-3)' }}>{venueName ? `${venueName} · connected` : 'Connected'}</div>
         </div>
         <span className="bs-ready-chip" style={{ flex: 'none', display: 'inline-flex', alignItems: 'center', gap: 6, padding: '5px 10px', borderRadius: 999, background: 'var(--surface-2)', boxShadow: 'inset 0 0 0 1px var(--line)', fontSize: 12, fontWeight: 700, color: 'var(--ink-2)' }}>
-          <span aria-hidden style={{ width: 7, height: 7, borderRadius: '50%', background: 'var(--amber, #d97706)' }} />
-          Ready to turn on
+          <span aria-hidden style={{ width: 7, height: 7, borderRadius: '50%', background: st.dot }} />
+          {st.chip}
         </span>
       </div>
 
@@ -146,9 +157,9 @@ export default function GuardReady({ accessToken, accountId, accountName, venueN
       </div>
 
       {/* What turning it on means. */}
-      <div className="bs-ready-note" style={{ display: 'flex', alignItems: 'flex-start', gap: 10, padding: '13px 20px', background: 'var(--mint-tint)', borderTop: '1px solid var(--mint-line)', fontSize: 13, lineHeight: 1.5, color: 'var(--ink-2)' }}>
-        <svg aria-hidden width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--mint)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ flex: 'none', marginTop: 2 }}><path d="M13 2L4 14h7l-1 8 9-12h-7z" /></svg>
-        <span>Once it is on, the guard watches every trade{venueName ? ` on ${venueName}` : ''} from our servers, even with this page closed.</span>
+      <div className="bs-ready-note" style={{ display: 'flex', alignItems: 'flex-start', gap: 10, padding: '13px 20px', background: off ? 'var(--amber-tint)' : 'var(--mint-tint)', borderTop: `1px solid ${off ? 'var(--amber-line, var(--line))' : 'var(--mint-line)'}`, fontSize: 13, lineHeight: 1.5, color: 'var(--ink-2)' }}>
+        <svg aria-hidden width="16" height="16" viewBox="0 0 24 24" fill="none" stroke={off ? 'var(--amber)' : 'var(--mint)'} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ flex: 'none', marginTop: 2 }}><path d="M13 2L4 14h7l-1 8 9-12h-7z" /></svg>
+        <span>{st.note(venueName)}</span>
       </div>
     </section>
     {/* The rest of the plan, in one line (owner, 27 Dec 2026). Not on

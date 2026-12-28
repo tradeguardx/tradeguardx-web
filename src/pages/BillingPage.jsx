@@ -3,6 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useTradingAccounts } from '../context/TradingAccountContext';
 import { useGuard } from '../context/GuardContext';
+import { venueFor } from '../lib/venues';
 import { useToast } from '../components/common/ToastProvider';
 import { clearPendingCheckoutPlan } from '../lib/checkoutIntent';
 import {
@@ -452,6 +453,14 @@ export default function BillingPage() {
     );
   }
 
+  /* The trader's own guard for the plan picker's left side: only once a key
+     is connected, and never for MetaTrader (its plan page is its own). */
+  const mineOf = (status) => (
+    selectedAccount?.id && !isMtAccount(selectedAccount) && life?.id !== 's0' && life?.id !== 's2' && g?.connection?.status === 'active'
+      ? { accountId: selectedAccount.id, accountName: selectedAccount.name, venueName: selectedAccount.propFirmSlug ? venueFor(selectedAccount.propFirmSlug)?.name : null, currency: selectedAccount.accountCurrency, status }
+      : null
+  );
+
   if (plans === null && state !== 'setup' && state !== 'setupEarly' && state !== 'pass') return <DashboardSkeleton />;
 
   /* A Trial Plan has nothing to manage — no card, no renewal, no cancel.
@@ -498,7 +507,7 @@ export default function BillingPage() {
        setup rail; during the free trial it reads "keep your guard on". The
        old no-card trial still inside its grace keeps its one line. */
     if (!settling) {
-      return <BillingStep rail={false} keyConnected={life?.id !== 's0' && life?.id !== 's2'} />;
+      return <BillingStep rail={false} keyConnected={life?.id !== 's0' && life?.id !== 's2'} mine={mineOf(user?.isTrial ? 'on' : 'ready')} />;
     }
     return (
       <div style={sxw('max-width:1120px;margin:0 auto')}>
@@ -520,7 +529,7 @@ export default function BillingPage() {
      to manage. No next payment, nothing being protected, no invoices. Show the
      plans, as for someone with no plan at all, told the trial has ended. */
   if (state === 'ended' && endedFrom === 'trial' && !bp?.legacyFree) {
-    return <BillingStep rail={false} trialEnded keyConnected={life?.id !== 's0' && life?.id !== 's2'} />;
+    return <BillingStep rail={false} trialEnded keyConnected={life?.id !== 's0' && life?.id !== 's2'} mine={mineOf('off')} />;
   }
 
   /* Only trial, cancelled and active have a bar. A failed payment has none:

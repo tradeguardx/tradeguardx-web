@@ -106,7 +106,7 @@ const fmtDay = (d) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'sh
  * 4 Dec 2026, US dollars elsewhere), the MT pass in the Trial Plan row, the MT protections, no setup steps, no
  * coupons or offers (MT checkout takes none), checkout per MT account.
  */
-export default function BillingStep({ onStarted, setupCta, stepsDone: stepsDoneIn, onBack, revenge, passUntil = null, mt = null, stepNames = STEP_NAMES, confirming = false, returnTo, keyConnected = false, signIn = false, rail = true, trialEnded = false, ready = null }) {
+export default function BillingStep({ onStarted, setupCta, stepsDone: stepsDoneIn, onBack, revenge, passUntil = null, mt = null, stepNames = STEP_NAMES, confirming = false, returnTo, keyConnected = false, signIn = false, rail = true, trialEnded = false, ready = null , mine = null}) {
   /* Setup passes its own step names and position (MetaTrader pays at step 3). */
   const names = stepNames;
   const last = names.length - 1;
@@ -381,6 +381,13 @@ export default function BillingStep({ onStarted, setupCta, stepsDone: stepsDoneI
 
   const discount = verified?.[cur.id]?.valid ? verified[cur.id] : null;
   const payable = priceOf(cur);
+  /* Whole rupees or dollars and cents; null when the plan's length is unknown. */
+  const perDay = (() => {
+    const days = { monthly: 30, quarterly: 91, yearly: 365 }[cur?.id];
+    if (!days || !(payable > 0)) return null;
+    const v = payable / days;
+    return isInr ? Math.round(v) : Math.round(v * 100) / 100;
+  })();
   /* Refused for this plan, but good for another — a different sentence from
      "we don't recognise that code", and the one that keeps someone looking at
      the other two rows instead of hunting for a typo. */
@@ -587,7 +594,8 @@ export default function BillingStep({ onStarted, setupCta, stepsDone: stepsDoneI
       )}
       {/* Not in setup's "guard is ready" view: the headline says it, and this
           band read as the opposite of the card beside it (27 Dec 2026). */}
-      {guardOff && !ready && (
+      {/* Nor beside their own guard card, whose chip already reads Off. */}
+      {guardOff && !ready && !mine && (
         <div style={{ maxWidth: 1220, margin: '0 auto', paddingTop: 22 }}>
           <NoticeCard
             title="Your guard is off."
@@ -724,7 +732,7 @@ export default function BillingStep({ onStarted, setupCta, stepsDone: stepsDoneI
             <p style={{ margin: '10px 0 0', fontSize: 14, lineHeight: 1.55, color: 'var(--ink-2)', textWrap: 'pretty' }}>
               {charged && inFreeTrial && !mt ? (
                 <>
-                  {user?.trialEndsAt ? <>Your free trial ends {user?.trialEndsAtFirstLock ? 'at your first lock, or ' : ''}{formatResumes(user.trialEndsAt)}. </> : null}
+                  {user?.trialEndsAt ? <>Your free trial ends {user?.trialEndsAtFirstLock ? 'the morning after your first lock, or ' : ''}{formatResumes(user.trialEndsAt)}. </> : null}
                   Pay now and your guard stays on with no break. Cancel any time.
                 </>
               ) : trialEnded && !mt ? (
@@ -758,7 +766,14 @@ export default function BillingStep({ onStarted, setupCta, stepsDone: stepsDoneI
             {ready && (
               <GuardReady accessToken={session?.access_token} accountId={ready.accountId} accountName={ready.accountName} venueName={ready.venueName} currency={ready.currency} revenge={revenge} onEditRules={onBack} extras={!mt} />
             )}
-            <div className="bs-protections" hidden={Boolean(ready)}>
+            {/* Plan & billing, account connected (29 Dec 2026): the same card,
+                THEIR guard and THEIR rules, in place of the general feature
+                list. What they are paying to keep is on the page in their own
+                numbers. `mine.status` says whether it is on or off right now. */}
+            {!ready && mine && (
+              <GuardReady accessToken={session?.access_token} accountId={mine.accountId} accountName={mine.accountName} venueName={mine.venueName} currency={mine.currency} revenge={null} status={mine.status} onEditRules={() => navigate('/dashboard/rules')} extras={!mt} />
+            )}
+            <div className="bs-protections" hidden={Boolean(ready || mine)}>
               {/*
                 * Summary always, detail on demand. Someone who already knows
                 * why they are here never opens a row; someone weighing it can
@@ -1094,6 +1109,14 @@ export default function BillingStep({ onStarted, setupCta, stepsDone: stepsDoneI
                   <span style={{ font: "700 30px/1 'Space Grotesk',sans-serif", letterSpacing: '-.03em', color: charged ? 'var(--ink)' : 'var(--mint)' }}>{isPass ? money(0) : charged ? money(payable) : money(0)}</span>
                 </div>
 
+                {/* The price as a day (29 Dec 2026): the number a trader weighs
+                    against one bad trade. Only when something is charged. */}
+                {!isPass && charged && perDay != null && (
+                  <p data-per-day="1" style={{ margin: '6px 0 0', fontSize: 12.5, color: 'var(--ink-3)', textAlign: 'right' }}>
+                    That is about <b style={{ color: 'var(--ink-2)' }}>{money(perDay)} a day</b>
+                  </p>
+                )}
+
                 <button
                   type="button"
                   onClick={start}
@@ -1162,6 +1185,17 @@ export default function BillingStep({ onStarted, setupCta, stepsDone: stepsDoneI
                       </>
                     )}
                   </p>
+                )}
+                {/* Three short reassurances, last thing in the panel. */}
+                {!setupCta && !isPass && charged && (
+                  <ul data-trust-row="1" style={{ display: 'flex', flexWrap: 'wrap', gap: '6px 14px', margin: '14px 0 0', padding: '12px 0 0', listStyle: 'none', borderTop: '1px solid var(--line)', fontSize: 12, fontWeight: 600, color: 'var(--ink-2)' }}>
+                    {['Cancel any time', 'Secure checkout', isInr ? 'GST invoice' : null].filter(Boolean).map((t) => (
+                      <li key={t} style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+                        <svg aria-hidden width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--mint)" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7" /></svg>
+                        {t}
+                      </li>
+                    ))}
+                  </ul>
                 )}
               </div>
             </div>
