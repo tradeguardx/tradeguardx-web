@@ -72,7 +72,7 @@ export const HELP_ARTICLES = [
         list: [
           { bold: 'Risk Per Trade:', text: 'closes the ONE position whose stop implies more risk than your limit. It does not cancel your other orders and does not lock the account.' },
           { bold: 'Stop Loss Protection:', text: 'alert only. It tells you a position is sitting open without a stop attached; it never closes it. Force-closing you for not having set a stop yet would be worse than the problem.' },
-          { bold: 'Max Drawdown Lock:', text: 'alert only today, despite the name. It notifies when your account is down past your threshold from its starting balance; it does not close or lock. Do not rely on it as a floor.' },
+          { bold: 'Max Drawdown Alert:', text: 'alert only today. It notifies when your account is down past your threshold from its starting balance; it does not close or lock. Do not rely on it as a floor.' },
         ],
       },
       {
@@ -184,8 +184,8 @@ export const HELP_ARTICLES = [
             "text": "tells you when a new position has been open for a short while without a stop loss attached. You choose how long it waits."
           },
           {
-            "bold": "Max Drawdown Lock:",
-            "text": "tells you when the account has fallen past your chosen percentage. Despite the name, today it is alert only."
+            "bold": "Max Drawdown Alert:",
+            "text": "tells you when the account has fallen past your chosen percentage. Today it is alert only."
           }
         ]
       },

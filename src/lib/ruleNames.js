@@ -13,7 +13,8 @@ const NAMES = {
   'close-after-losses': 'Break after losses in a row',
   'position-exit': 'Combined SL & TP',
   'trading-hours': 'Trading hours',
-  'max-total-loss': 'Max drawdown lock',
+  // It only alerts (the engine closes nothing for it), so it is not called a lock.
+  'max-total-loss': 'Max drawdown alert',
   'stop-loss-alert': 'Stop-loss alert',
   'minimum-hold': 'Minimum hold time',
   stacking: 'Open positions limit',

@@ -30,7 +30,7 @@ const ROADMAP = {
   inProgress: [
     { title: 'Bybit and Bitget', body: "Both integrations are built and being tested against live accounts before release. Same engine, same rules, same subscription — no regional pricing and nothing to re-learn." },
     { title: 'Combined CA report', body: "Tax figures are reported per account today, because two accounts under one login are not always the same taxpayer. The CA report will let you pick which accounts are yours and produce one combined summary." },
-    { title: 'Max drawdown enforcement', body: "Max Drawdown Lock alerts today but does not close or lock, which the name oversells. We are working out what a lifetime-drawdown lock should release on before wiring it to the kill switch." },
+    { title: 'Max drawdown enforcement', body: "Max Drawdown Alert only alerts today; it does not close or lock. We are working out what a lifetime-drawdown lock should release on before wiring it to the kill switch." },
   ],
   planned: [
     { title: 'Calendar auto-lock', body: "Lock the account automatically around high-impact macro releases — CPI, FOMC, NFP — for a window you choose either side of the print. The control is already on the Economic calendar and currently tells you it arms nothing." },

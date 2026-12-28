@@ -75,7 +75,7 @@ const RULES = [
   ['Close After N Losses', 'Locks the account after a losing streak (a soft lock first, a hard lock if it continues)'],
   ['Risk Per Trade', 'Closes only the position that risks too much'],
   ['Stop-Loss Protection', 'Alerts you about a position with no stop'],
-  ['Max Drawdown Lock', 'Alerts you when the account drops past your threshold'],
+  ['Max Drawdown Alert', 'Alerts you when the account drops past your threshold'],
 ];
 
 export default function ConnectMetaTraderTradeGuardX() {

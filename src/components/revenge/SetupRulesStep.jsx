@@ -48,21 +48,20 @@ import { Icon, RULE_GLYPH, ICON as UI_ICON } from '../dashboard/shell/icons';
  * that" line, with the number typed inside the line.
  * `line(values)`: text, and a field key where that field's box goes.
  */
-const TARGET_THEN = {
-  after_close: 'account locked once you close your trades',
-  close_at_target: 'trades closed, account locked until the reset',
-  trail: 'part of the profit is protected and trails up',
-};
 const SETUP_RULES = [
-  { slug: 'daily-loss', fields: ['dailyLossAmount'], line: () => ['Down', 'dailyLossAmount', 'in a day → trades closed, account locked until the reset'] },
-  { slug: 'max-trades-day', fields: ['maxTrades'], line: () => ['After', 'maxTrades', 'trades in a day → account locked until the reset'] },
-  { slug: 'daily-profit-target', fields: ['dailyTargetAmount'], line: (v) => ['Up', 'dailyTargetAmount', `in a day → ${TARGET_THEN[targetActionOf(v)]}`] },
-  { slug: 'close-after-losses', fields: ['consecutiveLosses', 'cooldownHours'], line: () => ['consecutiveLosses', 'losses in a row → trading pauses for', 'cooldownHours', 'hours'] },
+  { slug: 'daily-loss', fields: ['dailyLossAmount'] },
+  { slug: 'max-trades-day', fields: ['maxTrades'] },
+  { slug: 'daily-profit-target', fields: ['dailyTargetAmount'] },
+  { slug: 'close-after-losses', fields: ['consecutiveLosses', 'cooldownHours'] },
 ].map((r) => ({ ...r, name: ruleTitle(r.slug, r.slug) }));
-/* One line for a "more rules" rule that is off. Written here, not read from
+/* One line for a rule that is off. Written here, not read from
    the template's description: those rows are old (one says a rule locks that
    only alerts, one mentions the browser extension). */
 const MORE_WHY = {
+  'daily-loss': 'Stops the day at a loss you choose.',
+  'max-trades-day': 'Caps how many trades you take in a day.',
+  'daily-profit-target': 'Stops the day once you have made what you set out to.',
+  'close-after-losses': 'A break after losses in a row.',
   'risk-per-trade': 'Keeps one trade from being too big.',
   'max-total-loss': 'Alerts you when your account falls too far from its highest point.',
   'stop-loss-alert': 'Reminds you when a trade has no stop-loss.',
@@ -70,7 +69,6 @@ const MORE_WHY = {
   'trading-hours': 'Trade only in the hours and on the days you choose.',
 };
 const FIELD_LABEL = { consecutiveLosses: 'Losses in a row', cooldownHours: 'Cooldown hours' };
-const CHOICE_LABEL = { onBreach: 'If a trade goes over' };
 const SETUP_SLUGS = SETUP_RULES.map((r) => r.slug);
 const AMOUNT_FIELD = { 'daily-loss': 'dailyLossAmount', 'daily-profit-target': 'dailyTargetAmount' };
 
@@ -161,7 +159,6 @@ export default function SetupRulesStep({ accessToken, account, report, thin = fa
   const [showMore, setShowMore] = useState(false);
   const instances = useMemo(() => new Map((bundle?.instances ?? []).map((i) => [i.templateSlug, i])), [bundle]);
 
-  const set = (slug, key, value) => setState((s) => ({ ...s, [slug]: { ...s[slug], values: { ...s[slug].values, [key]: value } } }));
   const toggle = (slug) => setState((s) => ({ ...s, [slug]: { ...s[slug], on: !s[slug].on } }));
 
   const metaOf = (slug) => SETUP_RULES.find((r) => r.slug === slug);
@@ -274,11 +271,29 @@ export default function SetupRulesStep({ accessToken, account, report, thin = fa
       <span style={sx('position:absolute;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(15,23,42,.3);transition:left .15s ease', { left: on ? '21px' : '3px' })} />
     </button>
   );
-  /* A "more rules" row: the Rules page's sentences, shown once it is switched on. */
-  const moreCard = (t, i) => {
+  /*
+   * ONE ROW DESIGN FOR EVERY RULE (owner, 28 Dec 2026: "keep the design of
+   * first 4 also same as others"). The Rules page's sentences, shown once the
+   * rule is switched on; a single line while it is off. The four starter
+   * rules use the same form limited to their starter settings (`only`), so
+   * the second-level ones (warning level, the longer lock, what happens at
+   * the target) keep their defaults here and stay on the Rules page.
+   */
+  const TARGET_THEN = {
+    after_close: 'we lock the account once you close your trades.',
+    close_at_target: 'we close your trades and lock the account until the daily reset.',
+    trail: 'we protect part of the profit and raise it as you make more.',
+  };
+  const specOf = (slug, values) => (slug === 'daily-profit-target'
+    ? { lines: [['When today’s profit reaches', { f: 'dailyTargetAmount' }, TARGET_THEN[targetActionOf(values)]]] }
+    : ruleSentences(slug, values));
+  const row = (t, i) => {
     const st = state[t.slug];
     const name = ruleTitle(t.slug, t.name);
-    const fields = buildFields(t, instances.get(t.slug)).filter((f) => (f.key !== 'mode' || f.selectable) && (!f.showWhen || st.values[f.showWhen.key] === f.showWhen.equals));
+    const only = metaOf(t.slug)?.fields;
+    const fields = buildFields(t, instances.get(t.slug))
+      .filter((f) => (only ? only.includes(f.key) : (f.key !== 'mode' || f.selectable) && (!f.showWhen || st.values[f.showWhen.key] === f.showWhen.equals)))
+      .map((f) => (FIELD_LABEL[f.key] ? { ...f, label: FIELD_LABEL[f.key] } : f));
     return (
       <section key={t.slug} aria-label={`${name} rule`} className="srs-row" style={sx(i ? 'border-top:1px solid var(--line)' : '')}>
         {glyph(t.slug, st.on)}
@@ -286,7 +301,7 @@ export default function SetupRulesStep({ accessToken, account, report, thin = fa
           {title(t.slug, name, st.on, st.values)}
           {st.on ? (
             <div style={sx('margin-top:10px')}>
-              <RuleSentenceForm spec={ruleSentences(t.slug, st.values)} fields={fields} values={st.values} setValues={setValuesOf(t.slug)} editing sym={sym} />
+              <RuleSentenceForm spec={specOf(t.slug, st.values)} fields={fields} values={st.values} setValues={setValuesOf(t.slug)} editing sym={sym} />
               {t.slug === 'position-exit' && exitTrailOn(st.values) && <ExitTrailForm values={st.values} setValues={setValuesOf(t.slug)} editing sym={sym} />}
             </div>
           ) : (
@@ -294,57 +309,6 @@ export default function SetupRulesStep({ accessToken, account, report, thin = fa
           )}
         </div>
         {sw(t.slug, name, st.on)}
-      </section>
-    );
-  };
-
-  const card = (t, i) => {
-    const st = state[t.slug];
-    const fields = visible(t);
-    const { name, line } = metaOf(t.slug);
-    const byKey = new Map(fields.map((f) => [f.key, f]));
-    const choices = fields.filter((f) => f.type === 'select');
-    const box = (f) => (
-      <span key={f.key} style={sx('display:inline-flex;vertical-align:middle;align-items:center;gap:4px;margin:2px 0;padding:0 9px;height:36px;line-height:1;border:1px solid var(--line-input);border-radius:9px;transition:opacity .15s ease', st.on ? { background: 'var(--surface)' } : { background: 'var(--surface-2)', opacity: 0.6 })}>
-        {f.prefix && <span style={sx('font-size:13px;font-weight:600;color:var(--ink-3)')}>{f.prefix === '$' ? sym : f.prefix}</span>}
-        <input
-          id={`srs-${t.slug}-${f.key}`}
-          aria-label={FIELD_LABEL[f.key] ?? f.label}
-          type="number" inputMode="decimal" min="0" step="any"
-          disabled={!st.on}
-          value={st.values[f.key] ?? ''}
-          onChange={(e) => set(t.slug, f.key, e.target.value)}
-          style={sx("border:0;outline:0;background:transparent;font:700 15px/1 'Space Grotesk',sans-serif;color:var(--ink);font-variant-numeric:tabular-nums", { width: f.prefix ? 76 : 44 })}
-        />
-      </span>
-    );
-    return (
-      <section key={t.slug} aria-label={`${name} rule`} className="srs-row" style={sx(i ? 'border-top:1px solid var(--line)' : '')}>
-        {glyph(t.slug, st.on)}
-        <div className="srs-text" style={sx('min-width:0')}>
-          {title(t.slug, name, st.on)}
-          <div style={sx('margin-top:4px;font-size:13.5px;line-height:1.6', { color: st.on ? 'var(--ink-2)' : 'var(--ink-3)' })}>
-            {/* Plain text flow, so a long line wraps word by word around the box on a phone. */}
-            {line(st.values).map((part, n) => (byKey.has(part) ? box(byKey.get(part)) : <span key={part}>{n ? ' ' : ''}{part}{' '}</span>))}
-          </div>
-        </div>
-        {sw(t.slug, name, st.on)}
-        {st.on && choices.map((f) => (
-          <div key={f.key} className="srs-choice" style={sx('display:flex;align-items:center;gap:10px;flex-wrap:wrap')}>
-            <span style={sx('font-size:12.5px;font-weight:600;color:var(--ink-3)')}>{CHOICE_LABEL[f.key] ?? f.label}</span>
-            <span role="group" aria-label={f.label} style={sx('display:inline-flex;padding:3px;gap:3px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2)')}>
-              {(f.options ?? []).map((o) => {
-                const on = st.values[f.key] === o.value;
-                return (
-                  <button key={o.value} type="button" aria-pressed={on} onClick={() => set(t.slug, f.key, o.value)}
-                    style={sx('padding:6px 12px;border:0;border-radius:7px;font-size:12.5px;font-weight:700;cursor:pointer', on ? { background: 'var(--surface)', color: 'var(--ink)', boxShadow: '0 1px 2px rgba(15,23,42,.14)' } : { background: 'transparent', color: 'var(--ink-3)' })}>
-                    {o.label}
-                  </button>
-                );
-              })}
-            </span>
-          </div>
-        ))}
       </section>
     );
   };
@@ -360,7 +324,7 @@ export default function SetupRulesStep({ accessToken, account, report, thin = fa
         </p>
       )}
       <div style={sx(`${CARD};border-radius:18px;overflow:hidden`)}>
-        {templates.map(card)}
+        {templates.map(row)}
       </div>
       {moreTemplates.length > 0 && (
         <>
@@ -374,7 +338,7 @@ export default function SetupRulesStep({ accessToken, account, report, thin = fa
           </button>
           {showMore && (
             <div style={sx(`${CARD};border-radius:18px;overflow:hidden;margin-top:10px`)}>
-              {moreTemplates.map(moreCard)}
+              {moreTemplates.map(row)}
             </div>
           )}
         </>

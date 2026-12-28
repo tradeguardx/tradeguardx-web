@@ -89,10 +89,10 @@ export const ENFORCED_RULES = [
     detail: 'It never closes it. Force-closing you for not having set a stop yet would be worse than the problem.',
   },
   {
-    name: 'Max Drawdown Lock',
+    name: 'Max Drawdown Alert',
     does: 'Notifies when the account is down past your threshold from its starting balance.',
     fires: 'alert only',
-    detail: 'Alert only today, despite the name — it does not close or lock. Do not rely on it as a floor.',
+    detail: 'Alert only today — it does not close or lock. Do not rely on it as a floor.',
   },
 ];
 

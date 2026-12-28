@@ -62,7 +62,7 @@ describe('venue routing comes from the URL, not from state', () => {
 
   it('a live venue hub shows the rules table and marks the alert-only rules', () => {
     mountAt('/exchanges/shark');
-    expect(screen.getByText('Max Drawdown Lock')).toBeInTheDocument();
+    expect(screen.getByText('Max Drawdown Alert')).toBeInTheDocument();
     // Two rules alert and never close. If this pill ever reads "Closes & locks"
     // we have sold a floor that does not exist.
     expect(screen.getAllByText('Alert only')).toHaveLength(2);

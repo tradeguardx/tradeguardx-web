@@ -48,6 +48,8 @@ const REF_PLAIN = {
   'position-exit': 'One stop-loss and take-profit for all your open positions added up. Trailing can lock part of a profit as it grows. We close them all together.',
   'close-after-losses': 'A short break after a few losses in a row, a longer lock after more.',
 };
+/** The four rules shown first, here and in setup (SetupRulesStep SETUP_RULES). */
+const MAIN_RULES = ['daily-loss', 'max-trades-day', 'daily-profit-target', 'close-after-losses'];
 // Rules whose enforcement is alert-only today (the engine does not close for them).
 const PARTIAL = new Set(['max-total-loss', 'stop-loss-alert']);
 
@@ -1027,8 +1029,14 @@ export default function RulesTerminal() {
     },
   ].filter(Boolean) : [];
 
-  const onRules = availableRules.filter((r) => r.enabled);
-  const offRules = availableRules.filter((r) => !r.enabled);
+  /* MAIN RULES, THEN MORE RULES (owner, 28 Dec 2026), the same split as
+     setup. The list used to be "On" and "Off", so every rule looked equally
+     important and a rule jumped to the other group when it was switched. The
+     four main rules are the four most used on live accounts; each row's own
+     switch and status still say whether it is on. */
+  const mainRules = MAIN_RULES.map((slug) => availableRules.find((r) => (r.templateSlug ?? r.id) === slug)).filter(Boolean);
+  const moreRules = availableRules.filter((r) => !mainRules.includes(r));
+  const onOf = (list) => `${list.filter((r) => r.enabled).length} of ${list.length} on`;
   const groupHead = (icon, tone, title, n) => (
     <div style={sx('display:flex;align-items:center;gap:9px;margin:0 0 10px')}>
       <span style={sx('display:grid;place-items:center;width:24px;height:24px;border-radius:50%', tone === 'mint' ? { background: 'var(--mint-tint)', color: 'var(--mint)' } : { background: 'var(--surface-3)', color: 'var(--ink-3)' })}><OvIcon name={icon} size={13} stroke={2.6} /></span>
@@ -1068,19 +1076,19 @@ export default function RulesTerminal() {
         </div>
       ) : (
         <>
-          {onRules.length > 0 && (
-            <section aria-label="Rules that are on" style={sx('margin-bottom:20px')}>
-              {groupHead('check', 'mint', 'On', onRules.length)}
+          {mainRules.length > 0 && (
+            <section aria-label="Main rules" style={sx('margin-bottom:20px')}>
+              {groupHead('shield', 'mint', 'Main rules', onOf(mainRules))}
               <div className="rx-group" style={sx('border:1px solid var(--line);border-radius:22px;background:var(--surface);box-shadow:var(--shadow-card);overflow:hidden')}>
-                {onRules.map((rule) => <RuleRow {...rowProps(rule)} />)}
+                {mainRules.map((rule) => <RuleRow {...rowProps(rule)} startHere={onCount === 0 && !rulesViewOnly && rule.id === 'daily-loss'} />)}
               </div>
             </section>
           )}
-          {offRules.length > 0 && (
-            <section aria-label="Rules that are off" style={sx('margin-bottom:20px')}>
-              {groupHead('off', 'neutral', 'Off', offRules.length)}
+          {moreRules.length > 0 && (
+            <section aria-label="More rules" style={sx('margin-bottom:20px')}>
+              {groupHead('rules', 'neutral', 'More rules', onOf(moreRules))}
               <div className="rx-group" style={sx('border:1px solid var(--line);border-radius:22px;background:var(--surface);box-shadow:var(--shadow-card);overflow:hidden')}>
-                {offRules.map((rule) => <RuleRow {...rowProps(rule)} startHere={onCount === 0 && !rulesViewOnly && rule.id === 'daily-loss'} />)}
+                {moreRules.map((rule) => <RuleRow {...rowProps(rule)} />)}
               </div>
             </section>
           )}
