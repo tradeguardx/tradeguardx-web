@@ -69,7 +69,7 @@ describe('setup: the rules step, before the plan', () => {
     mount();
     await screen.findByLabelText('Daily loss limit');
     expect(screen.getAllByRole('switch').map((s) => s.getAttribute('aria-label').split(':')[0]))
-      .toEqual(['Daily loss limit', 'Trades per day', 'Daily profit target', 'Cooldown after losses']);
+      .toEqual(['Daily loss protection', 'Max trades per day', 'Daily profit target', 'Break after losses in a row']);
     expect(screen.queryByText('% of balance')).toBeNull();
     expect(screen.queryByText(/Risk per trade/)).toBeNull(); // replaced by the cooldown (owner, 27 Dec 2026)
     expect(screen.queryByText('More rules')).toBeNull();
@@ -96,7 +96,7 @@ describe('setup: the rules step, before the plan', () => {
   it('rules that are off are pre-filled too, ready to switch on', async () => {
     const onContinue = mount();
     await screen.findByLabelText('Daily loss limit');
-    expect(screen.getByRole('switch', { name: 'Trades per day: on' })).toBeTruthy(); // always on, at 3
+    expect(screen.getByRole('switch', { name: 'Max trades per day: on' })).toBeTruthy(); // always on, at 3
     expect(screen.getByLabelText('Trade limit per day').value).toBe('3');
     fireEvent.change(screen.getByLabelText('Trade limit per day'), { target: { value: '6' } });
     fireEvent.click(screen.getByRole('switch', { name: 'Daily profit target: off' }));
@@ -130,7 +130,7 @@ describe('setup: the rules step, before the plan', () => {
     const onContinue = mount({ report: { enoughData: false, trades: 3 }, thin: true });
     expect((await screen.findByLabelText('Daily loss limit')).value).toBe('500');
     expect(screen.getByLabelText('Losses in a row').value).toBe('3');
-    expect(screen.getByRole('switch', { name: 'Trades per day: on' })).toBeTruthy();
+    expect(screen.getByRole('switch', { name: 'Max trades per day: on' })).toBeTruthy();
     expect(screen.getByRole('switch', { name: 'Daily profit target: off' })).toBeTruthy();
     expect(screen.queryByText(/come from your own trades/)).toBeNull();
     fireEvent.click(screen.getByRole('switch', { name: 'Daily profit target: off' }));
@@ -143,8 +143,8 @@ describe('setup: the rules step, before the plan', () => {
   it('a blank limit on a rule that is on is refused; off rules are not written', async () => {
     const onContinue = mount();
     await screen.findByLabelText('Daily loss limit');
-    fireEvent.click(screen.getByRole('switch', { name: 'Cooldown after losses: on' }));
-    fireEvent.click(screen.getByRole('switch', { name: 'Trades per day: on' }));
+    fireEvent.click(screen.getByRole('switch', { name: 'Break after losses in a row: on' }));
+    fireEvent.click(screen.getByRole('switch', { name: 'Max trades per day: on' }));
     fireEvent.change(screen.getByLabelText('Daily loss limit'), { target: { value: '' } });
     fireEvent.click(screen.getByRole('button', SAVE));
     expect(await screen.findByRole('alert')).toBeTruthy();

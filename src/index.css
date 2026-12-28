@@ -2072,11 +2072,11 @@ html:has([data-tgx]),html:has([data-tgx]) body{color-scheme:light;background:#f4
 }
 
 /* Setup rules step: one row per rule; on a phone the number drops under the name. */
-.srs-row{display:grid;grid-template-columns:38px minmax(0,1fr) 200px 44px;grid-template-areas:"ico text num sw" ". choice choice choice";align-items:center;column-gap:14px;row-gap:12px;padding:16px 18px}
+.srs-row{display:grid;grid-template-columns:38px minmax(0,1fr) 44px;grid-template-areas:"ico text sw" ". choice choice";align-items:start;column-gap:14px;row-gap:12px;padding:16px 18px}
 .srs-ico{grid-area:ico}.srs-text{grid-area:text}.srs-num{grid-area:num}.srs-sw{grid-area:sw}.srs-choice{grid-area:choice}
 .srs-row input:disabled{cursor:not-allowed;-webkit-text-fill-color:var(--ink-3)}
 @container (max-width:520px){
-  .srs-row{grid-template-columns:38px minmax(0,1fr) 44px;grid-template-areas:"ico text sw" "num num num" "choice choice choice";padding:15px 14px}
+  .srs-row{column-gap:11px;padding:15px 14px}
 }
 
 /* Setup rules step: the save bar. Note left, buttons right; stacked on a phone, main button first. */

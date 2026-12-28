@@ -5,6 +5,8 @@ import { currencySymbol } from '../../lib/session';
 import { buildFields } from '../dashboard/RulesTerminal';
 import { CARD } from './revengeFormat';
 import { niceFloor, rulesToOffer, suggestRules } from './revengeSuggest';
+import { ruleTitle } from '../../lib/ruleNames';
+import { targetActionOf } from '../../lib/profitLock';
 
 /**
  * Setup, between the discipline score and the plan (owner, 27 Dec 2026):
@@ -30,19 +32,31 @@ import { niceFloor, rulesToOffer, suggestRules } from './revengeSuggest';
  * keep their defaults and stay editable on the Rules page, as do all the
  * other rules.
  */
+/*
+ * THE SAME WORDS AS THE RULES PAGE (owner, 28 Dec 2026). Setup used to name
+ * and describe these rules in its own words ("Cooldown after losses" here,
+ * "Break after losses in a row" there) and never said which ones lock the
+ * account. Each row now carries the Rules page's name and its "when this →
+ * that" line, with the number typed inside the line.
+ * `line(values)`: text, and a field key where that field's box goes.
+ */
+const TARGET_THEN = {
+  after_close: 'account locked once you close your trades',
+  close_at_target: 'trades closed, account locked until the reset',
+  trail: 'part of the profit is protected and trails up',
+};
 const SETUP_RULES = [
-  { slug: 'daily-loss', name: 'Daily loss limit', why: 'Stops the day at a loss you choose.', fields: ['dailyLossAmount'] },
-  { slug: 'max-trades-day', name: 'Trades per day', why: 'Caps how many trades you take in a day.', fields: ['maxTrades'] },
-  { slug: 'daily-profit-target', name: 'Daily profit target', why: 'Stops the day once you have made what you set out to.', fields: ['dailyTargetAmount'] },
-  { slug: 'close-after-losses', name: 'Cooldown after losses', why: 'After losses in a row, blocks new trades for a few hours.', fields: ['consecutiveLosses', 'cooldownHours'] },
-];
+  { slug: 'daily-loss', fields: ['dailyLossAmount'], line: () => ['Down', 'dailyLossAmount', 'in a day → trades closed, account locked until the reset'] },
+  { slug: 'max-trades-day', fields: ['maxTrades'], line: () => ['After', 'maxTrades', 'trades in a day → account locked until the reset'] },
+  { slug: 'daily-profit-target', fields: ['dailyTargetAmount'], line: (v) => ['Up', 'dailyTargetAmount', `in a day → ${TARGET_THEN[targetActionOf(v)]}`] },
+  { slug: 'close-after-losses', fields: ['consecutiveLosses', 'cooldownHours'], line: () => ['consecutiveLosses', 'losses in a row → trading pauses for', 'cooldownHours', 'hours'] },
+].map((r) => ({ ...r, name: ruleTitle(r.slug, r.slug) }));
 const ICON = {
   'daily-loss': 'M8 3v3M16 3v3M4 9h16M5 5h14v15H5zM10 14.5h4',
   'max-trades-day': 'M4 9h16M4 15h16M10 3L8 21M16 3l-2 18',
   'daily-profit-target': 'M12 21a9 9 0 100-18 9 9 0 000 18zM12 16a4 4 0 100-8 4 4 0 000 8zM12 12h.01',
   'close-after-losses': 'M10 9v6M14 9v6M21 12a9 9 0 11-18 0 9 9 0 0118 0z',
 };
-const UNIT = { dailyLossAmount: 'a day', maxTrades: 'trades', dailyTargetAmount: 'a day', consecutiveLosses: 'losses', cooldownHours: 'hours' };
 const FIELD_LABEL = { consecutiveLosses: 'Losses in a row', cooldownHours: 'Cooldown hours' };
 const CHOICE_LABEL = { onBreach: 'If a trade goes over' };
 const SETUP_SLUGS = SETUP_RULES.map((r) => r.slug);
@@ -190,15 +204,30 @@ export default function SetupRulesStep({ accessToken, account, report, thin = fa
   }
   if (!state) return <div aria-busy="true" aria-label="Loading your rules" style={sx(`height:260px;${CARD};background:var(--surface-2)`)} />;
 
-  /* One row per rule, all four in a single card: picture, name, the number
-     in a small box, the switch. The number shows even when the rule is off
-     (greyed, switching on makes it editable), so the row never collapses. */
+  /* One row per rule, all four in a single card: picture, the Rules page's
+     name, one line that says what happens with the number typed inside it,
+     the switch. The number shows even when the rule is off (greyed), so the
+     row never collapses. */
   const card = (t, i) => {
     const st = state[t.slug];
     const fields = visible(t);
-    const { name, why } = metaOf(t.slug);
-    const numbers = fields.filter((f) => f.type !== 'select');
+    const { name, line } = metaOf(t.slug);
+    const byKey = new Map(fields.map((f) => [f.key, f]));
     const choices = fields.filter((f) => f.type === 'select');
+    const box = (f) => (
+      <span key={f.key} style={sx('display:inline-flex;vertical-align:middle;align-items:center;gap:4px;margin:2px 0;padding:0 9px;height:36px;line-height:1;border:1px solid var(--line-input);border-radius:9px;transition:opacity .15s ease', st.on ? { background: 'var(--surface)' } : { background: 'var(--surface-2)', opacity: 0.6 })}>
+        {f.prefix && <span style={sx('font-size:13px;font-weight:600;color:var(--ink-3)')}>{f.prefix === '$' ? sym : f.prefix}</span>}
+        <input
+          id={`srs-${t.slug}-${f.key}`}
+          aria-label={FIELD_LABEL[f.key] ?? f.label}
+          type="number" inputMode="decimal" min="0" step="any"
+          disabled={!st.on}
+          value={st.values[f.key] ?? ''}
+          onChange={(e) => set(t.slug, f.key, e.target.value)}
+          style={sx("border:0;outline:0;background:transparent;font:700 15px/1 'Space Grotesk',sans-serif;color:var(--ink);font-variant-numeric:tabular-nums", { width: f.prefix ? 76 : 44 })}
+        />
+      </span>
+    );
     return (
       <section key={t.slug} aria-label={`${name} rule`} className="srs-row" style={sx(i ? 'border-top:1px solid var(--line)' : '')}>
         <span aria-hidden="true" className="srs-ico" style={sx('display:grid;place-items:center;width:38px;height:38px;border-radius:11px;transition:background .15s ease,color .15s ease', st.on ? { background: 'var(--mint-tint)', color: 'var(--mint-ink)' } : { background: 'var(--surface-2)', color: 'var(--ink-4)' })}>
@@ -206,24 +235,10 @@ export default function SetupRulesStep({ accessToken, account, report, thin = fa
         </span>
         <div className="srs-text" style={sx('min-width:0')}>
           <div style={sx("font:600 15.5px/1.25 'Space Grotesk',sans-serif", { color: st.on ? 'var(--ink)' : 'var(--ink-2)' })}>{name}</div>
-          <div style={sx('margin-top:2px;font-size:12.5px;line-height:1.4;color:var(--ink-3)')}>{why}</div>
-        </div>
-        <div className="srs-num" style={sx('display:flex;gap:8px')}>
-          {numbers.map((f) => (
-            <span key={f.key} style={sx('flex:1;min-width:0;display:flex;align-items:center;gap:6px;padding:0 12px;height:42px;border:1px solid var(--line-input);border-radius:11px;transition:opacity .15s ease', st.on ? { background: 'var(--surface)' } : { background: 'var(--surface-2)', opacity: 0.6 })}>
-              {f.prefix && <span style={sx('font-size:14px;font-weight:600;color:var(--ink-3)')}>{f.prefix === '$' ? sym : f.prefix}</span>}
-              <input
-                id={`srs-${t.slug}-${f.key}`}
-                aria-label={FIELD_LABEL[f.key] ?? f.label}
-                type="number" inputMode="decimal" min="0" step="any"
-                disabled={!st.on}
-                value={st.values[f.key] ?? ''}
-                onChange={(e) => set(t.slug, f.key, e.target.value)}
-                style={sx("flex:1;min-width:0;width:100%;border:0;outline:0;background:transparent;font:600 15px/1 'Space Grotesk',sans-serif;color:var(--ink);font-variant-numeric:tabular-nums")}
-              />
-              {UNIT[f.key] && <span style={sx('flex:none;font-size:12px;font-weight:600;color:var(--ink-3)')}>{UNIT[f.key]}</span>}
-            </span>
-          ))}
+          <div style={sx('margin-top:4px;font-size:13.5px;line-height:1.6', { color: st.on ? 'var(--ink-2)' : 'var(--ink-3)' })}>
+            {/* Plain text flow, so a long line wraps word by word around the box on a phone. */}
+            {line(st.values).map((part, n) => (byKey.has(part) ? box(byKey.get(part)) : <span key={part}>{n ? ' ' : ''}{part}{' '}</span>))}
+          </div>
         </div>
         <button type="button" role="switch" aria-checked={st.on} aria-label={`${name}: ${st.on ? 'on' : 'off'}`} onClick={() => toggle(t.slug)} className="srs-sw"
           style={sx('flex:none;position:relative;width:44px;height:26px;border:0;border-radius:999px;cursor:pointer;transition:background .15s ease', { background: st.on ? 'var(--mint-solid)' : 'var(--surface-3)' })}>
@@ -262,6 +277,9 @@ export default function SetupRulesStep({ accessToken, account, report, thin = fa
       <div style={sx(`${CARD};border-radius:18px;overflow:hidden`)}>
         {templates.map(card)}
       </div>
+      <p style={sx('margin:12px 2px 0;font-size:12.5px;line-height:1.5;color:var(--ink-3)')}>
+        You can change these any time. Trading hours, Combined SL &amp; TP and the other rules are on the Rules page after setup.
+      </p>
 
       {saveError && <p role="alert" style={sx('margin:14px 0 0;padding:11px 13px;border:1px solid var(--red-line);border-radius:11px;background:var(--red-tint);color:var(--red);font-size:13px;font-weight:600')}>{saveError}</p>}
 
