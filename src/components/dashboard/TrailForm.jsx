@@ -149,15 +149,12 @@ export function ProfitTargetForm({ values, setValues, editing, sym = '$', option
   if (!editing) {
     return (
       <div data-profit-target-form="view" style={sx('margin-bottom:15px')}>
-        <div style={sx('display:flex;gap:10px;flex-wrap:wrap;margin-bottom:13px')}>
-          <div style={sx('padding:10px 13px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2)')}>
-            <div style={sx('font-size:11.5px;font-weight:600;color:var(--ink-3)')}>Profit target for the day</div>
-            <div style={sx("margin-top:5px;font:700 17px/1 'Space Grotesk',sans-serif;font-variant-numeric:tabular-nums")}>{has(values.dailyTargetAmount) ? m(values.dailyTargetAmount) : '—'}</div>
-          </div>
-          <div style={sx('padding:10px 13px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2);flex:1;min-width:min(240px,100%);max-width:420px')}>
-            <div style={sx('font-size:11.5px;font-weight:600;color:var(--ink-3)')}>When you reach it</div>
-            <div style={sx('margin-top:5px;font-size:14px;font-weight:700;color:var(--ink)')}>{TARGET_ACTIONS[action].label}</div>
-          </div>
+        {/* One plain line, like the other rules. Two grey boxes were far too
+            big for two short facts (owner, 28 Dec 2026). */}
+        <div style={sx(SENTENCE, { marginBottom: action === 'trail' ? 9 : 0 })}>
+          Profit target <strong style={sx('color:var(--ink);font-variant-numeric:tabular-nums')}>{has(values.dailyTargetAmount) ? m(values.dailyTargetAmount) : '—'}</strong>
+          <span aria-hidden="true" style={sx('color:var(--ink-faint)')}> · </span>
+          When reached: <strong style={sx('color:var(--ink)')}>{TARGET_ACTIONS[action].label}</strong>
         </div>
         {action === 'trail' && trail}
       </div>
