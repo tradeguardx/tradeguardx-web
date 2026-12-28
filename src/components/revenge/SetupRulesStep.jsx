@@ -153,7 +153,8 @@ export default function SetupRulesStep({ accessToken, account, report, thin = fa
     return config;
   };
 
-  const nextLabel = next === 'plan' ? 'Continue to choose a plan' : 'Finish setup';
+  /* 'alerts': the alerts step follows the rules (29 Dec 2026). */
+  const nextLabel = next === 'alerts' ? 'Continue' : next === 'plan' ? 'Continue to choose a plan' : 'Finish setup';
 
   const save = async () => {
     if (busy || !state) return;
@@ -274,7 +275,7 @@ export default function SetupRulesStep({ accessToken, account, report, thin = fa
             Skip for now
           </button>
           <button type="button" onClick={save} disabled={busy} className="rvc-cta srs-save" style={sx('min-height:48px;padding:12px 22px;border:0;border-radius:13px;background:var(--mint-solid);color:var(--on-mint);font-size:15px;font-weight:800;cursor:pointer;box-shadow:var(--glow-mint);display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap', busy ? { opacity: 0.7 } : {})}>
-            {busy ? 'Saving…' : anyOn ? (next === 'plan' ? 'Save rules and choose a plan' : 'Save rules and finish') : nextLabel}
+            {busy ? 'Saving…' : anyOn ? (next === 'alerts' ? 'Save rules and continue' : next === 'plan' ? 'Save rules and choose a plan' : 'Save rules and finish') : nextLabel}
             {!busy && <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>}
           </button>
         </div>

@@ -15,6 +15,7 @@ import RevengeSetupStep from '../components/revenge/RevengeSetupStep';
 import SetupRulesStep from '../components/revenge/SetupRulesStep';
 import VenuePicker from '../components/dashboard/VenuePicker';
 import VenueMark from '../components/dashboard/VenueMark';
+import SetupAlertsStep from '../components/dashboard/SetupAlertsStep';
 import TrialStartedDialog from '../components/dashboard/TrialStartedDialog';
 import StepsBar from '../components/dashboard/shell/StepsBar';
 import FounderHelp from '../components/dashboard/FounderHelp';
@@ -79,6 +80,10 @@ import { isMtAccount, mtCovered, UNPROTECTED_STATES } from '../lib/lifecycle';
  * score: connect → rules → plan. A score with too few trades to say anything
  * is passed over: straight on to the rules.
  */
+/* After the rules (owner, 29 Dec 2026): where the guard tells them what it
+   did. It never blocks: ticked with the rules, and everything in it is also on
+   the Alerts page. */
+const ALERTS_STEP = { key: 'alerts', label: 'Get alerts', h: 'Where should we alert you?', p: 'You hear the moment a rule closes a trade or locks your account. Pick what suits you; you can change it later in Alerts.' };
 const PLAN_STEP = { key: 'billing', label: 'Choose plan', h: 'Choose your plan', p: 'Start your free trial, or choose Pro. The guard only runs once this is done.' };
 const STEPS = [
   { key: 'venue', label: 'Choose exchange', h: 'Where do you trade?', p: 'This is the account the guard will watch. You can add others later.' },
@@ -87,6 +92,7 @@ const STEPS = [
      them, free. Ticked the moment the key connects — it informs, never blocks. */
   { key: 'report', label: 'Your discipline score', h: 'Your discipline score', p: 'Key connected. Before anything else, here is how you have been trading after a loss — read from your own trades.' },
   { key: 'rules', label: 'Set your rules', h: 'Set your rules', p: 'Choose the limits the guard will enforce. They are saved as a draft and start working when your plan is active.' },
+  ALERTS_STEP,
   PLAN_STEP,
 ];
 
@@ -111,6 +117,7 @@ const MT_STEPS = [
   STEPS[0],
   { key: 'key', label: 'Connect MetaTrader', h: 'Connect MetaTrader', p: 'About 2 minutes: pick your broker’s server, then log in on MetaApi’s secure page. We never see your password.' },
   { key: 'rules', label: 'Set your rules', h: 'Set your rules', p: 'MetaTrader is connected. Choose the limits the guard will enforce. They are saved as a draft and start working when your plan is active.' },
+  ALERTS_STEP,
   { ...PLAN_STEP, p: '' },
 ];
 
@@ -242,6 +249,7 @@ export default function SetupPage() {
         account,
         account && noGap('key'),
         account && noGap('rules'),
+        account && noGap('rules'), // alerts: informs, never blocks
         account && mtCovered(selectedAccount?.mtSeat),
       ];
     }
@@ -250,6 +258,7 @@ export default function SetupPage() {
       account && noGap('key'),
       account && noGap('key'), // the discipline score: there as soon as the key is
       account && noGap('rules'),
+      account && noGap('rules'), // alerts: informs, never blocks
       // Back from checkout: paid, even if the plan has not reached us yet.
       hasMandate || planOff || paidReturn,
     ];
@@ -276,6 +285,7 @@ export default function SetupPage() {
    */
   const billingIdx = steps.findIndex((s) => s.key === 'billing');
   const rulesIdx = steps.findIndex((s) => s.key === 'rules');
+  const alertsIdx = steps.findIndex((s) => s.key === 'alerts');
   const billingLabel = !done[billingIdx]
     ? 'Choose plan'
     : planOff
@@ -453,8 +463,10 @@ export default function SetupPage() {
      in which case setup is finished. */
   const afterRules = async () => {
     await guard.refresh?.();
-    return done[billingIdx] ? finish() : go(billingIdx);
+    return go(alertsIdx);
   };
+  /* After the alerts: the plan, unless they already hold one (or it is off). */
+  const afterAlerts = () => (done[billingIdx] ? finish() : go(billingIdx));
 
   const finish = async () => {
     await refreshTradingAccounts();
@@ -501,7 +513,7 @@ export default function SetupPage() {
           /* The plan is the last step now, MetaTrader too: a free trial that
              starts on the spot ends setup. */
           onStarted={(plan) => (plan === 'free_trial' ? finish() : setPickedStep(at))}
-          onBack={() => go(rulesIdx)}
+          onBack={() => go(alertsIdx >= 0 ? alertsIdx : rulesIdx)}
           /* Back to the score they just saw (crypto, Exness): the reason to pay, one tap away. */
           revenge={!mtFlow && revengeHere?.report?.enoughData ? { ...revengeHere.report, months: revengeHere.months } : null}
           mt={mtFlow ? { accountId: selectedAccount?.id, preview: selectedAccount?.mtPreview ?? null } : null}
@@ -539,7 +551,9 @@ export default function SetupPage() {
       {/* Every step done but they navigated back into the flow (Back, or a
           stale link): say so, and give the one way out, rather than an empty
           form under five ticks that looks like something is still missing. */}
-      {allDone && (
+      {/* Not on the alerts step: it is ticked with the rules, so this said
+          "nothing here needs doing" above the one thing still being asked. */}
+      {allDone && stepKey !== 'alerts' && (
         <div role="status" style={sx('display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 22px;padding:14px 16px;border:1px solid var(--mint-line);border-radius:14px;background:var(--mint-tint)')}>
           <span style={sx('flex:1;min-width:min(240px,100%);font-size:13.5px;line-height:1.5;color:var(--ink-2)')}>
             <strong style={sx('color:var(--ink)')}>Setup is complete{selectedAccount?.name ? ` for ${selectedAccount.name}` : ''}.</strong> Nothing here needs doing — your guard is on.
@@ -608,10 +622,12 @@ export default function SetupPage() {
           account={selectedAccount}
           report={mtFlow ? null : revengeHere?.report ?? null}
           thin={mtFlow || !revengeHere?.report?.enoughData}
-          next={done[billingIdx] ? 'done' : 'plan'}
+          next="alerts"
           onContinue={afterRules}
         />
       )}
+
+      {stepKey === 'alerts' && <SetupAlertsStep next={done[billingIdx] ? 'done' : 'plan'} onContinue={afterAlerts} />}
 
       {stepKey === 'rules' && !selectedAccount?.id && (
         <div style={sx('display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:16px 18px;border:1px solid var(--mint-line);border-radius:14px;background:var(--mint-tint);font-size:13.5px;color:var(--ink-2)')}>
@@ -671,7 +687,7 @@ export default function SetupPage() {
               honest way past. A second button that also skips ("Next") sat
               where the eye expects the way forward (23 Dec 2026). */}
           {/* The rules step has its own Skip and Save: a Next here did the same as Skip. */}
-          {stepKey === 'report' || (stepKey === 'rules' && selectedAccount?.id) || (deltaSignIn && stepKey === 'key' && !done[at]) ? null : at < steps.length - 1 ? (
+          {stepKey === 'report' || stepKey === 'alerts' || (stepKey === 'rules' && selectedAccount?.id) || (deltaSignIn && stepKey === 'key' && !done[at]) ? null : at < steps.length - 1 ? (
             /* On the key step the real action is inside the step (paste and
                verify). Until that is done Next is a quiet button, so the
                darkest thing on the page is not the way past the step. */

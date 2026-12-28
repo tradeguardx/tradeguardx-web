@@ -41,6 +41,10 @@ vi.mock('../components/revenge/SetupRulesStep', () => ({
     </div>
   ),
 }));
+/* The alerts step follows the rules (29 Dec 2026); it is what ends setup or leads to the plan. */
+vi.mock('../components/dashboard/SetupAlertsStep', () => ({
+  default: ({ next, onContinue }) => <button type="button" onClick={onContinue}>{`alerts step → ${next}`}</button>,
+}));
 vi.mock('../components/revenge/RevengeSetupStep', () => ({
   default: ({ onContinue, continueLabel, onReport }) => (
     <div>
@@ -108,12 +112,15 @@ describe('setup, as a page', () => {
     expect(await screen.findByText(/^rules step/)).toBeTruthy();
     expect(screen.queryByText('billing step')).toBeNull();
     expect(screen.queryByText('Next')).toBeNull(); // the step's own Skip and Save only
-    fireEvent.click(screen.getByText('save rules → plan'));
+    // The rules lead to the alerts, the alerts to the plan.
+    fireEvent.click(screen.getByText('save rules → alerts'));
+    expect(screen.queryByText('billing step')).toBeNull();
+    fireEvent.click(await screen.findByText('alerts step → plan'));
     expect(await screen.findByText('billing step')).toBeTruthy();
     expect(screen.getByText('returnTo=setup')).toBeTruthy();
-    // Back from the plan goes to the rules they just set.
+    // Back from the plan goes to the step before it.
     fireEvent.click(screen.getByText('billing back'));
-    expect(await screen.findByText(/^rules step/)).toBeTruthy();
+    expect(await screen.findByText('alerts step → plan')).toBeTruthy();
   });
 
   it('"connect the key later" with no plan goes on to the plan, not out of setup', async () => {
@@ -145,8 +152,9 @@ describe('setup, as a page', () => {
     expect(screen.getByText('Your discipline score', { selector: 'h2' })).toBeTruthy();
     fireEvent.click(screen.getByText('fix this — start free trial'));
     expect(await screen.findByText('Set your rules', { selector: 'h2' })).toBeTruthy();
-    // Already paid: the rules step is the last thing, and says so.
-    expect(screen.getByText('save rules → done')).toBeTruthy();
+    // Already paid: the alerts step after the rules is the last thing, and says so.
+    fireEvent.click(screen.getByText('save rules → alerts'));
+    expect(await screen.findByText('alerts step → done')).toBeTruthy();
     expect(screen.queryByText('billing step')).toBeNull();
   });
 
@@ -306,10 +314,11 @@ describe('resuming and the last step label', () => {
     mount('/dashboard/setup');
     expect(await screen.findByText('rules step (no score)')).toBeTruthy();
     expect(screen.queryByText('revenge score step')).toBeNull();
-    fireEvent.click(screen.getByText('save rules → plan'));
+    fireEvent.click(screen.getByText('save rules → alerts'));
+    fireEvent.click(await screen.findByText('alerts step → plan'));
     expect(await screen.findByText('billing step')).toBeTruthy();
     fireEvent.click(screen.getByText('billing back'));
-    expect(await screen.findByText(/^rules step/)).toBeTruthy();
+    expect(await screen.findByText('alerts step → plan')).toBeTruthy();
   });
 
   it('a plain return with the key in resumes at the rules; with rules saved, at the plan', async () => {
@@ -451,6 +460,8 @@ describe('the free trial starts by itself at connect (28 Dec 2026)', () => {
     mount();
     expect(await screen.findByText(/Your free trial is on/)).toBeTruthy();
     expect(screen.getByText(/until your first lock, or/)).toBeTruthy();
-    expect(screen.getByText(/→ done/)).toBeTruthy();
+    // On the trial there is no plan step: rules, then alerts, then finished.
+    fireEvent.click(screen.getByText('save rules → alerts'));
+    expect(await screen.findByText('alerts step → done')).toBeTruthy();
   });
 });
