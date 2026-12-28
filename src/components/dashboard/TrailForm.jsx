@@ -111,6 +111,27 @@ function TrailSentences({ values, set, sym, k, editing, startText }) {
     ? (editing ? <Amount value={values[k.trigger]} onChange={set(k.trigger)} pre={sym} label="If profit reaches" /> : bold(values[k.trigger]))
     : bold(values[k.fixedTrigger]);
   const stepping = has(values[k.step]) && Number(values[k.step]) > 0 && has(values[k.raise]) && Number(values[k.raise]) > 0;
+  /* Editing: four labelled boxes, two by two, the way trailing is set on
+     trading platforms (owner's reference, 28 Dec 2026). Reading stays a
+     sentence. Where the start is the day's target it is shown, not typed. */
+  if (editing) {
+    const cell = (label, node) => (
+      <label style={sx('display:grid;gap:5px;font-size:12px;font-weight:600;color:var(--ink-3)')}>
+        {label}
+        {node}
+      </label>
+    );
+    const fixed = <span style={sx("display:flex;align-items:center;padding:6px 10px;border:1px dashed var(--line-strong);border-radius:9px;background:var(--surface-2);color:var(--ink);font:700 15px/1.2 'Space Grotesk',sans-serif;font-variant-numeric:tabular-nums;margin:3px 0")}>{has(values[k.fixedTrigger]) ? m(values[k.fixedTrigger]) : '—'}</span>;
+    const box = (key, label) => <Amount value={values[key]} onChange={set(key)} pre={sym} label={label} fill />;
+    return (
+      <div data-trail-boxes="1" style={sx('display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px;align-items:end;max-width:440px;margin-bottom:12px')}>
+        {cell('If profit reaches', k.trigger ? box(k.trigger, 'If profit reaches') : fixed)}
+        {cell('Lock profit', box(k.initial, 'Lock profit'))}
+        {cell('For every increase in profit by', box(k.step, 'For every increase in profit by'))}
+        {cell('Trail profit by', box(k.raise, 'Trail profit by'))}
+      </div>
+    );
+  }
   return (
     <div style={sx('display:grid;gap:9px;margin-bottom:12px')}>
       <div style={sx(SENTENCE)}>

@@ -9,12 +9,12 @@ import { DAYS, daysOf, daysText } from '../../lib/tradingHours';
  */
 
 /** A value typed inside a sentence. `pre`/`post` sit inside the box. */
-export function Amount({ value, onChange, pre, post, label, wide = false }) {
+export function Amount({ value, onChange, pre, post, label, wide = false, fill = false }) {
   return (
-    <span style={sx(`display:inline-flex;align-items:center;gap:4px;padding:0 10px;border:1px solid var(--line-strong);border-radius:9px;background:var(--surface);${INBOX}`)}>
+    <span style={sx(`display:${fill ? 'flex' : 'inline-flex'};align-items:center;gap:4px;padding:0 10px;border:1px solid var(--line-strong);border-radius:9px;background:var(--surface);${INBOX}`)}>
       {pre && <span style={sx('font-size:13px;color:var(--ink-3)')}>{pre}</span>}
       <input type="number" inputMode="decimal" value={value ?? ''} onChange={(e) => onChange(e.target.value)} aria-label={label}
-        style={sx("border:0;outline:0;background:transparent;padding:6px 0;color:var(--ink);font:700 15px/1.2 'Space Grotesk',sans-serif;font-variant-numeric:tabular-nums", { width: wide ? 120 : pre ? 66 : 38 })} />
+        style={sx("border:0;outline:0;background:transparent;padding:6px 0;color:var(--ink);font:700 15px/1.2 'Space Grotesk',sans-serif;font-variant-numeric:tabular-nums", fill ? { flex: 1, minWidth: 0, width: '100%' } : { width: wide ? 120 : pre ? 66 : 38 })} />
       {post && <span style={sx('font-size:13px;color:var(--ink-3)')}>{post}</span>}
     </span>
   );
