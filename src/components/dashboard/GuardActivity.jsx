@@ -19,6 +19,7 @@ const KIND = {
   lock: { fg: '#fff', bg: 'var(--red)', ring: 'var(--red-tint)', icon: 'lock' },
   blocked: { fg: 'var(--red)', bg: 'var(--red-tint)', ring: 'var(--red-tint)', icon: 'ban' },
   kill: { fg: 'var(--red)', bg: 'var(--red-tint)', ring: 'var(--red-tint)', icon: 'power' },
+  exit: { fg: 'var(--amber)', bg: 'var(--amber-tint)', ring: 'var(--amber-tint)', icon: 'power' },
   triggered: { fg: 'var(--red)', bg: 'var(--red-tint)', ring: 'var(--red-tint)', icon: 'down' },
   risk: { fg: 'var(--amber)', bg: 'var(--amber-tint)', ring: 'var(--amber-tint)', icon: 'gauge' },
   target: { fg: 'var(--mint)', bg: 'var(--mint-tint)', ring: 'var(--mint-tint)', icon: 'flag' },

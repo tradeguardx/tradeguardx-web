@@ -71,6 +71,18 @@ export function whyOf(status, trade, { currency = 'USD' } = {}) {
       }
       return status.hint;
     }
+    case 'exit': {
+      const total = num(c.positionSetPnl);
+      const limit = num(c.threshold);
+      if (total == null || limit == null) return status.hint;
+      const booked = num(c.bookedSinceFlat) ?? 0;
+      const loss = status.breach?.breachType === 'position_exit_loss';
+      const signed = (v) => `${v < 0 ? '−' : '+'}${money(Math.abs(v))}`;
+      const lines = [`Your open positions reached ${signed(total)} against your ${money(limit)} Combined ${loss ? 'SL' : 'TP'}, so TradeGuardX closed them.`];
+      if (Math.abs(booked) >= 0.01) lines.push(`That total includes ${signed(booked)} you had already booked by closing part of it.`);
+      if (loss) lines.push('It closes at market price, so in a fast move the final loss can be more than your limit.');
+      return lines.join(' ');
+    }
     case 'target':
       return num(c.tradingPnl) != null ? `This took your day to +${money(c.tradingPnl)}, your profit target, and the day locked in.` : status.hint;
     case 'alert':

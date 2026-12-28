@@ -36,6 +36,12 @@ export const STATUS = {
     tone: 'red',
     hint: 'Open when a limit was hit, so the engine closed it and locked the account.',
   },
+  /* Combined SL & TP closes positions but does not lock, so it is not the kill switch. */
+  exit: {
+    label: 'Closed by TradeGuardX',
+    tone: 'amber',
+    hint: 'Your Combined SL & TP rule was reached while this trade was open, so TradeGuardX closed it.',
+  },
   risk: {
     label: 'Auto-closed · risk',
     tone: 'amber',
@@ -73,7 +79,13 @@ export const STATUS = {
   },
 };
 
-const PRIORITY = ['blocked', 'notBlocked', 'untracked', 'kill', 'notClosed', 'risk', 'triggered', 'target', 'alert', 'clean'];
+const PRIORITY = ['blocked', 'notBlocked', 'untracked', 'kill', 'exit', 'notClosed', 'risk', 'triggered', 'target', 'alert', 'clean'];
+
+/** Combined SL & TP: account-level, no lock. */
+const EXIT_FACE = {
+  position_exit_loss: { label: 'Closed by Combined SL', tone: 'red' },
+  position_exit_profit: { label: 'Closed by Combined TP', tone: 'mint' },
+};
 
 const KILL_REASON = {
   daily_loss_exceeded: 'Your daily loss limit was hit while this trade was open, so the engine closed it.',
@@ -208,6 +220,9 @@ export function tradeStatusOf(trade, breaches = [], { pnl = null, unenforced = f
       } else if (openAtBreach && !isBlocked(trade)) {
         found.set('kill', { text: KILL_REASON[type], breach: b });
       }
+    } else if (EXIT_FACE[type]) {
+      // Open when the rule fired and closed right after: the rule closed it.
+      if (opened != null && opened <= at && closed >= at - 2_000 && closed <= at + AFTER_MS && !isBlocked(trade)) found.set('exit', { breach: b });
     } else if (type === 'daily_target_reached') {
       if (closed <= at + 2_000 && closed >= at - BEFORE_MS && pnl != null && pnl > 0) found.set('target', { breach: b });
     }
@@ -222,7 +237,8 @@ export function tradeStatusOf(trade, breaches = [], { pnl = null, unenforced = f
     return {
       key: k,
       ...STATUS[k],
-      label: k === 'alert' && found.get(k).text ? found.get(k).text : STATUS[k].label,
+      label: k === 'alert' && found.get(k).text ? found.get(k).text : (k === 'exit' && EXIT_FACE[breach?.breachType]?.label) || STATUS[k].label,
+      tone: (k === 'exit' && EXIT_FACE[breach?.breachType]?.tone) || STATUS[k].tone,
       hint: k === 'kill' && found.get(k).text ? found.get(k).text : STATUS[k].hint,
       detail: detailOf(k, trade, breach),
       breach,
