@@ -21,6 +21,7 @@ import { formatResumes } from './shell/format';
 import { BigClock, Hero, Icon as OvIcon, Tiles } from './overview/OverviewParts';
 import { profitLockExamples, profitLockSettings, TARGET_ACTIONS, targetActionOf } from '../../lib/profitLock';
 import { exitTrailExamples, exitTrailOn, exitTrailSettings } from '../../lib/exitTrail';
+import { fieldLabel, OUTCOMES, ruleOutcome, trailingState } from '../../lib/ruleOutcome';
 
 /**
  * Rules — transcribed from the reference (lines 1010–1176) and the Rules &
@@ -97,8 +98,8 @@ const RULE_DOCS = {
   'daily-profit-target': {
     summary: 'Keeps a winning day a winning day. You choose what happens when the target is reached: lock once the trade closes, close at the target, or trail a lock that rises with profit.',
     how: [
-      'Lock once you are flat: counts booked profit only, and locks as soon as you have no open trade — it never closes a trade.',
-      'Close and lock at the target, and trail: count today’s booked plus open profit, close your open trades and lock.',
+      'Lock after I close my trades: counts booked profit only, and locks as soon as you have no open trade — it never closes a trade.',
+      'Close my trades and lock, and Trail my profit: count today’s booked plus open profit, close your open trades and lock.',
       'Deposits and fees are ignored, so adding funds can never look like profit.',
     ],
     trigger: 'The account locks until the next daily reset. Close at target and trail also close your open positions.',
@@ -179,17 +180,17 @@ const n$ = (v) => (Number.isFinite(Number(v)) && v !== '' ? Number(v).toLocaleSt
 const SUMMARY_FORMATTERS = {
   'daily-loss': (v, sym = '$') =>
     v.mode === 'amount'
-      ? `${sym}${n$(v.dailyLossAmount)} · warns at ${sym}${n$(v.warningAmount)} · flattens and locks`
-      : `${v.dailyLossPct}% · warns at ${v.warningPct}% · flattens and locks`,
+      ? `${sym}${n$(v.dailyLossAmount)} · warns at ${sym}${n$(v.warningAmount)} · closes your trades`
+      : `${v.dailyLossPct}% · warns at ${v.warningPct}% · closes your trades`,
   'daily-profit-target': (v, sym = '$') => {
     const target = v.mode === 'amount' ? `${sym}${n$(v.dailyTargetAmount)}` : `${v.dailyTargetPct}%`;
     const action = targetActionOf(v);
-    if (action === 'close_at_target') return `${target} target · closes and locks at the target`;
+    if (action === 'close_at_target') return `${target} target · closes your trades at the target`;
     if (action === 'trail') {
       const stepping = Number(v.profitLockStep) > 0 && Number(v.profitLockRaise) > 0;
-      return `${target} target · protects ${sym}${v.profitLockInitial}${stepping ? `, +${sym}${v.profitLockRaise} per ${sym}${v.profitLockStep}` : ''} · then closes and locks`;
+      return `Trails from ${target} · protects ${sym}${v.profitLockInitial}${stepping ? `, +${sym}${v.profitLockRaise} per ${sym}${v.profitLockStep}` : ''}`;
     }
-    return `${target} target · locks once you are flat`;
+    return `${target} target · locks after you close your trades`;
   },
   'max-total-loss': (v) => `${v.maxDrawdownPct}% max drawdown`,
   'risk-per-trade': (v, sym = '$') =>
@@ -197,7 +198,7 @@ const SUMMARY_FORMATTERS = {
   'position-exit': (v, sym = '$') => {
     const ok = (x) => x !== '' && x != null && Number(x) > 0;
     const parts = [ok(v.exitLossAmount) ? `SL ${sym}${n$(v.exitLossAmount)}` : null, ok(v.exitProfitAmount) ? `TP ${sym}${n$(v.exitProfitAmount)}` : null, exitTrailOn(v) && ok(v.exitTrailTrigger) ? `trails from ${sym}${n$(v.exitTrailTrigger)}` : null].filter(Boolean);
-    return parts.length ? `${parts.join(' · ')} · all positions together · no lock` : 'one SL and TP for all positions together · no lock';
+    return parts.length ? `${parts.join(' · ')} · all open trades together` : 'one SL and TP for all open trades together';
   },
   'max-trades-day': (v) => {
     const n = Number(v.maxTrades);
@@ -252,12 +253,12 @@ function ProfitLockPreview({ values, sym }) {
         <>
           <div style={sx('display:grid;gap:3px')}>
             {profitLockExamples(check.params).map(([peak, floor]) => (
-              <span key={peak}>Profit reaches <strong>{m(peak)}</strong> → <strong>{m(floor)}</strong> is locked in</span>
+              <span key={peak}>Profit reaches <strong>{m(peak)}</strong> → we close if it falls back to <strong>{m(floor)}</strong></span>
             ))}
           </div>
           <span style={sx('display:block;margin-top:6px;color:var(--ink-3)')}>
-            If profit then falls back to the locked amount, we close your positions and lock the day.
-            {check.params.step == null ? ' Without a step, the lock stays at the first amount.' : ' The lock only ever goes up.'}
+            Counts all of today&apos;s trades, open and closed. After a close the account is locked until the daily reset.
+            {check.params.step == null ? ' Fill in the last two boxes to make the protected amount rise.' : ' The protected amount never moves down.'}
           </span>
         </>
       )}
@@ -311,6 +312,26 @@ export function ExitTrailPreview({ values, sym = '$' }) {
       <span style={sx('display:block;margin-top:6px;color:var(--ink-2)')}>
         Counts only the trades open now, added up, and starts again once they are all closed. To protect the whole day&apos;s profit, use <strong>Daily Profit Target</strong> and choose Trail.
       </span>
+    </div>
+  );
+}
+
+const OUTCOME_TONE = {
+  red: { background: 'var(--red-tint)', color: 'var(--red)' },
+  blue: { background: 'color-mix(in srgb,var(--blue) 12%,transparent)', color: 'var(--blue)' },
+  amber: { background: 'var(--ov-warn-tint)', color: 'var(--ov-warn)' },
+};
+
+/** The three things a rule can do, said once above the list. */
+export function OutcomeLegend() {
+  return (
+    <div data-rule-legend="1" style={sx('display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin-bottom:18px')}>
+      {Object.entries(OUTCOMES).map(([k, o]) => (
+        <div key={k} style={sx('padding:11px 13px;border:1px solid var(--line);border-radius:14px;background:var(--surface)')}>
+          <span style={sx('display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;padding:3px 8px 3px 6px;border-radius:999px', OUTCOME_TONE[o.tone])}><OvIcon name={o.icon} size={11} stroke={2.6} />{o.label}</span>
+          <span style={sx('display:block;margin-top:6px;font-size:12.5px;line-height:1.45;color:var(--ink-2)')}>{o.legend}</span>
+        </div>
+      ))}
     </div>
   );
 }
@@ -508,6 +529,9 @@ function RuleRow({ rule, accessToken, tradingAccountId, isRetail, onSaved, coole
     ? TARGET_ACTIONS[targetActionOf(values)].note
     : null) || REF_PLAIN[slug] || (RULE_DOCS[slug] ? `${RULE_DOCS[slug].summary} ${RULE_DOCS[slug].trigger}` : rule.description);
   const summary = ruleSummaryLine(rule.id, values, rule.description, sym);
+  const outcomeKey = ruleOutcome(slug, values);
+  const outcome = outcomeKey ? OUTCOMES[outcomeKey] : null;
+  const trailing = trailingState(slug, values, rule.fields.some((f) => f.key === 'targetAction' || f.key === 'exitTrailOn'));
 
   return (
     <div id={`rule-${rule.id}`} style={sx('border-bottom:1px solid var(--line);scroll-margin-top:90px')}>
@@ -520,6 +544,12 @@ function RuleRow({ rule, accessToken, tradingAccountId, isRetail, onSaved, coole
             <span style={sx('font-size:14px;font-weight:600;letter-spacing:-.005em')}>{rule.name}</span>
             {showPill && <span data-tgx-rxpill="1" style={sx('display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:700;padding:3px 8px 3px 6px;border-radius:999px', { background: tone.bg, color: tone.fg })}>
               <OvIcon name={pillIcon} size={12} stroke={2.6} />{status}
+            </span>}
+            {outcome && <span data-rule-outcome={outcomeKey} style={sx('display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;padding:3px 8px 3px 6px;border-radius:999px;white-space:nowrap', OUTCOME_TONE[outcome.tone])}>
+              <OvIcon name={outcome.icon} size={11} stroke={2.6} />{outcome.label}
+            </span>}
+            {trailing && <span data-rule-trailing={trailing} style={sx('font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;white-space:nowrap', trailing === 'on' ? { background: 'var(--mint-tint)', color: 'var(--mint)' } : { background: 'var(--surface-3)', color: 'var(--ink-2)' })}>
+              {trailing === 'on' ? 'Trailing on' : 'Has profit trailing'}
             </span>}
             {startHere && <span style={sx('font-size:11.5px;font-weight:700;padding:3px 8px;border-radius:999px;background:var(--ov-warn-tint);color:var(--ov-warn)')}>Start here</span>}
           </span>
@@ -568,13 +598,13 @@ function RuleRow({ rule, accessToken, tradingAccountId, isRetail, onSaved, coole
           <div style={sx('display:flex;gap:10px;flex-wrap:wrap;margin-bottom:15px')}>
             {visibleFields.map((field) => (
               <div key={field.key} style={sx('min-width:132px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2)', editing ? { minWidth: 180 } : {}, field.key === 'targetAction' ? { flexBasis: '100%' } : {})}>
-                <div style={sx('font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-faint);font-weight:600')}>{field.label}</div>
+                <div style={sx('font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-faint);font-weight:600')}>{fieldLabel(slug, field, values)}</div>
                 {!editing ? (
                   <div style={sx("margin-top:5px;font:600 15px/1 'Space Grotesk',sans-serif;font-variant-numeric:tabular-nums")}>{fieldDisplay(field, values[field.key], sym)}</div>
                 ) : field.key === 'targetAction' ? (
                   /* Three ways to act on the target: a list, not a button row,
                      so each says what it does and it fits a phone. */
-                  <div role="radiogroup" aria-label={field.label} style={sx('margin-top:8px;display:grid;gap:6px')}>
+                  <div role="radiogroup" aria-label={fieldLabel(slug, field, values)} style={sx('margin-top:8px;display:grid;gap:6px')}>
                     {(field.options || []).map((opt) => {
                       const on = targetActionOf(values) === opt.value;
                       return (
@@ -604,7 +634,7 @@ function RuleRow({ rule, accessToken, tradingAccountId, isRetail, onSaved, coole
                         beside an amount the engine enforces in rupees. The
                         account is the only thing that knows better. */}
                     {field.prefix && <span style={sx('font-size:13px;color:var(--ink-3)')}>{field.prefix === '$' ? sym : field.prefix}</span>}
-                    <input type={field.type === 'number' ? 'number' : 'text'} value={values[field.key] ?? ''} onChange={(e) => setValues((v) => ({ ...v, [field.key]: e.target.value }))} aria-label={field.label} style={sx(INPUT)} />
+                    <input type={field.type === 'number' ? 'number' : 'text'} value={values[field.key] ?? ''} onChange={(e) => setValues((v) => ({ ...v, [field.key]: e.target.value }))} aria-label={fieldLabel(slug, field, values)} style={sx(INPUT)} />
                     {field.suffix && <span style={sx('font-size:13px;color:var(--ink-3)')}>{field.suffix}</span>}
                   </div>
                 )}
@@ -1060,6 +1090,7 @@ export default function RulesTerminal() {
         </div>
       )}
 
+      {!showSkeleton && <OutcomeLegend />}
       {showSkeleton ? (
         <div style={sx('border:1px solid var(--line);border-radius:22px;background:var(--surface);box-shadow:var(--shadow-card);overflow:hidden')}>
           {[0, 1, 2, 3].map((i) => <div key={i} style={sx('height:64px;border-bottom:1px solid var(--line);background:var(--surface-2);animation:tgxPulse 1.4s ease-in-out infinite')} />)}

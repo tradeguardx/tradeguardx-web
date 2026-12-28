@@ -153,15 +153,15 @@ export const HELP_ARTICLES = [
         "heading": "Daily Profit Target: three ways to end a winning day",
         "list": [
           {
-            "bold": "Lock once you are flat:",
+            "bold": "Lock after I close my trades:",
             "text": "the default. When your profit reaches the target, the day locks as soon as you have no open trade. We never close a winning trade for you."
           },
           {
-            "bold": "Close and lock at the target:",
+            "bold": "Close my trades and lock:",
             "text": "the moment today's profit, booked plus open, touches the target, we close your open trades and lock the day."
           },
           {
-            "bold": "Trail, then close and lock:",
+            "bold": "Trail my profit:",
             "text": "at the target we protect part of the profit and raise that level as profit grows. If profit falls back to it, we close your open trades and lock the day."
           }
         ]
