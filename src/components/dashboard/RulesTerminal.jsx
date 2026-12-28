@@ -24,6 +24,7 @@ import { exitTrailOn, exitTrailSettings } from '../../lib/exitTrail';
 import { fieldLabel, OUTCOMES, ruleOutcome, trailingState } from '../../lib/ruleOutcome';
 import { ExitTrailForm, ExitTrailPreview, ProfitLockPreview, ProfitTargetForm } from './TrailForm';
 import RuleSentenceForm from './RuleSentenceForm';
+import OutcomeTag from './OutcomeTag';
 import { ruleSentences } from '../../lib/ruleSentences';
 import { tradingHoursError, tradingHoursText } from '../../lib/tradingHours';
 
@@ -512,9 +513,7 @@ function RuleRow({ rule, accessToken, tradingAccountId, isRetail, onSaved, coole
             {showPill && <span data-tgx-rxpill="1" style={sx('display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:700;padding:3px 8px 3px 6px;border-radius:999px', { background: tone.bg, color: tone.fg })}>
               <OvIcon name={pillIcon} size={12} stroke={2.6} />{status}
             </span>}
-            {outcome && <span data-rule-outcome={outcomeKey} style={sx('display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;padding:3px 8px 3px 6px;border-radius:999px;white-space:nowrap', OUTCOME_TONE[outcome.tone])}>
-              <OvIcon name={outcome.icon} size={11} stroke={2.6} />{outcome.label}
-            </span>}
+            {outcome && <OutcomeTag kind={outcomeKey} />}
             {trailing && <span data-rule-trailing={trailing} style={sx('font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;white-space:nowrap', trailing === 'on' ? { background: 'var(--mint-tint)', color: 'var(--mint)' } : { background: 'var(--surface-3)', color: 'var(--ink-2)' })}>
               {trailing === 'on' ? 'Trailing on' : 'Has profit trailing'}
             </span>}

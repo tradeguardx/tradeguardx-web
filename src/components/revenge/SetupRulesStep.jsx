@@ -7,6 +7,14 @@ import { CARD } from './revengeFormat';
 import { niceFloor, rulesToOffer, suggestRules } from './revengeSuggest';
 import { ruleTitle } from '../../lib/ruleNames';
 import { targetActionOf } from '../../lib/profitLock';
+import { ruleOutcome } from '../../lib/ruleOutcome';
+import { ruleSentences } from '../../lib/ruleSentences';
+import { exitTrailOn, exitTrailSettings } from '../../lib/exitTrail';
+import { tradingHoursError } from '../../lib/tradingHours';
+import OutcomeTag from '../dashboard/OutcomeTag';
+import RuleSentenceForm from '../dashboard/RuleSentenceForm';
+import { ExitTrailForm } from '../dashboard/TrailForm';
+import { Icon, RULE_GLYPH, ICON as UI_ICON } from '../dashboard/shell/icons';
 
 /**
  * Setup, between the discipline score and the plan (owner, 27 Dec 2026):
@@ -51,11 +59,15 @@ const SETUP_RULES = [
   { slug: 'daily-profit-target', fields: ['dailyTargetAmount'], line: (v) => ['Up', 'dailyTargetAmount', `in a day → ${TARGET_THEN[targetActionOf(v)]}`] },
   { slug: 'close-after-losses', fields: ['consecutiveLosses', 'cooldownHours'], line: () => ['consecutiveLosses', 'losses in a row → trading pauses for', 'cooldownHours', 'hours'] },
 ].map((r) => ({ ...r, name: ruleTitle(r.slug, r.slug) }));
-const ICON = {
-  'daily-loss': 'M8 3v3M16 3v3M4 9h16M5 5h14v15H5zM10 14.5h4',
-  'max-trades-day': 'M4 9h16M4 15h16M10 3L8 21M16 3l-2 18',
-  'daily-profit-target': 'M12 21a9 9 0 100-18 9 9 0 000 18zM12 16a4 4 0 100-8 4 4 0 000 8zM12 12h.01',
-  'close-after-losses': 'M10 9v6M14 9v6M21 12a9 9 0 11-18 0 9 9 0 0118 0z',
+/* One line for a "more rules" rule that is off. Written here, not read from
+   the template's description: those rows are old (one says a rule locks that
+   only alerts, one mentions the browser extension). */
+const MORE_WHY = {
+  'risk-per-trade': 'Keeps one trade from being too big.',
+  'max-total-loss': 'Alerts you when your account falls too far from its highest point.',
+  'stop-loss-alert': 'Reminds you when a trade has no stop-loss.',
+  'position-exit': 'One stop-loss and take-profit for all your open trades together.',
+  'trading-hours': 'Trade only in the hours and on the days you choose.',
 };
 const FIELD_LABEL = { consecutiveLosses: 'Losses in a row', cooldownHours: 'Cooldown hours' };
 const CHOICE_LABEL = { onBreach: 'If a trade goes over' };
@@ -114,8 +126,14 @@ export default function SetupRulesStep({ accessToken, account, report, thin = fa
         const first = {};
         const amounts = prefill(b?.templates ?? [], suggested);
         for (const t of b?.templates ?? []) {
-          if (!SETUP_SLUGS.includes(t.slug)) continue;
           const inst = saved.get(t.slug);
+          if (!SETUP_SLUGS.includes(t.slug)) {
+            // "More rules": off unless they already saved it on; the Rules page's own defaults.
+            const v = buildFields(t, inst).reduce((acc, f) => ({ ...acc, [f.key]: f.value }), {});
+            if ((t.definition?.fields ?? []).some((f) => f.key === 'mode' && !f.selectable)) v.mode = 'amount';
+            first[t.slug] = { on: inst ? inst.enabled !== false : false, values: v };
+            continue;
+          }
           // Trades per day is always on to begin with, at 3 (owner, 27 Dec 2026).
           const on = inst ? inst.enabled !== false : offered.includes(t.slug) || t.slug === 'max-trades-day';
           first[t.slug] = { on, values: startValues(t, inst, amounts[t.slug], suggested['close-after-losses']?.losses) };
@@ -133,12 +151,33 @@ export default function SetupRulesStep({ accessToken, account, report, thin = fa
     const by = new Map((bundle?.templates ?? []).map((t) => [t.slug, t]));
     return SETUP_RULES.map((r) => by.get(r.slug)).filter(Boolean);
   }, [bundle]);
+  /* MORE RULES (owner, 28 Dec 2026: "same rule page here also"). Every other
+     rule this account has, in the Rules page's own form, closed by default so
+     a new trader is not slowed down. Only rules that read as sentences. */
+  const moreTemplates = useMemo(
+    () => (bundle?.templates ?? []).filter((t) => !SETUP_SLUGS.includes(t.slug) && ruleSentences(t.slug, {})),
+    [bundle],
+  );
+  const [showMore, setShowMore] = useState(false);
   const instances = useMemo(() => new Map((bundle?.instances ?? []).map((i) => [i.templateSlug, i])), [bundle]);
 
   const set = (slug, key, value) => setState((s) => ({ ...s, [slug]: { ...s[slug], values: { ...s[slug].values, [key]: value } } }));
   const toggle = (slug) => setState((s) => ({ ...s, [slug]: { ...s[slug], on: !s[slug].on } }));
 
   const metaOf = (slug) => SETUP_RULES.find((r) => r.slug === slug);
+  const setValuesOf = (slug) => (fn) => setState((s) => ({ ...s, [slug]: { ...s[slug], values: typeof fn === 'function' ? fn(s[slug].values) : fn } }));
+  /** Why a "more rules" rule that is on cannot be saved as typed, or null. */
+  const moreProblem = (t, values) => {
+    if (t.slug === 'trading-hours') return tradingHoursError(values);
+    if (t.slug === 'position-exit') {
+      const set = (k) => Number(values[k]) > 0;
+      if (!set('exitLossAmount') && !set('exitProfitAmount') && !exitTrailOn(values)) return 'Enter a stop-loss, a take-profit or trailing.';
+      return exitTrailSettings(values)?.error ?? null;
+    }
+    if (t.slug === 'risk-per-trade') return Number(values.mode === 'amount' ? values.maxRiskAmount : values.maxRiskPct) > 0 ? null : 'Enter the most you want to risk on one trade.';
+    const blank = buildFields(t, null).find((f) => f.type === 'number' && (!f.showWhen || values[f.showWhen.key] === f.showWhen.equals) && !(Number(values[f.key]) > 0));
+    return blank ? `Enter a number for “${blank.label}”.` : null;
+  };
   // Only this step's own fields, in its order.
   const visible = (t) => {
     const all = buildFields(t, instances.get(t.slug));
@@ -179,9 +218,15 @@ export default function SetupRulesStep({ accessToken, account, report, thin = fa
       const blank = visible(t).find((f) => f.type === 'number' && !(Number(st.values[f.key]) > 0));
       if (blank) { setSaveError(`${metaOf(t.slug).name}: enter a number for “${FIELD_LABEL[blank.key] ?? blank.label}”, or switch the rule off.`); return; }
     }
+    for (const t of moreTemplates) {
+      const st = state[t.slug];
+      if (!st?.on) continue;
+      const why = moreProblem(t, st.values);
+      if (why) { setShowMore(true); setSaveError(`${ruleTitle(t.slug, t.name)}: ${why} Or switch the rule off.`); return; }
+    }
     setBusy(true);
     try {
-      for (const t of templates) {
+      for (const t of [...templates, ...moreTemplates]) {
         const st = state[t.slug];
         const inst = instances.get(t.slug);
         if (!st.on && !inst) continue; // never saved, switched off here: nothing to write
@@ -208,6 +253,51 @@ export default function SetupRulesStep({ accessToken, account, report, thin = fa
      name, one line that says what happens with the number typed inside it,
      the switch. The number shows even when the rule is off (greyed), so the
      row never collapses. */
+  /* The Rules page's own picture, name and tag, so a rule looks the same in both places. */
+  const glyph = (slug, on) => {
+    const g = RULE_GLYPH[slug] ?? UI_ICON.rules;
+    return (
+      <span aria-hidden="true" className="srs-ico" style={sx('display:grid;place-items:center;width:38px;height:38px;border-radius:11px;transition:background .15s ease,color .15s ease', on ? { background: 'var(--mint-tint)', color: 'var(--mint)' } : { background: 'var(--surface-3)', color: 'var(--ink-3)' })}>
+        <Icon d1={g[0]} d2={g[1]} stroke={1.7} size={18} />
+      </span>
+    );
+  };
+  const title = (slug, name, on, values) => (
+    <div style={sx('display:flex;align-items:center;gap:8px;flex-wrap:wrap')}>
+      <span style={sx("font:600 15.5px/1.25 'Space Grotesk',sans-serif", { color: on ? 'var(--ink)' : 'var(--ink-2)' })}>{name}</span>
+      <OutcomeTag kind={ruleOutcome(slug, values ?? state[slug]?.values)} />
+    </div>
+  );
+  const sw = (slug, name, on) => (
+    <button type="button" role="switch" aria-checked={on} aria-label={`${name}: ${on ? 'on' : 'off'}`} onClick={() => toggle(slug)} className="srs-sw"
+      style={sx('flex:none;position:relative;width:44px;height:26px;border:0;border-radius:999px;cursor:pointer;transition:background .15s ease', { background: on ? 'var(--mint-solid)' : 'var(--surface-3)' })}>
+      <span style={sx('position:absolute;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(15,23,42,.3);transition:left .15s ease', { left: on ? '21px' : '3px' })} />
+    </button>
+  );
+  /* A "more rules" row: the Rules page's sentences, shown once it is switched on. */
+  const moreCard = (t, i) => {
+    const st = state[t.slug];
+    const name = ruleTitle(t.slug, t.name);
+    const fields = buildFields(t, instances.get(t.slug)).filter((f) => (f.key !== 'mode' || f.selectable) && (!f.showWhen || st.values[f.showWhen.key] === f.showWhen.equals));
+    return (
+      <section key={t.slug} aria-label={`${name} rule`} className="srs-row" style={sx(i ? 'border-top:1px solid var(--line)' : '')}>
+        {glyph(t.slug, st.on)}
+        <div className="srs-text" style={sx('min-width:0')}>
+          {title(t.slug, name, st.on, st.values)}
+          {st.on ? (
+            <div style={sx('margin-top:10px')}>
+              <RuleSentenceForm spec={ruleSentences(t.slug, st.values)} fields={fields} values={st.values} setValues={setValuesOf(t.slug)} editing sym={sym} />
+              {t.slug === 'position-exit' && exitTrailOn(st.values) && <ExitTrailForm values={st.values} setValues={setValuesOf(t.slug)} editing sym={sym} />}
+            </div>
+          ) : (
+            <div style={sx('margin-top:3px;font-size:13px;line-height:1.5;color:var(--ink-3)')}>{MORE_WHY[t.slug] ?? ''}</div>
+          )}
+        </div>
+        {sw(t.slug, name, st.on)}
+      </section>
+    );
+  };
+
   const card = (t, i) => {
     const st = state[t.slug];
     const fields = visible(t);
@@ -230,20 +320,15 @@ export default function SetupRulesStep({ accessToken, account, report, thin = fa
     );
     return (
       <section key={t.slug} aria-label={`${name} rule`} className="srs-row" style={sx(i ? 'border-top:1px solid var(--line)' : '')}>
-        <span aria-hidden="true" className="srs-ico" style={sx('display:grid;place-items:center;width:38px;height:38px;border-radius:11px;transition:background .15s ease,color .15s ease', st.on ? { background: 'var(--mint-tint)', color: 'var(--mint-ink)' } : { background: 'var(--surface-2)', color: 'var(--ink-4)' })}>
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d={ICON[t.slug]} /></svg>
-        </span>
+        {glyph(t.slug, st.on)}
         <div className="srs-text" style={sx('min-width:0')}>
-          <div style={sx("font:600 15.5px/1.25 'Space Grotesk',sans-serif", { color: st.on ? 'var(--ink)' : 'var(--ink-2)' })}>{name}</div>
+          {title(t.slug, name, st.on)}
           <div style={sx('margin-top:4px;font-size:13.5px;line-height:1.6', { color: st.on ? 'var(--ink-2)' : 'var(--ink-3)' })}>
             {/* Plain text flow, so a long line wraps word by word around the box on a phone. */}
             {line(st.values).map((part, n) => (byKey.has(part) ? box(byKey.get(part)) : <span key={part}>{n ? ' ' : ''}{part}{' '}</span>))}
           </div>
         </div>
-        <button type="button" role="switch" aria-checked={st.on} aria-label={`${name}: ${st.on ? 'on' : 'off'}`} onClick={() => toggle(t.slug)} className="srs-sw"
-          style={sx('flex:none;position:relative;width:44px;height:26px;border:0;border-radius:999px;cursor:pointer;transition:background .15s ease', { background: st.on ? 'var(--mint-solid)' : 'var(--surface-3)' })}>
-          <span style={sx('position:absolute;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(15,23,42,.3);transition:left .15s ease', { left: st.on ? '21px' : '3px' })} />
-        </button>
+        {sw(t.slug, name, st.on)}
         {st.on && choices.map((f) => (
           <div key={f.key} className="srs-choice" style={sx('display:flex;align-items:center;gap:10px;flex-wrap:wrap')}>
             <span style={sx('font-size:12.5px;font-weight:600;color:var(--ink-3)')}>{CHOICE_LABEL[f.key] ?? f.label}</span>
@@ -277,8 +362,25 @@ export default function SetupRulesStep({ accessToken, account, report, thin = fa
       <div style={sx(`${CARD};border-radius:18px;overflow:hidden`)}>
         {templates.map(card)}
       </div>
+      {moreTemplates.length > 0 && (
+        <>
+          <button type="button" aria-expanded={showMore} onClick={() => setShowMore((v) => !v)}
+            style={sx('margin-top:12px;width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 18px;border:1px solid var(--line);border-radius:14px;background:var(--surface);cursor:pointer;text-align:left')}>
+            <span>
+              <span style={sx("display:block;font:600 14.5px/1.3 'Space Grotesk',sans-serif;color:var(--ink)")}>More rules</span>
+              <span style={sx('display:block;margin-top:2px;font-size:12.5px;color:var(--ink-3)')}>{moreTemplates.map((t) => ruleTitle(t.slug, t.name)).join(', ')}</span>
+            </span>
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--ink-3)" strokeWidth="2" strokeLinecap="round" style={{ flex: 'none' }}><path d={showMore ? 'M7 14l5-5 5 5' : 'M7 10l5 5 5-5'} /></svg>
+          </button>
+          {showMore && (
+            <div style={sx(`${CARD};border-radius:18px;overflow:hidden;margin-top:10px`)}>
+              {moreTemplates.map(moreCard)}
+            </div>
+          )}
+        </>
+      )}
       <p style={sx('margin:12px 2px 0;font-size:12.5px;line-height:1.5;color:var(--ink-3)')}>
-        You can change these any time. Trading hours, Combined SL &amp; TP and the other rules are on the Rules page after setup.
+        You can change all of these any time on the Rules page.
       </p>
 
       {saveError && <p role="alert" style={sx('margin:14px 0 0;padding:11px 13px;border:1px solid var(--red-line);border-radius:11px;background:var(--red-tint);color:var(--red);font-size:13px;font-weight:600')}>{saveError}</p>}
