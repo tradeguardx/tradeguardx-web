@@ -110,9 +110,9 @@ export default function RuleSentenceForm({ spec, fields, values, setValues, edit
     .filter((line) => line.some((t) => typeof t !== 'string'));
   return (
     <div data-rule-sentences="1" style={sx('margin-bottom:15px;max-width:82ch')}>
-      <div style={sx('display:grid', { gap: editing ? 11 : 7 })}>
+      <div style={sx(spec.row ? 'display:flex;flex-wrap:wrap;align-items:center;column-gap:26px' : 'display:grid', spec.row ? { rowGap: editing ? 8 : 4 } : { gap: editing ? 11 : 7 })}>
         {lines.map((line, i) => (
-          <div key={i} style={sx(SENTENCE)}>
+          <div key={i} style={sx(SENTENCE, spec.row ? { whiteSpace: 'nowrap' } : null)}>
             {line.map((t, j) => (
               <Fragment key={j}>
                 {j > 0 && ' '}

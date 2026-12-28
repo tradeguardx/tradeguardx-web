@@ -17,13 +17,13 @@ describe('rules as sentences', () => {
   it('reads a rule as what will happen, with its own numbers', () => {
     const v = { consecutiveLosses: 3, cooldownHours: 3, hardLossCount: 5, hardCooldownHours: 12 };
     const { container } = render(<RuleSentenceForm spec={ruleSentences('close-after-losses', v)} fields={FIELDS} values={v} setValues={() => {}} editing={false} />);
-    expect(text(container)).toContain('After 3 losing trades in a row, trading pauses for 3 hours.');
-    expect(text(container)).toContain('After 5 in a row, the account locks for 12 hours.');
+    expect(text(container)).toContain('After 3 losses in a row, pause for 3 hours');
+    expect(text(container)).toContain('After 5 in a row, lock for 12 hours');
   });
   it('leaves out a line whose setting the account does not have', () => {
     const v = { consecutiveLosses: 3, cooldownHours: 3 };
     const { container } = render(<RuleSentenceForm spec={ruleSentences('close-after-losses', v)} fields={FIELDS.slice(0, 2)} values={v} setValues={() => {}} editing={false} />);
-    expect(text(container)).not.toContain('account locks');
+    expect(text(container)).not.toContain('lock for');
   });
   it('edits in the same sentence', () => {
     const v = { consecutiveLosses: 3, cooldownHours: 3, hardLossCount: 5, hardCooldownHours: 12 };

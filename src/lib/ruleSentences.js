@@ -9,33 +9,37 @@
  *
  *   bare    the sentence already names the unit, so the field's own suffix is dropped
  *   labels  shorter names for a choice's options, to read on from the sentence
+ *   row     (on the rule) short lines sit side by side on one line, wrapping on a phone
  *
  * A line whose setting this account does not have is left out. Wording must
  * match what the engine does; change it when the rule's behaviour changes.
  */
 const f = (key, opt = {}) => ({ f: key, ...opt });
-const UNTIL_RESET = 'we close your trades and lock the account until the daily reset.';
 
+/* Short on purpose (owner, 28 Dec 2026: "this can be simple"): a few words,
+   then the box. What happens at the limit is the one grey line under it. */
 export const RULE_SENTENCES = {
   'daily-loss': (v) => ({
     lines: v.mode === 'amount'
-      ? [['When today’s loss reaches', f('dailyLossAmount'), UNTIL_RESET], ['We warn you first at', f('warningAmount')]]
-      : [['When today’s loss reaches', f('dailyLossPct'), `of your balance ${UNTIL_RESET}`], ['We warn you first at', f('warningPct')]],
-    note: 'Counts today’s closed trades and your open trades together.',
+      ? [['Daily loss limit', f('dailyLossAmount')], ['Warn me at', f('warningAmount')]]
+      : [['Daily loss limit', f('dailyLossPct'), 'of balance'], ['Warn me at', f('warningPct')]],
+    row: true,
+    note: 'At the limit we close your trades and lock the account until the daily reset.',
   }),
   'max-trades-day': () => ({
-    lines: [['After', f('maxTrades'), 'trades in a day we lock the account until the daily reset.']],
+    lines: [['Trades allowed in a day', f('maxTrades')]],
+    note: 'After that the account locks until the daily reset.',
   }),
   'close-after-losses': (v) => ({
     lines: [
-      ['After', f('consecutiveLosses'), 'losing trades in a row, trading pauses for', f('cooldownHours', { bare: true }), 'hours.'],
-      ...(v.hardLossCount == null ? [] : [['After', f('hardLossCount'), 'in a row, the account locks for', f('hardCooldownHours', { bare: true }), 'hours.']]),
+      ['After', f('consecutiveLosses'), 'losses in a row, pause for', f('cooldownHours', { bare: true }), 'hours'],
+      ...(v.hardLossCount == null ? [] : [['After', f('hardLossCount'), 'in a row, lock for', f('hardCooldownHours', { bare: true }), 'hours']]),
     ],
     note: 'A winning trade resets the count.',
   }),
   'risk-per-trade': (v) => ({
     lines: [
-      ['The most to risk on one trade', f(v.mode === 'amount' ? 'maxRiskAmount' : 'maxRiskPct'), f('mode', { labels: { percent: 'of my balance', amount: 'a fixed amount' } })],
+      ['Most to risk on one trade', f(v.mode === 'amount' ? 'maxRiskAmount' : 'maxRiskPct'), f('mode', { labels: { percent: 'of my balance', amount: 'a fixed amount' } })],
       ['If a trade risks more', f('onBreach', { labels: { alert: 'Alert me only', close: 'Close that trade' } })],
     ],
     note: 'Risk is measured from your entry to your stop-loss.',
@@ -45,13 +49,13 @@ export const RULE_SENTENCES = {
     note: 'Alert only. Nothing is closed. It does not reset each day.',
   }),
   'stop-loss-alert': () => ({
-    lines: [['When a trade has no stop-loss after', f('alertDelaySeconds', { bare: true }), 'seconds we send you an alert.']],
+    lines: [['Alert me if a trade has no stop-loss after', f('alertDelaySeconds', { bare: true }), 'seconds']],
     note: 'Alert only. Nothing is closed.',
   }),
   'position-exit': () => ({
     lines: [
-      ['Stop-loss: when your open trades together are down', f('exitLossAmount'), 'we close them all.'],
-      ['Take-profit: when they are up', f('exitProfitAmount'), 'we close them all.'],
+      ['Stop-loss: close all when open trades are down', f('exitLossAmount')],
+      ['Take-profit: close all when they are up', f('exitProfitAmount')],
       ['Trailing profit', f('exitTrailOn')],
     ],
   }),
