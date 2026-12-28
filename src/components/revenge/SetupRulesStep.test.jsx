@@ -69,10 +69,10 @@ describe('setup: the rules step, before the plan', () => {
     mount();
     await screen.findByLabelText('Daily loss limit');
     expect(screen.getAllByRole('switch').map((s) => s.getAttribute('aria-label').split(':')[0]))
-      .toEqual(['Daily loss protection', 'Max trades per day', 'Daily profit target', 'Break after losses in a row']);
+      .toEqual(['Daily loss limit', 'Trades per day', 'Daily profit target', 'Cooldown after losses']);
     expect(screen.queryByText('% of balance')).toBeNull();
-    // The other rules sit under "More rules", closed until asked for (owner, 28 Dec 2026).
-    expect(screen.queryByRole('switch', { name: /Risk per trade/ })).toBeNull();
+    expect(screen.queryByText(/Risk per trade/)).toBeNull(); // replaced by the cooldown (owner, 27 Dec 2026)
+    expect(screen.queryByText('More rules')).toBeNull();
   });
 
   it('fills in the numbers from their own trades, and every one can be changed', async () => {
@@ -96,7 +96,7 @@ describe('setup: the rules step, before the plan', () => {
   it('rules that are off are pre-filled too, ready to switch on', async () => {
     const onContinue = mount();
     await screen.findByLabelText('Daily loss limit');
-    expect(screen.getByRole('switch', { name: 'Max trades per day: on' })).toBeTruthy(); // always on, at 3
+    expect(screen.getByRole('switch', { name: 'Trades per day: on' })).toBeTruthy(); // always on, at 3
     expect(screen.getByLabelText('Trade limit per day').value).toBe('3');
     fireEvent.change(screen.getByLabelText('Trade limit per day'), { target: { value: '6' } });
     fireEvent.click(screen.getByRole('switch', { name: 'Daily profit target: off' }));
@@ -130,7 +130,7 @@ describe('setup: the rules step, before the plan', () => {
     const onContinue = mount({ report: { enoughData: false, trades: 3 }, thin: true });
     expect((await screen.findByLabelText('Daily loss limit')).value).toBe('500');
     expect(screen.getByLabelText('Losses in a row').value).toBe('3');
-    expect(screen.getByRole('switch', { name: 'Max trades per day: on' })).toBeTruthy();
+    expect(screen.getByRole('switch', { name: 'Trades per day: on' })).toBeTruthy();
     expect(screen.getByRole('switch', { name: 'Daily profit target: off' })).toBeTruthy();
     expect(screen.queryByText(/come from your own trades/)).toBeNull();
     fireEvent.click(screen.getByRole('switch', { name: 'Daily profit target: off' }));
@@ -143,8 +143,8 @@ describe('setup: the rules step, before the plan', () => {
   it('a blank limit on a rule that is on is refused; off rules are not written', async () => {
     const onContinue = mount();
     await screen.findByLabelText('Daily loss limit');
-    fireEvent.click(screen.getByRole('switch', { name: 'Break after losses in a row: on' }));
-    fireEvent.click(screen.getByRole('switch', { name: 'Max trades per day: on' }));
+    fireEvent.click(screen.getByRole('switch', { name: 'Cooldown after losses: on' }));
+    fireEvent.click(screen.getByRole('switch', { name: 'Trades per day: on' }));
     fireEvent.change(screen.getByLabelText('Daily loss limit'), { target: { value: '' } });
     fireEvent.click(screen.getByRole('button', SAVE));
     expect(await screen.findByRole('alert')).toBeTruthy();
@@ -170,42 +170,5 @@ describe('setup: the rules step, before the plan', () => {
     fireEvent.click(screen.getByRole('button', SAVE));
     expect((await screen.findByRole('alert')).textContent).toMatch(/Server said no/);
     expect(onContinue).not.toHaveBeenCalled();
-  });
-
-  it('More rules: closed at first; opened, a rule is set in the Rules page\'s own form and saved with the rest', async () => {
-    const hours = { id: 't-hours', slug: 'trading-hours', name: 'Trading hours', description: 'old text', definition: { fields: [
-      { key: 'tradeFrom', type: 'time', label: 'Trade from', value: '09:00' },
-      { key: 'tradeTo', type: 'time', label: 'Trade until', value: '21:00' },
-      { key: 'tradeDays', type: 'days', label: 'Trading days', value: ['mon', 'tue', 'wed', 'thu', 'fri'] },
-    ] } };
-    fetchRulesBundle.mockResolvedValue({ templates: [...templates, hours], instances: [] });
-    mount();
-    await screen.findByLabelText('Daily loss limit');
-    expect(screen.queryByRole('switch', { name: /Trading hours/ })).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: /More rules/ }));
-    expect(screen.queryByText('old text')).toBeNull(); // never the template's own description
-    fireEvent.click(screen.getByRole('switch', { name: 'Trading hours: off' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Fri' }));
-    fireEvent.click(screen.getByRole('button', SAVE));
-    await waitFor(() => expect(saveRuleInstance).toHaveBeenCalledWith(expect.objectContaining({
-      templateSlug: 'trading-hours', enabled: true,
-      config: { tradeFrom: '09:00', tradeTo: '21:00', tradeDays: ['mon', 'tue', 'wed', 'thu'] },
-    })));
-  });
-
-  it('More rules: a rule switched on with settings that cannot work is not saved', async () => {
-    const hours = { id: 't-hours', slug: 'trading-hours', name: 'Trading hours', definition: { fields: [
-      { key: 'tradeFrom', type: 'time', label: 'Trade from', value: '09:00' },
-      { key: 'tradeTo', type: 'time', label: 'Trade until', value: '09:00' },
-      { key: 'tradeDays', type: 'days', label: 'Trading days', value: ['mon'] },
-    ] } };
-    fetchRulesBundle.mockResolvedValue({ templates: [...templates, hours], instances: [] });
-    mount();
-    await screen.findByLabelText('Daily loss limit');
-    fireEvent.click(screen.getByRole('button', { name: /More rules/ }));
-    fireEvent.click(screen.getByRole('switch', { name: 'Trading hours: off' }));
-    fireEvent.click(screen.getByRole('button', SAVE));
-    expect((await screen.findByRole('alert')).textContent).toMatch(/Trading hours: The start and the end time cannot be the same/);
-    expect(saveRuleInstance).not.toHaveBeenCalled();
   });
 });
