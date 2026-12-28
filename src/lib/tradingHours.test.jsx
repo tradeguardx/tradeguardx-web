@@ -35,8 +35,8 @@ describe('trading hours', () => {
     const values = { tradeFrom: '09:00', tradeTo: '21:00', tradeDays: WEEK };
     const spec = ruleSentences('trading-hours', values);
     const { container, rerender } = render(<RuleSentenceForm spec={spec} fields={FIELDS} values={values} setValues={() => {}} editing={false} />);
-    expect(container.textContent).toContain('I trade from09:00to21:00');
-    expect(container.textContent).toContain('OnMon–Fri');
+    expect(container.textContent).toContain('I trade from 09:00 to 21:00');
+    expect(container.textContent).toContain('On Mon–Fri');
 
     let next = values;
     const setValues = vi.fn((fn) => { next = fn(next); });

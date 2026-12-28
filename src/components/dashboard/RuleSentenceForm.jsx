@@ -1,3 +1,4 @@
+import { Fragment } from 'react';
 import { sx } from './shell/sx';
 import { DAYS, daysOf, daysText } from '../../lib/tradingHours';
 
@@ -10,16 +11,22 @@ import { DAYS, daysOf, daysText } from '../../lib/tradingHours';
 /** A value typed inside a sentence. `pre`/`post` sit inside the box. */
 export function Amount({ value, onChange, pre, post, label, wide = false }) {
   return (
-    <span style={sx('display:inline-flex;align-items:center;gap:4px;padding:0 10px;border:1px solid var(--line-strong);border-radius:9px;background:var(--surface)')}>
+    <span style={sx(`display:inline-flex;align-items:center;gap:4px;padding:0 10px;border:1px solid var(--line-strong);border-radius:9px;background:var(--surface);${INBOX}`)}>
       {pre && <span style={sx('font-size:13px;color:var(--ink-3)')}>{pre}</span>}
       <input type="number" inputMode="decimal" value={value ?? ''} onChange={(e) => onChange(e.target.value)} aria-label={label}
-        style={sx("border:0;outline:0;background:transparent;padding:8px 0;color:var(--ink);font:700 15px/1.2 'Space Grotesk',sans-serif;font-variant-numeric:tabular-nums", { width: wide ? 120 : pre ? 84 : 52 })} />
+        style={sx("border:0;outline:0;background:transparent;padding:6px 0;color:var(--ink);font:700 15px/1.2 'Space Grotesk',sans-serif;font-variant-numeric:tabular-nums", { width: wide ? 120 : pre ? 66 : 38 })} />
       {post && <span style={sx('font-size:13px;color:var(--ink-3)')}>{post}</span>}
     </span>
   );
 }
 
-export const SENTENCE = 'display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13.5px;line-height:1.5;color:var(--ink-2)';
+/* A sentence is ordinary running text with the boxes inside it. It used to be
+   a wrapping flex row: on a phone the words after a box dropped to a block of
+   their own and the sentence fell apart (owner, 28 Dec 2026). Put a space
+   between the pieces: {' '}. */
+export const SENTENCE = 'display:block;font-size:13.5px;line-height:1.7;color:var(--ink-2)';
+/* A box or group of buttons sitting inside the running text. */
+const INBOX = 'vertical-align:middle;margin:3px 0';
 const BOLD = "color:var(--ink);font-weight:700;font-variant-numeric:tabular-nums";
 
 function shown(field, value, sym, token) {
@@ -46,7 +53,7 @@ function Part({ token, field, values, setValues, editing, sym }) {
     /* The same look as the profit target's choices: a dot and a name, green
        when chosen. Solid black buttons read as actions, not as a choice. */
     return (
-      <span role="radiogroup" aria-label={field.label} style={sx('display:inline-flex;gap:7px;flex-wrap:wrap')}>
+      <span role="radiogroup" aria-label={field.label} style={sx(`display:inline-flex;gap:7px;flex-wrap:wrap;${INBOX}`)}>
         {(field.options || []).map((opt) => {
           const on = value === opt.value;
           return (
@@ -62,7 +69,7 @@ function Part({ token, field, values, setValues, editing, sym }) {
   }
   if (field.type === 'time') {
     return (
-      <span style={sx('display:inline-flex;align-items:center;padding:0 10px;border:1px solid var(--line-strong);border-radius:9px;background:var(--surface)')}>
+      <span style={sx(`display:inline-flex;align-items:center;padding:0 10px;border:1px solid var(--line-strong);border-radius:9px;background:var(--surface);${INBOX}`)}>
         <input type="time" value={value ?? ''} onChange={(e) => set(e.target.value)} aria-label={field.label}
           style={sx("border:0;outline:0;background:transparent;padding:8px 0;color:var(--ink);font:700 15px/1.2 'Space Grotesk',sans-serif;font-variant-numeric:tabular-nums")} />
       </span>
@@ -73,7 +80,7 @@ function Part({ token, field, values, setValues, editing, sym }) {
     const on = new Set(daysOf(value));
     const flip = (k) => set(DAYS.map((d) => d.key).filter((d) => (d === k ? !on.has(d) : on.has(d))));
     return (
-      <span role="group" aria-label={field.label} style={sx('display:inline-flex;gap:6px;flex-wrap:wrap')}>
+      <span role="group" aria-label={field.label} style={sx(`display:inline-flex;gap:6px;flex-wrap:wrap;${INBOX}`)}>
         {DAYS.map((d) => {
           const ticked = on.has(d.key);
           return (
@@ -88,7 +95,7 @@ function Part({ token, field, values, setValues, editing, sym }) {
   }
   if (field.type === 'toggle') {
     return (
-      <button type="button" role="switch" aria-checked={Boolean(value)} aria-label={field.label} onClick={() => set(!value)} style={sx('position:relative;display:inline-block;width:38px;height:22px;border-radius:999px;padding:0', { background: value ? 'var(--mint-solid)' : 'var(--surface-3)', border: `1px solid ${value ? 'var(--mint-solid)' : 'var(--line)'}` })}>
+      <button type="button" role="switch" aria-checked={Boolean(value)} aria-label={field.label} onClick={() => set(!value)} style={sx('position:relative;display:inline-block;vertical-align:middle;width:38px;height:22px;border-radius:999px;padding:0', { background: value ? 'var(--mint-solid)' : 'var(--surface-3)', border: `1px solid ${value ? 'var(--mint-solid)' : 'var(--line)'}` })}>
         <span style={sx('position:absolute;top:2px;width:16px;height:16px;border-radius:50%', { left: value ? '18px' : '2px', background: value ? '#fff' : 'var(--ink-faint)' })} />
       </button>
     );
@@ -106,9 +113,14 @@ export default function RuleSentenceForm({ spec, fields, values, setValues, edit
       <div style={sx('display:grid', { gap: editing ? 11 : 7 })}>
         {lines.map((line, i) => (
           <div key={i} style={sx(SENTENCE)}>
-            {line.map((t, j) => (typeof t === 'string'
-              ? <span key={j}>{t}</span>
-              : <Part key={j} token={t} field={byKey[t.f]} values={values} setValues={setValues} editing={editing} sym={sym} />))}
+            {line.map((t, j) => (
+              <Fragment key={j}>
+                {j > 0 && ' '}
+                {typeof t === 'string'
+                  ? t
+                  : <Part token={t} field={byKey[t.f]} values={values} setValues={setValues} editing={editing} sym={sym} />}
+              </Fragment>
+            ))}
           </div>
         ))}
       </div>

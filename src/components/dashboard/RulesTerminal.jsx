@@ -499,9 +499,10 @@ function RuleRow({ rule, accessToken, tradingAccountId, isRetail, onSaved, coole
           </span>
           {/* One quiet line: what kind of rule it is, then what it does. */}
           <span style={sx('display:block;font-size:12.5px;line-height:1.5;color:var(--ink-3);margin-top:3px')}>
-            {outcome && <><OutcomeTag kind={outcomeKey} plain /><span aria-hidden="true"> · </span></>}
-            {summary}
-            {trailing && <span data-rule-trailing={trailing} style={sx('font-weight:600', { color: trailing === 'on' ? 'var(--mint)' : 'var(--ink-3)' })}> · {trailing === 'on' ? 'trailing on' : 'can trail profit'}</span>}
+            {/* Open, the form below says the same thing in full: keep only the kind. */}
+            {outcome && <><OutcomeTag kind={outcomeKey} plain />{!expanded && <span aria-hidden="true"> · </span>}</>}
+            {(!expanded || !outcome) && summary}
+            {!expanded && trailing && <span data-rule-trailing={trailing} style={sx('font-weight:600', { color: trailing === 'on' ? 'var(--mint)' : 'var(--ink-3)' })}> · {trailing === 'on' ? 'trailing on' : 'can trail profit'}</span>}
           </span>
         </span>
         {rule.pendingEffectiveAt && (

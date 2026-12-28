@@ -114,16 +114,16 @@ function TrailSentences({ values, set, sym, k, editing, startText }) {
   return (
     <div style={sx('display:grid;gap:9px;margin-bottom:12px')}>
       <div style={sx(SENTENCE)}>
-        <span>{startText}</span>{start}<span>we protect</span>
+        {startText} {start} we protect{' '}
         {editing ? <Amount value={values[k.initial]} onChange={set(k.initial)} pre={sym} label="Lock profit" /> : bold(values[k.initial])}
       </div>
       {(editing || stepping) && (
         <div style={sx(SENTENCE)}>
-          <span>Then for every extra</span>
+          Then for every extra{' '}
           {editing ? <Amount value={values[k.step]} onChange={set(k.step)} pre={sym} label="For every increase in profit by" /> : bold(values[k.step])}
-          <span>of profit we protect</span>
+          {' '}of profit we protect{' '}
           {editing ? <Amount value={values[k.raise]} onChange={set(k.raise)} pre={sym} label="Trail profit by" /> : bold(values[k.raise])}
-          <span>more</span>
+          {' '}more
         </div>
       )}
     </div>
