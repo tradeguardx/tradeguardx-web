@@ -49,7 +49,7 @@ vi.mock('../components/dashboard/billing/BillingStep', () => ({
 }));
 
 import BillingPage from './BillingPage';
-import { cancelSubscription, changeSubscriptionPlan, resumeSubscription } from '../api/paymentsApi';
+import { cancelSubscription, changeSubscriptionPlan, resumeSubscription, updateSubscriptionPaymentMethod } from '../api/paymentsApi';
 
 const sub = (s) => ({ subscription: { status: 'active', source: 'payment', billingInterval: 'monthly', createdAt: '2026-10-08T00:00:00Z', ...s } });
 const show = (lifeId, { user = {}, subscription = {}, ctx = {} } = {}) => {
@@ -178,12 +178,34 @@ describe('Plan & billing, case by case', () => {
   describe('a retry that failed', () => {
     const OFFER = { code: 'DIWALI25', discountPct: 25, cycles: 1, intervals: ['monthly', 'quarterly', 'yearly'], audience: 'in', headline: 'DIWALI OFFER', title: null };
 
-    it('a failed retry (pg) gets no coupon field: it pays through the portal', async () => {
+    const PAST_DUE = { status: 'past_due', currentPeriodEnd: '2026-10-15T00:00:00Z' };
+    beforeEach(() => { updateSubscriptionPaymentMethod.mockReset(); checkout.mockResolvedValue({}); });
+
+    it.each([
+      ['pf', { access: 'expired', isExpired: true }],
+      ['pg', { access: 'expired' }],
+    ])('%s, billed by Dodo: every pay button opens a fresh checkout, never the update-card page', async (life, user) => {
+      show(life, { user, subscription: { ...PAST_DUE, externalSubscriptionId: 'sub_1' } });
+      const [pay] = await screen.findAllByRole('button', { name: /^Pay ₹1,299/ });
+      expect(screen.queryByRole('button', { name: 'Update' })).toBeNull();
+      fireEvent.click(pay);
+      await waitFor(() => expect(checkout).toHaveBeenCalledWith(expect.objectContaining({ planSlug: 'pro', interval: 'monthly' })));
+      expect(updateSubscriptionPaymentMethod).not.toHaveBeenCalled();
+    });
+
+    it('billed by Razorpay: Pay now still takes a new card there', async () => {
+      show('pf', { user: { access: 'expired', isExpired: true }, subscription: { ...PAST_DUE, externalSubscriptionId: 'rzp_sub_1' } });
+      updateSubscriptionPaymentMethod.mockResolvedValue({});
+      fireEvent.click(await screen.findByRole('button', { name: 'Pay ₹1,299 now' }));
+      await waitFor(() => expect(updateSubscriptionPaymentMethod).toHaveBeenCalled());
+      expect(checkout).not.toHaveBeenCalled();
+    });
+
+    it('pg: the live offer applies to the fresh checkout, and the button shows that price', async () => {
       siteOffer.value = OFFER;
+      validate.mockResolvedValue({ valid: true, discountPct: 25 });
       show('pg', { user: { access: 'expired' }, subscription: { status: 'past_due' } });
-      await screen.findAllByRole('button', { name: /^Pay / });
-      expect(screen.queryByLabelText('Coupon code')).toBeNull();
-      expect(validate).not.toHaveBeenCalled();
+      expect((await screen.findAllByRole('button', { name: /^Pay ₹974/ })).length).toBeGreaterThan(0);
     });
   });
 

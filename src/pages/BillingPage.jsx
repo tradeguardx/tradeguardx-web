@@ -220,14 +220,17 @@ export default function BillingPage() {
   const monthlyPrice = options.find((o) => o.id === 'monthly')?.price ?? null;
   const cur = options.find((o) => o.id === interval) ?? options[0] ?? null;
 
-  /* Buying again: every case that reaches subscribeNow. A failed retry pays
-     through the portal, where no code applies. */
-  const buying = state === 'ended' && endedFrom !== 'unpaid';
+  /* Buying again: every case that reaches subscribeNow. */
+  const buying = state === 'ended';
   /* A failed renewal can also be paid as a NEW subscription on any period
      (24 Dec 2026): the bank refused one amount, a smaller one may go through,
      and a new checkout is where a code applies. The server closes the failed
-     subscription once the new one is active. */
+     subscription once the new one is active.
+     Since 30 Dec 2026 every pay button does this, never Dodo's "update card"
+     page: in India the fresh checkout is Razorpay. Only a failed RAZORPAY
+     payment still takes a new card, on Razorpay itself. */
   const repay = state === 'failed';
+  const unpaid = repay || (state === 'ended' && endedFrom === 'unpaid');
   const intervalIds = useMemo(() => options.map((o) => o.id), [options]);
   const discount = useSubscribeDiscount({ enabled: buying || repay, intervals: intervalIds, token: accessToken });
   const payable = (o) => {
@@ -620,7 +623,7 @@ export default function BillingPage() {
   const cancelCopy = state === 'cancelled' && trialCancelled
     ? { ...CANCEL_COPY.cancelled, btn: 'Resume trial' }
     : state === 'ended' && endedFrom === 'unpaid'
-      ? { ...CANCEL_COPY.ended, btn: `Pay ${price}` }
+      ? { ...CANCEL_COPY.ended, btn: `Pay ${inr(payable(cur))}` }
       : CANCEL_COPY[state] ?? null;
 
   return (
@@ -683,8 +686,8 @@ export default function BillingPage() {
                 </button>
               )}
               {state === 'failed' && (
-                <button type="button" disabled={busy === 'card'} onClick={() => { trackBilling('billing_pay_now_clicked'); portal('card'); }} style={sxw('min-height:44px;padding:11px 18px;border:0;border-radius:11px;background:var(--red-btn);color:#fff;font-size:13.5px;font-weight:800')}>
-                  {busy === 'card' ? 'Opening…' : cur?.price != null ? `Pay ${inr(cur.price)} now` : 'Pay now'}
+                <button type="button" disabled={busy.startsWith('switch') || busy === 'card'} onClick={() => { trackBilling('billing_pay_now_clicked'); if (viaRazorpay) portal('card'); else subscribeNow(interval); }} style={sxw('min-height:44px;padding:11px 18px;border:0;border-radius:11px;background:var(--red-btn);color:#fff;font-size:13.5px;font-weight:800')}>
+                  {busy.startsWith('switch') || busy === 'card' ? 'Opening…' : cur?.price != null ? `Pay ${inr(viaRazorpay ? cur.price : payable(cur))} now` : 'Pay now'}
                 </button>
               )}
               {state === 'cancelled' && (
@@ -700,8 +703,8 @@ export default function BillingPage() {
                 </button>
               )}
               {state === 'ended' && (
-                <button type="button" disabled={busy.startsWith('switch') || busy === 'card'} onClick={() => (endedFrom === 'unpaid' && !viaRazorpay ? portal('card') : subscribeNow(interval))} style={sxw('min-height:44px;padding:11px 18px;border:0;border-radius:11px;background:var(--mint-solid);color:var(--on-mint);font-size:13.5px;font-weight:800')}>
-                  {busy.startsWith('switch') || busy === 'card' ? 'Opening…' : endedFrom === 'unpaid' ? `Pay ${price}` : `Subscribe · ${inr(payable(cur))}`}
+                <button type="button" disabled={busy.startsWith('switch') || busy === 'card'} onClick={() => subscribeNow(interval)} style={sxw('min-height:44px;padding:11px 18px;border:0;border-radius:11px;background:var(--mint-solid);color:var(--on-mint);font-size:13.5px;font-weight:800')}>
+                  {busy.startsWith('switch') || busy === 'card' ? 'Opening…' : endedFrom === 'unpaid' ? `Pay ${inr(payable(cur))}` : `Subscribe · ${inr(payable(cur))}`}
                 </button>
               )}
               {state === 'unknown' && (
@@ -777,8 +780,8 @@ export default function BillingPage() {
                                 : nextDate ? `Saved for ${nextDate}` : 'Saved'}
                 </span>
               </span>
-              {/* Razorpay takes a new card only for a payment that failed. */}
-              {state !== 'comp' && state !== 'unknown' && !(viaRazorpay && state !== 'failed') && (
+              {/* Razorpay takes a new card only for a payment that failed; a failed Dodo one is paid afresh. */}
+              {state !== 'comp' && state !== 'unknown' && (viaRazorpay ? repay : !unpaid) && (
                 <button type="button" disabled={busy === 'card'} onClick={() => portal('card')} style={sxw('flex:none;min-height:36px;padding:7px 11px;border:0;border-radius:9px;background:var(--surface-3);color:var(--ink);font-size:12px;font-weight:700')}>
                   {busy === 'card' ? '…' : 'Update'}
                 </button>
@@ -1027,7 +1030,7 @@ export default function BillingPage() {
           onClick={() => {
             if (state === 'cancelled') { resume(); return; }
             if (state === 'comp' || state === 'unknown') { openSupport('A question about my plan.'); return; }
-            if (state === 'ended') { if (endedFrom === 'unpaid' && !viaRazorpay) portal('card'); else subscribeNow(interval); return; }
+            if (state === 'ended') { subscribeNow(interval); return; }
             trackBilling('billing_cancel_clicked', { state });
             setConfirming(true);
           }}
