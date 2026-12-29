@@ -67,6 +67,7 @@ export default function CheckoutPayPage() {
         ...(deal.mode === 'card' ? { subscription_card_change: true } : {}),
         name: 'TradeGuardX',
         description: `Pro · ${NAME[deal.interval]}`,
+        ...(deal.email ? { prefill: { email: deal.email } } : {}),
         theme: { color: '#00755F' },
         handler: confirm,
         modal: { ondismiss: () => setStep('ready') },
