@@ -11,6 +11,7 @@ const auth = { user: null, subscription: null };
 const guard = { life: null };
 const checkout = vi.fn(async () => ({ checkoutUrl: 'https://x' }));
 const validate = vi.fn();
+const invoices = vi.fn(async () => ({ invoices: [] }));
 const siteOffer = { value: null };
 
 vi.mock('../context/AuthContext', () => ({
@@ -35,6 +36,7 @@ vi.mock('../api/paymentsApi', () => ({
   openBillingPortal: vi.fn(), updateSubscriptionPaymentMethod: vi.fn(), createCheckoutSession: (...a) => checkout(...a),
   changeSubscriptionPlan: vi.fn(), cancelSubscriptionPlanChange: vi.fn(), cancelSubscription: vi.fn(), resumeSubscription: vi.fn(),
   fetchPendingPlanChange: vi.fn(async () => ({ pending: null })),
+  fetchInvoices: (...a) => invoices(...a),
   validateCoupon: (...a) => validate(...a),
 }));
 vi.mock('../hooks/useActiveOffer', () => ({ useActiveOffer: () => ({ ready: true, offer: siteOffer.value, band: 'in' }) }));
@@ -47,7 +49,7 @@ vi.mock('../components/dashboard/billing/BillingStep', () => ({
 }));
 
 import BillingPage from './BillingPage';
-import { changeSubscriptionPlan } from '../api/paymentsApi';
+import { changeSubscriptionPlan, resumeSubscription } from '../api/paymentsApi';
 
 const sub = (s) => ({ subscription: { status: 'active', source: 'payment', billingInterval: 'monthly', createdAt: '2026-10-08T00:00:00Z', ...s } });
 const show = (lifeId, { user = {}, subscription = {}, ctx = {} } = {}) => {
@@ -220,5 +222,31 @@ describe('switching period on the same AutoPay', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Switch to Quarterly' }));
     fireEvent.click(screen.getAllByRole('button', { name: 'Switch to Quarterly' }).at(-1));
     await waitFor(() => expect(changeSubscriptionPlan).toHaveBeenCalledWith(expect.objectContaining({ interval: 'quarterly' })));
+  });
+});
+
+describe('billed by Razorpay', () => {
+  const RZP = { externalSubscriptionId: 'rzp_sub_1', currentPeriodEnd: '2026-12-18T00:00:00Z' };
+
+  it('lists the invoices here and offers nothing that needs a portal', async () => {
+    invoices.mockResolvedValueOnce({ invoices: [{ id: 'inv_1', date: '2026-11-18T06:00:00Z', amount: 1299, currency: 'INR', url: 'https://rzp.io/1' }] });
+    show('p', { user: { access: 'active' }, subscription: RZP });
+    expect((await screen.findByRole('link', { name: 'View' })).getAttribute('href')).toBe('https://rzp.io/1');
+    for (const name of ['Open invoices', 'Edit', 'Update']) expect(screen.queryByRole('button', { name })).toBeNull();
+    expect(document.body.textContent).not.toMatch(/billing portal|GST-compliant/);
+  });
+
+  it('says a change of period needs AutoPay approved again', async () => {
+    show('p', { user: { access: 'active' }, subscription: RZP });
+    fireEvent.click(await screen.findByRole('button', { name: 'Switch to Quarterly' }));
+    expect(screen.getByRole('dialog', { name: 'Switch to Quarterly' }).textContent).toMatch(/You approve a new AutoPay now.*not charged until then/);
+  });
+
+  it('a Dodo customer is never asked for the list', async () => {
+    invoices.mockClear();
+    show('p', { user: { access: 'active' }, subscription: { externalSubscriptionId: 'sub_1', currentPeriodEnd: '2026-12-18T00:00:00Z' } });
+    expect(await screen.findByRole('button', { name: 'Open invoices' })).toBeTruthy();
+    expect(invoices).not.toHaveBeenCalled();
+    expect(resumeSubscription).not.toHaveBeenCalled();
   });
 });

@@ -68,6 +68,7 @@ import {
   MtBrokersPage,
   MetaTraderKillSwitchPage,
   TutorialsPage,
+  CheckoutPayPage,
 } from './lazyPages';
 import DocsSlugRedirect from './pages/DocsSlugRedirect';
 import NotFoundPage from './pages/NotFoundPage';
@@ -205,6 +206,8 @@ function App() {
                     The page itself needs the dashboard's account and guard
                     providers, so this only forwards (query intact) to the
                     in-dashboard route, inside the dashboard providers. */}
+                {/* Razorpay opens over this page; the server links here. No site menu, no login. */}
+                <Route path="checkout/pay" element={<CheckoutPayPage />} />
                 <Route path="oauth/delta/callback" element={<RedirectWithSearch to="/dashboard/connect/delta/callback" />} />
                 <Route path="influencer" element={<ProtectedRoute><InfluencerLayout /></ProtectedRoute>}>
                   <Route index element={<Navigate to="/influencer/overview" replace />} />

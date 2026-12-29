@@ -148,6 +148,7 @@ export const PUBLIC_ROUTES = [
 export const EXCLUDED_ROUTES = {
   '/login': 'A login form is not content. Indexing it competes with / for brand queries.',
   '/forgot-password': 'Transactional auth step.',
+  '/checkout/pay': 'A payment step, reached from a signed link.',
   '/verify-email': 'Transactional auth step, reached from an email link.',
   '/reset-password': 'Transactional auth step, reached from a tokenised link.',
   '/beta-traders': 'Redirects to /signup.',
