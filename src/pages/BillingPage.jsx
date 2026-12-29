@@ -730,7 +730,7 @@ export default function BillingPage() {
                     /* The provider tries a renewal ONCE, then holds the plan
                        (checked 24 Dec 2026: 15 on hold, none retried in two
                        months). This line used to promise a retry. */
-                    ? 'Not retried automatically'
+                    ? (viaRazorpay ? 'Did not go through' : 'Not retried automatically') /* Razorpay does retry, for a few days */
                     : state === 'confirming'
                       ? `Charged ${nextDate ?? 'at the end of your trial'} · confirming`
                       : state === 'comp'
