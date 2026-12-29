@@ -1,3 +1,4 @@
+import TradingHoursNotice from '../components/dashboard/TradingHoursNotice';
 import { useEffect, useMemo, useState } from 'react';
 import { Navigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
@@ -340,6 +341,7 @@ export default function OverviewPage() {
     <div className="ovx">
       {/* The walkthrough only while the key, account or plan is unfinished. */}
       {setupIncomplete && <SetupVideoHelp top={0} bottom={18} hideKey="tgx_overview_video_hidden" />}
+      <TradingHoursNotice style={{ marginBottom: 16 }} />
 
       <div className="ovx-title" style={sx('display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 16px')}>
         <h1 style={sx("margin:0;font:600 26px/1.1 'Space Grotesk',sans-serif;letter-spacing:-.03em")}>Overview</h1>

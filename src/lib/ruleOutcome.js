@@ -15,6 +15,8 @@ import { targetActionOf } from './profitLock';
 export const OUTCOMES = {
   lock: { label: 'Locks account', icon: 'lock', tone: 'red', legend: 'Closes your trades and blocks new ones until the time shown.' },
   close: { label: 'Closes trades · no lock', icon: 'check', tone: 'blue', legend: 'Closes trades. You can trade again straight away.' },
+  /* Trading hours (29 Dec 2026): a lock on NEW trades outside the trader's hours. */
+  hours: { label: 'Blocks new trades outside your hours', icon: 'lock', tone: 'red', legend: 'Closes any trade opened outside your hours. Trades opened inside them keep running.' },
   alert: { label: 'Alert only', icon: 'eye', tone: 'amber', legend: 'Sends you an alert. Closes nothing.' },
 };
 
@@ -26,8 +28,9 @@ export function ruleOutcome(slug, cfg = {}) {
     case 'daily-profit-target':
       return 'lock';
     case 'position-exit':
-    case 'trading-hours':
       return 'close';
+    case 'trading-hours':
+      return 'hours';
     case 'risk-per-trade':
       return cfg.onBreach === 'alert' ? 'alert' : 'close';
     case 'max-total-loss':

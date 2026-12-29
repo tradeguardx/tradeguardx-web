@@ -27,7 +27,8 @@ import { ExitTrailForm, ProfitLockPreview, ProfitTargetForm } from './TrailForm'
 import RuleSentenceForm from './RuleSentenceForm';
 import OutcomeTag from './OutcomeTag';
 import { ruleSentences } from '../../lib/ruleSentences';
-import { tradingHoursError, tradingHoursText } from '../../lib/tradingHours';
+import { tradingHoursError, tradingHoursNow, tradingHoursText } from '../../lib/tradingHours';
+import TradingHoursNotice from './TradingHoursNotice';
 
 /**
  * Rules — transcribed from the reference (lines 1010–1176) and the Rules &
@@ -204,7 +205,7 @@ const SUMMARY_FORMATTERS = {
     v.hardLossCount == null
       ? `${v.consecutiveLosses} losses in a row → ${v.cooldownHours}h break, every time`
       : `${v.consecutiveLosses} losses in a row → ${v.cooldownHours}h break · ${v.hardLossCount} in a row → ${v.hardCooldownHours}h lock`,
-  'trading-hours': (v) => `A trade opened outside ${tradingHoursText(v)} → closed straight away`,
+  'trading-hours': (v) => `New trades blocked outside ${tradingHoursText(v)}`,
   'stop-loss-alert': (v) => `A trade has no stop-loss after ${v.alertDelaySeconds}s → alert`,
   hedging: (v) => (v.enabled ? 'blocks opposite-direction trades' : 'off'),
   stacking: (v) => `max ${v.maxPositions} open positions`,
@@ -798,7 +799,24 @@ export default function RulesTerminal() {
 
   const showSkeleton = Boolean(session?.access_token) && !loadError && (accountsLoading || (Boolean(selectedTradingAccountId) && bundleLoading));
 
+  /* Trading hours hold themselves while they are closed: the rule cannot be
+     turned off or changed until the hours start again (the server refuses). */
+  const hoursNow = tradingHoursNow(bundle, guardNow, selectedAccount?.timezone);
+  const hoursHeld = Boolean(hoursNow?.held) && !rulesViewOnly;
+  const hoursOpens = hoursNow?.nextOpen ? formatResumes(hoursNow.nextOpen.getTime()) : null;
+  const hoursRow = {
+    ruleLocked: true,
+    lockNote: null,
+    frozenNote: {
+      title: 'Held outside your trading hours',
+      body: `New trades are closed${hoursOpens ? ` until ${hoursOpens}` : ''}, and this rule cannot be changed or turned off until then. Trades you opened inside your hours keep running.`,
+    },
+  };
   const rowProps = (rule) => ({
+    ...rowPropsBase(rule),
+    ...(hoursHeld && rule.id === 'trading-hours' ? hoursRow : {}),
+  });
+  const rowPropsBase = (rule) => ({
     rule, accessToken: session?.access_token, tradingAccountId: selectedTradingAccountId,
     isRetail: bundle?.isRetail, onSaved: load, cooled, ruleLocked, lockNote, frozenNote, cooldownNote, enforcement: guardSel.enforcement,
     expanded: expandedRuleId === rule.id, onToggleExpand: () => toggleExpandedRule(rule.id),
@@ -986,6 +1004,7 @@ export default function RulesTerminal() {
         <h1 style={sx("margin:0;font:600 26px/1.1 'Space Grotesk',sans-serif;letter-spacing:-.03em")}>Rules</h1>
         <DailyResetLine account={selectedAccount} />
       </div>
+      <TradingHoursNotice style={{ marginBottom: 16 }} />
 
       {inSetup && <SetupGate ref={gateRef} pulse={gatePulse} lifeId={life.id} keyState={keyStateOf(guardSel?.connection)} signIn={usesDeltaSignIn(selectedAccount?.propFirmSlug, guardSel?.connection)} onGo={() => navigate('/dashboard/setup')} />}
 

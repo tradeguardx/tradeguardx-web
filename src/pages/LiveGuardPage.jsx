@@ -1,3 +1,4 @@
+import TradingHoursNotice from '../components/dashboard/TradingHoursNotice';
 import { useEffect, useMemo, useState } from 'react';
 import { lockProgressPct } from '../lib/lockProgress';
 import { useNavigate } from 'react-router-dom';
@@ -473,6 +474,7 @@ export default function LiveGuardPage() {
 
   return (
     <div>
+      <TradingHoursNotice style={{ marginBottom: 16 }} />
       <div style={sx('margin-bottom:18px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap')}>
         <div style={sx('min-width:0;flex:1 1 200px')}>
           <h1 style={sx("margin:0;font:600 29px/1.08 'Space Grotesk',sans-serif;letter-spacing:-.035em")}>Live guard</h1>

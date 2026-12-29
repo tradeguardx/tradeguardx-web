@@ -28,8 +28,8 @@ describe('trading hours', () => {
     expect(tradingHoursError({ tradeFrom: '09:00', tradeTo: '21:00', tradeDays: [] })).toMatch(/at least one day/);
     expect(tradingHoursError({ tradeFrom: '', tradeTo: '', tradeDays: [...WEEK, 'sat', 'sun'] })).toMatch(/untick/);
   });
-  it('closes trades and does not lock', () => {
-    expect(ruleOutcome('trading-hours')).toBe('close');
+  it('blocks new trades outside the hours (29 Dec 2026: it works as a lock)', () => {
+    expect(ruleOutcome('trading-hours')).toBe('hours');
   });
   it('reads as a sentence, and a day is ticked or unticked with one press', () => {
     const values = { tradeFrom: '09:00', tradeTo: '21:00', tradeDays: WEEK };

@@ -57,3 +57,78 @@ export function tradingHoursText(cfg = {}) {
   const hours = minutes(cfg.tradeFrom) != null && minutes(cfg.tradeTo) != null ? `${cfg.tradeFrom}–${cfg.tradeTo}` : 'all day';
   return `${hours}, ${daysText(cfg.tradeDays)}`;
 }
+
+/*
+ * Trading hours as a lock (29 Dec 2026): outside the hours the account is
+ * closed to new trades and the rule itself cannot be changed. The same
+ * reading as the engine and user-service (tradingHoursNow.ts). Times are in
+ * the ACCOUNT's timezone, the one the engine uses.
+ */
+const WEEK = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
+
+function hoursOf(cfg) {
+  if (!cfg) return null;
+  const start = minutes(cfg.tradeFrom);
+  const end = minutes(cfg.tradeTo);
+  const hours = start != null && end != null && start !== end;
+  const picked = new Set(daysOf(cfg.tradeDays).map((k) => WEEK.indexOf(k)));
+  const days = picked.size > 0 && picked.size < 7 ? picked : null;
+  if (!hours && !days) return null;
+  return { start: hours ? start : null, end: hours ? end : null, days: days ?? new Set([0, 1, 2, 3, 4, 5, 6]) };
+}
+
+function localDayAndMinutes(at, timezone) {
+  try {
+    const parts = new Intl.DateTimeFormat('en-US', { timeZone: timezone || 'UTC', weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(at);
+    const get = (t) => parts.find((p) => p.type === t)?.value ?? '';
+    const day = WEEK.indexOf(get('weekday').toLowerCase().slice(0, 3));
+    const mins = Number(get('hour')) * 60 + Number(get('minute'));
+    if (day < 0 || !Number.isFinite(mins)) throw new Error('unreadable');
+    return { day, mins };
+  } catch {
+    return { day: at.getUTCDay(), mins: at.getUTCHours() * 60 + at.getUTCMinutes() };
+  }
+}
+
+function openAt(p, day, mins) {
+  if (p.start == null || p.end == null) return p.days.has(day);
+  if (p.start < p.end) return p.days.has(day) && mins >= p.start && mins < p.end;
+  if (mins >= p.start) return p.days.has(day);
+  if (mins < p.end) return p.days.has((day + 6) % 7);
+  return false;
+}
+
+/** { set, open, nextOpen }: may a new trade be opened now, and if not, when next. */
+export function tradingHoursStatus(cfg, at, timezone) {
+  const p = hoursOf(cfg);
+  if (!p) return { set: false, open: true, nextOpen: null };
+  const { day, mins } = localDayAndMinutes(at, timezone);
+  if (openAt(p, day, mins)) return { set: true, open: true, nextOpen: null };
+  for (let k = 1; k <= 8 * 1440; k++) {
+    const m = mins + k;
+    if (openAt(p, (day + Math.floor(m / 1440)) % 7, m % 1440)) {
+      const next = new Date(at.getTime() + k * 60000);
+      next.setSeconds(0, 0);
+      return { set: true, open: false, nextOpen: next };
+    }
+  }
+  return { set: true, open: false, nextOpen: null };
+}
+
+/** A just-saved rule can still be corrected for this long (the server's grace). */
+const GRACE_MS = 15 * 60000;
+
+/**
+ * The account's trading hours right now, from its rules bundle: null when the
+ * rule is off or says nothing; otherwise { open, nextOpen, held }. `held` is
+ * true when the rule itself cannot be changed (closed, and not just saved).
+ */
+export function tradingHoursNow(bundle, nowMs, timezone) {
+  const inst = (bundle?.instances ?? []).find((i) => i?.templateSlug === 'trading-hours');
+  if (!inst || inst.enabled === false || !Number.isFinite(nowMs)) return null;
+  const st = tradingHoursStatus(inst.config, new Date(nowMs), timezone);
+  if (!st.set) return null;
+  const saved = inst.updatedAt ? Date.parse(inst.updatedAt) : NaN;
+  const fresh = Number.isFinite(saved) && nowMs - saved < GRACE_MS;
+  return { open: st.open, nextOpen: st.nextOpen, held: !st.open && !fresh };
+}
