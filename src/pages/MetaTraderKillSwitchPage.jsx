@@ -119,7 +119,7 @@ function Prices({ band }) {
         Or try it first: <b className="text-white">free for a day</b> on your first MetaTrader account, with everything on and no card.
       </p>
       <p className="mt-2 text-[13px] leading-relaxed text-slate-500">
-        Prices are per MetaTrader account, in {mtCurrency(band) === 'INR' ? 'rupees' : 'US dollars'}, and depend on your country.{mtCurrency(band) === 'INR' ? ' They include GST.' : ' Any sales tax or VAT your country charges is added at checkout.'} Every protection comes with every plan.
+        Prices are per MetaTrader account, in {mtCurrency(band) === 'INR' ? 'rupees' : 'US dollars'}, and depend on your country.{mtCurrency(band) === 'INR' ? ' Nothing is added at checkout.' : ' Any sales tax or VAT your country charges is added at checkout.'} Every protection comes with every plan.
       </p>
     </div>
   );

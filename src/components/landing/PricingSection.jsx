@@ -102,7 +102,7 @@ export default function PricingSection() {
                 <span className="font-mono text-[13px] text-slate-500">{plan.per}</span>
               </div>
               <p className="mt-1.5 font-mono text-[11px] leading-relaxed text-slate-500">{plan.sub}</p>
-              <p className="mt-1 font-mono text-[11px] text-slate-600">incl. 18% GST</p>
+              <p className="mt-1 font-mono text-[11px] text-slate-600">no extra charges</p>
 
               <Link
                 to="/pricing"

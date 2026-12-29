@@ -231,6 +231,10 @@ export default function BillingPage() {
      payment still takes a new card, on Razorpay itself. */
   const repay = state === 'failed';
   const unpaid = repay || (state === 'ended' && endedFrom === 'unpaid');
+  /* GST wording is only true of a plan Dodo is billing now: it is the seller on
+     those invoices. A new plan in India is sold by us through Razorpay, and
+     we do not charge GST (owner, 30 Dec 2026). */
+  const dodoGst = currency === 'INR' && !viaRazorpay && !unpaid && state !== 'ended';
   const intervalIds = useMemo(() => options.map((o) => o.id), [options]);
   const discount = useSubscribeDiscount({ enabled: buying || repay, intervals: intervalIds, token: accessToken });
   const payable = (o) => {
@@ -536,7 +540,7 @@ export default function BillingPage() {
     return (
       <div style={sxw('max-width:1120px;margin:0 auto')}>
         <h1 style={sxw("margin:0;font:600 28px/1.1 'Space Grotesk',sans-serif;letter-spacing:-.035em")}>Plan &amp; billing</h1>
-        <p style={sxw('margin:6px 0 0;font-size:13.5px;color:var(--ink-3)')}>Prices include 18% GST. Invoices are GST-compliant.</p>
+        <p style={sxw('margin:6px 0 0;font-size:13.5px;color:var(--ink-3)')}>No extra charges at checkout.</p>
         <section style={sxw(`margin-top:20px;${CARD}`)}>
           <p style={sxw('margin:0 0 14px;font-size:13.5px;line-height:1.55;color:var(--ink-2)')}>
             {`Your free trial has ended and no payment method is set up. Your guard stays on${guardUntil ? ` until ${guardUntil}` : ' for a short while'}. Subscribe to keep it on — your free trial is used, so the first charge is today.`}
@@ -631,7 +635,7 @@ export default function BillingPage() {
       <div style={sxw('display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap')}>
         <div>
           <h1 style={sxw("margin:0;font:600 28px/1.1 'Space Grotesk',sans-serif;letter-spacing:-.035em")}>Plan &amp; billing</h1>
-          <p style={sxw('margin:6px 0 0;font-size:13.5px;color:var(--ink-3)')}>Prices include 18% GST.{viaRazorpay ? '' : ' Invoices are GST-compliant.'}</p>
+          <p style={sxw('margin:6px 0 0;font-size:13.5px;color:var(--ink-3)')}>{dodoGst ? 'Prices include 18% GST. Invoices are GST-compliant.' : 'No extra charges at checkout.'}</p>
         </div>
       </div>
 
@@ -822,7 +826,7 @@ export default function BillingPage() {
         <section style={sxw(CARD)}>
           <div style={sxw('display:flex;align-items:center;justify-content:space-between;gap:10px')}>
             <h3 style={sxw(H3)}>Billing details</h3>
-            {!viaRazorpay && (
+            {!viaRazorpay && !unpaid && (
               <button type="button" disabled={busy === 'portal'} onClick={() => portal('portal')} style={sxw('min-height:34px;padding:6px 11px;border:0;border-radius:9px;background:var(--surface-3);color:var(--ink);font-size:12px;font-weight:700')}>
                 {busy === 'portal' ? '…' : 'Edit'}
               </button>
@@ -839,9 +843,9 @@ export default function BillingPage() {
               k="Plan"
               v={cur ? `Pro · ${cur.name}${state === 'cancelled' ? ` · ends ${nextDate ?? 'soon'}` : ''}` : '—'}
             />
-            {!viaRazorpay && <Detail k="Billing details & GSTIN" v="Managed in the billing portal" muted />}
+            {!viaRazorpay && !unpaid && <Detail k={dodoGst ? 'Billing details & GSTIN' : 'Billing details'} v="Managed in the billing portal" muted />}
           </div>
-          {!viaRazorpay && (
+          {dodoGst && (
             <p style={sxw('margin:10px 0 0;font-size:11.5px;line-height:1.5;color:var(--ink-faint)')}>
               Add a GSTIN to claim input tax credit on your invoices.
             </p>
@@ -1008,7 +1012,7 @@ export default function BillingPage() {
               </button>
             </div>
           )}
-          {cur && currency === 'INR' && !['comp', 'unknown'].includes(state) && (
+          {cur && dodoGst && !['comp', 'unknown'].includes(state) && (
             <p style={sxw('margin:10px 0 0;font-size:11.5px;color:var(--ink-faint)')}>
               {`A ${cur.name.toLowerCase()} invoice of ${inr(cur.price)} includes ₹${gstInside(cur.price).toFixed(2)} GST.`}
             </p>

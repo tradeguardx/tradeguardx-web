@@ -269,7 +269,7 @@ const TRUST_BADGES = [
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
       </svg>
     ),
-    label: ({ isInr }) => (isInr ? 'Incl. 18% GST' : 'Price includes tax'),
+    label: ({ isInr }) => (isInr ? 'No extra charges' : 'Price includes tax'),
   },
 ];
 
@@ -309,7 +309,7 @@ export default function PricingPage() {
   const currency = plans[0]?.currency ?? currencyForBand(bandSync());
   const money = (n) => formatMoney(n, currency);
   const isInr = currency === 'INR';
-  const taxNote = isInr ? 'incl. 18% GST' : 'incl. tax';
+  const taxNote = isInr ? 'no extra charges' : 'incl. tax';
   /* The free day (owner, 8 Dec 2026): 1 day, everything on, no card, one
      per person, started on setup's "Choose your plan" step. It replaced the
      paid Trial Plan, so there is no checkout for it here. */
@@ -855,7 +855,7 @@ export default function PricingPage() {
                               </p>
                             )}
                             <p className="text-[11px] mb-3 font-medium" style={{ color: '#5b6a80' }}>
-                              {isInr ? 'Incl. 18% GST' : 'Incl. tax'} · {billedLabel.toLowerCase()}
+                              {isInr ? 'No extra charges' : 'Incl. tax'} · {billedLabel.toLowerCase()}
                             </p>
 
                             {/* States plainly that nothing is required of the

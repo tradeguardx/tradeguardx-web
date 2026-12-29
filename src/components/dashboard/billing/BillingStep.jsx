@@ -1190,7 +1190,7 @@ export default function BillingStep({ onStarted, setupCta, stepsDone: stepsDoneI
                 {/* Three short reassurances, last thing in the panel. */}
                 {!setupCta && !isPass && charged && (
                   <ul data-trust-row="1" style={{ display: 'flex', flexWrap: 'wrap', gap: '6px 14px', margin: '14px 0 0', padding: '12px 0 0', listStyle: 'none', borderTop: '1px solid var(--line)', fontSize: 12, fontWeight: 600, color: 'var(--ink-2)' }}>
-                    {['Cancel any time', 'Secure checkout', isInr ? 'GST invoice' : null].filter(Boolean).map((t) => (
+                    {['Cancel any time', 'Secure checkout', isInr ? 'No extra charges' : null].filter(Boolean).map((t) => (
                       <li key={t} style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
                         <svg aria-hidden width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--mint)" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7" /></svg>
                         {t}

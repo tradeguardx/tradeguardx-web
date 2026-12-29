@@ -188,6 +188,8 @@ describe('Plan & billing, case by case', () => {
       show(life, { user, subscription: { ...PAST_DUE, externalSubscriptionId: 'sub_1' } });
       const [pay] = await screen.findAllByRole('button', { name: /^Pay ₹1,299/ });
       expect(screen.queryByRole('button', { name: 'Update' })).toBeNull();
+      expect(screen.queryByRole('button', { name: 'Edit' })).toBeNull();
+      expect(document.body.textContent).not.toMatch(/18% GST|GSTIN|includes ₹[\d.,]+ GST/);
       fireEvent.click(pay);
       await waitFor(() => expect(checkout).toHaveBeenCalledWith(expect.objectContaining({ planSlug: 'pro', interval: 'monthly' })));
       expect(updateSubscriptionPaymentMethod).not.toHaveBeenCalled();
