@@ -8,7 +8,7 @@ import { useSEO } from '../hooks/useSEO';
  * could never tell when the terms actually changed. Bump this by hand, only
  * when the text above it changes.
  */
-const LAST_UPDATED = 'December 15, 2026';
+const LAST_UPDATED = 'December 29, 2026';
 
 const sections = [
   {
@@ -61,7 +61,7 @@ const sections = [
   },
   {
     title: '7. Free Trial, Subscription and Payment',
-    content: 'You can try the Service with a free trial: full Pro access for 1 day (24 hours), with no card and nothing to pay, once per person. You start it yourself during setup, and it also covers your first MetaTrader account. When it ends, enforcement on your accounts stops and access to paid features ends until you choose a paid plan; your rules stay saved. A Pro subscription is charged in full when you start it, at the price displayed when you confirm, and you authorise a recurring mandate (AutoPay) for renewals. Paid plans renew for successive periods until cancelled; you can cancel at any time and retain access through the end of the current billing period. Free trials started before November 9, 2026 continue to their end date under the terms that applied when they began. The paid Trial Plan and the MetaTrader 3-day pass are no longer sold. A Trial Plan bought before December 8, 2026 is refunded in full if you ask within its 3 days, once per person; this never applied to the MetaTrader 3-day pass. Fees are otherwise non-refundable except as stated in our Refund Policy. We may change pricing with reasonable notice; continued use after a price change constitutes acceptance.',
+    content: 'You can try the Service with a free trial: full Pro access with no card and nothing to pay, once per person. It starts when you connect a crypto exchange or another account that uses an API key or sign-in, and runs for 3 days, or until the first daily reset after one of your rules first locks your account, whichever comes first; if that lock runs longer, the trial covers it until it ends. A lock you start yourself with the kill switch does not end the trial. On MetaTrader you start the trial yourself during setup, and it covers your first MetaTrader account for 1 day (24 hours). When it ends, enforcement on your accounts stops and access to paid features ends until you choose a paid plan; your rules stay saved. A Pro subscription is charged in full when you start it, at the price displayed when you confirm, and you authorise a recurring mandate (AutoPay) for renewals. Paid plans renew for successive periods until cancelled; you can cancel at any time and retain access through the end of the current billing period. Free trials started before November 9, 2026 continue to their end date under the terms that applied when they began. The paid Trial Plan and the MetaTrader 3-day pass are no longer sold. A Trial Plan bought before December 8, 2026 is refunded in full if you ask within its 3 days, once per person; this never applied to the MetaTrader 3-day pass. Fees are otherwise non-refundable except as stated in our Refund Policy. We may change pricing with reasonable notice; continued use after a price change constitutes acceptance.',
   },
   {
     title: '8. Referral Programme',

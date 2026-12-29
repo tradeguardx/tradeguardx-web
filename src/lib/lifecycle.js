@@ -257,7 +257,7 @@ export function lifecycleView(id, ctx = {}) {
             { label: ctx.freeTrial ? 'Start your free trial' : 'Choose a plan' },
           ],
           cta: ctx.freeTrial ? 'Start free trial' : 'Choose a plan',
-          note: ctx.freeTrial ? '24 hours, everything on · no card' : null,
+          note: ctx.freeTrial ? 'Up to 3 days, everything on · no card' : null,
           to: ONBOARDING,
         },
         ks: { enabled: false, tip: 'Starts with your plan' },

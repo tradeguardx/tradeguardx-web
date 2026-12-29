@@ -256,7 +256,7 @@ export default function RevengeReportPage() {
               reveal={reveal}
               onShare={() => setSharing(true)}
               cta={planOff
-                ? { label: 'Switch on the guard →', to: '/dashboard/account/billing', note: 'Free for a day if you haven’t had yours, then Pro · you set each limit on the Rules page', trial: true }
+                ? { label: 'Switch on the guard →', to: '/dashboard/account/billing', note: 'Free for up to 3 days if you haven’t had yours, then Pro · you set each limit on the Rules page', trial: true }
                 : { label: 'Set up these rules →', to: '/dashboard/rules' }}
             />
           </div>

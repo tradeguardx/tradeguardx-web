@@ -37,7 +37,7 @@ export const faqs = [
   },
   {
     q: 'Is there a free plan?',
-    a: 'No — there is one plan, Pro, with everything included, priced for your country. To try it first, start the free day in setup: everything Pro has for 24 hours, no card, nothing to pay, one per person. When it ends, protection switches off until you choose a plan, and your rules stay saved.',
+    a: 'No — there is one plan, Pro, with everything included, priced for your country. To try it first, there is a free trial with everything Pro has: no card, nothing to pay, one per person. It starts when you connect your exchange and runs for 3 days, or until the morning after a rule first locks your account, whichever comes first. On MetaTrader it is 1 day. When it ends, protection switches off until you choose a plan, and your rules stay saved.',
   },
   {
     q: 'Is TradeGuardX the same as TradeGuard?',

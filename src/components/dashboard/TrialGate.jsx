@@ -117,7 +117,7 @@ export function UpgradeWall() {
         <h2 className="mt-5 font-display text-2xl font-bold" style={{ color: 'var(--dash-text-primary)' }}>Switch your guard on</h2>
         <p className="mt-3 text-sm leading-relaxed" style={{ color: 'var(--dash-text-secondary)' }}>
           {user?.freeTrialAvailable
-            ? 'Start your free trial: everything on for a day, no card, nothing to pay. Or choose Pro.'
+            ? 'Start your free trial: everything on, no card, nothing to pay. Or choose Pro.'
             : 'Choose a plan to switch your guard on. Your rules are saved.'}
         </p>
         <div className="mt-6 flex flex-wrap items-center justify-center gap-3">

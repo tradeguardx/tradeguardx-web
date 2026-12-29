@@ -33,7 +33,7 @@ const DEFAULT_CTA = {
   eyebrow: 'Stop relying on willpower',
   heading: 'Set your daily loss limit once. Let the engine hold the line.',
   body: 'Orders cancelled, positions closed and the account locked until your reset, on Delta Exchange, CoinDCX and Shark Exchange.',
-  primary: { to: '/signup', label: 'Get a 3-day pass' },
+  primary: { to: '/signup', label: 'Start free trial' },
   secondary: { to: '/crypto-kill-switch', label: 'How the kill switch works' },
 };
 

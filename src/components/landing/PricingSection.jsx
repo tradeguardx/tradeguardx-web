@@ -142,7 +142,7 @@ export default function PricingSection() {
           </Link>
           <p className="mt-2 text-[13px] text-slate-500">or start Pro above</p>
           <p className="mt-5 text-sm leading-relaxed text-slate-400">
-            The free day is everything Pro has for 24 hours. No card, nothing to pay, one per
+            The free trial is everything Pro has for up to 3 days. No card, nothing to pay, one per
             person. When it ends, protection switches off until you choose a plan; your rules stay
             saved. Pro is charged in full on day one, with AutoPay, and is non-refundable.{' '}
             <Link to="/pricing" className="text-[#00755f] hover:underline">See full plan comparison →</Link>

@@ -46,7 +46,7 @@ const PLAN_THEME = {
     badgeBg: 'rgba(10,17,32,0.05)',
     badgeBorder: 'rgba(10,17,32,0.12)',
     badgeText: '#47566c',
-    tagline: 'Start with a free day, then choose a plan.',
+    tagline: 'Start with the free trial, then choose a plan.',
     ctaBg: '#ffffff',
     ctaBorder: 'rgba(10,17,32,0.17)',
     ctaText: '#0a1120',
@@ -253,7 +253,7 @@ const TRUST_BADGES = [
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
       </svg>
     ),
-    label: '1 day free · no card',
+    label: 'Up to 3 days free · no card',
   },
   {
     icon: (
@@ -623,8 +623,8 @@ export default function PricingPage() {
             {isMt
               ? 'For MetaTrader 4 and 5, at any broker. Each MT account has its own plan, separate from the crypto plan, because each one runs its own secure terminal in the cloud. Every rule and the manual kill switch come with every plan. Prices are in US dollars.'
               : isInr
-              ? 'Everything is included: the kill switch, every rule, every exchange we support, unlimited accounts and the tax centre. Not sure yet? Try it all free for a day. No card.'
-              : 'Everything is included: the kill switch, every rule, every exchange we support and unlimited accounts. Not sure yet? Try it all free for a day. No card. Prices are in US dollars, tax included.'}
+              ? 'Everything is included: the kill switch, every rule, every exchange we support, unlimited accounts and the tax centre. Not sure yet? Try it all free for up to 3 days. No card.'
+              : 'Everything is included: the kill switch, every rule, every exchange we support and unlimited accounts. Not sure yet? Try it all free for up to 3 days. No card. Prices are in US dollars, tax included.'}
           </p>
 
 
@@ -1015,10 +1015,10 @@ export default function PricingPage() {
             <div className="flex-1 min-w-0">
               <p className="text-[11px] font-bold tracking-[0.18em] uppercase" style={{ color: '#00755f' }}>Free trial</p>
               <p className="mt-1.5 font-display text-xl font-bold text-white tracking-tight">
-                1 day of everything, free
+                Up to 3 days of everything, free
               </p>
               <p className="mt-1 text-[13px] leading-relaxed" style={{ color: '#47566c' }}>
-                No card, nothing to pay, one per person. You start it in setup. When it ends, protection switches off until you choose a plan — your rules stay saved.
+                No card, nothing to pay, one per person. It starts when you connect and runs for 3 days, or until the morning after your first lock, whichever comes first. MetaTrader: 1 day. When it ends, protection switches off until you choose a plan — your rules stay saved.
               </p>
             </div>
             <Link
@@ -1033,7 +1033,7 @@ export default function PricingPage() {
 
         {!isMt && plans.length > 0 && (
           <p className="mx-auto mb-12 mt-8 max-w-xl text-center text-[12.5px] leading-relaxed" style={{ color: '#5b6a80' }}>
-            Not sure? Try everything free for a day first. Pro payments are final.{' '}
+            Not sure? Try everything free first. Pro payments are final.{' '}
             <Link to="/refund" className="underline underline-offset-2 hover:text-slate-300">Refund policy</Link>
           </p>
         )}
@@ -1071,7 +1071,7 @@ export default function PricingPage() {
               <p className="text-base mb-10 max-w-md mx-auto" style={{ color: '#5b6a80' }}>
                 {session?.access_token && !subscriptionLoading && isPaidPlan(user?.billingPlan)
                   ? 'You are on a paid plan. Manage billing anytime from your account.'
-                  : 'Try everything free for a day. No card, nothing to pay.'}
+                  : 'Try everything free for up to 3 days. No card, nothing to pay.'}
               </p>
               <motion.div
                 className="inline-block"

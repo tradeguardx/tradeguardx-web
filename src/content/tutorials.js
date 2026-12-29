@@ -217,7 +217,7 @@ export const LESSONS = [
     guide: '/exchanges/metatrader/connect',
     steps: [
       'In TradeGuardX, open Accounts → Add trading account → MetaTrader, and name the account.',
-      'Choose a plan for this MetaTrader account: the 3-day pass or monthly, quarterly or yearly.',
+      'Choose a plan for this MetaTrader account: the free trial (1 day, no card) or monthly, quarterly or yearly.',
       'Pick MT5 or MT4 and start typing your broker’s name, then choose its server from the list.',
       'Press Connect with MetaTrader and log in on the secure page with your account number and trading password. The first connection can take a few minutes.',
       STEP_RULES,

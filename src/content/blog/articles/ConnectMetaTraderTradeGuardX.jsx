@@ -154,8 +154,7 @@ export default function ConnectMetaTraderTradeGuardX() {
       </P>
       <Figure src={IMG.name} height={899} alt="The “Name the account” step, with the display name field and the daily reset time" />
       <P>
-        Then pick a plan for this account: monthly, quarterly, yearly, or a one-time 3-day pass that starts when the
-        account connects. Each plan covers one MetaTrader account.
+        Then pick a plan for this account: monthly, quarterly or yearly. Each plan covers one MetaTrader account.
       </P>
       <Figure
         src={IMG.plan}

@@ -45,7 +45,7 @@ export default function StickyTrialBar() {
 
   return (
     <div className="trial-bar md:hidden" data-show={show ? '1' : '0'} aria-hidden={!show}>
-      {!user && <p className="trial-bar-note">1 day free. No card.</p>}
+      {!user && <p className="trial-bar-note">Up to 3 days free. No card.</p>}
       <Link
         to={user ? '/dashboard' : '/signup'}
         className="trial-bar-btn"

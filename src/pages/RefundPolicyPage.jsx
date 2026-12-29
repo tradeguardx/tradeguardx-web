@@ -8,16 +8,16 @@ import { useSEO } from '../hooks/useSEO';
  * could never tell when the terms actually changed. Bump this by hand, only
  * when the text above it changes.
  */
-const LAST_UPDATED = 'December 8, 2026';
+const LAST_UPDATED = 'December 29, 2026';
 
 const sections = [
   {
     title: '1. Overview',
-    content: 'TradeGuardX offers a paid Pro subscription, billed monthly, quarterly or yearly, and MetaTrader plans per account. To try it first there is a free trial: everything on for 1 day (24 hours), with no card and nothing to pay, one per person. Every payment is final (section 3).',
+    content: 'TradeGuardX offers a paid Pro subscription, billed monthly, quarterly or yearly, and MetaTrader plans per account. To try it first there is a free trial: everything on for up to 3 days (1 day on MetaTrader), with no card and nothing to pay, one per person. Every payment is final (section 3).',
   },
   {
     title: '2. Free Trial',
-    content: 'You start the free trial yourself on the "Choose your plan" step of setup. It also covers your first MetaTrader account. Nothing is charged, so there is nothing to refund or cancel: when the day ends, protection switches off and the dashboard locks until you choose a paid plan. Your rules stay saved.',
+    content: 'The free trial starts when you connect a crypto exchange or another account that uses an API key or sign-in. It runs for 3 days, or until the first daily reset after one of your rules first locks your account, whichever comes first. On MetaTrader you start it yourself on the "Choose your plan" step of setup, and it covers your first MetaTrader account for 1 day (24 hours). Nothing is charged, so there is nothing to refund or cancel: when the trial ends, protection switches off and the dashboard locks until you choose a paid plan. Your rules stay saved.',
     note: 'The paid Trial Plan and the MetaTrader 3-day pass are no longer sold. A Trial Plan bought before December 8, 2026 can still be refunded in full if you email support@tradeguardx.com with the subject line "Trial refund" within its 3 days, once per person. This never covered the MetaTrader 3-day pass.',
   },
   {
@@ -65,7 +65,7 @@ const sections = [
 export default function RefundPolicyPage() {
   useSEO({
     title: 'Refund Policy',
-    description: 'Try TradeGuardX free for a day, with no card. Payments for Pro and MetaTrader plans are final. How cancelling works, and billing errors.',
+    description: 'Try TradeGuardX free for up to 3 days, with no card. Payments for Pro and MetaTrader plans are final. How cancelling works, and billing errors.',
     url: 'https://tradeguardx.com/refund',
   });
 

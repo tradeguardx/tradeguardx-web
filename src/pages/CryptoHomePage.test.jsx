@@ -85,6 +85,8 @@ describe('homepage variants', () => {
     const { container } = renderPage();
     expect(container.querySelector('.hero-ctas a.btn-primary').textContent).toMatch(/Start free trial/);
     expect(container.querySelector('#get-started').textContent).toMatch(/Start free trial/);
+    expect(container.querySelector('.hero-price').textContent).toMatch(/Up to 3 days free, no card/);
+    expect(container.textContent).not.toMatch(/1 day free|free for a day/i);
     expect(container.textContent).not.toMatch(/Trial Plan|₹199|full refund|3-day pass/i);
   });
 

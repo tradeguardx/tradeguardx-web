@@ -20,7 +20,7 @@ import { MT_SCREENS as MT } from '../content/mtScreens';
 const EXNESS_STEPS = [
   {
     title: 'Create your TradeGuardX account',
-    body: 'Sign up at tradeguardx.com/signup with email or Google. In setup you choose a plan: a free day (everything on, no card, one per person) or Pro.',
+    body: 'Sign up at tradeguardx.com/signup with email or Google. Your free trial starts when you connect: up to 3 days, everything on, no card, one per person.',
   },
   {
     title: 'Start adding your Exness account',
@@ -60,7 +60,7 @@ const EXNESS_STEPS = [
 const SHARK_STEPS = [
   {
     title: 'Create your TradeGuardX account',
-    body: 'Sign up at tradeguardx.com/signup with email or Google. In setup you choose a plan: a free day (everything on, no card, one per person) or Pro.',
+    body: 'Sign up at tradeguardx.com/signup with email or Google. Your free trial starts when you connect: up to 3 days, everything on, no card, one per person.',
   },
   {
     title: 'Start adding your Shark account',
@@ -107,7 +107,7 @@ const SHARK_STEPS = [
 const DELTA_STEPS = [
   {
     title: 'Create your TradeGuardX account',
-    body: 'Sign up at tradeguardx.com/signup with email or Google. In setup you choose a plan: a free day (everything on, no card, one per person) or Pro.',
+    body: 'Sign up at tradeguardx.com/signup with email or Google. Your free trial starts when you connect: up to 3 days, everything on, no card, one per person.',
   },
   {
     title: 'Start adding your Delta account',
@@ -165,7 +165,7 @@ const DELTA_STEPS = [
 const COINDCX_STEPS = [
   {
     title: 'Create your TradeGuardX account',
-    body: 'Sign up at tradeguardx.com/signup with email or Google. In setup you choose a plan: a free day (everything on, no card, one per person) or Pro.',
+    body: 'Sign up at tradeguardx.com/signup with email or Google. Your free trial starts when you connect: up to 3 days, everything on, no card, one per person.',
   },
   {
     title: 'Start adding your CoinDCX account',
