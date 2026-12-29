@@ -38,14 +38,17 @@ function unwrap(payload) {
  * prefer `updateSubscriptionPaymentMethod` which lands the user directly on
  * a checkout-style page to enter a new card.
  */
-export async function openBillingPortal({ accessToken }, options = {}) {
+/** `tradingAccountId` on the calls below: that MetaTrader account's own plan, not Pro. */
+const forAccount = (tradingAccountId) => (tradingAccountId ? { tradingAccountId } : {});
+
+export async function openBillingPortal({ accessToken, tradingAccountId }, options = {}) {
   if (!accessToken) {
     throw new Error('Missing access token for billing portal');
   }
   const baseUrl = options.baseUrl ?? resolvePaymentsApiBaseUrl();
   return unwrap(await apiPost(
     '/billing-portal/session',
-    null,
+    tradingAccountId ? { tradingAccountId } : null,
     {
       ...options,
       baseUrl,
@@ -62,14 +65,14 @@ export async function openBillingPortal({ accessToken }, options = {}) {
  * Use this for past_due / on_hold recovery — Dodo retries the failed charge
  * once the new card is entered. Returns `{ data: { paymentUpdateUrl } }`.
  */
-export async function updateSubscriptionPaymentMethod({ accessToken }, options = {}) {
+export async function updateSubscriptionPaymentMethod({ accessToken, tradingAccountId }, options = {}) {
   if (!accessToken) {
     throw new Error('Missing access token for payment method update');
   }
   const baseUrl = options.baseUrl ?? resolvePaymentsApiBaseUrl();
   return unwrap(await apiPost(
     '/subscriptions/update-payment-method',
-    returnOriginField(),
+    { ...returnOriginField(), ...forAccount(tradingAccountId) },
     {
       ...options,
       baseUrl,
@@ -166,8 +169,8 @@ const authed = (accessToken, options) => {
  *   pending:{interval:string,effectiveAt:string}|null,checkoutUrl?:string}>}
  *   `checkoutUrl`: AutoPay has to be approved again first (Razorpay). Open it.
  */
-export async function changeSubscriptionPlan({ accessToken, interval }, options = {}) {
-  return unwrap(await apiPost('/subscriptions/change-plan', { interval, ...returnOriginField() }, authed(accessToken, options)));
+export async function changeSubscriptionPlan({ accessToken, interval, tradingAccountId }, options = {}) {
+  return unwrap(await apiPost('/subscriptions/change-plan', { interval, ...returnOriginField(), ...forAccount(tradingAccountId) }, authed(accessToken, options)));
 }
 
 /** Undo a change that is waiting for the next renewal. */
@@ -198,8 +201,8 @@ export async function fetchPendingPlanChange({ accessToken }, options = {}) {
  *
  * @returns {Promise<{canceled:true,alreadyCanceled:boolean}>}
  */
-export async function cancelSubscription({ accessToken }, options = {}) {
-  return unwrap(await apiPost('/subscriptions/cancel', null, authed(accessToken, options)));
+export async function cancelSubscription({ accessToken, tradingAccountId }, options = {}) {
+  return unwrap(await apiPost('/subscriptions/cancel', tradingAccountId ? { tradingAccountId } : null, authed(accessToken, options)));
 }
 
 /**
@@ -218,10 +221,10 @@ export async function cancelSubscription({ accessToken }, options = {}) {
  *
  * @returns {Promise<{resumed:boolean,interval:string|null,planChanged?:boolean,checkoutUrl?:string}>}
  */
-export async function resumeSubscription({ accessToken, interval }, options = {}) {
+export async function resumeSubscription({ accessToken, interval, tradingAccountId }, options = {}) {
   return unwrap(await apiPost(
     '/subscriptions/resume',
-    { ...(interval ? { interval } : {}), ...returnOriginField() },
+    { ...(interval ? { interval } : {}), ...returnOriginField(), ...forAccount(tradingAccountId) },
     authed(accessToken, options),
   ));
 }
@@ -243,8 +246,8 @@ export async function fetchTrialEligibility({ accessToken }, options = {}) {
 }
 
 /** Paid invoices, newest first; null when Dodo bills them (its portal has them). */
-export async function fetchInvoices({ accessToken }, options = {}) {
-  return unwrap(await apiGet('/billing/invoices', authed(accessToken, options)));
+export async function fetchInvoices({ accessToken, tradingAccountId }, options = {}) {
+  return unwrap(await apiGet(`/billing/invoices${tradingAccountId ? `?tradingAccountId=${encodeURIComponent(tradingAccountId)}` : ''}`, authed(accessToken, options)));
 }
 
 /* The payment page (/checkout/pay). The signed link is the permission, so no

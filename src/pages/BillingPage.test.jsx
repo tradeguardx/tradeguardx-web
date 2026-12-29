@@ -49,7 +49,7 @@ vi.mock('../components/dashboard/billing/BillingStep', () => ({
 }));
 
 import BillingPage from './BillingPage';
-import { changeSubscriptionPlan, resumeSubscription } from '../api/paymentsApi';
+import { cancelSubscription, changeSubscriptionPlan, resumeSubscription } from '../api/paymentsApi';
 
 const sub = (s) => ({ subscription: { status: 'active', source: 'payment', billingInterval: 'monthly', createdAt: '2026-10-08T00:00:00Z', ...s } });
 const show = (lifeId, { user = {}, subscription = {}, ctx = {} } = {}) => {
@@ -59,7 +59,7 @@ const show = (lifeId, { user = {}, subscription = {}, ctx = {} } = {}) => {
   render(<MemoryRouter><BillingPage /></MemoryRouter>);
 };
 
-beforeEach(() => { checkout.mockClear(); validate.mockReset(); siteOffer.value = null; accts.list = [{ id: 'a' }]; accts.selected = null; });
+beforeEach(() => { checkout.mockClear(); invoices.mockClear(); resumeSubscription.mockClear(); validate.mockReset(); siteOffer.value = null; accts.list = [{ id: 'a' }]; accts.selected = null; });
 
 describe('Plan & billing with a MetaTrader account (30 Nov 2026)', () => {
   const davis = { id: 'd', name: 'Davis', propFirmSlug: 'exness' };
@@ -105,6 +105,41 @@ describe('Plan & billing with a MetaTrader account (30 Nov 2026)', () => {
     expect(screen.getByText('Download last invoice')).toBeTruthy();
     expect(screen.getByText('Your plan')).toBeTruthy();
     expect(screen.getByText('Ask to switch to Yearly')).toBeTruthy();
+  });
+
+  it('billed by Razorpay: cancel, resume and switch are on the page, for that account only', async () => {
+    const seat = { state: 'active', periodEnd: '2026-12-28T00:00:00Z', interval: 'monthly', band: 'in', cancelAtPeriodEnd: false };
+    accts.list = [meta5];
+    accts.selected = { ...meta5, mtSeat: seat };
+    cancelSubscription.mockResolvedValueOnce({ canceled: true });
+    show('p', { user: { access: 'active' } });
+    fireEvent.click(await screen.findByText('Cancel plan'));
+    expect(cancelSubscription).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByText('Yes, cancel'));
+    await waitFor(() => expect(cancelSubscription).toHaveBeenCalledWith({ accessToken: 't', tradingAccountId: 'm' }));
+    expect(await screen.findByText(/^Cancelled\. Protected until/)).toBeTruthy();
+    expect(screen.getByText('Ask to switch to Yearly')).toBeTruthy();
+    expect(document.body.textContent).not.toMatch(/billing portal/);
+    fireEvent.click(screen.getByText('Switch to Quarterly'));
+    await waitFor(() => expect(changeSubscriptionPlan).toHaveBeenCalledWith({ accessToken: 't', interval: 'quarterly', tradingAccountId: 'm' }));
+  });
+
+  it('billed by Razorpay and cancelled: resumes here', async () => {
+    accts.list = [meta5];
+    accts.selected = { ...meta5, mtSeat: { state: 'ending', periodEnd: '2026-12-28T00:00:00Z', interval: 'monthly', band: 'in', cancelAtPeriodEnd: true } };
+    show('p', { user: { access: 'active' } });
+    fireEvent.click(await screen.findByText('Resume plan'));
+    await waitFor(() => expect(resumeSubscription).toHaveBeenCalledWith({ accessToken: 't', tradingAccountId: 'm' }));
+  });
+
+  it('billed by Dodo: still its portal, no cancel button of ours', async () => {
+    invoices.mockResolvedValueOnce({ invoices: null });
+    accts.list = [meta5];
+    accts.selected = { ...meta5, mtSeat: { state: 'ending', periodEnd: '2026-12-28T00:00:00Z', interval: 'monthly', band: 'b', cancelAtPeriodEnd: true } };
+    show('p', { user: { access: 'active' } });
+    expect(await screen.findByText('Resume in billing portal')).toBeTruthy();
+    await waitFor(() => expect(invoices).toHaveBeenCalledWith({ accessToken: 't', tradingAccountId: 'm' }));
+    expect(screen.queryByText('Resume plan')).toBeNull();
   });
 
   it('crypto/Exness account selected: Pro as before, MetaTrader plans listed, Pro counts only its own accounts', async () => {

@@ -66,7 +66,7 @@ export default function CheckoutPayPage() {
         subscription_id: deal.subscriptionId,
         ...(deal.mode === 'card' ? { subscription_card_change: true } : {}),
         name: 'TradeGuardX',
-        description: `Pro · ${NAME[deal.interval]}`,
+        description: `${deal.plan === 'mt' ? 'MetaTrader' : 'Pro'} · ${NAME[deal.interval]}`,
         ...(deal.email ? { prefill: { email: deal.email } } : {}),
         theme: { color: '#00755F' },
         handler: confirm,
@@ -98,13 +98,13 @@ export default function CheckoutPayPage() {
 
         {deal && step !== 'confirming' && step !== 'closed' && (
           <>
-            <h1 className="mt-3 text-2xl font-semibold tracking-tight">Pro · {NAME[deal.interval]}</h1>
+            <h1 className="mt-3 text-2xl font-semibold tracking-tight">{deal.plan === 'mt' ? 'MetaTrader' : 'Pro'} · {NAME[deal.interval]}</h1>
             <p className="mt-2 text-[15px] leading-relaxed text-slate-400">
               {deal.mode === 'card'
                 ? `Your last payment of ${price} did not go through. Pay with a new card to switch your guard back on.`
                 : deal.firstChargeAt
                   ? `Approve AutoPay now. The first ${price} is taken on ${dateOf(deal.firstChargeAt)}, then ${EVERY[deal.interval]}.`
-                  : `${price} today, then ${EVERY[deal.interval]}. GST included. Cancel any time.`}
+                  : `${price} today, then ${EVERY[deal.interval]}. Cancel any time.`}
             </p>
             {deal.firstChargeAt && (
               <p className="mt-2 text-sm text-slate-500">Your bank may take a small amount to check the payment method. It is refunded.</p>
