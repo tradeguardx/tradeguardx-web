@@ -6,6 +6,8 @@ import { LandingMoneyProvider, useLandingMoney } from '../context/LandingMoneyCo
 import TradingInAction from '../components/landing/TradingInAction';
 import MtSetupVideoSection from '../components/landing/MtSetupVideoSection';
 import HeroLiveDemo from '../components/landing/HeroLiveDemo';
+import ReviewsShowcase, { HeroRating } from '../components/landing/ReviewsShowcase';
+import { usePublicReviews } from '../hooks/usePublicReviews';
 import StickyTrialBar from '../components/landing/StickyTrialBar';
 import { LandingDivider, RawHtml } from '../landing/LandingParts';
 import { useLandingAnimations } from '../landing/useLandingAnimations';
@@ -128,6 +130,8 @@ function CryptoHomeBody({ variant }) {
   const bRef = useRef(null);
   const bTailRef = useRef(null);
   const [heroDemoNode, setHeroDemoNode] = useState(null);
+  const [heroRatingNode, setHeroRatingNode] = useState(null);
+  const reviews = usePublicReviews();
   const { user } = useAuth();
 
   useSEO({
@@ -177,6 +181,8 @@ function CryptoHomeBody({ variant }) {
       // the raw HTML) detaches the placeholder, and a portal into a detached
       // node renders nothing — the demo silently disappears until reload.
       setHeroDemoNode((prev) => (prev && prev.isConnected && prev === next ? prev : next));
+      const rating = root.querySelector('#tgx-hero-rating') ?? null;
+      setHeroRatingNode((prev) => (prev && prev.isConnected && prev === rating ? prev : rating));
     };
 
     acquire();
@@ -253,6 +259,7 @@ function CryptoHomeBody({ variant }) {
   return (
     <>
       {heroDemoNode && createPortal(<HeroLiveDemo />, heroDemoNode)}
+      {heroRatingNode && createPortal(<HeroRating stats={reviews?.stats} />, heroRatingNode)}
       {heroVideoOpen && <VideoLightbox video={ownVideoFor('delta')} onClose={() => setHeroVideoOpen(false)} />}
       {/* Flat background: base colour and depth glows, no stars. */}
       <div className="landing-bg" aria-hidden />
@@ -262,6 +269,8 @@ function CryptoHomeBody({ variant }) {
           The reels are Indian crypto sessions, so visitors outside India get
           the MT5 setup video in their place (owner, 30 Nov 2026). */}
       {region === 'in' ? <TradingInAction /> : <MtSetupVideoSection />}
+      {/* Reviews: straight after the video (30 Dec 2026); they sat near the end of the page, where few people got to. */}
+      <ReviewsShowcase live={reviews} />
       {/* A day in the life. */}
       <RawHtml className="tgx-home" innerRef={a2Ref} html={BODIES[variant].aDayInLife} region={region} variant={variant} />
       {brokersNode && createPortal(<MtBrokerShowcase region={variant === 'india' ? 'in' : region} />, brokersNode)}

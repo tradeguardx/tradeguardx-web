@@ -1,0 +1,70 @@
+/* The homepage reviews (30 Dec 2026). One deep-green panel on a white page, read
+   straight down the middle: rating, one big quote, three white cards, button. */
+.rs { padding: 72px 24px; scroll-margin-top: 40px; }
+.rs-wrap {
+  max-width: 1160px; margin: 0 auto; padding: 60px 52px 52px; border-radius: 32px; text-align: center;
+  background: radial-gradient(760px 420px at 50% -8%, #0d7a63 0%, transparent 70%), #053b30; color: #fff;
+}
+.rs-wrap h2 { margin: 0; font-size: 17px; line-height: 1.4; font-weight: 600; letter-spacing: 0; color: #c4ebdf; }
+.rs-score { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 6px 16px; min-height: 64px; margin-top: 8px; font-size: 17px; color: #c4ebdf; }
+.rs-score b { font-size: 60px; line-height: 64px; font-weight: 800; letter-spacing: -.045em; color: #fff; }
+
+.rs-stars { display: inline-flex; gap: 3px; color: rgba(255, 255, 255, .22); }
+.rs-stars .on { color: #ffc43d; }
+.rs-stars svg { display: block; width: 32px; height: 32px; }
+
+.rs-lead, .rs-card { margin: 0; }
+.rs-lead blockquote { max-width: 900px; margin: 34px auto 0; font-size: 42px; line-height: 1.32; font-weight: 700; letter-spacing: -.025em; text-wrap: balance; }
+.rs-lead mark { color: #053b30; background: #ffd66b; border-radius: 8px; padding: .02em .16em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.rs-by { display: flex; align-items: center; gap: 12px; text-align: left; font-size: 13.5px; line-height: 1.4; }
+.rs-by > :first-child { flex: none; background: #fff; border-radius: 11px; box-shadow: 0 0 0 1px #e2e8ee; }
+.rs-by b { display: block; font-size: 15.5px; }
+.rs-lead .rs-by { justify-content: center; margin-top: 26px; color: #c4ebdf; }
+.rs-lead .rs-by b { color: #fff; }
+
+.rs-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 48px; }
+.rs-card { display: flex; flex-direction: column; padding: 26px; border-radius: 20px; background: #fff; color: #0a1120; text-align: left; }
+.rs-card blockquote { flex: 1; margin: 0; font-size: 17px; line-height: 1.6; text-wrap: pretty; }
+.rs-card mark { background: none; color: #00755f; font-weight: 700; }
+.rs-card .rs-by { margin-top: 22px; color: #56637a; }
+.rs-card .rs-by b { color: #0a1120; }
+
+.rs-all { display: inline-flex; align-items: center; min-height: 48px; margin-top: 32px; padding: 0 22px; border-radius: 12px; border: 1.5px solid rgba(255, 255, 255, .45); color: #fff; font-size: 15px; font-weight: 700; }
+.rs-all:hover { background: rgba(255, 255, 255, .1); }
+
+/* Under the hero buttons. */
+.rs-hero { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 9px; min-height: 44px; margin-top: 12px; font-size: 15px; color: #475569; text-decoration: none; }
+.rs-hero b { font-size: 17px; color: #0a1120; }
+.rs-hero .rs-stars { gap: 1px; color: #dbe1e8; }
+.rs-hero .rs-stars .on { color: #f5a90b; }
+.rs-hero .rs-stars svg { width: 21px; height: 21px; }
+.rs-hero-go { font-weight: 700; color: #00755f; text-decoration: underline; text-underline-offset: 3px; }
+
+@media (max-width: 860px) {
+  /* The phone hero column is display:contents with an order per piece: sit under the price line (4), above the demo (5). */
+  .tgx-home .hero-grid #tgx-hero-rating { order: 4; margin: -22px 0 26px; }
+  .rs-hero { justify-content: center; margin-top: 0; gap: 2px 7px; font-size: 14px; }
+  .rs-hero .rs-stars svg { width: 18px; height: 18px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .rs-hero .on { animation: rs-pop .42s cubic-bezier(.2, 1.5, .4, 1) backwards; animation-delay: calc(var(--i) * 80ms); }
+  @keyframes rs-pop { from { transform: scale(0); opacity: 0; } }
+}
+@media (max-width: 960px) {
+  .rs-lead blockquote { font-size: 34px; }
+  .rs-row { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+  .rs { padding: 40px 12px; }
+  .rs-wrap { padding: 34px 20px 28px; border-radius: 26px; }
+  .rs-score { gap: 4px 12px; }
+  .rs-score b { font-size: 50px; line-height: 56px; }
+  .rs-score .rs-stars svg { width: 27px; height: 27px; }
+  .rs-score > span:last-child { flex-basis: 100%; font-size: 15px; }
+  .rs-lead blockquote { margin-top: 24px; font-size: 27px; }
+  /* One swipeable row, not three stacked screens. */
+  .rs-row { display: flex; gap: 12px; margin: 32px -20px 0; padding-inline: 20px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: 20px; scrollbar-width: none; }
+  .rs-row::-webkit-scrollbar { display: none; }
+  .rs-card { flex: 0 0 84%; scroll-snap-align: start; padding: 20px; }
+  .rs-all { width: 100%; justify-content: center; margin-top: 24px; }
+}
