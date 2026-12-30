@@ -69,7 +69,8 @@ async function venueGuideRanges(slug) {
 async function helpRanges(slug) {
   const f = 'src/lib/exchangeDocs.js';
   const src = await lines(f);
-  const own = block(src, new RegExp(`^    slug: '${slug}',`), /^    slug: '|^\];/);
+  // Some articles are written JSON-style: "slug": "troubleshooting".
+  const own = block(src, new RegExp(`^    "?slug"?: ['"]${slug}['"],`), /^    "?slug"?: ['"]|^\];/);
   return own ? [[f, own]] : [];
 }
 

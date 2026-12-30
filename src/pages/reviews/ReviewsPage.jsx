@@ -95,7 +95,7 @@ export default function ReviewsPage() {
               </>
             ) : null}
           </div>
-          <p>From traders who connected a real Delta Exchange, CoinDCX, Shark, Exness or MetaTrader account. Published as written, good or bad.</p>
+          <p>From traders who connected a real account. Published as they wrote them, good or bad.</p>
           {mixed && (
             <div className="rvp-bars">
               {[5, 4, 3, 2, 1].map((n, i) => {
