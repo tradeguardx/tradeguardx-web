@@ -1,14 +1,10 @@
 import { forwardRef, useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { trackCtaClick } from '../../lib/analytics';
-import { DAYS } from '../../content/thirtyDays';
 
 /**
- * "Trading in Action" — a horizontally-scrollable shelf of the same YouTube
- * Shorts already wired for /30-days (single source of truth: src/content/
- * thirtyDays.js, so a new day added there shows up here automatically). The
- * point of the section is proof, not a demo reel — these are real sessions on
- * the founder's own Delta account.
+ * "Trading in Action" — a horizontally-scrollable shelf of our YouTube
+ * Shorts, listed by hand in CLIPS below.
  *
  * Deliberately a native horizontal scroll-snap row (touch/trackpad/arrow-key
  * scrollable) rather than a JS-driven carousel or scroll-jacked pinned
@@ -16,19 +12,11 @@ import { DAYS } from '../../content/thirtyDays';
  * vertical scroll the way a hijacked scroll section can.
  */
 
-// All days with a video, oldest first — not a fixed count. Add a day to
-// thirtyDays.js and it shows up here automatically, no second place to update.
-/*
- * The row, in the owner's order (26 Dec 2026): Umpire, Rohan, Day 3, Odysseus.
- * Day 3 comes from the 30-day log (thirtyDays.js, unchanged); the other three
- * are not trading days, so they carry a title and no P&L.
- */
-const DAY_3 = DAYS.find((d) => d.n === 3 && d.video);
+/* The row, in the owner's order (30 Dec 2026). None is a trading day, so each carries a title and no P&L. */
 const CLIPS = [
   { id: 'umpire', video: '9J3rI4UV6Sg', title: 'Khud ko OUT kaun deta hai?', short: true },
   { id: 'rohan', video: 'CfEprXahxGQ', title: '₹500 loss, ₹1,27,500 gone', short: true },
-  // Its own banner (owner, 26 Dec 2026) in place of the YouTube frame.
-  ...(DAY_3 ? [{ ...DAY_3, id: 'day3', title: 'Day 3: limit hit, account locked', cover: 'https://tradeguardx.com/media/2026/12/day3-lock-50f0bf1f.jpg' }] : []),
+  { id: 'fir', video: 'z79BNCQPGJE', title: 'Stop loss ne ki trader ki FIR', short: true },
   { id: 'odysseus', video: 'sZ4U1EoiYo0', title: 'Ek loss ke baad control kyun nahi?', short: true },
 ];
 
@@ -319,7 +307,7 @@ export default function TradingInAction() {
           Watch this before your next trade
         </h2>
         <p className="mx-auto mt-4 max-w-[54ch] text-[15px] sm:mx-0 leading-relaxed text-slate-400">
-          Short Hindi stories, and real Delta days when my limit locked me.
+          Short Hindi stories about revenge trading.
         </p>
       </div>
 
