@@ -25,7 +25,7 @@ const SECTIONS = [
       { bold: 'Trading account metadata:', text: 'the exchange or broker, account name, starting balance, and currency you enter when adding an account.' },
       { bold: 'Trade events:', text: 'symbol, side, quantity, entry/exit price, P&L, and timestamps for trades on the account you connect, received through its API connection.' },
       { bold: 'Risk rules:', text: "your configured rules and parameters (e.g., 'daily loss limit: 2%')." },
-      { bold: 'Subscription state:', text: 'your plan tier and billing reference (the actual card is at Dodo, never on our servers).' },
+      { bold: 'Subscription state:', text: 'your plan tier and billing reference (the actual card is with Dodo Payments or Razorpay, never on our servers).' },
     ],
   },
   {
@@ -53,7 +53,7 @@ const SECTIONS = [
     list: [
       { bold: 'Supabase:', text: 'authentication only. We never see your password.' },
       { bold: 'AWS:', text: 'application hosting, database, and Lambda compute. Mumbai region.' },
-      { bold: 'Dodo Payments:', text: 'subscription checkout and recurring billing. Card details are stored at Dodo, not on our servers.' },
+      { bold: 'Dodo Payments and Razorpay:', text: 'subscription checkout and recurring billing. Card details are stored with them, not on our servers.' },
       { bold: 'Google Gemini:', text: 'AI trade analysis and the in-app support chat. It receives the trade you open with behaviour tags from your recent trades, or your question with your account state and recent enforcement events.' },
       { bold: 'Sentry (EU region):', text: 'crash and error reporting. A report can include your account ID and email if you are signed in, the page address, and recent clicks and console messages.' },
     ],

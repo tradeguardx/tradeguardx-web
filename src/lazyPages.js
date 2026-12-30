@@ -67,6 +67,7 @@ export const MetaTraderHomePage = lazyPage(() => import('./pages/MetaTraderHomeP
 export const MtBrokersPage = lazyPage(() => import('./pages/MtBrokersPage'));
 export const MetaTraderKillSwitchPage = lazyPage(() => import('./pages/MetaTraderKillSwitchPage'));
 export const TutorialsPage = lazyPage(() => import('./pages/TutorialsPage'));
+export const CheckoutPayPage = lazyPage(() => import('./pages/CheckoutPayPage'));
 
 // Public pages that grow with content.
 export const ExchangeIndexPage = lazyPage(() => import('./pages/exchanges/ExchangeIndexPage'));

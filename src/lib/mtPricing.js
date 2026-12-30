@@ -47,11 +47,11 @@ export function mtCurrency(band) {
 /**
  * Tax (owner, 4 Dec 2026): dollar prices are BEFORE tax, so Dodo adds any
  * sales tax or VAT the buyer's country charges at checkout (the USD products
- * are tax_inclusive: false). Rupee prices include 18% GST, as Indian
- * consumer prices must.
+ * are tax_inclusive: false). Rupee prices are the full price: nothing is
+ * added at checkout, whoever sells it (Razorpay or Dodo).
  */
 export function mtTaxText(band) {
-  return mtBandKey(band) === 'in' ? 'incl. GST' : 'plus tax';
+  return mtBandKey(band) === 'in' ? 'no extra charges' : 'plus tax';
 }
 
 /** "₹2,499" / "$29" / "$29.08". */

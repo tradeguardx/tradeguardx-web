@@ -15,6 +15,7 @@ import {
   cancelSubscription,
   resumeSubscription,
   fetchPendingPlanChange,
+  fetchInvoices,
 } from '../api/paymentsApi';
 import { usePricingPlans } from '../api/pricingApi';
 import { formatMoney } from '../lib/priceBands';
@@ -40,6 +41,7 @@ import { mtCurrency, mtMoney, mtPassPrice, mtPricesFor } from '../lib/mtPricing'
 import { bandSync, detectBand } from '../lib/priceBands';
 import { formatResumes } from '../components/dashboard/shell/format';
 import { isMtAccount } from '../lib/lifecycle';
+import { isRazorpayBilled } from '../lib/razorpay';
 import { getUserZone } from '../lib/userZone';
 
 /**
@@ -70,7 +72,8 @@ import { getUserZone } from '../lib/userZone';
  *    click, so a schedule applied or cancelled elsewhere does not leave a
  *    stale promise on the page.
  *
- * Invoices are the same: the list is the provider's until we have an endpoint.
+ * Invoices: listed here for Razorpay customers, who have no portal. For Dodo's
+ * they are in its portal.
  */
 
 const CARD = 'padding:20px;border-radius:20px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line)';
@@ -169,6 +172,22 @@ export default function BillingPage() {
 
   const me = subscription ?? null;
   /*
+   * BILLED BY RAZORPAY (newer customers in India). Two differences
+   * they can see: there is no customer portal, so invoices are listed here;
+   * and resuming or changing period needs AutoPay approved again, first
+   * charged on the date they already had.
+   */
+  const viaRazorpay = isRazorpayBilled(me?.subscription);
+  const [invoices, setInvoices] = useState(null);
+  useEffect(() => {
+    if (!accessToken || !viaRazorpay) return undefined;
+    let live = true;
+    fetchInvoices({ accessToken })
+      .then((r) => { if (live) setInvoices(r?.invoices ?? []); })
+      .catch(() => { if (live) setInvoices('failed'); });
+    return () => { live = false; };
+  }, [accessToken, viaRazorpay]);
+  /*
    * WHICH PAGE, FROM THE LIFECYCLE CASE.
    *
    * The case (t1 … nr) decides the page state (lifecycle spec §3.9). Before
@@ -201,14 +220,21 @@ export default function BillingPage() {
   const monthlyPrice = options.find((o) => o.id === 'monthly')?.price ?? null;
   const cur = options.find((o) => o.id === interval) ?? options[0] ?? null;
 
-  /* Buying again: every case that reaches subscribeNow. A failed retry pays
-     through the portal, where no code applies. */
-  const buying = state === 'ended' && endedFrom !== 'unpaid';
+  /* Buying again: every case that reaches subscribeNow. */
+  const buying = state === 'ended';
   /* A failed renewal can also be paid as a NEW subscription on any period
      (24 Dec 2026): the bank refused one amount, a smaller one may go through,
      and a new checkout is where a code applies. The server closes the failed
-     subscription once the new one is active. */
+     subscription once the new one is active.
+     Since 30 Dec 2026 every pay button does this, never Dodo's "update card"
+     page: in India the fresh checkout is Razorpay. Only a failed RAZORPAY
+     payment still takes a new card, on Razorpay itself. */
   const repay = state === 'failed';
+  const unpaid = repay || (state === 'ended' && endedFrom === 'unpaid');
+  /* GST wording is only true of a plan Dodo is billing now: it is the seller on
+     those invoices. A new plan in India is sold by us through Razorpay, and
+     we do not charge GST (owner, 30 Dec 2026). */
+  const dodoGst = currency === 'INR' && !viaRazorpay && !unpaid && state !== 'ended';
   const intervalIds = useMemo(() => options.map((o) => o.id), [options]);
   const discount = useSubscribeDiscount({ enabled: buying || repay, intervals: intervalIds, token: accessToken });
   const payable = (o) => {
@@ -248,7 +274,7 @@ export default function BillingPage() {
   const skin = STATE_SKIN[state] ?? STATE_SKIN.active;
   const chip = STATE_CHIP[state] ?? STATE_CHIP.active;
 
-  const portal = useCallback(async (what) => {
+  const portal = useCallback(async (what, tradingAccountId) => {
     if (!accessToken) { toast.error('Not signed in', 'Please sign in again.'); return; }
     setBusy(what);
     try {
@@ -256,8 +282,8 @@ export default function BillingPage() {
          the payment-method update returns `paymentUpdateUrl`. Reading one
          name for both is what made Update fail silently with "no link". */
       const res = what === 'card'
-        ? await updateSubscriptionPaymentMethod({ accessToken })
-        : await openBillingPortal({ accessToken });
+        ? await updateSubscriptionPaymentMethod({ accessToken, tradingAccountId })
+        : await openBillingPortal({ accessToken, tradingAccountId });
       const url = res?.paymentUpdateUrl ?? res?.portalUrl ?? res?.url;
       if (!url) throw new Error('No link came back from the billing provider.');
       window.location.href = url;
@@ -281,6 +307,7 @@ export default function BillingPage() {
     setBusy(`switch:${opt.id}`);
     try {
       const res = await changeSubscriptionPlan({ accessToken, interval: opt.id });
+      if (res?.checkoutUrl) { window.location.href = res.checkoutUrl; return; }
       setPending(res?.pending ?? null);
       /*
        * Celebrated, not just toasted — picking a plan is the one decision in
@@ -370,7 +397,8 @@ export default function BillingPage() {
     trackBilling('billing_resume_clicked', { to: toInterval ?? interval });
     setBusy(toInterval ? `switch:${toInterval}` : 'resume');
     try {
-      await resumeSubscription({ accessToken, interval: toInterval });
+      const res = await resumeSubscription({ accessToken, interval: toInterval });
+      if (res?.checkoutUrl) { window.location.href = res.checkoutUrl; return; }
       // Protection never changed, so there is nothing more to say (spec, tc/pc).
       toast.success('Resumed. Nothing changes.', 'Your guard keeps running. Nothing was charged today.');
       refetchSubscription?.();
@@ -441,7 +469,7 @@ export default function BillingPage() {
         now={now}
         busy={busy}
         setBusy={setBusy}
-        portal={portal}
+        portal={(what) => portal(what, selectedAccount.id)}
         navigate={navigate}
         proActive={['active', 'trial', 'cancelled', 'comp', 'failed'].includes(state)}
         otherAccounts={others}
@@ -512,7 +540,7 @@ export default function BillingPage() {
     return (
       <div style={sxw('max-width:1120px;margin:0 auto')}>
         <h1 style={sxw("margin:0;font:600 28px/1.1 'Space Grotesk',sans-serif;letter-spacing:-.035em")}>Plan &amp; billing</h1>
-        <p style={sxw('margin:6px 0 0;font-size:13.5px;color:var(--ink-3)')}>Prices include 18% GST. Invoices are GST-compliant.</p>
+        <p style={sxw('margin:6px 0 0;font-size:13.5px;color:var(--ink-3)')}>No extra charges at checkout.</p>
         <section style={sxw(`margin-top:20px;${CARD}`)}>
           <p style={sxw('margin:0 0 14px;font-size:13.5px;line-height:1.55;color:var(--ink-2)')}>
             {`Your free trial has ended and no payment method is set up. Your guard stays on${guardUntil ? ` until ${guardUntil}` : ' for a short while'}. Subscribe to keep it on — your free trial is used, so the first charge is today.`}
@@ -589,15 +617,17 @@ export default function BillingPage() {
         : state === 'unknown' ? 'Invoices are unavailable right now.'
           : neverCharged ? 'No invoices. You were never charged.'
             : state === 'confirming' ? ''
-              : 'Your invoices, with GST, are in the billing portal.';
-  const showPortalInvoices = !(state === 'trial' || state === 'comp' || state === 'unknown' || state === 'confirming' || neverCharged || (state === 'cancelled' && trialCancelled));
+              : viaRazorpay
+                ? invoices === 'failed' ? 'Invoices are unavailable right now.' : invoices === null ? 'Loading…' : invoices.length ? '' : 'No invoices yet.'
+                : 'Your invoices, with GST, are in the billing portal.';
+  const showPortalInvoices = !viaRazorpay && !(state === 'trial' || state === 'comp' || state === 'unknown' || state === 'confirming' || neverCharged || (state === 'cancelled' && trialCancelled));
 
   const rulesOn = g?.rulesOn ?? 0;
   const rulesTotal = g?.rulesTotal ?? 0;
   const cancelCopy = state === 'cancelled' && trialCancelled
     ? { ...CANCEL_COPY.cancelled, btn: 'Resume trial' }
     : state === 'ended' && endedFrom === 'unpaid'
-      ? { ...CANCEL_COPY.ended, btn: `Pay ${price}` }
+      ? { ...CANCEL_COPY.ended, btn: `Pay ${inr(payable(cur))}` }
       : CANCEL_COPY[state] ?? null;
 
   return (
@@ -605,7 +635,7 @@ export default function BillingPage() {
       <div style={sxw('display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap')}>
         <div>
           <h1 style={sxw("margin:0;font:600 28px/1.1 'Space Grotesk',sans-serif;letter-spacing:-.035em")}>Plan &amp; billing</h1>
-          <p style={sxw('margin:6px 0 0;font-size:13.5px;color:var(--ink-3)')}>Prices include 18% GST. Invoices are GST-compliant.</p>
+          <p style={sxw('margin:6px 0 0;font-size:13.5px;color:var(--ink-3)')}>{dodoGst ? 'Prices include 18% GST. Invoices are GST-compliant.' : 'No extra charges at checkout.'}</p>
         </div>
       </div>
 
@@ -660,8 +690,8 @@ export default function BillingPage() {
                 </button>
               )}
               {state === 'failed' && (
-                <button type="button" disabled={busy === 'card'} onClick={() => { trackBilling('billing_pay_now_clicked'); portal('card'); }} style={sxw('min-height:44px;padding:11px 18px;border:0;border-radius:11px;background:var(--red-btn);color:#fff;font-size:13.5px;font-weight:800')}>
-                  {busy === 'card' ? 'Opening…' : cur?.price != null ? `Pay ${inr(cur.price)} now` : 'Pay now'}
+                <button type="button" disabled={busy.startsWith('switch') || busy === 'card'} onClick={() => { trackBilling('billing_pay_now_clicked'); if (viaRazorpay) portal('card'); else subscribeNow(interval); }} style={sxw('min-height:44px;padding:11px 18px;border:0;border-radius:11px;background:var(--red-btn);color:#fff;font-size:13.5px;font-weight:800')}>
+                  {busy.startsWith('switch') || busy === 'card' ? 'Opening…' : cur?.price != null ? `Pay ${inr(viaRazorpay ? cur.price : payable(cur))} now` : 'Pay now'}
                 </button>
               )}
               {state === 'cancelled' && (
@@ -677,8 +707,8 @@ export default function BillingPage() {
                 </button>
               )}
               {state === 'ended' && (
-                <button type="button" disabled={busy.startsWith('switch') || busy === 'card'} onClick={() => (endedFrom === 'unpaid' ? portal('card') : subscribeNow(interval))} style={sxw('min-height:44px;padding:11px 18px;border:0;border-radius:11px;background:var(--mint-solid);color:var(--on-mint);font-size:13.5px;font-weight:800')}>
-                  {busy.startsWith('switch') || busy === 'card' ? 'Opening…' : endedFrom === 'unpaid' ? `Pay ${price}` : `Subscribe · ${inr(payable(cur))}`}
+                <button type="button" disabled={busy.startsWith('switch') || busy === 'card'} onClick={() => subscribeNow(interval)} style={sxw('min-height:44px;padding:11px 18px;border:0;border-radius:11px;background:var(--mint-solid);color:var(--on-mint);font-size:13.5px;font-weight:800')}>
+                  {busy.startsWith('switch') || busy === 'card' ? 'Opening…' : endedFrom === 'unpaid' ? `Pay ${inr(payable(cur))}` : `Subscribe · ${inr(payable(cur))}`}
                 </button>
               )}
               {state === 'unknown' && (
@@ -707,7 +737,7 @@ export default function BillingPage() {
                     /* The provider tries a renewal ONCE, then holds the plan
                        (checked 24 Dec 2026: 15 on hold, none retried in two
                        months). This line used to promise a retry. */
-                    ? 'Not retried automatically'
+                    ? (viaRazorpay ? 'Did not go through' : 'Not retried automatically') /* Razorpay does retry, for a few days */
                     : state === 'confirming'
                       ? `Charged ${nextDate ?? 'at the end of your trial'} · confirming`
                       : state === 'comp'
@@ -754,7 +784,8 @@ export default function BillingPage() {
                                 : nextDate ? `Saved for ${nextDate}` : 'Saved'}
                 </span>
               </span>
-              {state !== 'comp' && state !== 'unknown' && (
+              {/* Razorpay takes a new card only for a payment that failed; a failed Dodo one is paid afresh. */}
+              {state !== 'comp' && state !== 'unknown' && (viaRazorpay ? repay : !unpaid) && (
                 <button type="button" disabled={busy === 'card'} onClick={() => portal('card')} style={sxw('flex:none;min-height:36px;padding:7px 11px;border:0;border-radius:9px;background:var(--surface-3);color:var(--ink);font-size:12px;font-weight:700')}>
                   {busy === 'card' ? '…' : 'Update'}
                 </button>
@@ -795,9 +826,11 @@ export default function BillingPage() {
         <section style={sxw(CARD)}>
           <div style={sxw('display:flex;align-items:center;justify-content:space-between;gap:10px')}>
             <h3 style={sxw(H3)}>Billing details</h3>
-            <button type="button" disabled={busy === 'portal'} onClick={() => portal('portal')} style={sxw('min-height:34px;padding:6px 11px;border:0;border-radius:9px;background:var(--surface-3);color:var(--ink);font-size:12px;font-weight:700')}>
-              {busy === 'portal' ? '…' : 'Edit'}
-            </button>
+            {!viaRazorpay && !unpaid && (
+              <button type="button" disabled={busy === 'portal'} onClick={() => portal('portal')} style={sxw('min-height:34px;padding:6px 11px;border:0;border-radius:9px;background:var(--surface-3);color:var(--ink);font-size:12px;font-weight:700')}>
+                {busy === 'portal' ? '…' : 'Edit'}
+              </button>
+            )}
           </div>
           {/* Name, state and GSTIN live with the payment provider, not with
               us. Rather than print blanks we show what we hold and send the
@@ -810,11 +843,13 @@ export default function BillingPage() {
               k="Plan"
               v={cur ? `Pro · ${cur.name}${state === 'cancelled' ? ` · ends ${nextDate ?? 'soon'}` : ''}` : '—'}
             />
-            <Detail k="Billing details & GSTIN" v="Managed in the billing portal" muted />
+            {!viaRazorpay && !unpaid && <Detail k={dodoGst ? 'Billing details & GSTIN' : 'Billing details'} v="Managed in the billing portal" muted />}
           </div>
-          <p style={sxw('margin:10px 0 0;font-size:11.5px;line-height:1.5;color:var(--ink-faint)')}>
-            Add a GSTIN to claim input tax credit on your invoices.
-          </p>
+          {dodoGst && (
+            <p style={sxw('margin:10px 0 0;font-size:11.5px;line-height:1.5;color:var(--ink-faint)')}>
+              Add a GSTIN to claim input tax credit on your invoices.
+            </p>
+          )}
         </section>
       </div>
 
@@ -908,7 +943,7 @@ export default function BillingPage() {
         {confirmSwitch && (
           <div role="dialog" aria-label={`Switch to ${confirmSwitch.name}`} data-confirm-switch="1" style={sxw('margin-top:12px;padding:14px 15px;border-radius:13px;background:color-mix(in srgb, var(--mint-solid) 6%, transparent);box-shadow:inset 0 0 0 1px var(--mint-line)')}>
             <p style={sxw('margin:0;font-size:13px;line-height:1.55;color:var(--ink)')}>
-              <strong>Switch to {confirmSwitch.name}?</strong> From {nextDate ?? 'your next renewal'} you pay {inr(confirmSwitch.price)} {EVERY[confirmSwitch.id]} on your existing AutoPay. Nothing to approve, nothing charged today.
+              <strong>Switch to {confirmSwitch.name}?</strong> From {nextDate ?? 'your next renewal'} you pay {inr(confirmSwitch.price)} {EVERY[confirmSwitch.id]}{viaRazorpay ? '. You approve a new AutoPay now, and your current one is closed. The plan is not charged until then.' : ' on your existing AutoPay. Nothing to approve, nothing charged today.'}
             </p>
             <div style={sxw('margin-top:11px;display:flex;gap:8px;flex-wrap:wrap')}>
               <button
@@ -931,7 +966,9 @@ export default function BillingPage() {
         )}
         {state === 'cancelled' && (
           <p style={sxw('margin:12px 0 0;font-size:12.5px;color:var(--ink-faint)')}>
-            {`Your card is still saved, so picking a period brings you back on it. Nothing is charged until ${nextDate ?? 'your trial ends'}.`}
+            {viaRazorpay
+              ? `Picking a period asks you to approve AutoPay again. The first payment is on ${nextDate ?? 'the day your plan ends'}.`
+              : `Your card is still saved, so picking a period brings you back on it. Nothing is charged until ${nextDate ?? 'your trial ends'}.`}
           </p>
         )}
         {state === 'ended' && (
@@ -945,8 +982,7 @@ export default function BillingPage() {
         <div style={sxw('padding:18px 20px;border-bottom:1px solid var(--line)')}>
           <h3 style={sxw(H3)}>Invoices</h3>
         </div>
-        {/* TODO(api): list invoices inline once payments exposes them. Until
-            then the provider's portal is the only place they exist, and a
+        {/* Dodo's invoices exist only in its portal, and a
             fabricated row on a GST document is not a placeholder. The one
             row shown is the pending first charge, which is a fact we hold. */}
         {state === 'confirming' && cur && (
@@ -960,6 +996,13 @@ export default function BillingPage() {
             <span style={sxw("font:700 10.5px/1 Manrope,sans-serif;letter-spacing:.08em;padding:5px 7px;border-radius:6px;background:var(--amber-tint);color:var(--amber)")}>PENDING</span>
           </div>
         )}
+        {viaRazorpay && Array.isArray(invoices) && invoices.map((i) => (
+          <div key={i.id} data-invoice={i.id} style={sxw('display:flex;align-items:center;gap:12px;padding:12px 20px;border-bottom:1px solid var(--line);font-size:13px')}>
+            <span style={sxw('flex:1;min-width:0;color:var(--ink-2)')}>{fmtDate(i.date) ?? '—'}</span>
+            <span style={sxw("font:600 13px/1 'Space Grotesk',sans-serif")}>{formatMoney(i.amount, i.currency)}</span>
+            {i.url && <a href={i.url} target="_blank" rel="noopener noreferrer" style={sxw('display:inline-flex;align-items:center;min-height:40px;font-weight:700;color:var(--ink);text-decoration:underline')}>View</a>}
+          </div>
+        ))}
         <div style={sxw('padding:22px 20px;text-align:center;font-size:13px;color:var(--ink-3)')}>
           {invoiceText}
           {showPortalInvoices && (
@@ -969,7 +1012,7 @@ export default function BillingPage() {
               </button>
             </div>
           )}
-          {cur && currency === 'INR' && !['comp', 'unknown'].includes(state) && (
+          {cur && dodoGst && !['comp', 'unknown'].includes(state) && (
             <p style={sxw('margin:10px 0 0;font-size:11.5px;color:var(--ink-faint)')}>
               {`A ${cur.name.toLowerCase()} invoice of ${inr(cur.price)} includes ₹${gstInside(cur.price).toFixed(2)} GST.`}
             </p>
@@ -991,7 +1034,7 @@ export default function BillingPage() {
           onClick={() => {
             if (state === 'cancelled') { resume(); return; }
             if (state === 'comp' || state === 'unknown') { openSupport('A question about my plan.'); return; }
-            if (state === 'ended') { if (endedFrom === 'unpaid') portal('card'); else subscribeNow(interval); return; }
+            if (state === 'ended') { subscribeNow(interval); return; }
             trackBilling('billing_cancel_clicked', { state });
             setConfirming(true);
           }}
@@ -1079,9 +1122,10 @@ export default function BillingPage() {
  * (mtSeat: state, periodEnd, interval, band, cancelAtPeriodEnd). MetaTrader
  * is billed in rupees in India, US dollars elsewhere, one plan per MT account.
  *
- * Changing an active MT plan's period has no API yet (Pro's change-plan is
- * Pro only, and the provider's portal has no switcher), so those cards ask
- * support instead of promising a switch that would not happen.
+ * Billed by Dodo: its portal manages the plan, and has no period switcher, so
+ * those cards ask support. Billed by Razorpay (India): there is no portal, so
+ * cancel, resume and monthly/quarterly switching are here. Yearly is above
+ * India's AutoPay limit and still goes through support.
  */
 const MT_MONTHS = { monthly: 1, quarterly: 3, yearly: 12 };
 const MT_LOOK = {
@@ -1123,6 +1167,34 @@ function MtBillingView({ account, accessToken, email, rulesOn, rulesTotal, now, 
   const end = seat?.periodEnd ? new Date(seat.periodEnd) : null;
   const endDate = end ? fmtDate(end) : null;
   const buying = st === 'pass' || st === 'ended' || st === 'none';
+
+  /* Who bills this account's plan: a list means Razorpay, null means Dodo. */
+  const accountId = account?.id;
+  const [viaRazorpay, setViaRazorpay] = useState(false);
+  const [confirming, setConfirming] = useState(null);
+  const [cancelled, setCancelled] = useState(false);
+  useEffect(() => {
+    if (!accessToken || !accountId || buying) return undefined;
+    let live = true;
+    fetchInvoices({ accessToken, tradingAccountId: accountId })
+      .then((r) => { if (live) setViaRazorpay(Array.isArray(r?.invoices)); })
+      .catch(() => {});
+    return () => { live = false; };
+  }, [accessToken, accountId, buying]);
+  const manage = async (key, action) => {
+    if (busy) return;
+    setBusy(key);
+    setError('');
+    try {
+      const res = await action();
+      if (res?.checkoutUrl) { window.location.assign(res.checkoutUrl); return; }
+      setConfirming(null);
+      if (res?.canceled) setCancelled(true);
+    } catch (e) {
+      setError(e?.message || 'That did not go through. Please try again.');
+    }
+    setBusy('');
+  };
 
   // The period the bar spans: the free trial is 24 hours, a pass 72, a seat its billing period.
   let bar = null;
@@ -1208,7 +1280,17 @@ function MtBillingView({ account, accessToken, email, rulesOn, rulesTotal, now, 
                   {busy === 'portal' ? 'Opening…' : 'Download last invoice'}
                 </button>
               )}
-              {st === 'ending' && (
+              {st === 'active' && viaRazorpay && !cancelled && (
+                <button type="button" data-mt-cancel onClick={() => setConfirming('cancel')} style={sxw('min-height:44px;padding:11px 16px;border:0;border-radius:11px;background:transparent;box-shadow:inset 0 0 0 1px var(--line-strong);color:var(--ink);font-size:13.5px;font-weight:700')}>
+                  Cancel plan
+                </button>
+              )}
+              {st === 'ending' && viaRazorpay && (
+                <button type="button" data-mt-resume disabled={busy === 'mt:resume'} onClick={() => manage('mt:resume', () => resumeSubscription({ accessToken, tradingAccountId: accountId }))} style={sxw(`${BTN};background:var(--mint-solid);color:var(--on-mint)`)}>
+                  {busy === 'mt:resume' ? 'Opening…' : 'Resume plan'}
+                </button>
+              )}
+              {st === 'ending' && !viaRazorpay && (
                 <button type="button" disabled={busy === 'portal'} onClick={() => portal('portal')} style={sxw(`${BTN};background:var(--mint-solid);color:var(--on-mint)`)}>
                   {busy === 'portal' ? 'Opening…' : 'Resume in billing portal'}
                 </button>
@@ -1224,6 +1306,18 @@ function MtBillingView({ account, accessToken, email, rulesOn, rulesTotal, now, 
                 </a>
               )}
             </div>
+            {confirming === 'cancel' && (
+              <div role="group" aria-label="Cancel this plan" style={sxw('margin-top:14px')}>
+                <p style={sxw('margin:0;font-size:13.5px;line-height:1.5;color:var(--ink-2)')}>{`Cancel this plan? The account stays protected until ${endDate ?? 'the end of the period'}. You won't be charged again.`}</p>
+                <div style={sxw('margin-top:10px;display:flex;gap:8px;flex-wrap:wrap')}>
+                  <button type="button" data-mt-cancel-yes disabled={busy === 'mt:cancel'} onClick={() => manage('mt:cancel', () => cancelSubscription({ accessToken, tradingAccountId: accountId }))} style={sxw(`${BTN};background:var(--surface-3);color:var(--red)`)}>
+                    {busy === 'mt:cancel' ? 'Cancelling…' : 'Yes, cancel'}
+                  </button>
+                  <button type="button" onClick={() => setConfirming(null)} style={sxw(`${BTN};background:var(--surface-3);color:var(--ink)`)}>Keep plan</button>
+                </div>
+              </div>
+            )}
+            {cancelled && st === 'active' && <p role="status" style={sxw('margin:12px 0 0;font-size:13px;color:var(--ink-2)')}>{`Cancelled. Protected until ${endDate ?? 'the end of the period'}.`}</p>}
             {error && <p role="alert" style={sxw('margin:12px 0 0;font-size:13px;color:var(--red)')}>{error}</p>}
           </div>
 
@@ -1251,7 +1345,7 @@ function MtBillingView({ account, accessToken, email, rulesOn, rulesTotal, now, 
                   {st === 'active' ? 'Default' : st === 'ending' ? 'Will not be charged' : free ? 'None needed for the free trial' : st === 'pass' ? 'One-time payment, nothing saved to charge' : 'Charged only when you choose a plan'}
                 </span>
               </span>
-              {(st === 'active' || st === 'ending') && (
+              {(st === 'active' || st === 'ending') && !viaRazorpay && (
                 <button type="button" disabled={busy === 'card'} onClick={() => portal('card')} style={sxw('flex:none;min-height:36px;padding:7px 11px;border:0;border-radius:9px;background:var(--surface-3);color:var(--ink);font-size:12px;font-weight:700')}>
                   {busy === 'card' ? '…' : 'Update'}
                 </button>
@@ -1282,15 +1376,15 @@ function MtBillingView({ account, accessToken, email, rulesOn, rulesTotal, now, 
         <section style={sxw(CARD)}>
           <div style={sxw('display:flex;align-items:center;justify-content:space-between;gap:10px')}>
             <h3 style={sxw(H3)}>Billing details</h3>
-            <button type="button" disabled={busy === 'portal'} onClick={() => portal('portal')} style={sxw('min-height:34px;padding:6px 11px;border:0;border-radius:9px;background:var(--surface-3);color:var(--ink);font-size:12px;font-weight:700')}>
+            {!viaRazorpay && <button type="button" disabled={busy === 'portal'} onClick={() => portal('portal')} style={sxw('min-height:34px;padding:6px 11px;border:0;border-radius:9px;background:var(--surface-3);color:var(--ink);font-size:12px;font-weight:700')}>
               {busy === 'portal' ? '…' : 'Edit'}
-            </button>
+            </button>}
           </div>
           <div style={sxw('margin-top:12px;display:grid')}>
             <Detail k="Invoice email" v={email ?? '—'} />
             <Detail k="Plan" v={interval ? `${title}${st === 'ending' ? ` · ends ${endDate ?? 'soon'}` : ''}` : 'None yet'} />
             <Detail k="Currency" v={mtCurrency(st === 'none' ? buyBand : seatBand) === 'INR' ? 'Indian rupees' : 'US dollars'} />
-            <Detail k="Name & address" v="Managed in the billing portal" muted />
+            {!viaRazorpay && <Detail k="Name & address" v="Managed in the billing portal" muted />}
           </div>
           {proActive && otherAccounts > 0 && (
             <p style={sxw('margin:10px 0 0;font-size:12px;line-height:1.5;color:var(--ink-3)')}>
@@ -1331,6 +1425,10 @@ function MtBillingView({ account, accessToken, email, rulesOn, rulesTotal, now, 
                   </button>
                 ) : isCur ? (
                   <button type="button" disabled style={sxw('min-height:42px;padding:10px;border:0;border-radius:10px;background:transparent;color:var(--ink-faint);font-size:13px;font-weight:700;cursor:default')}>Your plan</button>
+                ) : viaRazorpay && iv !== 'yearly' ? (
+                  <button type="button" data-mt-switch={iv} disabled={busy === `mt:${iv}`} onClick={() => manage(`mt:${iv}`, () => changeSubscriptionPlan({ accessToken, interval: iv, tradingAccountId: accountId }))} style={sxw('min-height:42px;padding:10px;border:0;border-radius:10px;background:var(--surface-3);color:var(--ink);font-size:13px;font-weight:700')}>
+                    {busy === `mt:${iv}` ? 'Opening…' : `Switch to ${MT_INTERVAL_NAME[iv]}`}
+                  </button>
                 ) : (
                   <button type="button" onClick={() => openSupport(`Please switch my MetaTrader plan on ${account?.name ?? 'my MetaTrader account'} to ${MT_INTERVAL_NAME[iv]}.`)} style={sxw('min-height:42px;padding:10px;border:0;border-radius:10px;background:var(--surface-3);color:var(--ink);font-size:13px;font-weight:700')}>
                     {`Ask to switch to ${MT_INTERVAL_NAME[iv]}`}
@@ -1342,7 +1440,9 @@ function MtBillingView({ account, accessToken, email, rulesOn, rulesTotal, now, 
         </div>
         {!buying && (
           <p style={sxw('margin:12px 0 0;font-size:12.5px;color:var(--ink-faint)')}>
-            Switching a MetaTrader plan&rsquo;s period is done by support for now: ask and it changes from your next renewal.
+            {viaRazorpay
+              ? `Switching asks you to approve AutoPay again. The first payment is on ${endDate ?? 'the day your plan ends'}.`
+              : 'Switching a MetaTrader plan’s period is done by support for now: ask and it changes from your next renewal.'}
           </p>
         )}
       </section>

@@ -20,6 +20,9 @@ async function geoFields() {
   return { ...(token ? { geo: token } : {}), ...(country ? { country } : {}) };
 }
 
+/** Which of our own sites to come back to; the server decides whether to honour it. */
+const returnOriginField = () => (typeof window !== 'undefined' ? { returnOrigin: window.location.origin } : {});
+
 function unwrap(payload) {
   if (payload?.success && payload.data !== undefined) return payload.data;
   return payload;
@@ -35,14 +38,17 @@ function unwrap(payload) {
  * prefer `updateSubscriptionPaymentMethod` which lands the user directly on
  * a checkout-style page to enter a new card.
  */
-export async function openBillingPortal({ accessToken }, options = {}) {
+/** `tradingAccountId` on the calls below: that MetaTrader account's own plan, not Pro. */
+const forAccount = (tradingAccountId) => (tradingAccountId ? { tradingAccountId } : {});
+
+export async function openBillingPortal({ accessToken, tradingAccountId }, options = {}) {
   if (!accessToken) {
     throw new Error('Missing access token for billing portal');
   }
   const baseUrl = options.baseUrl ?? resolvePaymentsApiBaseUrl();
   return unwrap(await apiPost(
     '/billing-portal/session',
-    null,
+    tradingAccountId ? { tradingAccountId } : null,
     {
       ...options,
       baseUrl,
@@ -59,14 +65,14 @@ export async function openBillingPortal({ accessToken }, options = {}) {
  * Use this for past_due / on_hold recovery — Dodo retries the failed charge
  * once the new card is entered. Returns `{ data: { paymentUpdateUrl } }`.
  */
-export async function updateSubscriptionPaymentMethod({ accessToken }, options = {}) {
+export async function updateSubscriptionPaymentMethod({ accessToken, tradingAccountId }, options = {}) {
   if (!accessToken) {
     throw new Error('Missing access token for payment method update');
   }
   const baseUrl = options.baseUrl ?? resolvePaymentsApiBaseUrl();
   return unwrap(await apiPost(
     '/subscriptions/update-payment-method',
-    null,
+    { ...returnOriginField(), ...forAccount(tradingAccountId) },
     {
       ...options,
       baseUrl,
@@ -160,10 +166,11 @@ const authed = (accessToken, options) => {
 
 /**
  * @returns {Promise<{interval:string,effectiveAt:'immediately'|'next_billing_date',
- *   pending:{interval:string,effectiveAt:string}|null}>}
+ *   pending:{interval:string,effectiveAt:string}|null,checkoutUrl?:string}>}
+ *   `checkoutUrl`: AutoPay has to be approved again first (Razorpay). Open it.
  */
-export async function changeSubscriptionPlan({ accessToken, interval }, options = {}) {
-  return unwrap(await apiPost('/subscriptions/change-plan', { interval }, authed(accessToken, options)));
+export async function changeSubscriptionPlan({ accessToken, interval, tradingAccountId }, options = {}) {
+  return unwrap(await apiPost('/subscriptions/change-plan', { interval, ...returnOriginField(), ...forAccount(tradingAccountId) }, authed(accessToken, options)));
 }
 
 /** Undo a change that is waiting for the next renewal. */
@@ -194,8 +201,8 @@ export async function fetchPendingPlanChange({ accessToken }, options = {}) {
  *
  * @returns {Promise<{canceled:true,alreadyCanceled:boolean}>}
  */
-export async function cancelSubscription({ accessToken }, options = {}) {
-  return unwrap(await apiPost('/subscriptions/cancel', null, authed(accessToken, options)));
+export async function cancelSubscription({ accessToken, tradingAccountId }, options = {}) {
+  return unwrap(await apiPost('/subscriptions/cancel', tradingAccountId ? { tradingAccountId } : null, authed(accessToken, options)));
 }
 
 /**
@@ -208,12 +215,16 @@ export async function cancelSubscription({ accessToken }, options = {}) {
  * Throws with `code: 'NEEDS_CHECKOUT'` once the period has actually run out,
  * which is the caller's cue to open checkout instead.
  *
- * @returns {Promise<{resumed:true,interval:string|null,planChanged:boolean}>}
+ * `resumed: false` comes with a `checkoutUrl`: AutoPay has to be approved
+ * again (Razorpay cannot un-cancel). Nothing is charged until the date they
+ * were already paid up to.
+ *
+ * @returns {Promise<{resumed:boolean,interval:string|null,planChanged?:boolean,checkoutUrl?:string}>}
  */
-export async function resumeSubscription({ accessToken, interval }, options = {}) {
+export async function resumeSubscription({ accessToken, interval, tradingAccountId }, options = {}) {
   return unwrap(await apiPost(
     '/subscriptions/resume',
-    interval ? { interval } : null,
+    { ...(interval ? { interval } : {}), ...returnOriginField(), ...forAccount(tradingAccountId) },
     authed(accessToken, options),
   ));
 }
@@ -232,4 +243,21 @@ export async function resumeSubscription({ accessToken, interval }, options = {}
  */
 export async function fetchTrialEligibility({ accessToken }, options = {}) {
   return unwrap(await apiGet('/subscriptions/trial-eligibility', authed(accessToken, options)));
+}
+
+/** Paid invoices, newest first; null when Dodo bills them (its portal has them). */
+export async function fetchInvoices({ accessToken, tradingAccountId }, options = {}) {
+  return unwrap(await apiGet(`/billing/invoices${tradingAccountId ? `?tradingAccountId=${encodeURIComponent(tradingAccountId)}` : ''}`, authed(accessToken, options)));
+}
+
+/* The payment page (/checkout/pay). The signed link is the permission, so no
+   login: it can be opened from the phone app too. */
+const open = (options) => ({ ...options, baseUrl: options.baseUrl ?? resolvePaymentsApiBaseUrl() });
+
+export async function fetchRazorpayCheckout({ token }, options = {}) {
+  return unwrap(await apiPost('/checkout/razorpay', { token }, open(options)));
+}
+
+export async function confirmRazorpayCheckout({ token, paymentId, signature }, options = {}) {
+  return unwrap(await apiPost('/checkout/razorpay/confirm', { token, paymentId, signature }, open(options)));
 }

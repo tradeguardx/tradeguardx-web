@@ -11,6 +11,7 @@ const auth = { user: null, subscription: null };
 const guard = { life: null };
 const checkout = vi.fn(async () => ({ checkoutUrl: 'https://x' }));
 const validate = vi.fn();
+const invoices = vi.fn(async () => ({ invoices: [] }));
 const siteOffer = { value: null };
 
 vi.mock('../context/AuthContext', () => ({
@@ -35,6 +36,7 @@ vi.mock('../api/paymentsApi', () => ({
   openBillingPortal: vi.fn(), updateSubscriptionPaymentMethod: vi.fn(), createCheckoutSession: (...a) => checkout(...a),
   changeSubscriptionPlan: vi.fn(), cancelSubscriptionPlanChange: vi.fn(), cancelSubscription: vi.fn(), resumeSubscription: vi.fn(),
   fetchPendingPlanChange: vi.fn(async () => ({ pending: null })),
+  fetchInvoices: (...a) => invoices(...a),
   validateCoupon: (...a) => validate(...a),
 }));
 vi.mock('../hooks/useActiveOffer', () => ({ useActiveOffer: () => ({ ready: true, offer: siteOffer.value, band: 'in' }) }));
@@ -47,7 +49,7 @@ vi.mock('../components/dashboard/billing/BillingStep', () => ({
 }));
 
 import BillingPage from './BillingPage';
-import { changeSubscriptionPlan } from '../api/paymentsApi';
+import { cancelSubscription, changeSubscriptionPlan, resumeSubscription, updateSubscriptionPaymentMethod } from '../api/paymentsApi';
 
 const sub = (s) => ({ subscription: { status: 'active', source: 'payment', billingInterval: 'monthly', createdAt: '2026-10-08T00:00:00Z', ...s } });
 const show = (lifeId, { user = {}, subscription = {}, ctx = {} } = {}) => {
@@ -57,7 +59,7 @@ const show = (lifeId, { user = {}, subscription = {}, ctx = {} } = {}) => {
   render(<MemoryRouter><BillingPage /></MemoryRouter>);
 };
 
-beforeEach(() => { checkout.mockClear(); validate.mockReset(); siteOffer.value = null; accts.list = [{ id: 'a' }]; accts.selected = null; });
+beforeEach(() => { checkout.mockClear(); invoices.mockClear(); resumeSubscription.mockClear(); validate.mockReset(); siteOffer.value = null; accts.list = [{ id: 'a' }]; accts.selected = null; });
 
 describe('Plan & billing with a MetaTrader account (30 Nov 2026)', () => {
   const davis = { id: 'd', name: 'Davis', propFirmSlug: 'exness' };
@@ -105,6 +107,41 @@ describe('Plan & billing with a MetaTrader account (30 Nov 2026)', () => {
     expect(screen.getByText('Ask to switch to Yearly')).toBeTruthy();
   });
 
+  it('billed by Razorpay: cancel, resume and switch are on the page, for that account only', async () => {
+    const seat = { state: 'active', periodEnd: '2026-12-28T00:00:00Z', interval: 'monthly', band: 'in', cancelAtPeriodEnd: false };
+    accts.list = [meta5];
+    accts.selected = { ...meta5, mtSeat: seat };
+    cancelSubscription.mockResolvedValueOnce({ canceled: true });
+    show('p', { user: { access: 'active' } });
+    fireEvent.click(await screen.findByText('Cancel plan'));
+    expect(cancelSubscription).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByText('Yes, cancel'));
+    await waitFor(() => expect(cancelSubscription).toHaveBeenCalledWith({ accessToken: 't', tradingAccountId: 'm' }));
+    expect(await screen.findByText(/^Cancelled\. Protected until/)).toBeTruthy();
+    expect(screen.getByText('Ask to switch to Yearly')).toBeTruthy();
+    expect(document.body.textContent).not.toMatch(/billing portal/);
+    fireEvent.click(screen.getByText('Switch to Quarterly'));
+    await waitFor(() => expect(changeSubscriptionPlan).toHaveBeenCalledWith({ accessToken: 't', interval: 'quarterly', tradingAccountId: 'm' }));
+  });
+
+  it('billed by Razorpay and cancelled: resumes here', async () => {
+    accts.list = [meta5];
+    accts.selected = { ...meta5, mtSeat: { state: 'ending', periodEnd: '2026-12-28T00:00:00Z', interval: 'monthly', band: 'in', cancelAtPeriodEnd: true } };
+    show('p', { user: { access: 'active' } });
+    fireEvent.click(await screen.findByText('Resume plan'));
+    await waitFor(() => expect(resumeSubscription).toHaveBeenCalledWith({ accessToken: 't', tradingAccountId: 'm' }));
+  });
+
+  it('billed by Dodo: still its portal, no cancel button of ours', async () => {
+    invoices.mockResolvedValueOnce({ invoices: null });
+    accts.list = [meta5];
+    accts.selected = { ...meta5, mtSeat: { state: 'ending', periodEnd: '2026-12-28T00:00:00Z', interval: 'monthly', band: 'b', cancelAtPeriodEnd: true } };
+    show('p', { user: { access: 'active' } });
+    expect(await screen.findByText('Resume in billing portal')).toBeTruthy();
+    await waitFor(() => expect(invoices).toHaveBeenCalledWith({ accessToken: 't', tradingAccountId: 'm' }));
+    expect(screen.queryByText('Resume plan')).toBeNull();
+  });
+
   it('crypto/Exness account selected: Pro as before, MetaTrader plans listed, Pro counts only its own accounts', async () => {
     accts.list = [davis, meta5];
     accts.selected = davis;
@@ -141,12 +178,36 @@ describe('Plan & billing, case by case', () => {
   describe('a retry that failed', () => {
     const OFFER = { code: 'DIWALI25', discountPct: 25, cycles: 1, intervals: ['monthly', 'quarterly', 'yearly'], audience: 'in', headline: 'DIWALI OFFER', title: null };
 
-    it('a failed retry (pg) gets no coupon field: it pays through the portal', async () => {
+    const PAST_DUE = { status: 'past_due', currentPeriodEnd: '2026-10-15T00:00:00Z' };
+    beforeEach(() => { updateSubscriptionPaymentMethod.mockReset(); checkout.mockResolvedValue({}); });
+
+    it.each([
+      ['pf', { access: 'expired', isExpired: true }],
+      ['pg', { access: 'expired' }],
+    ])('%s, billed by Dodo: every pay button opens a fresh checkout, never the update-card page', async (life, user) => {
+      show(life, { user, subscription: { ...PAST_DUE, externalSubscriptionId: 'sub_1' } });
+      const [pay] = await screen.findAllByRole('button', { name: /^Pay ₹1,299/ });
+      expect(screen.queryByRole('button', { name: 'Update' })).toBeNull();
+      expect(screen.queryByRole('button', { name: 'Edit' })).toBeNull();
+      expect(document.body.textContent).not.toMatch(/18% GST|GSTIN|includes ₹[\d.,]+ GST/);
+      fireEvent.click(pay);
+      await waitFor(() => expect(checkout).toHaveBeenCalledWith(expect.objectContaining({ planSlug: 'pro', interval: 'monthly' })));
+      expect(updateSubscriptionPaymentMethod).not.toHaveBeenCalled();
+    });
+
+    it('billed by Razorpay: Pay now still takes a new card there', async () => {
+      show('pf', { user: { access: 'expired', isExpired: true }, subscription: { ...PAST_DUE, externalSubscriptionId: 'rzp_sub_1' } });
+      updateSubscriptionPaymentMethod.mockResolvedValue({});
+      fireEvent.click(await screen.findByRole('button', { name: 'Pay ₹1,299 now' }));
+      await waitFor(() => expect(updateSubscriptionPaymentMethod).toHaveBeenCalled());
+      expect(checkout).not.toHaveBeenCalled();
+    });
+
+    it('pg: the live offer applies to the fresh checkout, and the button shows that price', async () => {
       siteOffer.value = OFFER;
+      validate.mockResolvedValue({ valid: true, discountPct: 25 });
       show('pg', { user: { access: 'expired' }, subscription: { status: 'past_due' } });
-      await screen.findAllByRole('button', { name: /^Pay / });
-      expect(screen.queryByLabelText('Coupon code')).toBeNull();
-      expect(validate).not.toHaveBeenCalled();
+      expect((await screen.findAllByRole('button', { name: /^Pay ₹974/ })).length).toBeGreaterThan(0);
     });
   });
 
@@ -220,5 +281,31 @@ describe('switching period on the same AutoPay', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Switch to Quarterly' }));
     fireEvent.click(screen.getAllByRole('button', { name: 'Switch to Quarterly' }).at(-1));
     await waitFor(() => expect(changeSubscriptionPlan).toHaveBeenCalledWith(expect.objectContaining({ interval: 'quarterly' })));
+  });
+});
+
+describe('billed by Razorpay', () => {
+  const RZP = { externalSubscriptionId: 'rzp_sub_1', currentPeriodEnd: '2026-12-18T00:00:00Z' };
+
+  it('lists the invoices here and offers nothing that needs a portal', async () => {
+    invoices.mockResolvedValueOnce({ invoices: [{ id: 'inv_1', date: '2026-11-18T06:00:00Z', amount: 1299, currency: 'INR', url: 'https://rzp.io/1' }] });
+    show('p', { user: { access: 'active' }, subscription: RZP });
+    expect((await screen.findByRole('link', { name: 'View' })).getAttribute('href')).toBe('https://rzp.io/1');
+    for (const name of ['Open invoices', 'Edit', 'Update']) expect(screen.queryByRole('button', { name })).toBeNull();
+    expect(document.body.textContent).not.toMatch(/billing portal|GST-compliant/);
+  });
+
+  it('says a change of period needs AutoPay approved again', async () => {
+    show('p', { user: { access: 'active' }, subscription: RZP });
+    fireEvent.click(await screen.findByRole('button', { name: 'Switch to Quarterly' }));
+    expect(screen.getByRole('dialog', { name: 'Switch to Quarterly' }).textContent).toMatch(/You approve a new AutoPay now.*not charged until then/);
+  });
+
+  it('a Dodo customer is never asked for the list', async () => {
+    invoices.mockClear();
+    show('p', { user: { access: 'active' }, subscription: { externalSubscriptionId: 'sub_1', currentPeriodEnd: '2026-12-18T00:00:00Z' } });
+    expect(await screen.findByRole('button', { name: 'Open invoices' })).toBeTruthy();
+    expect(invoices).not.toHaveBeenCalled();
+    expect(resumeSubscription).not.toHaveBeenCalled();
   });
 });

@@ -11,14 +11,14 @@ describe('MetaTrader pricing on /pricing', () => {
     expect(mtLines('a').map((l) => [l.price, l.savingsPct])).toEqual([[39, 0], [99, 15], [349, 25]]);
   });
 
-  it('India pays in rupees, GST included: ₹2,499 / ₹6,499 / ₹21,999 (owner, 5 Dec 2026)', () => {
+  it('India pays in rupees, nothing added: ₹2,499 / ₹6,499 / ₹21,999 (owner, 5 Dec 2026)', () => {
     expect(mtLines('in').map((l) => [l.price, l.perMonth, l.savingsPct])).toEqual([[2499, '₹2,499', 0], [6499, '₹2,166', 13], [21999, '₹1,833', 27]]);
   });
 
   it('India cards are in rupees', () => {
     const { container } = renderCards({ band: 'in', signedIn: true });
     expect(container.textContent).toContain('₹21,999');
-    expect(container.textContent).toContain('billed yearly in INR · incl. GST');
+    expect(container.textContent).toContain('billed yearly in INR · no extra charges');
     expect(container.textContent).not.toContain('$');
   });
 
