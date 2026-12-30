@@ -94,7 +94,7 @@ describe('ReviewCard', () => {
     wrap(<ReviewCard review={saved({ exchanges: ['CoinDCX', 'Delta Exchange', 'Exness', 'Shark Exchange'], traderSince: '2026-09' })} />);
     expect(screen.getByText('Verified trader')).toBeTruthy();
     expect(screen.getByLabelText('Trades on CoinDCX, Delta Exchange, Exness, Shark Exchange')).toBeTruthy();
-    expect(screen.getByText(/Trader since Sept? 2026/)).toBeTruthy();
+    expect(screen.getByText(/With us since Sept? 2026/)).toBeTruthy();
   });
 
   it('shows a hidden review as a stub with its reason and none of its words', () => {

@@ -13,6 +13,8 @@
 export const SITE = 'https://tradeguardx.com';
 export const MIN_FOR_RATING = 3;
 const MAX_REVIEWS_IN_SCHEMA = 10;
+// Google wants a real name as a review's author, so a review posted without one counts in the rating but is not marked up by itself.
+const ANON = 'A TradeGuardX trader';
 
 export const REVIEW_FAQ = [
   {
@@ -66,7 +68,7 @@ export function buildReviewsSchema(data) {
   ];
 
   const stats = data?.stats;
-  const published = (data?.reviews ?? []).filter((r) => !r.hidden && r.rating && r.body);
+  const published = (data?.reviews ?? []).filter((r) => !r.hidden && r.rating && r.body && r.displayName && r.displayName !== ANON);
   if (stats && stats.count >= MIN_FOR_RATING && stats.average) {
     graph.push({
       '@type': 'SoftwareApplication',

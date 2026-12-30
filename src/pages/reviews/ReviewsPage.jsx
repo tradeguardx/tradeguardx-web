@@ -5,6 +5,7 @@ import { listPublicReviews } from '../../api/reviewsApi';
 import ReviewCard from '../../components/reviews/ReviewCard';
 import { StarRow } from '../../components/reviews/Stars';
 import '../../components/reviews/reviews.css';
+import './reviews-page.css';
 import { MIN_FOR_RATING, REVIEW_FAQ, buildReviewsSchema } from './reviewsSchema';
 
 /**
@@ -73,111 +74,63 @@ export default function ReviewsPage() {
     }
   };
 
-  const stats = data?.stats;
+  // The header always describes every review, whatever filter is on.
+  const stats = baseline?.stats ?? data?.stats;
   const max = stats ? Math.max(1, ...Object.values(stats.histogram)) : 1;
+  // Four empty bars under "5.0" say nothing. The breakdown shows itself the day one review is not like the others.
+  const mixed = stats && Object.values(stats.histogram).filter((c) => c > 0).length > 1;
+  const exchanges = baseline?.exchanges ?? data?.exchanges ?? [];
 
   return (
-    <div className="rvw relative min-h-screen overflow-hidden" style={{ backgroundColor: '#ffffff' }}>
-      <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden>
-        <div className="absolute left-1/2 top-0 h-[480px] w-[900px] -translate-x-1/2 rounded-full blur-[160px]" style={{ background: 'radial-gradient(ellipse, rgba(245,179,1,0.06), transparent 65%)' }} />
-      </div>
-
-      <div className="relative mx-auto max-w-5xl px-4 pb-24 pt-24 sm:px-6">
-        <header className="max-w-3xl">
-          <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#00755f]">Reviews</p>
-          <h1 className="mt-3 font-display text-4xl font-bold leading-tight text-white md:text-5xl">TradeGuardX reviews: what traders say, unfiltered</h1>
-          <p className="mt-4 text-lg leading-relaxed text-slate-400">
-            Every review here is from someone who connected a real exchange or MetaTrader account, and every one is published as
-            they wrote it. Including the ones we don’t enjoy reading.
-          </p>
+    <div className="rvw rvp">
+      <div className="rvp-wrap">
+        <header className="rvp-head">
+          <h1>TradeGuardX reviews: what traders say</h1>
+          <div className="rvp-score">
+            {stats?.average ? (
+              <>
+                <b>{Number(stats.average).toFixed(1)}</b>
+                <StarRow value={Math.round(stats.average)} size={28} />
+                <span>{stats.count} verified review{stats.count === 1 ? '' : 's'}</span>
+              </>
+            ) : null}
+          </div>
+          <p>From traders who connected a real Delta Exchange, CoinDCX, Shark, Exness or MetaTrader account. Published as written, good or bad.</p>
+          {mixed && (
+            <div className="rvp-bars">
+              {[5, 4, 3, 2, 1].map((n, i) => {
+                const c = stats.histogram[n] ?? 0;
+                const on = rating === n;
+                return (
+                  <button key={n} type="button" onClick={() => setRating(on ? 0 : n)} aria-pressed={on} aria-label={`${n} star: ${c} review${c === 1 ? '' : 's'}`}>
+                    <span>{n} ★</span>
+                    <span className="rvp-track">{c > 0 && <span className="rvw-bar" style={{ width: `${(c / max) * 100}%`, '--d': `${i * 0.08}s` }} />}</span>
+                    <span>{c}</span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+          {stats?.hidden > 0 && (
+            <p className="rvp-small">{stats.hidden} hidden, each with its reason shown below. Not counted in the average.</p>
+          )}
         </header>
 
-        <div className="mt-10 grid gap-8 lg:grid-cols-[300px_minmax(0,1fr)]">
-          {/* Summary + filters */}
-          <aside className="space-y-6 lg:sticky lg:top-24 lg:self-start">
-            <div className="rvw-card" style={{ padding: 20 }}>
-              {stats ? (
-                <>
-                  <div className="flex items-end gap-3">
-                    <span className="font-display text-5xl font-bold text-white">{stats.average ?? '–'}</span>
-                    <div className="pb-1.5">
-                      {stats.average ? <StarRow value={Math.round(stats.average)} size={18} /> : null}
-                      <p className="mt-1 text-[12.5px] text-slate-400">
-                        {stats.count} review{stats.count === 1 ? '' : 's'}
-                      </p>
-                    </div>
-                  </div>
-                  <div className="mt-5 space-y-2">
-                    {[5, 4, 3, 2, 1].map((n, i) => {
-                      const c = stats.histogram[n] ?? 0;
-                      const on = rating === n;
-                      return (
-                        <button
-                          key={n}
-                          type="button"
-                          onClick={() => setRating(on ? 0 : n)}
-                          aria-pressed={on}
-                          className={`grid w-full grid-cols-[2.2rem_1fr_2rem] items-center gap-2 rounded-lg px-1.5 py-1 text-left text-[12.5px] transition-colors ${on ? 'bg-white/[0.06]' : 'hover:bg-white/[0.03]'}`}
-                        >
-                          <span className="text-slate-300">{n} ★</span>
-                          <span className="h-2 rounded-full bg-white/[0.06]">
-                            {c > 0 && <span className="rvw-bar block" style={{ width: `${(c / max) * 100}%`, '--d': `${i * 0.08}s` }} />}
-                          </span>
-                          <span className="text-right text-slate-400">{c}</span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                  {stats.hidden > 0 && (
-                    <p className="mt-4 text-[12.5px] text-slate-400">
-                      {stats.hidden} hidden, each with its reason shown below. Not counted in the average.
-                    </p>
-                  )}
-                </>
-              ) : (
-                <p className="text-[13px] text-slate-400">{error || 'Loading…'}</p>
-              )}
-            </div>
+        {exchanges.length > 1 && (
+          <div className="rvp-filter" role="group" aria-label="Show reviews by exchange">
+            {[{ name: '' }, ...exchanges].map((e) => (
+              <button key={e.name || 'all'} type="button" onClick={() => setExchange(e.name)} aria-pressed={exchange === e.name}>
+                {e.name || 'All'} <span>{e.name ? e.count : stats?.count}</span>
+              </button>
+            ))}
+          </div>
+        )}
 
-            {data?.exchanges?.length > 1 && (
-              <div>
-                <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.16em] text-slate-400">Exchange</p>
-                <div className="flex flex-wrap gap-2">
-                  {[{ name: '', count: null }, ...data.exchanges].map((e) => (
-                    <button
-                      key={e.name || 'all'}
-                      type="button"
-                      onClick={() => setExchange(e.name)}
-                      aria-pressed={exchange === e.name}
-                      className={`rounded-full border px-3 py-1.5 text-[12.5px] font-semibold transition-colors ${
-                        exchange === e.name ? 'border-accent/60 bg-accent/10 text-[#00755f]' : 'border-white/10 text-slate-400 hover:text-slate-200'
-                      }`}
-                    >
-                      {e.name || 'All'}
-                      {e.count != null && <span className="ml-1 opacity-60">{e.count}</span>}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            <Link
-              to="/dashboard/review"
-              className="block rounded-2xl border px-5 py-4 transition-colors hover:border-white/20"
-              style={{ borderColor: 'rgba(0,160,128,.36)', background: 'rgba(0,184,148,.06)' }}
-            >
-              <p className="text-[14px] font-bold text-white">Trade with TradeGuardX?</p>
-              <p className="mt-1 text-[13px] text-slate-400">Leave your review. It goes up as written. →</p>
-            </Link>
-          </aside>
-
-          {/* The reviews */}
-          <section aria-labelledby="all-reviews">
-            <h2 id="all-reviews" className="mb-4 font-display text-lg font-bold text-white">
-              {data?.total ? `All ${data.total} review${data.total === 1 ? '' : 's'}` : 'All reviews'}
-            </h2>
+        <section aria-labelledby="all-reviews">
+            <h2 id="all-reviews" className="rvw-sr">All reviews</h2>
+            {error && <p className="rvp-note">{error}</p>}
             {(rating || exchange) && (
-              <p className="mb-4 text-[13px] text-slate-400">
+              <p className="rvp-note">
                 Showing {data?.total ?? 0} {rating ? `${rating}-star ` : ''}review{data?.total === 1 ? '' : 's'}
                 {exchange ? ` from ${exchange} traders` : ''}.{' '}
                 <button type="button" className="font-semibold text-[#00755f] hover:underline" onClick={() => { setRating(0); setExchange(''); }}>
@@ -197,7 +150,7 @@ export default function ReviewsPage() {
               </div>
             )}
 
-            <div className="space-y-4">
+            <div className="rvp-list">
               {items.map((r, i) => (
                 <ReviewCard key={r.id} review={r} delay={Math.min(i % PAGE, 8) * 0.06} />
               ))}
@@ -214,7 +167,12 @@ export default function ReviewsPage() {
               </button>
             )}
 
-            <div className="mt-14">
+            <Link to="/dashboard/review" className="rvp-write">
+              <span><b>Trade with TradeGuardX?</b> Tell others how it went.</span>
+              <span className="rvp-write-go">Write a review</span>
+            </Link>
+
+            <div className="rvp-faq">
               <h2 className="font-display text-xl font-bold text-white">Questions about these reviews</h2>
               <div className="mt-4 space-y-3">
                 {REVIEW_FAQ.map((f) => (
@@ -240,8 +198,7 @@ export default function ReviewsPage() {
                 <a href="mailto:support@tradeguardx.com" className="text-[#00755f] underline underline-offset-2">support@tradeguardx.com</a>.
               </p>
             </div>
-          </section>
-        </div>
+        </section>
       </div>
     </div>
   );

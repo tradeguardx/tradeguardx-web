@@ -111,7 +111,7 @@ export default function ReviewCard({ review, delay = 0, animate = true }) {
           </span>
           <span>
             <span className="rvw-person-name">{r.displayName}</span>
-            {r.traderSince && <span className="rvw-person-since">Trader since {monthLabel(r.traderSince)}</span>}
+            {r.traderSince && <span className="rvw-person-since">With us since {monthLabel(r.traderSince)}</span>}
           </span>
         </div>
         <ExchangeStack exchanges={r.exchanges} />

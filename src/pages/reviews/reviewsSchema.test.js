@@ -34,4 +34,10 @@ describe('reviews page schema', () => {
     expect(ids).toContain('https://tradeguardx.com/reviews#review-b');
     expect(ids.some((i) => i.endsWith('review-h'))).toBe(false);
   });
+
+  it('counts a review posted without a name, but does not give Google a made-up author', () => {
+    const s = buildReviewsSchema({ stats: { count: 3, average: 5, hidden: 0 }, reviews: [rv('a', 5), rv('b', 5, { displayName: 'A TradeGuardX trader' }), rv('c', 5)] });
+    expect(app(s).aggregateRating.reviewCount).toBe(3);
+    expect(app(s).review.map((r) => r.author.name)).toEqual(['User a', 'User c']);
+  });
 });
