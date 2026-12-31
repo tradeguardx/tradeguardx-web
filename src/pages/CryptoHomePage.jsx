@@ -255,13 +255,20 @@ function CryptoHomeBody({ variant }) {
       row.classList.toggle('arc-paused', !e.isIntersecting);
       clearTimeout(timer);
       if (!e.isIntersecting || arcSeen.current) return;
-      // Still on screen a moment later: while the page is loading, the row
-      // sits higher until the hero demo takes its space, and on a phone the
-      // fan-out would play before anyone scrolled to it.
-      timer = setTimeout(() => {
+      // Look again before playing: for one frame while the page loads, the
+      // hero demo is missing and the row sits 500px higher, so on a phone it
+      // counts as seen before anyone has scrolled to it.
+      const start = () => {
+        const { top, height } = row.getBoundingClientRect();
+        if (top + height / 2 > window.innerHeight || top + height / 2 < 0) {
+          io.unobserve(row); // asks for a fresh answer
+          io.observe(row);
+          return;
+        }
         arcSeen.current = true;
         row.classList.replace('arc-wait', 'arc-in');
-      }, 350);
+      };
+      timer = setTimeout(start, 350);
     }, { threshold: 0.5 });
     io.observe(row);
     return () => { clearTimeout(timer); io.disconnect(); };
