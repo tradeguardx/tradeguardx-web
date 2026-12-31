@@ -71,7 +71,7 @@ export function regionMarkup(html) {
   });
 }
 
-const isPrerender = () => typeof navigator !== 'undefined' && navigator.webdriver === true;
+export const isPrerender = () => typeof navigator !== 'undefined' && navigator.webdriver === true;
 
 /** The visitor's country (ISO code): ?country= preview, a device guess at once, then /api/geo. */
 export function useVisitorCountry() {

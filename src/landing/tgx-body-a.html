@@ -22,21 +22,23 @@
       </div>
 
       <!-- Live venues only, untagged: being listed here means it is live.
-           Coming-soon venues stay off the hero. Only Delta has a real logo
-           in public/brokers; the rest are set as type in their brand colour,
-           because a hand-drawn copy of someone's logo is worse than their name. -->
+           Coming-soon venues stay off the hero. Square tiles on a curve
+           (owner, 31 Dec 2026); data-tile is placed by lib/heroArc.js. A real
+           logo where we hold one, otherwise the name in its brand colour: a
+           hand-drawn copy of someone's logo is worse than their name. -->
       <div class="xbanner-lockup">
         <!-- Delta: India only (data-geo), first in the row. -->
-        <span class="xb-partner" data-geo="in">
+        <span class="xb-partner" data-geo="in" data-tile="delta">
           <img src="/brokers/delta-exchange.svg" alt="Delta Exchange" width="24" height="24">
           <span>Delta</span>
         </span>
         <!-- data-venue: shown or hidden by the visitor's region, from
              lib/venueRegions.js (CoinDCX and Shark are India only). -->
-        <span class="xb-next" data-venue="coindcx">
+        <span class="xb-next xb-text" data-venue="coindcx" data-tile="coindcx">
           <span class="xb-coindcx"><b>Coin</b>DCX</span>
         </span>
-        <span class="xb-next" data-venue="shark">
+        <span class="xb-next" data-venue="shark" data-tile="shark">
+          <img src="https://tradeguardx.com/media/2026/12/venue-shark-icon-2b9739c2.png" alt="" class="xb-logo xb-round" width="24" height="24">
           <span class="xb-wordmark xb-shark">Shark</span>
         </span>
         <!-- Exness: not where it takes no retail clients (EU/EEA, UK, US,
@@ -50,7 +52,7 @@
              traders use. Delta Global stays in the dashboard venue picker. -->
         <!-- MetaTrader last, for everyone (owner, 2 Dec 2026). Offered in India
              too, priced in US dollars (owner, 28 Nov 2026). -->
-        <span class="xb-next">
+        <span class="xb-next" data-tile="mt">
           <img src="/brokers/metatrader.png" alt="" class="xb-logo" width="22" height="22">
           <span class="xb-wordmark xb-mt">MetaTrader <b>4 &amp; 5</b></span>
         </span>

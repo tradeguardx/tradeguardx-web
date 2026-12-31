@@ -160,7 +160,7 @@ export function exnessAndHtml(country) {
   return exnessOffered(country) ? 'Exness and ' : '';
 }
 export function exnessChipHtml(country) {
-  return exnessOffered(country) ? '<span class="xb-next"><span class="xb-wordmark xb-exness">Exness</span></span>' : '';
+  return exnessOffered(country) ? '<span class="xb-next" data-tile="exness"><img src="https://tradeguardx.com/media/2026/12/venue-exness-icon-cfe52cbb.png" alt="" class="xb-logo" width="24" height="24"><span class="xb-wordmark xb-exness">Exness</span></span>' : '';
 }
 
 /**
@@ -195,7 +195,7 @@ export function heroBrokerChipsHtml(country, region) {
   return list.map((n) => {
     const c = BROKER_COLOURS[n];
     const style = c ? ` style="--b:${c}"` : '';
-    return `<span class="xb-next xb-branded"${style}><span class="xb-wordmark xb-broker">${esc(n)}</span></span>`;
+    return `<span class="xb-next xb-text xb-branded" data-tile="${esc(n)}"${style}><span class="xb-wordmark xb-broker">${esc(n)}</span></span>`;
   }).join('');
 }
 

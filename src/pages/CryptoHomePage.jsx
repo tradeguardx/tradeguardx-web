@@ -11,8 +11,9 @@ import { usePublicReviews } from '../hooks/usePublicReviews';
 import StickyTrialBar from '../components/landing/StickyTrialBar';
 import { LandingDivider, RawHtml } from '../landing/LandingParts';
 import { useLandingAnimations } from '../landing/useLandingAnimations';
-import { regionMarkup } from '../lib/venueRegions';
-import { MT_BROKERS_HEADLINE, exnessAndHtml, exnessCardHtml, exnessChipHtml, heroBrokerChipsHtml, heroMoreHtml } from '../lib/mtBrokers';
+import { isPrerender, regionMarkup } from '../lib/venueRegions';
+import { MT_BROKERS_HEADLINE, exnessAndHtml, exnessCardHtml, exnessChipHtml, heroBrokerChipsHtml, heroBrokersFor, heroMoreHtml } from '../lib/mtBrokers';
+import { placeArcTiles } from '../lib/heroArc';
 import MtBrokerShowcase from '../components/landing/MtBrokerShowcase';
 import { VideoLightbox } from '../components/common/WatchDemoCard';
 import { ownVideoFor } from '../lib/demoVideo';
@@ -117,13 +118,14 @@ function CryptoHomeBody({ variant }) {
   const region = money.region;
   // "Now live on": the visitor's country's main MetaTrader brokers after the
   // MetaTrader chip (lib/mtBrokers.js heroBrokersFor; none in India).
-  const heroHtml = useMemo(
-    () => BODIES[variant].aHero
-      .replace('<!-- @hero-brokers -->', heroBrokerChipsHtml(money.country, variant === 'india' ? 'in' : region))
+  const heroHtml = useMemo(() => {
+    const where = variant === 'india' ? 'in' : region;
+    const html = BODIES[variant].aHero
+      .replace('<!-- @hero-brokers -->', heroBrokerChipsHtml(money.country, where))
       .replace('<!-- @exness -->', exnessChipHtml(variant === 'india' ? 'IN' : money.country))
-      .replace('<!-- @hero-more -->', heroMoreHtml()),
-    [variant, money.country, region],
-  );
+      .replace('<!-- @hero-more -->', heroMoreHtml());
+    return placeArcTiles(html, heroBrokersFor(money.country, where), where);
+  }, [variant, money.country, region]);
   const aRef = useRef(null);
   const a2Ref = useRef(null);
   const a3Ref = useRef(null);
@@ -237,6 +239,33 @@ function CryptoHomeBody({ variant }) {
     link.addEventListener('click', onClick, true);
     return () => link.removeEventListener('click', onClick, true);
   }, [region, heroHtml]);
+
+  // The exchange arc fans out the first time it is seen, then waves softly;
+  // the wave stops while the row is off screen (tgx.scoped.css, 1b-iii).
+  // Without JS, or with reduced motion, the tiles are simply there.
+  const arcSeen = useRef(false);
+  useEffect(() => {
+    const row = aRef.current?.querySelector('.xbanner-lockup');
+    if (!row || typeof IntersectionObserver === 'undefined' || isPrerender()) return undefined;
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return undefined;
+    // The row is rebuilt when the country answer arrives: don't fan out twice.
+    row.classList.add(arcSeen.current ? 'arc-wave' : 'arc-wait');
+    let timer;
+    const io = new IntersectionObserver(([e]) => {
+      row.classList.toggle('arc-paused', !e.isIntersecting);
+      clearTimeout(timer);
+      if (!e.isIntersecting || arcSeen.current) return;
+      // Still on screen a moment later: while the page is loading, the row
+      // sits higher until the hero demo takes its space, and on a phone the
+      // fan-out would play before anyone scrolled to it.
+      timer = setTimeout(() => {
+        arcSeen.current = true;
+        row.classList.replace('arc-wait', 'arc-in');
+      }, 350);
+    }, { threshold: 0.5 });
+    io.observe(row);
+    return () => { clearTimeout(timer); io.disconnect(); };
+  }, [heroHtml]);
 
   useLandingAnimations([aRef, a2Ref, a3Ref, bRef, bTailRef]);
 
