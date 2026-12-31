@@ -4,10 +4,11 @@ import { arcPlaces, placeArcTiles } from './heroArc';
 const IN = ['XM', 'Vantage', 'HFM', 'Octa'];
 
 describe('hero arc', () => {
-  it('India: MetaTrader in the middle of nine, balanced either side', () => {
+  it('India: Delta in the middle of nine, balanced either side', () => {
     const p = arcPlaces(IN, 'in');
     expect(Object.keys(p)).toHaveLength(9);
-    expect(p.mt.do).toBe(0);
+    expect(p.delta.do).toBe(0);
+    expect(p.delta.po).toBe(0);
     expect(Object.values(p).reduce((s, t) => s + t.do, 0)).toBe(0);
   });
 

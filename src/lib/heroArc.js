@@ -9,7 +9,7 @@
  *   --n          letters in the longest word, so a long name is set smaller
  * A name is on every tile, so nobody has to recognise a logo.
  */
-const INDIA_CORE = ['coindcx', 'delta', 'mt', 'shark', 'exness'];
+const INDIA_CORE = ['coindcx', 'mt', 'delta', 'shark', 'exness']; // Delta in the middle (owner, 31 Dec 2026)
 const GLOBAL_CORE = ['exness', 'mt'];
 
 /** { tile: { d, do, p, po } } for the tiles this visitor sees. */
